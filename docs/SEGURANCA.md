@@ -230,6 +230,7 @@ A ArkeFit conta esses prazos sem a dobra do agente de pequeno porte (art. 6º, �
 | **UptimeRobot** | Só a disponibilidade dos endereços | Global | Sem dado pessoal |
 | **Registro.br** | Domínio e DNS | Brasil | Contrato de registro |
 | **Hostinger** | E-mail comercial | — | Termos do provedor |
+| **Icon Prime** (Prime) | A prospecção de academias: a base (CNPJ, nome, telefone e cidade da academia), as ligações e o WhatsApp da ArkeFit com quem aceitou, pela conexão oficial da Meta. Nenhum dado de aluno | Os servidores do Prime | Contrato com a Icon Prime; a chave só vê a empresa `arkefit` |
 | **Google** (Fonts, YouTube), **BrasilAPI**, **Have I Been Pwned** | Fontes e vídeos (o IP do navegador); CEP e CNPJ; o prefixo do hash da senha | — | Sem contrato; a Política de Privacidade os cita |
 
 **Procedimento**

@@ -514,6 +514,14 @@ export const ARTIGOS: ArtigoAjuda[] = [
     rotas: ["/superadmin/comercial", "/superadmin/pesquisa"],
   },
   {
+    slug: "vm-prospeccao",
+    titulo: "Prospecção de academias",
+    resumo: "A base de academias no Prime, as ligações da Roberta, as conversas de quem aceitou e a importação do CSV do garimpo.",
+    secao: "Visão Master",
+    publicos: ["arkefit"],
+    rotas: ["/superadmin/prospeccao"],
+  },
+  {
     slug: "vm-configuracoes",
     titulo: "Configurações, acervo e auditoria",
     resumo: "Taxas, preços B2B, textos da plataforma, acervo global, o registro de ações sensíveis e a exportação do período para uma auditoria.",

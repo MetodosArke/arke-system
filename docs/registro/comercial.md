@@ -106,3 +106,26 @@ A Política de 16/10 entrou antes (#412, versão no banco depois do texto no ar)
 **O link para divulgar é `arkefit.com.br/pesquisa`.** O app usa rotas com `#`, e o endereço limpo caía na página de vendas; o `vercel.json` ganhou o redirecionamento de `/pesquisa` para `app.arkefit.com.br/#/pesquisa`.
 
 **Conferido em produção, no celular:** `arkefit.com.br/#/pesquisa` e `app.arkefit.com.br/#/pesquisa` abrem a pesquisa, com o captcha carregado e sem bloqueio da CSP. O envio de ponta a ponta pede o captcha de verdade, então fica para a primeira resposta real.
+
+## A Prospecção com o Prime (24/11/2026)
+
+O pedido do responsável: um atendente dentro do ArkeFit para a captação e o atendimento de academias novas, pelo roteiro de `docs/INTEGRACAO_PRIME.md`. O trabalho pesado fica no Prime, da Icon Prime: a base de academias, as ligações da Roberta e o WhatsApp oficial da ArkeFit, com a IA que conversa com quem aceitou. O ArkeFit mostra e opera pela API.
+
+**Por que o Prime, e não o ArkeFit, guarda a base e fala com a Meta.** A base do garimpo tem dezenas de milhares de academias e muda a cada ligação; copiá-la para cá seria manter duas verdades. E o WhatsApp oficial é uma conexão da Icon Prime, que atende outros clientes: disparo frio derruba o número dela. Por isso a API só manda texto com a janela de 24 h aberta, e o primeiro contato é sempre a ligação. A regra "WhatsApp fica fora do produto" continua: isto é a venda da própria ArkeFit, e o CLAUDE.md passou a dizer isso.
+
+**O que entrou.**
+- `prime-prospeccao`: o proxy, só a área comercial (o Sócio e o Comercial, com as duas etapas). As ações `resumo`, `listar_base`, `subir_base`, `listar_contatos`, `ver_contato` e `enviar_mensagem` são conferidas em `fluxo.ts` antes de sair; o 409 `janela_fechada` volta como a frase da Meta, e o Prime fora do ar como 502 ou 504. Sem `PRIME_API_KEY`, responde 503: a Prospecção desligada de propósito.
+- `prime-webhook`: pública e assinada. O HMAC-SHA256 do corpo cru é conferido em tempo constante antes do parse; assinatura errada leva 401. O aviso vai para `prime_eventos` (exceção declarada sem `organization_id`), e o repetido responde 200, porque o Prime reenvia. O aceite na ligação e a mensagem que chega mandam push aos Sócios e ao Comercial, com o primeiro nome e a academia, sem telefone nem texto.
+- `prime_eventos` (`20261465010000`): RLS com uma regra só, de leitura, da área comercial; quem grava é a função. O aviso traz nome, telefone e o texto da mensagem do contato da academia, e sai depois de 12 meses (`arke-retencao-prime-eventos`), como o contato comercial parado.
+- A tela Visão Master → Prospecção, com Resumo, Base, Aceites e Importar. O CSV do garimpo é lido no navegador (`src/lib/importarBasePrime.ts`): o de-para das colunas, o primeiro celular como telefone (a Roberta pede o WhatsApp no mesmo número), sem as redes e franquias por padrão e sem quem não tem telefone, em lotes de 1000.
+- A Central de Ajuda ganhou o artigo `vm-prospeccao`; `INFRAESTRUTURA.md` e `SEGURANCA.md` ganharam a Icon Prime e os dois segredos.
+
+**Um ajuste no caminho.** O roteiro lista oito situações da base, e a documentação da API do Prime tem nove: `whatsapp_enviado` entrou na lista fechada da função e na tela.
+
+**Conferido:**
+- `npm run check` sem erro (tipos, lint, o `deno check` das funções e a auditoria das dependências).
+- `npx vitest run` com 230 arquivos e 1.903 testes. Depois do artigo da Central, de novo a Central, as travas de acesso e as rotinas: 7 arquivos e 111 testes.
+- `prospeccaoPrime.test` (11) cobra a assinatura igual à do Prime (o mesmo HMAC do `node:crypto`), a errada, a ausente e o corpo mexido, o push sem telefone nem texto, as ações e as recusas do proxy, a janela fechada e o de-para do CSV.
+- O banco, em transação desfeita em produção: o Sócio com as duas etapas lê os 3 avisos de teste, e sem as duas etapas ou como gestor de academia, 0; a limpeza apaga só o de 13 meses; o `prime_id` repetido dá 23505.
+- O defeito plantado: a conferência aceitando cabeçalho ausente fez o teste falhar; desfeito.
+- Falta, e depende do responsável: a chave e o segredo do Prime, a migration e as funções publicadas, e a prova de ponta a ponta do roteiro (subir 2 academias de teste, o aviso assinado e o de assinatura errada).
