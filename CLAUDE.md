@@ -51,7 +51,7 @@ O ArkeFit (ARKE) é uma plataforma SaaS para academias, studios e profissionais 
 - **Aluno menor de idade:** data de nascimento obrigatória na matrícula (na importação, sem ela a idade fica desconhecida). Para o menor, saúde, biometria e IA só liberam com o aceite do responsável pelo link do e-mail, um por propósito; sem a data, ficam travadas até ela ser informada. A trava é por gatilho (`exigir_liberacao_consentimento`), e o aceite libera o aluno a consentir, não consente por ele.
 - **A responsabilidade fiscal segue o split:** a nota da academia sai no CNPJ dela, pelo líquido dela.
 - **Resultado não é promessa:** no site, número de mercado só com fonte citada; número próprio só "observado", com período e método.
-- **WhatsApp fica fora do produto.** O aviso sai por push e e-mail.
+- **WhatsApp fica fora do produto.** O aviso sai por push e e-mail. A prospecção da própria ArkeFit usa o WhatsApp dela pelo Prime, da Icon Prime, só com quem aceitou na ligação (`docs/INTEGRACAO_PRIME.md`); o ArkeFit não fala com a Meta.
 - **Avanço de fases automático** (`avancar_fase_automatico`, um passo por vez, nunca para trás). A passagem manual vale por cima.
 - **Mentor Centralizado:** a fila do mentor é a mesma `tarefas`, com `dono`. Cobrança e atestado ficam com a academia. A separação mora no RLS.
 - **Agentes:**

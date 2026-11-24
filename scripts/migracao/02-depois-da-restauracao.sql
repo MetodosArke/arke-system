@@ -144,7 +144,7 @@ select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'reco
 -- ------------------------------------------------------------- Rotinas ------
 
 -- >>> rotinas (gerado por scripts/migracao/rotinas.mjs; não editar à mão)
--- 36 rotinas, as mesmas que as migrations deixam agendadas. Horários em UTC,
+-- 37 rotinas, as mesmas que as migrations deixam agendadas. Horários em UTC,
 -- como o pg_cron os guarda. Cada uma diz de que migration veio.
 select cron.unschedule(jobid) from cron.job;
 
@@ -393,6 +393,9 @@ select cron.schedule('arke-aviso-retencao', '30 13 * * *', $cmd$
       timeout_milliseconds := 120000
     );
   $cmd$);
+
+-- supabase/migrations/20261465010000_prime_eventos.sql
+select cron.schedule('arke-retencao-prime-eventos', '50 3 * * *', $cmd$select public.limpar_prime_eventos()$cmd$);
 
 -- <<< rotinas
 

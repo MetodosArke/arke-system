@@ -6421,6 +6421,33 @@ export type Database = {
           },
         ]
       }
+      prime_eventos: {
+        Row: {
+          dados: Json
+          evento: string
+          id: string
+          prime_id: string
+          quando: string | null
+          recebido_em: string
+        }
+        Insert: {
+          dados?: Json
+          evento: string
+          id?: string
+          prime_id: string
+          quando?: string | null
+          recebido_em?: string
+        }
+        Update: {
+          dados?: Json
+          evento?: string
+          id?: string
+          prime_id?: string
+          quando?: string | null
+          recebido_em?: string
+        }
+        Relationships: []
+      }
       produtos_loja: {
         Row: {
           ativo: boolean
@@ -9957,6 +9984,7 @@ export type Database = {
       limpar_historicos_antigos: { Args: never; Returns: Json }
       limpar_leads_comerciais_antigos: { Args: never; Returns: number }
       limpar_pesquisa_mercado_emails: { Args: never; Returns: number }
+      limpar_prime_eventos: { Args: never; Returns: number }
       limpar_registros_acesso_aplicacao: { Args: never; Returns: number }
       listar_parceiros_externos_ativos: {
         Args: { _organization_id: string }
