@@ -59,7 +59,7 @@ Os controles de segurança da ArkeFit (METODOS ARKE LTDA) e os processos que os 
 **Controles que existem**
 
 - **Segredo de produção só no cofre do provedor.** As chaves que a plataforma usa (Asaas, AWS, Resend, Anthropic, captcha, webhooks) ficam nos segredos das funções do Supabase, que mostram só o resumo, nunca o valor. Os tokens das rotinas e a chave da conta Asaas de cada academia ficam no Vault do Supabase, cifrado. A Vercel guarda só o que é público por desenho (prefixo `VITE_`). Os nomes estão em [INFRAESTRUTURA.md](INFRAESTRUTURA.md); os valores, nunca.
-- **Nada no repositório.** `.env*` fora do git, e o GitHub confere cada envio com a varredura de segredos e o bloqueio no envio (*secret scanning* e *push protection*).
+- **Nada no repositório.** `.env*` fora do git. O repositório é privado desde 24/11/2026; até ali, o GitHub conferia cada envio com a varredura de segredos e o bloqueio no envio (*secret scanning* e *push protection*), que o plano gratuito não oferece no privado. A substituição está em decisão.
 - **A chave do Asaas só pelo `ambienteAsaas`** (`_shared/asaas.ts`, `ambienteAsaas.guarda`). Organização em homologação fala só com o sandbox, e a chave do sandbox é conferida pelo prefixo antes de qualquer chamada. A produção nunca cai no sandbox, e o sandbox nunca usa a chave de produção.
 - **Webhook do Asaas conferido** a cada aviso (`webhookAsaas.guarda`). O token do webhook da conta de cada academia é guardado só como hash. O mesmo vale para o token dos Gateways das catracas (`tokenCatraca.guarda`).
 - **A plataforma não faz saque nem transferência pela API do Asaas.** Nenhuma função chama esses recursos; o dinheiro sai da conta só pelo painel do Asaas.
@@ -90,7 +90,7 @@ Os controles de segurança da ArkeFit (METODOS ARKE LTDA) e os processos que os 
 
 **Mudanças controladas**
 
-- **Todo código entra por PR.** O CI roda três trabalhos a cada PR (`check`, `gateway`, `ponte-topdata`; `.github/workflows/ci.yml`), e o merge na `main` só acontece com os três verdes. A Vercel publica a `main`, e o teste de ponta a ponta roda contra produção depois de cada publicação (`.github/workflows/e2e.yml`).
+- **Todo código entra por PR.** O CI roda três trabalhos a cada PR (`check`, `gateway`, `ponte-topdata`; `.github/workflows/ci.yml`), e o merge na `main` só acontece com os três verdes, conferido à mão: no repositório privado do plano gratuito, o GitHub não aplica a proteção da branch. A Vercel publica a `main`, e o teste de ponta a ponta roda contra produção depois de cada publicação (`.github/workflows/e2e.yml`).
 - **Migration** segue a numeração do repositório, começa com `set lock_timeout` (`migrations.guarda`) e é provada no banco em transação desfeita antes de ser aplicada. A ordem e o texto do que rodou ficam em `supabase/historico/` (`historicoBanco.guarda`).
 - **Edge functions** são publicadas pela CLI do Supabase, com o código do PR; a versão publicada fica no registro da entrega.
 - **Registro:** cada entrega tem uma seção em [`registro/`](registro/README.md), com o porquê, o defeito do caminho e a linha "Conferido". O git guarda quem mudou o quê e quando.
@@ -146,7 +146,7 @@ Os controles de segurança da ArkeFit (METODOS ARKE LTDA) e os processos que os 
 
 **Incidente de segurança** é qualquer evento, confirmado ou suspeito, que comprometa a confidencialidade, a integridade ou a disponibilidade dos dados ou da plataforma: dado de aluno exposto, conta tomada, chave vazada, cobrança indevida, acesso entre academias, plataforma fora do ar.
 
-**1. Detecção.** Pelos avisos da seção 7 (UptimeRobot, alerta de rotinas, Vigia, Sentry, conferência do Asaas, alerta de catracas), pela varredura de segredos do GitHub, pela trilha de auditoria, ou por relato de uma academia, de um aluno, do Asaas ou de outro provedor. Quem percebe avisa o responsável técnico na hora, por telefone ou mensagem.
+**1. Detecção.** Pelos avisos da seção 7 (UptimeRobot, alerta de rotinas, Vigia, Sentry, conferência do Asaas, alerta de catracas), pela trilha de auditoria, ou por relato de uma academia, de um aluno, do Asaas ou de outro provedor. Quem percebe avisa o responsável técnico na hora, por telefone ou mensagem.
 
 **2. Abertura.** O responsável técnico abre o registro do incidente com a hora em que a ArkeFit soube. É dela que contam os prazos.
 
@@ -186,7 +186,7 @@ A ArkeFit conta esses prazos sem a dobra do agente de pequeno porte (art. 6º, �
 **Fontes**
 
 - **A cada PR, no CI:** a auditoria das dependências de produção do app e do Gateway (`npm run auditar`, dentro do `npm run check`, reprova aviso alto ou crítico); os tipos, o lint e o `deno check` das funções; e as travas `*.guarda.test.ts`, que falham se uma armadilha conhecida voltar (71 em 14/10/2026).
-- **A cada envio ao GitHub:** a varredura de segredos, com bloqueio no envio.
+- **A cada envio ao GitHub:** a varredura de segredos, com bloqueio no envio, valeu até 24/11/2026, enquanto o repositório era público. A substituição está em decisão.
 - **Os avisos de segurança do Supabase** (*Security Advisor*), conferidos a cada semana e depois de cada migration que cria tabela ou função.
 - **O Sentry:** erro novo é lido no dia, e o que sugerir falha de acesso vai para a triagem.
 - **As auditorias de prontidão:** uma revisão completa, do banco para cima, a cada 6 meses e antes de cada marco (primeiro cliente, primeira catraca).

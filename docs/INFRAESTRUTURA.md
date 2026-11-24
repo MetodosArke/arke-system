@@ -9,8 +9,8 @@ Todos os serviços de que o ArkeFit depende, para que servem e onde fica a confi
 | Serviço | Para que serve | Plano hoje | Se cair |
 |---|---|---|---|
 | **Supabase** | Banco de dados, login, arquivos, funções do servidor e rotinas agendadas | Gratuito | O app inteiro para |
-| **Vercel** | Publica o site e o app | Hobby | Site e app fora do ar; banco e cobranças seguem |
-| **GitHub** | Código, testes a cada mudança e teste depois de cada publicação | Gratuito | Nada no ar para; só não sai versão nova |
+| **Vercel** | Publica o site e o app | Pro | Site e app fora do ar; banco e cobranças seguem |
+| **GitHub** | Código, testes a cada mudança e teste depois de cada publicação | Gratuito, repositório privado | Nada no ar para; só não sai versão nova |
 | **Registro.br** | Domínio `arkefit.com.br` e o DNS dele | Anuidade | Site, app e e-mails deixam de ser encontrados |
 | **Asaas** | Cobrança (cartão, PIX, boleto), divisão do pagamento entre ArkeFit e academia, nota fiscal da academia | Por transação | Ninguém paga; a conferência diária recupera o que se perder |
 | **Resend** | Todos os e-mails: convite, senha, alertas, resumo semanal e a resposta automática ao contato do site | Gratuito | E-mails param; o app segue |
@@ -98,7 +98,7 @@ Ficam em Supabase → Project Settings → Edge Functions → Secrets. O Supabas
 
 ## GitHub
 
-- **Repositório:** `MetodosArke/arke-system`, **público**, com a branch principal `main`.
+- **Repositório:** `MetodosArke/arke-system`, **privado desde 24/11/2026**, com a branch principal `main`. É de uma conta pessoal, no plano gratuito: no privado, o Actions tem 2.000 minutos por mês, e o GitHub não aplica a proteção da branch nem faz a varredura de segredos (os dois só no público ou num plano pago).
 - **Testes a cada mudança** (`.github/workflows/ci.yml`): verificação do app, do Gateway das catracas e da ponte Topdata (num Windows).
 - **Teste depois de cada publicação** (`.github/workflows/e2e.yml`): abre o app no ar e percorre a jornada do aluno.
 - **Segredos do Actions:** `E2E_EMAIL` e `E2E_SENHA`, da conta de aluno de teste permanente. Não excluir essa conta.

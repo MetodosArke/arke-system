@@ -1440,3 +1440,15 @@ Decidido em 10/11 ("os três"), fechando o que o #420 deixou.
 - **O banco, em transação desfeita, com as duas migrations:** produção não tinha nenhuma observação gravada (0); com uma plantada no treino recente de um aluno do Método, a cópia levou 1 para o bem-estar, as duas colunas antigas saíram sem dependência quebrada, e a ficha do mentor, na sessão de um Sócio, trouxe a observação.
 - **O defeito plantado:** o app gravando `observacao` em `registro_treino` de novo fez a guarda falhar, apontando o arquivo; desfeito.
 - `npx tsc --noEmit -p tsconfig.app.json` e o `deno check` do Sentinela: sem erro. `npx vitest run` nas 75 guardas, na exportação, na Central e nos componentes do aluno: 513 testes passando.
+
+## O repositório privado e o Vercel Pro (24/11/2026)
+
+Dois passos de "Antes do 1º cliente", feitos pelo responsável: o Vercel Pro (o Hobby não permite uso comercial) e o repositório `MetodosArke/arke-system` privado, logo depois.
+
+**Por quê.** O código e o histórico das decisões deixam de ficar à vista de qualquer um a partir de agora. A regra do CLAUDE.md continua (nada de segredo, login, caminho de máquina ou plano financeiro no repositório), porque o histórico já foi público e pode ter sido copiado.
+
+**O que o privado tirou:** a conta é pessoal e está no plano gratuito, e nele o GitHub não oferece no privado a varredura de segredos com bloqueio no envio, nem aplica a proteção da branch (a API responde 403, "Upgrade to GitHub Pro or make this repository public"). O merge só com os três trabalhos verdes já era conferido à mão e continua igual. `SEGURANCA.md` e `INFRAESTRUTURA.md` passaram a dizer isso.
+
+**Para decidir:** como repor a varredura de segredos (um passo de varredura no próprio CI, sem custo, ou um plano pago do GitHub) e se a proteção da branch volta com o GitHub Pro.
+
+**Conferido:** a API do GitHub responde `PRIVATE`; depois da troca, o CI de um PR do Dependabot passou e o deploy de prévia da Vercel disparou o E2E (pulado, como em toda prévia).
