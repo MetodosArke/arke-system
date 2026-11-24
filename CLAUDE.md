@@ -11,7 +11,7 @@ O ArkeFit (ARKE) é uma plataforma SaaS para academias, studios e profissionais 
 - **O plano é calculado, não gravado:** `plano_do_aluno()` no banco, `planoDoAluno()` em `src/lib/planoAluno.ts`.
 - **Stack:** React + TypeScript (Vite, Tailwind, shadcn/ui, Lucide), Supabase (Auth, Postgres com RLS, Storage, Edge Functions), Vercel. O banco é `lzyxqjibkfblrrjboylp`, em São Paulo (`sa-east-1`) e no fuso de Brasília.
 - **Endereços:** app em `app.arkefit.com.br`; página de vendas na raiz de `arkefit.com.br`.
-- **Infraestrutura:** serviços, domínios, DNS e o nome de cada segredo (sem valor) estão em `docs/INFRAESTRUTURA.md`, atualizado no mesmo PR de qualquer troca. **O repositório é público:** nada de segredo, login, caminho de máquina ou plano financeiro.
+- **Infraestrutura:** serviços, domínios, DNS e o nome de cada segredo (sem valor) estão em `docs/INFRAESTRUTURA.md`, atualizado no mesmo PR de qualquer troca. **O repositório é privado desde 24/11/2026, mas já foi público e o histórico circulou:** continua sem segredo, login, caminho de máquina ou plano financeiro.
 
 ## Princípios
 
