@@ -9079,6 +9079,19 @@ export type Database = {
         Args: { _organization_id: string }
         Returns: boolean
       }
+      dados_contato_alunos_ronda: {
+        Args: { _aluno_ids: string[] }
+        Returns: {
+          aluno_id: string
+          data_nascimento: string | null
+          metodo: boolean
+          nome: string | null
+          proximo_vencimento: string | null
+          situacao: string | null
+          telefone: string | null
+          ultimo_acesso: string | null
+        }[]
+      }
       definir_agente_comercial: {
         Args: { _agenda_url: string; _ativo: boolean }
         Returns: undefined
@@ -10532,6 +10545,17 @@ export type Database = {
       }
       registrar_consentimento_biometria_termo: {
         Args: { _aluno_id: string; _termo_arquivo: string }
+        Returns: string
+      }
+      registrar_contato_ronda: {
+        Args: {
+          _agendado_para?: string | null
+          _canal: string
+          _comentario: string
+          _item_id: string
+          _objecao?: string | null
+          _resultado: string
+        }
         Returns: string
       }
       registrar_etapa_implantacao: {
