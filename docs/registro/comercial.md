@@ -129,3 +129,25 @@ O pedido do responsável: um atendente dentro do ArkeFit para a captação e o a
 - O banco, em transação desfeita em produção: o Sócio com as duas etapas lê os 3 avisos de teste, e sem as duas etapas ou como gestor de academia, 0; a limpeza apaga só o de 13 meses; o `prime_id` repetido dá 23505.
 - O defeito plantado: a conferência aceitando cabeçalho ausente fez o teste falhar; desfeito.
 - Falta, e depende do responsável: a chave e o segredo do Prime, a migration e as funções publicadas, e a prova de ponta a ponta do roteiro (subir 2 academias de teste, o aviso assinado e o de assinatura errada).
+
+## O Prime embutido: a tela Atendimento (25/11/2026)
+
+A etapa 2 do roteiro (`docs/INTEGRACAO_PRIME.md`). A decisão do responsável foi o modelo B: o ArkeFit não copia o Prime, ele abre o Prime de verdade, com a marca da ArkeFit, em `atendimento.arkefit.com.br`. A ArkeFit é parceira no Prime, com marca, cor e domínio próprios.
+
+**Por que embutir, e não refazer as telas.** A caixa de conversas, os contatos e o resto do Prime já existem e mudam lá. Refazer aqui seria manter duas telas do mesmo atendimento, sempre uma atrás da outra. O domínio é do mesmo site do app, por isso o login de dentro do iframe funciona até no Safari e no PWA.
+
+**O que entrou.**
+- `prime-prospeccao` ganhou a ação `abrir_prime`, que pede o link de entrada em `POST /sessao`: a caixa (`/plataforma`) ou uma conversa (`/plataforma?c=<id>`), com o id conferido antes de sair. Entra o dono da ArkeFit no Prime: a função não manda `email`, nem o que vier da tela.
+- O link só passa se for de `https://atendimento.arkefit.com.br` (`linkDoAtendimento`), na função e de novo na tela. A resposta da função vai com `Cache-Control: no-store`, e a tela pede um link novo a cada abertura, sem guardar (vale 2 minutos e uma vez só).
+- A tela Visão Master → Atendimento (área comercial), com o iframe em tela cheia e `allow="microphone; clipboard-write"`. Na aba Aceites da Prospecção, **Abrir conversa no Atendimento** leva à mesma conversa, ou só à caixa quando ainda não há conversa.
+- O `vercel.json` libera `atendimento.arkefit.com.br` no `frame-src` da CSP e no microfone da `Permissions-Policy`, que antes era fechado para todos. `cabecalhos.guarda` passou a cobrar a lista exata do `frame-src` e o microfone só para esse domínio.
+- O artigo `vm-prospeccao` da Central ganhou a seção Atendimento; `INFRAESTRUTURA.md` ganhou o registro DNS e o desenho, e `SEGURANCA.md`, o iframe na linha da Icon Prime.
+
+**O que ficou de fora.** A tela não vê se o link venceu dentro do iframe, que é de outro domínio. Por isso há o botão **Entrar de novo** no alto, em vez de detectar a volta para `/plataforma/entrar?erro=link`. Por decisão do responsável, por enquanto só ele e o Jean, os Sócios, usam o Atendimento, e os dois entram como o dono da ArkeFit no Prime. Entrar com o usuário de cada pessoa (o `email`) fica para quando houver time comercial contratado. O módulo para as academias continua só registrado no roteiro.
+
+**Conferido:**
+- `npm run check` sem erro (tipos, lint, o `deno check` das 63 funções e a auditoria das dependências).
+- `npx vitest run`: 230 arquivos e 1.905 testes. Quatro guardas sem relação com a entrega estouraram o prazo na máquina lenta; rodados de novo sozinhos, passaram (31 testes).
+- `prospeccaoPrime.test` (12) cobra a ação `abrir_prime` (a caixa, a conversa e o id recusado), o link só do domínio do atendimento (outro domínio, `http` e `javascript:` recusados) e a resposta do Prime com link de fora virando 502. `cabecalhos.guarda` cobra a lista exata do `frame-src` e o microfone só para o atendimento.
+- O Prime de verdade, com a chave da ArkeFit: `POST /sessao` devolveu um link de `https://atendimento.arkefit.com.br` com 2 minutos de validade (o link não foi impresso); o domínio responde com `frame-ancestors` liberando só o app, a raiz e o `www`.
+- O defeito plantado: `linkDoAtendimento` aceitando qualquer domínio fez o teste falhar; desfeito.

@@ -18,6 +18,7 @@ Quem aceitou na ligação. Ao abrir, aparece a conversa do WhatsApp, com quem fa
 
 - O campo de resposta só aparece com a **janela de 24 horas aberta**, contada da última mensagem do contato. Fechada, aparece o aviso para esperar ele responder: pela regra da Meta, fora da janela não se manda texto livre.
 - Ao responder, a conversa passa para a equipe e a IA para nela.
+- **Abrir conversa no Atendimento** leva a mesma conversa para o Prime completo, na tela Atendimento.
 
 ## Importar
 
@@ -29,6 +30,14 @@ Sobe o CSV do garimpo (`academias-brasil-<data>.csv`) para a base do Prime.
 4. No fim aparecem as novas, as que já estavam na base (o CNPJ repetido não duplica) e as recusadas, com o motivo.
 
 O telefone que vai para a Roberta é o primeiro celular da academia, porque ela pede o WhatsApp no mesmo número. Sem celular, vai o telefone fixo.
+
+## Atendimento
+
+O [Atendimento](/superadmin/atendimento) é o próprio Prime, com a marca da ArkeFit, aberto dentro do ArkeFit: a caixa de conversas do WhatsApp, os contatos e o resto do Prime, sem outro login. Ele entra como o dono da ArkeFit no Prime.
+
+- O link de entrada vale 2 minutos e uma vez só, e a tela pede um novo a cada vez que abre.
+- Se o Prime pedir login ou mostrar que o link venceu, toque em **Entrar de novo**, no alto.
+- O microfone é pedido só pelo Prime, para o áudio da caixa.
 
 ## Quem vê
 

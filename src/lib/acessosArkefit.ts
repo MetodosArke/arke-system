@@ -190,6 +190,7 @@ export const ROTAS_DA_VISAO_MASTER: Record<string, readonly AreaArkefit[] | "tod
   contatos: ["comercial"], // endereço antigo do Pipeline
   pesquisa: ["comercial"], // a pesquisa de mercado do site; os e-mails, só o Sócio
   prospeccao: ["comercial"], // a base, as ligações e os aceites no Prime (Icon Prime)
+  atendimento: ["comercial"], // o Prime embutido (atendimento.arkefit.com.br), entrando como o dono da ArkeFit nele
   implantacao: ["suporte"],
   suporte: ["suporte"],
   profissionais: ["carteira"],

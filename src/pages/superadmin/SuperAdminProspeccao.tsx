@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Phone, Send, Upload } from "lucide-react";
+import { Headset, Loader2, Phone, Send, Upload } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -261,13 +262,14 @@ function AbaBase() {
 // ---------------------------------------------------------------- Aceites
 type ContatoPrime = { id: string; nome: string | null; etapa: string; interesse: string | null; atualizado_em: string };
 type Mensagem = { id: string; de: string; texto: string; quando: string };
-type ContatoComConversa = { contato: ContatoPrime; conversa: { estado: string; janela_aberta: boolean; mensagens: Mensagem[] } | null };
+type ContatoComConversa = { contato: ContatoPrime; conversa: { id?: string; estado: string; janela_aberta: boolean; mensagens: Mensagem[] } | null };
 
 function Conversa({ contatoId }: { contatoId: string }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const navigate = useNavigate();
   const chave = ["prospeccao-prime-contato", contatoId];
   const consulta = useQuery({
     queryKey: chave,
@@ -295,6 +297,10 @@ function Conversa({ contatoId }: { contatoId: string }) {
 
   return (
     <div className="space-y-3">
+      {/* No Prime embutido, na conversa; sem conversa ainda, só a caixa. */}
+      <Button variant="outline" size="sm" onClick={() => navigate(`/superadmin/atendimento${conversa?.id ? `?c=${encodeURIComponent(conversa.id)}` : ""}`)}>
+        <Headset className="mr-2 h-4 w-4" aria-hidden /> Abrir conversa no Atendimento
+      </Button>
       {!conversa?.mensagens.length ? (
         <p className="text-sm text-muted-foreground">Ainda não há conversa no WhatsApp com este contato.</p>
       ) : (

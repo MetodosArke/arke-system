@@ -57,6 +57,15 @@ describe("cabeçalhos de segurança", () => {
     expect(valor("X-Content-Type-Options")).toBe("nosniff");
     expect(valor("X-Frame-Options")).toBe("DENY");
     expect(valor("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
-    expect(valor("Permissions-Policy")).toContain("microphone=()");
+    // O microfone só para o Prime embutido (Visão Master → Atendimento, 25/11/2026):
+    // o app mesmo não grava áudio.
+    expect(valor("Permissions-Policy")).toContain('microphone=("https://atendimento.arkefit.com.br")');
+  });
+
+  it("o único iframe de fora, além do captcha e do YouTube, é o atendimento da ArkeFit", () => {
+    const frameSrc = csp.match(/frame-src ([^;]+)/)?.[1].trim().split(/\s+/) ?? [];
+    expect(frameSrc.sort()).toEqual(
+      ["https://atendimento.arkefit.com.br", "https://challenges.cloudflare.com", "https://www.youtube-nocookie.com", "https://www.youtube.com"].sort(),
+    );
   });
 });

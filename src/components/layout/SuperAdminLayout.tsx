@@ -17,7 +17,7 @@ import { nomeDoAcessoDaPessoa, podeArea } from "@/lib/acessosArkefit";
 
 // Telas que usam a largura toda. O quadro do Pipeline tem seis colunas e,
 // preso à coluna central das outras telas, mostrava três e meia.
-const TELAS_LARGAS = ["/superadmin/comercial"];
+const TELAS_LARGAS = ["/superadmin/comercial", "/superadmin/atendimento"];
 
 /** O nome da tela aberta, para o cabeçalho. A Central de Ajuda tem subpáginas. */
 function tituloDaTela(pathname: string): string {
