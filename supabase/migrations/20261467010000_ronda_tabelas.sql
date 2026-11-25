@@ -103,6 +103,15 @@ create policy "leitura" on public.ronda_itens for select to authenticated
 create policy "leitura" on public.ronda_contatos for select to authenticated
   using ((select public.is_org_staff(auth.uid(), organization_id)));
 
+-- Dado de aluno: as duas etapas da gestão valem aqui também (20261363010000).
+create policy "duas etapas" on public.ronda_itens as restrictive for all to authenticated
+  using ((select public.sessao_cumpre_duas_etapas()))
+  with check ((select public.sessao_cumpre_duas_etapas()));
+
+create policy "duas etapas" on public.ronda_contatos as restrictive for all to authenticated
+  using ((select public.sessao_cumpre_duas_etapas()))
+  with check ((select public.sessao_cumpre_duas_etapas()));
+
 create policy "leitura" on public.ronda_scripts for select to authenticated
   using (organization_id is null or (select public.is_org_staff(auth.uid(), organization_id)));
 
