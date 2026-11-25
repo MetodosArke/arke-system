@@ -7123,6 +7123,217 @@ export type Database = {
           },
         ]
       }
+      ronda_contatos: {
+        Row: {
+          agendado_para: string | null
+          aluno_id: string | null
+          canal: string
+          comentario: string
+          created_at: string
+          criado_por: string
+          id: string
+          item_id: string | null
+          lead_id: string | null
+          objecao: string | null
+          organization_id: string
+          resultado: string
+        }
+        Insert: {
+          agendado_para?: string | null
+          aluno_id?: string | null
+          canal: string
+          comentario: string
+          created_at?: string
+          criado_por: string
+          id?: string
+          item_id?: string | null
+          lead_id?: string | null
+          objecao?: string | null
+          organization_id: string
+          resultado: string
+        }
+        Update: {
+          agendado_para?: string | null
+          aluno_id?: string | null
+          canal?: string
+          comentario?: string
+          created_at?: string
+          criado_por?: string
+          id?: string
+          item_id?: string | null
+          lead_id?: string | null
+          objecao?: string | null
+          organization_id?: string
+          resultado?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ronda_contatos_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_contatos_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "ronda_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_contatos_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_contatos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "ronda_contatos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ronda_itens: {
+        Row: {
+          aluno_id: string | null
+          contato_id: string | null
+          created_at: string
+          data: string
+          fase: string
+          feito_em: string | null
+          feito_por: string | null
+          id: string
+          lead_id: string | null
+          motivo: string
+          organization_id: string
+          responsavel_id: string | null
+          tarefa_id: string | null
+        }
+        Insert: {
+          aluno_id?: string | null
+          contato_id?: string | null
+          created_at?: string
+          data: string
+          fase: string
+          feito_em?: string | null
+          feito_por?: string | null
+          id?: string
+          lead_id?: string | null
+          motivo: string
+          organization_id: string
+          responsavel_id?: string | null
+          tarefa_id?: string | null
+        }
+        Update: {
+          aluno_id?: string | null
+          contato_id?: string | null
+          created_at?: string
+          data?: string
+          fase?: string
+          feito_em?: string | null
+          feito_por?: string | null
+          id?: string
+          lead_id?: string | null
+          motivo?: string
+          organization_id?: string
+          responsavel_id?: string | null
+          tarefa_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ronda_itens_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_itens_contato_fk"
+            columns: ["contato_id"]
+            isOneToOne: false
+            referencedRelation: "ronda_contatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_itens_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_itens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "ronda_itens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_itens_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ronda_scripts: {
+        Row: {
+          fase: string
+          id: string
+          organization_id: string | null
+          texto: string
+          updated_at: string
+        }
+        Insert: {
+          fase: string
+          id?: string
+          organization_id?: string | null
+          texto: string
+          updated_at?: string
+        }
+        Update: {
+          fase?: string
+          id?: string
+          organization_id?: string | null
+          texto?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ronda_scripts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "ronda_scripts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sentinela_anamnese: {
         Row: {
           aluno_id: string
@@ -10233,6 +10444,10 @@ export type Database = {
         Returns: boolean
       }
       prazo_util: { Args: { _horas: number; _inicio: string }; Returns: string }
+      pode_ver_item_ronda: {
+        Args: { _organization_id: string; _responsavel_id: string }
+        Returns: boolean
+      }
       preparar_eliminacao_organizacao: {
         Args: { _encerramento_id: string }
         Returns: {

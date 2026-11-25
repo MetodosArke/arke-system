@@ -87,7 +87,8 @@ export function proximoCiclo(dataInicio: string, periodicidade: keyof typeof MES
 
 export function montarScript(texto: string, campos: { nome: string; academia: string }): string {
   const primeiro = campos.nome.trim().split(/\s+/)[0] ?? "";
-  return texto.replaceAll("{primeiro_nome}", primeiro).replaceAll("{nome}", campos.nome.trim()).replaceAll("{academia}", campos.academia);
+  const trocar = (t: string, de: string, por: string) => t.split(de).join(por);
+  return trocar(trocar(trocar(texto, "{primeiro_nome}", primeiro), "{nome}", campos.nome.trim()), "{academia}", campos.academia);
 }
 
 /** Só dígitos, com 55 e DDD; sem DDD (8 ou 9 dígitos) não dá para chamar. */
