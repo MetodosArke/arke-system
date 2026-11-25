@@ -65,7 +65,7 @@ export default function AdminRonda() {
   const professores = useProfessoresDaAcademia(veTudo ? orgId : null);
 
   const itens = useQuery({
-    queryKey: ["ronda", "itens", orgId, data],
+    queryKey: ["ronda-itens", orgId, data],
     enabled: !!orgId,
     queryFn: async (): Promise<ItemRonda[]> => {
       const linhas = await todasAsLinhas((de, ate) =>

@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { perfisDosUsuarios } from "@/lib/perfis";
+import { invalidarRonda } from "@/lib/rondaDiaria";
 
 const SEM = "sem-professor";
 
@@ -54,7 +55,7 @@ export function ProfessorReferencia({
     },
     onSuccess: () => {
       toast({ title: "Professor de referência salvo" });
-      void queryClient.invalidateQueries({ queryKey: ["ronda"] });
+      invalidarRonda(queryClient);
       aoMudar?.();
     },
     onError: (e: Error) => toast({ title: "Não salvou", description: e.message, variant: "destructive" }),

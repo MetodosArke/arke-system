@@ -43,6 +43,11 @@ export const ROTULO_FASE: Record<FaseRonda, string> = {
   retorno: "Retornos de hoje",
 };
 
+/** As consultas da Ronda têm chaves que começam por "ronda-" (uma chave por consulta); depois de gravar, todas recarregam. */
+export function invalidarRonda(queryClient: { invalidateQueries: (f: { predicate: (q: { queryKey: readonly unknown[] }) => boolean }) => unknown }) {
+  void queryClient.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("ronda-") });
+}
+
 export const MARCOS_POS_VENDA = [7, 30, 60, 90] as const;
 export const MARCOS_EX_ALUNO = [30, 90, 180] as const;
 
