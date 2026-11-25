@@ -5,7 +5,7 @@ import { servir } from "../_shared/servir.ts";
 import { assinaturaConfere, avisoDaEquipe, lerAviso } from "./fluxo.ts";
 
 // Os avisos do Prime (24/11/2026): cada resultado de ligação, mensagem no
-// WhatsApp, contato novo, conversa passada e horário marcado da Prospecção
+// WhatsApp, contato novo, conversa passada e horário marcado do Prime
 // (docs/INTEGRACAO_PRIME.md). Pública, porque quem chama é o Prime, mas
 // assinada: a assinatura é conferida no corpo cru, antes do parse, e a errada
 // leva 401. O aviso fica em `prime_eventos`, e o Prime reenvia em 1 min,

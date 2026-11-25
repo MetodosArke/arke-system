@@ -161,3 +161,15 @@ O fecho da etapa 1 e da etapa 2 do roteiro do Prime.
 - O app em produção serve o `frame-src` com `https://atendimento.arkefit.com.br` e o microfone só para ele; `prime-prospeccao` sem login responde 401.
 - O webhook de verdade, cadastrado no Prime: o aviso assinado com o segredo respondeu 200 e gravou em `prime_eventos`; com a assinatura errada, 401; o mesmo aviso de novo, 200 com `repetido`, sem segunda linha. O aviso de teste (`contato_novo`, sem push) foi apagado depois: uma linha.
 - Falta, e depende do responsável: abrir Visão Master → Atendimento logado (a função pede as duas etapas) e, no primeiro aceite de verdade, o botão "Abrir conversa no Atendimento".
+
+## A tela Prospecção sai (25/11/2026)
+
+**Por quê.** Com o Prime embutido na tela Atendimento, a Prospecção perdeu o propósito, a pedido do responsável: a base, as ligações, os aceites, as conversas e a importação já se fazem no próprio Prime. Duas telas para o mesmo trabalho é o que a decisão do modelo B quis evitar.
+
+**O que saiu.** A tela Visão Master → Prospecção (Resumo, Base, Aceites e Importar), a rota, o item do menu, o artigo `vm-prospeccao`, o de-para do CSV do garimpo (`importarBasePrime.ts`) e, em `prime-prospeccao`, todas as ações menos `abrir_prime`. O botão "Abrir conversa no Atendimento" morava nos Aceites e saiu junto: a caixa do Prime já lista quem aceitou.
+
+**O que ficou.** A tela Atendimento; a função `prime-prospeccao`, com o nome antigo para não trocar o endereço publicado nem o segredo; e o `prime-webhook` com o push do aceite e da mensagem, que agora abre o Atendimento. `prime_eventos` fica sem tela que leia: segura o push repetido (o `prime_id` único) e sai em 12 meses. O artigo da Central passou a ser `vm-atendimento`.
+
+**Um ajuste no caminho.** `acessosArkefit.guarda` acusou `from:prime_eventos` no mapa sem tela que lesse a tabela; a linha saiu.
+
+**Conferido:** `npm run check` sem erro (63 funções no `deno check`); `npx vitest run` com 230 arquivos e 1.900 testes; o defeito plantado (`prime-prospeccao` aceitando qualquer ação) fez `primeAtendimento.test` falhar, e foi desfeito.

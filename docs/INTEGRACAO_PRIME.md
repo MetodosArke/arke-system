@@ -107,6 +107,8 @@ São quatro abas. Siga os componentes e o estilo das telas vizinhas.
 
 ## Etapa 2: o Prime embutido no ArkeFit (25/11/2026)
 
+> **Feita em 25/11/2026, e a tela Prospecção da etapa 1 saiu no mesmo dia,** a pedido do André: com o Prime embutido, ela perdeu o propósito. Ficaram a tela Atendimento, a função `prime-prospeccao` só com `abrir_prime`, e o `prime-webhook` com o push. O botão "Abrir conversa" dos aceites saiu junto com a tela.
+
 A decisão do André é o modelo B: o ArkeFit **não copia** o Prime, ele embute o Prime de verdade com a marca da ArkeFit. A ArkeFit é parceira no Prime, com marca, cor e domínio próprios, e as empresas dela já mostram a marca dela no menu do Prime.
 
 ### Como embutir

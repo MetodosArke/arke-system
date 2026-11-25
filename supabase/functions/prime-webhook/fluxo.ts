@@ -70,7 +70,7 @@ export function primeiroNome(nome: unknown): string | null {
 
 export type AvisoDaEquipe = { title: string; body: string; url: string; contatoId: string | null };
 
-export const ROTA_PROSPECCAO = "/#/superadmin/prospeccao";
+export const ROTA_ATENDIMENTO = "/#/superadmin/atendimento";
 
 /**
  * O aviso no celular da equipe: só o aceite na ligação e a mensagem que chega.
@@ -89,12 +89,12 @@ export function avisoDaEquipe(aviso: AvisoPrime): AvisoDaEquipe | null {
     return {
       title: "Aceite na ligação",
       body: academia ? `${nome}, da ${academia}, aceitou conversar no WhatsApp.` : `${nome} aceitou conversar no WhatsApp.`,
-      url: ROTA_PROSPECCAO,
+      url: ROTA_ATENDIMENTO,
       contatoId,
     };
   }
   if (aviso.evento === "mensagem_recebida") {
-    return { title: "Mensagem no WhatsApp", body: `${nome} mandou uma mensagem.`, url: ROTA_PROSPECCAO, contatoId };
+    return { title: "Mensagem no WhatsApp", body: `${nome} mandou uma mensagem.`, url: ROTA_ATENDIMENTO, contatoId };
   }
   return null;
 }

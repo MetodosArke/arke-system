@@ -20,7 +20,7 @@ Todos os serviços de que o ArkeFit depende, para que servem e onde fica a confi
 | **Sentry** | Avisa quando uma tela quebra no navegador de alguém e quando uma função do servidor dá erro | Gratuito | Nada para; perde-se o aviso |
 | **UptimeRobot** | Avisa, de fora, quando o site, o app ou a plataforma saem do ar | Gratuito | Nada para; perde-se o aviso |
 | **Hostinger** | E-mail do domínio `metodosarke.com.br` (e-mail comercial) | — | Só o e-mail comercial |
-| **Icon Prime** (Prime) | Prospecção de academias: a base, as ligações da Roberta e o WhatsApp da ArkeFit com quem aceitou | Empresa `arkefit` no Prime | A tela de Prospecção mostra o erro; o resto do app segue |
+| **Icon Prime** (Prime) | Prospecção de academias: a base, as ligações da Roberta e o WhatsApp da ArkeFit com quem aceitou | Empresa `arkefit` no Prime | A tela Atendimento mostra o erro; o resto do app segue |
 
 Os upgrades pagos (Supabase, Vercel e Resend) vêm antes do primeiro cliente pagante. A lista está em [LANCAMENTO_1_0.md](LANCAMENTO_1_0.md).
 
@@ -66,7 +66,7 @@ Ficam em Supabase → Project Settings → Edge Functions → Secrets. O Supabas
 | `IA_ANTHROPIC_AGENTES` | O interruptor por agente: a lista, separada por vírgula, de quem vai à API (`vigia`, `assistente`). Vazio ou ausente, todos ficam na AWS | Definido pela ArkeFit; não é segredo de terceiro |
 | `ANTHROPIC_WORKSPACE_ID` | Opcional: vai no cabeçalho `anthropic-workspace-id` quando definido | Console da Anthropic |
 | `RESEND_API_KEY` | Enviar e-mail | Resend → API Keys |
-| `PRIME_API_KEY` | A Prospecção falar com a API do Prime (`prime-prospeccao`). Sem ela, a tela responde que a Prospecção não está ligada | Prime → `/admin/plataforma/arkefit` → "API para sistema parceiro" (`prime_...`, aparece uma vez) |
+| `PRIME_API_KEY` | Pedir o link de entrada no Prime embutido (`prime-prospeccao`, tela Atendimento). Sem ela, a tela responde que o Atendimento não está ligado | Prime → `/admin/plataforma/arkefit` → "API para sistema parceiro" (`prime_...`, aparece uma vez) |
 | `PRIME_WEBHOOK_SEGREDO` | Conferir a assinatura dos avisos do Prime (`prime-webhook`). Sem ela, os avisos são recusados | Prime → `/plataforma/integracoes`, ao cadastrar o endereço do `prime-webhook` |
 | `SEND_EMAIL_HOOK_SECRET` | Conferir que o pedido de e-mail veio do Auth | Tem de ser o mesmo nas configurações do Auth e aqui |
 | `TURNSTILE_SECRET_KEY` | Conferir o captcha no servidor. Apagar este segredo desliga o captcha sem publicar nada | Cloudflare → Turnstile |
@@ -160,8 +160,8 @@ Ficam em Supabase → Project Settings → Edge Functions → Secrets. O Supabas
 
 ## Icon Prime (Prime)
 
-- **Para quê:** a prospecção de academias pela Visão Master → Prospecção (24/11/2026). A base de academias, as ligações da Roberta (a assistente de voz) e o WhatsApp oficial da ArkeFit, conectado pela Icon Prime, ficam no Prime. O ArkeFit não guarda a base, não liga e não fala com a Meta: mostra e opera pela API (docs/INTEGRACAO_PRIME.md).
-- **Código:** `supabase/functions/prime-prospeccao` (o proxy, só a área comercial, com as duas etapas) e `supabase/functions/prime-webhook` (os avisos, pública e assinada). Os avisos ficam em `prime_eventos`, por 12 meses (`arke-retencao-prime-eventos`).
+- **Para quê:** a prospecção de academias, pela Visão Master → Atendimento, que abre o Prime embutido (25/11/2026; a tela Prospecção, que operava a base pela API, saiu no mesmo dia). A base de academias, as ligações da Roberta (a assistente de voz) e o WhatsApp oficial da ArkeFit, conectado pela Icon Prime, ficam no Prime. O ArkeFit não guarda a base, não liga e não fala com a Meta (docs/INTEGRACAO_PRIME.md).
+- **Código:** `supabase/functions/prime-prospeccao` (o link de entrada, só a área comercial, com as duas etapas; o nome ficou da tela antiga) e `supabase/functions/prime-webhook` (os avisos que viram push, pública e assinada). Os avisos ficam em `prime_eventos`, por 12 meses (`arke-retencao-prime-eventos`), e servem para não repetir o push quando o Prime reenvia.
 - **API:** `https://iconprime.com.br/api/v1`, com a chave da empresa `arkefit`, 120 pedidos por minuto.
 - **Endereço dos avisos, a cadastrar no Prime:** `https://lzyxqjibkfblrrjboylp.supabase.co/functions/v1/prime-webhook`.
 - **O Prime embutido (25/11/2026):** a Visão Master → Atendimento abre `https://atendimento.arkefit.com.br` num iframe, com o link de entrada que `prime-prospeccao` pede em `POST /sessao` (ação `abrir_prime`; vale 2 minutos e uma vez só, entra o dono da ArkeFit no Prime). O `vercel.json` libera esse domínio no `frame-src` da CSP e no microfone da `Permissions-Policy`, e mais nenhum.

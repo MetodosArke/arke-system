@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
 import { assinarAviso, assinaturaConfere, avisoDaEquipe, lerAviso, primeiroNome } from "../../supabase/functions/prime-webhook/fluxo";
-import { JANELA_FECHADA, linkDoAtendimento, ORIGEM_ATENDIMENTO, pedidoParaPrime, respostaParaTela } from "../../supabase/functions/prime-prospeccao/fluxo";
-import { emLotes, escolherTelefone, filtrarGarimpo, lerCsv, linhasDoGarimpo, paraOPrime } from "./importarBasePrime";
+import { linkDoAtendimento, ORIGEM_ATENDIMENTO, pedidoParaPrime, respostaParaTela } from "../../supabase/functions/prime-prospeccao/fluxo";
 
 describe("a assinatura do aviso do Prime", () => {
   const corpo = JSON.stringify({ id: 1234, evento: "ligacao_resultado", quando: "2026-11-24T14:05:00.000Z", dados: {} });
@@ -67,29 +66,12 @@ describe("o aviso do Prime", () => {
 });
 
 describe("o pedido da tela ao Prime", () => {
-  it("monta as ações e recusa o que não é delas", () => {
-    expect(pedidoParaPrime({ acao: "resumo" })).toEqual({ metodo: "GET", caminho: "/base/resumo" });
-    expect(pedidoParaPrime({ acao: "listar_base", status: "aceitou", cidade: "Sorocaba", limite: 50 })).toEqual({
-      metodo: "GET",
-      caminho: "/base?status=aceitou&cidade=Sorocaba&limite=50",
-    });
-    expect(pedidoParaPrime({ acao: "listar_base", status: "qualquer" })).toEqual({ erro: "Status inválido." });
-    expect(pedidoParaPrime({ acao: "listar_base", limite: 500 })).toEqual({ erro: "Filtro inválido." });
-    expect(pedidoParaPrime({ acao: "listar_contatos" })).toEqual({ metodo: "GET", caminho: "/contatos?origem=ligacao" });
-    expect(pedidoParaPrime({ acao: "ver_contato", contato_id: "../base" })).toEqual({ erro: "Contato inválido." });
-    expect(pedidoParaPrime({ acao: "enviar_mensagem", contato_id: "0601c9bf-fe15-4c17-a574-6530691d9151", texto: "  " })).toEqual({ erro: "Escreva a mensagem." });
-    expect(pedidoParaPrime({ acao: "subir_base", base: "Teste", empresas: Array(1001).fill({}) })).toEqual({ erro: "Até 1000 academias por envio." });
-    expect(pedidoParaPrime({ acao: "apagar_tudo" })).toEqual({ erro: "Ação desconhecida." });
-  });
-
-  it("a janela fechada volta clara; o 5xx vira 502", () => {
-    expect(respostaParaTela(409, { ok: false, erro: "janela_fechada: o contato não escreveu" })).toEqual({
-      status: 409,
-      corpo: { error: JANELA_FECHADA, codigo: "janela_fechada" },
-    });
-    expect(respostaParaTela(200, { ok: true, resumo: { total: 3 } })).toEqual({ status: 200, corpo: { resumo: { total: 3 } } });
+  it("só abre o Prime; o resto é recusado; o erro do Prime vira mensagem", () => {
+    expect(pedidoParaPrime({ acao: "resumo" })).toEqual({ erro: "Ação desconhecida." });
+    expect(pedidoParaPrime(null)).toEqual({ erro: "Pedido inválido." });
     expect(respostaParaTela(500, null).status).toBe(502);
     expect(respostaParaTela(401, { ok: false, erro: "Chave inválida." }).status).toBe(502);
+    expect(respostaParaTela(429, null).status).toBe(429);
   });
 
   it("abrir o Prime embutido: a caixa ou a conversa, e o link só do atendimento", () => {
@@ -115,47 +97,3 @@ describe("o pedido da tela ao Prime", () => {
   });
 });
 
-describe("o CSV do garimpo", () => {
-  const csv =
-    "﻿CNPJ;Razão social;Nome fantasia;UF;Município;Bairro;Tipo;Perfil;Celular (provável WhatsApp);Telefone 1;Telefone 2;E-mail\r\n" +
-    '12.345.678/0001-90;ACADEMIA X LTDA;Academia X;SP;Sorocaba;Centro;Academia;Independente;"(15) 99111-2222 / (15) 99333-4444";(15) 3222-1111;;contato@x.com.br\r\n' +
-    "98.765.432/0001-10;PILATES Y ME;;SP;Sorocaba;Campolim;Estúdio de pilates;Independente;;(15) 3111-0000;(15) 3111-0001;\r\n" +
-    "11.111.111/0001-11;REDE Z SA;Rede Z;SP;Sorocaba;;Academia;Rede ou franquia;15999990000;;;\r\n" +
-    "22.222.222/0001-22;SEM FONE;Sem Fone;SP;Sorocaba;;Academia;Independente;;;;\r\n" +
-    "33.333.333/0001-33;OUTRA;Outra;RJ;Niterói;;Academia;Independente;21999990000;;;\r\n";
-
-  const { linhas, semTelefone } = linhasDoGarimpo(lerCsv(csv));
-
-  it("faz o de-para e escolhe o primeiro celular", () => {
-    expect(semTelefone).toBe(1);
-    const x = linhas.find((l) => l.cnpj === "12345678000190")!;
-    expect(paraOPrime(x)).toEqual({
-      cnpj: "12345678000190",
-      nome: "Academia X",
-      telefone: "15991112222",
-      celular: true,
-      cidade: "Sorocaba",
-      bairro: "Centro",
-      segmento: "Academia",
-      email: "contato@x.com.br",
-    });
-  });
-
-  it("sem celular vale o Telefone 1, e o 2 vai em telefone2; sem fantasia, a razão social", () => {
-    const y = linhas.find((l) => l.cnpj === "98765432000110")!;
-    expect(y.nome).toBe("PILATES Y ME");
-    expect(escolherTelefone(undefined, "(15) 3111-0000", "(15) 3111-0001")).toEqual({ telefone: "1531110000", celular: false, telefone2: "1531110001" });
-    expect(y.telefone).toBe("1531110000");
-  });
-
-  it("filtra UF, cidade e, por padrão, tira as redes", () => {
-    const sorocaba = filtrarGarimpo(linhas, { uf: "SP", cidade: "sorocaba", tirarRedes: true });
-    expect(sorocaba.map((l) => l.nome)).toEqual(["Academia X", "PILATES Y ME"]);
-    expect(filtrarGarimpo(linhas, { uf: "SP", cidade: null, tirarRedes: false })).toHaveLength(3);
-    expect(filtrarGarimpo(linhas, { uf: "RJ", cidade: "Niteroi", tirarRedes: true })).toHaveLength(1);
-  });
-
-  it("divide em lotes de 1000", () => {
-    expect(emLotes(Array.from({ length: 2500 }, (_, i) => i)).map((l) => l.length)).toEqual([1000, 1000, 500]);
-  });
-});
