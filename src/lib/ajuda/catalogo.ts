@@ -514,12 +514,12 @@ export const ARTIGOS: ArtigoAjuda[] = [
     rotas: ["/superadmin/comercial", "/superadmin/pesquisa"],
   },
   {
-    slug: "vm-prospeccao",
-    titulo: "Prospecção de academias",
-    resumo: "A base de academias no Prime, as ligações da Roberta, as conversas de quem aceitou, a importação do CSV do garimpo e o Prime embutido na tela Atendimento.",
+    slug: "vm-atendimento",
+    titulo: "Atendimento (Prime)",
+    resumo: "O Prime da Icon Prime aberto dentro do ArkeFit: a base de academias, as ligações da Roberta e o WhatsApp da ArkeFit com quem aceitou.",
     secao: "Visão Master",
     publicos: ["arkefit"],
-    rotas: ["/superadmin/prospeccao", "/superadmin/atendimento"],
+    rotas: ["/superadmin/atendimento"],
   },
   {
     slug: "vm-configuracoes",

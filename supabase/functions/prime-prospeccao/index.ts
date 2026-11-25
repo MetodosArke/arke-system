@@ -4,11 +4,11 @@ import { acessoArkefit } from "../_shared/acessoArkefit.ts";
 import { servir } from "../_shared/servir.ts";
 import { pedidoParaPrime, respostaParaTela } from "./fluxo.ts";
 
-// A Prospecção da Visão Master (24/11/2026): o proxy autenticado para a API do
-// Prime, o sistema da Icon Prime que guarda a base de academias, faz as
-// ligações (a Roberta) e conversa pelo WhatsApp da ArkeFit com quem aceitou.
-// O ArkeFit não guarda a base nem fala com a Meta: só mostra e opera, por
-// aqui (docs/INTEGRACAO_PRIME.md). A chave do Prime nunca sai do servidor.
+// O Atendimento da Visão Master (25/11/2026): pede ao Prime, o sistema da Icon
+// Prime, o link de entrada no Prime embutido (atendimento.arkefit.com.br). A
+// base, as ligações da Roberta e o WhatsApp da ArkeFit ficam todos lá
+// (docs/INTEGRACAO_PRIME.md). A chave do Prime nunca sai do servidor. O nome
+// da pasta ficou da tela Prospecção, que saiu em 25/11/2026.
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -43,7 +43,7 @@ servir("prime-prospeccao", async (req: Request) => {
   // sessão de quem chama (`acesso_arkefit('comercial')`).
   const comercial = verificada(claims?.claims) ? await acessoArkefit(asUser, claims?.claims, "comercial") : false;
   if (comercial === null) return jsonResponse({ error: "Erro ao validar permissões." }, 500);
-  if (!comercial) return jsonResponse({ error: "Apenas a equipe comercial da ArkeFit usa a Prospecção." }, 403);
+  if (!comercial) return jsonResponse({ error: "Apenas a equipe comercial da ArkeFit usa o Atendimento." }, 403);
 
   let entrada: unknown;
   try {
@@ -54,16 +54,16 @@ servir("prime-prospeccao", async (req: Request) => {
   const pedido = pedidoParaPrime(entrada);
   if ("erro" in pedido) return jsonResponse({ error: pedido.erro }, 400);
 
-  // Sem a chave, a Prospecção está desligada de propósito: 503, fora do Sentry.
+  // Sem a chave, o Atendimento está desligado de propósito: 503, fora do Sentry.
   const chave = Deno.env.get("PRIME_API_KEY");
-  if (!chave) return jsonResponse({ error: "A Prospecção ainda não está ligada: falta a chave do Prime." }, 503);
+  if (!chave) return jsonResponse({ error: "O Atendimento ainda não está ligado: falta a chave do Prime." }, 503);
 
   let resposta: Response;
   try {
     resposta = await fetch(`${PRIME_API}${pedido.caminho}`, {
       method: pedido.metodo,
-      headers: { Authorization: `Bearer ${chave}`, ...(pedido.corpo ? { "Content-Type": "application/json" } : {}) },
-      body: pedido.corpo ? JSON.stringify(pedido.corpo) : undefined,
+      headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
+      body: JSON.stringify(pedido.corpo),
       signal: AbortSignal.timeout(PRAZO_MS),
     });
   } catch (e) {
