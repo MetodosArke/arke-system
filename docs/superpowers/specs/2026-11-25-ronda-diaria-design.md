@@ -23,7 +23,7 @@ O WhatsApp oficial pela academia (o Prime da academia, com IA) fica como **módu
 | Tema | Decisão |
 |---|---|
 | Nome | **Ronda Diária**; a meta do dia é o **Objetivo do dia** |
-| Retenção | A Ronda **absorve a tela de Retenção**. As rotinas que abrem tarefas (inércia, engajamento baixo, cobrança, prazo, escalonamento) **não mudam**; muda só onde a tarefa é vista e fechada |
+| Retenção | A Ronda entra **logo abaixo de Atendimento (Fila)**; a fila continua com todos os tipos de tarefa, e as de cobrança, inércia e engajamento baixo aparecem também na Ronda (as mesmas linhas). A Retenção continua como relatório. As rotinas que abrem tarefas **não mudam** |
 | Funil | O quadro do Funil **fica**; a Ronda lê os mesmos `leads` |
 | Quem usa | Gestor e recepção (Ronda geral, com filtro por professor) e **professor** (a Ronda dele) |
 | Dono do aluno | Campo novo **professor de referência** no cadastro |
@@ -129,7 +129,7 @@ Lista fechada de `fase`. "Geral" = `responsavel_id` nulo.
 
 ## A tela
 
-- **Menu da academia:** **Ronda Diária** no lugar de **Retenção**; a rota antiga redireciona.
+- **Menu da academia:** **Ronda Diária** logo abaixo de **Atendimento (Fila)**. A fila continua com todos os tipos de tarefa; as tarefas de cobrança, inércia e engajamento baixo aparecem também na Ronda, e são as mesmas linhas. Retenção continua como relatório. (Corrigido em 25/11/2026: a fila que a academia trabalha é o Atendimento, e não a Retenção.)
 - **Gestor e recepção** abrem na Ronda geral, com filtro por professor. **Professor** abre na dele.
 - **Três colunas** (no celular, uma por vez, com voltar):
   1. **Fases:** os quatro grupos com "feitos / total" e visto na fase fechada; no alto, o Objetivo do dia com a porcentagem e o seletor de data (dias anteriores só leitura).
@@ -166,6 +166,6 @@ Lista fechada de `fase`. "Geral" = `responsavel_id` nulo.
 
 ## Documentação na entrega
 
-- Artigo da Central de Ajuda sobre a Ronda Diária, substituindo o de Retenção; `npm run ajuda:indice`.
+- Artigo da Central de Ajuda sobre a Ronda Diária (o de Retenção fica, porque a tela continua como relatório); `npm run ajuda:indice`.
 - `CLAUDE.md`: a regra do WhatsApp passa a permitir o botão que abre o WhatsApp do aparelho; o envio pelo sistema continua fora.
 - Registro em `docs/registro/` com a linha "Conferido".

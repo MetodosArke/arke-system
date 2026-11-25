@@ -51,7 +51,7 @@ O ArkeFit (ARKE) é uma plataforma SaaS para academias, studios e profissionais 
 - **Aluno menor de idade:** data de nascimento obrigatória na matrícula (na importação, sem ela a idade fica desconhecida). Para o menor, saúde, biometria e IA só liberam com o aceite do responsável pelo link do e-mail, um por propósito; sem a data, ficam travadas até ela ser informada. A trava é por gatilho (`exigir_liberacao_consentimento`), e o aceite libera o aluno a consentir, não consente por ele.
 - **A responsabilidade fiscal segue o split:** a nota da academia sai no CNPJ dela, pelo líquido dela.
 - **Resultado não é promessa:** no site, número de mercado só com fonte citada; número próprio só "observado", com período e método.
-- **WhatsApp fica fora do produto.** O aviso sai por push e e-mail. A prospecção da própria ArkeFit usa o WhatsApp dela pelo Prime, da Icon Prime, só com quem aceitou na ligação (`docs/INTEGRACAO_PRIME.md`); o ArkeFit não fala com a Meta.
+- **WhatsApp fica fora do produto como canal do sistema.** O aviso sai por push e e-mail, e o sistema não envia mensagem de WhatsApp. O botão que abre o WhatsApp do aparelho com o número e o texto prontos é permitido (a Ronda Diária, `linkWhatsApp` em `src/lib/rondaDiaria.ts`): quem envia é a pessoa. O WhatsApp oficial da academia com IA fica como módulo pago futuro. A prospecção da própria ArkeFit usa o WhatsApp dela pelo Prime, da Icon Prime, só com quem aceitou na ligação (`docs/INTEGRACAO_PRIME.md`); o ArkeFit não fala com a Meta.
 - **Avanço de fases automático** (`avancar_fase_automatico`, um passo por vez, nunca para trás). A passagem manual vale por cima.
 - **Mentor Centralizado:** a fila do mentor é a mesma `tarefas`, com `dono`. Cobrança e atestado ficam com a academia. A separação mora no RLS.
 - **Agentes:**
@@ -136,7 +136,7 @@ Cada linha é uma armadilha que já aconteceu aqui. Onde há trava, ela é um te
 
 ## Mapa
 
-- `src/lib/`: regras puras, com teste ao lado. Por exemplo `repasse.ts`, `planoAluno.ts`, `proximaAcao.ts`, `dataBrasilia.ts` e `paginar.ts`.
+- `src/lib/`: regras puras, com teste ao lado. Por exemplo `repasse.ts`, `planoAluno.ts`, `proximaAcao.ts`, `dataBrasilia.ts`, `paginar.ts` e `rondaDiaria.ts`.
 - `src/pages/`: `admin/` (painel da academia), `app/` (aluno), `superadmin/` (Visão Master) e `public/` (vendas, matrícula, primeiro acesso).
 - `src/components/`, `src/contexts/AuthContext.tsx` (sessão, vínculo, plano do aluno) e `src/integrations/supabase/types.ts` (gerado).
 - `src/content/ajuda/*.md` e `src/lib/ajuda/catalogo.ts`: a Central de Ajuda. Tela mudou, artigo muda no mesmo PR.
