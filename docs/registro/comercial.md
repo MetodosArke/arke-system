@@ -151,3 +151,13 @@ A etapa 2 do roteiro (`docs/INTEGRACAO_PRIME.md`). A decisão do responsável fo
 - `prospeccaoPrime.test` (12) cobra a ação `abrir_prime` (a caixa, a conversa e o id recusado), o link só do domínio do atendimento (outro domínio, `http` e `javascript:` recusados) e a resposta do Prime com link de fora virando 502. `cabecalhos.guarda` cobra a lista exata do `frame-src` e o microfone só para o atendimento.
 - O Prime de verdade, com a chave da ArkeFit: `POST /sessao` devolveu um link de `https://atendimento.arkefit.com.br` com 2 minutos de validade (o link não foi impresso); o domínio responde com `frame-ancestors` liberando só o app, a raiz e o `www`.
 - O defeito plantado: `linkDoAtendimento` aceitando qualquer domínio fez o teste falhar; desfeito.
+
+## A Prospecção e o Atendimento no ar (25/11/2026)
+
+O fecho da etapa 1 e da etapa 2 do roteiro do Prime.
+
+**Conferido:**
+- A migration `20261465010000` aplicada em produção; `prime-prospeccao` (versão 2, com `abrir_prime`), `prime-webhook` e `assistente-academia` publicadas; os dois segredos do Prime no servidor. O E2E depois do merge do #447 passou.
+- O app em produção serve o `frame-src` com `https://atendimento.arkefit.com.br` e o microfone só para ele; `prime-prospeccao` sem login responde 401.
+- O webhook de verdade, cadastrado no Prime: o aviso assinado com o segredo respondeu 200 e gravou em `prime_eventos`; com a assinatura errada, 401; o mesmo aviso de novo, 200 com `repetido`, sem segunda linha. O aviso de teste (`contato_novo`, sem push) foi apagado depois: uma linha.
+- Falta, e depende do responsável: abrir Visão Master → Atendimento logado (a função pede as duas etapas) e, no primeiro aceite de verdade, o botão "Abrir conversa no Atendimento".
