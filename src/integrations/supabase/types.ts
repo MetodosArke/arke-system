@@ -1247,6 +1247,7 @@ export type Database = {
           organization_id: string
           peso_kg: number | null
           primeiro_acesso_em: string | null
+          professor_referencia_id: string | null
           provedor_nutricao: Database["public"]["Enums"]["provedor_nutricao"]
           provedor_treino: Database["public"]["Enums"]["provedor_treino"]
           situacao_academia: Database["public"]["Enums"]["situacao_aluno_academia"]
@@ -1281,6 +1282,7 @@ export type Database = {
           organization_id: string
           peso_kg?: number | null
           primeiro_acesso_em?: string | null
+          professor_referencia_id?: string | null
           provedor_nutricao?: Database["public"]["Enums"]["provedor_nutricao"]
           provedor_treino?: Database["public"]["Enums"]["provedor_treino"]
           situacao_academia?: Database["public"]["Enums"]["situacao_aluno_academia"]
@@ -1315,6 +1317,7 @@ export type Database = {
           organization_id?: string
           peso_kg?: number | null
           primeiro_acesso_em?: string | null
+          professor_referencia_id?: string | null
           provedor_nutricao?: Database["public"]["Enums"]["provedor_nutricao"]
           provedor_treino?: Database["public"]["Enums"]["provedor_treino"]
           situacao_academia?: Database["public"]["Enums"]["situacao_aluno_academia"]
@@ -8914,6 +8917,14 @@ export type Database = {
       definir_modo_regra_vigia: {
         Args: { _codigo: string; _modo: string }
         Returns: undefined
+      }
+      definir_professor_referencia: {
+        Args: {
+          _aluno_ids: string[]
+          _organization_id: string
+          _professor_id: string | null
+        }
+        Returns: number
       }
       definir_repasse_organizacao: {
         Args: { _organization_id: string; _tipo: string; _valor: number }
