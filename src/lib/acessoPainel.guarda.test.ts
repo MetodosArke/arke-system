@@ -60,6 +60,7 @@ function menuDe(c: ContextoPainel, tipo: "academia" | "studio" | "profissional_a
           podePrescreverDieta,
           alunosLabel: "Alunos",
           cuidaDoDinheiro: cuidaDoDinheiro(c),
+          fazRonda: ROTAS_DO_PAINEL.ronda(c),
         });
   return secoes.flatMap((s) => s.items.map((i) => i.path));
 }
@@ -115,6 +116,12 @@ describe("rotas do painel: a página confere o papel", () => {
     for (const rota of ["gestao-360", "financeiro", "equipe", "organizacao", "configuracoes/integracoes", "alunos/importar"]) {
       expect(podeAbrirNoPainel(`/admin/${rota}`, r), rota).toBe(false);
     }
+  });
+
+  it("a Ronda Diária abre para gestão, recepção e professor, e não para a nutricionista nem no autônomo", () => {
+    for (const papel of ["gestor", "recepcao", "professor"]) expect(podeAbrirNoPainel("/admin/ronda", academia(papel)), papel).toBe(true);
+    expect(podeAbrirNoPainel("/admin/ronda", academia("nutricionista"))).toBe(false);
+    expect(podeAbrirNoPainel("/admin/ronda", autonomo("gestor", "professor"))).toBe(false);
   });
 
   it("no painel do autônomo, vendas e dinheiro são do dono", () => {
