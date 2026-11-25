@@ -31,6 +31,10 @@ begin
   ) then
     raise exception 'Só a gestão e a recepção definem o professor de referência.' using errcode = 'P0001';
   end if;
+  -- security definer passa por cima da regra restritiva das duas etapas.
+  if not public.sessao_cumpre_duas_etapas() then
+    raise exception 'Confirme a verificação em duas etapas para trocar o professor.' using errcode = 'P0001';
+  end if;
   if _professor_id is not null and not exists (
     select 1 from public.organization_members
     where user_id = _professor_id and organization_id = _organization_id

@@ -26,6 +26,11 @@ begin
   if not found or not public.pode_ver_item_ronda(item.organization_id, item.responsavel_id) then
     raise exception 'Item da Ronda não encontrado.' using errcode = 'P0001';
   end if;
+  -- security definer passa por cima da regra restritiva das duas etapas:
+  -- confere aqui, como a loja e o visitante avulso.
+  if not public.sessao_cumpre_duas_etapas() then
+    raise exception 'Confirme a verificação em duas etapas para registrar o contato.' using errcode = 'P0001';
+  end if;
   if item.data <> current_date then
     raise exception 'A Ronda de dias anteriores é só para consulta.' using errcode = 'P0001';
   end if;
@@ -48,6 +53,23 @@ begin
   update public.ronda_itens
      set feito_em = coalesce(feito_em, now()), feito_por = coalesce(feito_por, auth.uid()), contato_id = coalesce(contato_id, novo)
    where id = item.id;
+
+  -- Retorno para hoje mesmo: a rotina de hoje já rodou, então o item nasce agora.
+  if _resultado = 'agendado' and (_agendado_para at time zone 'America/Sao_Paulo')::date = current_date then
+    if item.aluno_id is not null then
+      insert into public.ronda_itens (organization_id, data, fase, aluno_id, responsavel_id, motivo)
+      values (item.organization_id, current_date, 'retorno', item.aluno_id,
+              case when public.has_org_role(auth.uid(), item.organization_id, 'professor') then auth.uid() end,
+              'Retorno combinado: ' || left(btrim(_comentario), 120))
+      on conflict (organization_id, data, fase, aluno_id) where aluno_id is not null do nothing;
+    else
+      insert into public.ronda_itens (organization_id, data, fase, lead_id, responsavel_id, motivo)
+      values (item.organization_id, current_date, 'retorno', item.lead_id,
+              case when public.has_org_role(auth.uid(), item.organization_id, 'professor') then auth.uid() end,
+              'Retorno combinado: ' || left(btrim(_comentario), 120))
+      on conflict (organization_id, data, fase, lead_id) where lead_id is not null do nothing;
+    end if;
+  end if;
 
   if item.tarefa_id is not null then
     update public.tarefas
@@ -76,7 +98,7 @@ set search_path = public
 as $$
   select a.id, p.full_name, p.phone, a.data_nascimento, a.situacao_academia::text,
          public.plano_do_aluno(a.metodo_arke_status, a.nivel_atacado) <> 'free',
-         (select max(l.created_at) from public.acessos_catraca_logs l where l.aluno_id = a.id and l.resultado = 'liberado'),
+         (select max(l.created_at) from public.acessos_catraca_logs l where l.aluno_id = a.id and l.resultado like 'liberado%'),
          (select min(m.vencimento) from public.mensalidades m where m.aluno_id = a.id and m.status in ('pendente', 'atrasado'))
     from public.alunos a
     left join public.profiles p on p.user_id = a.user_id

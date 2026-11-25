@@ -28,7 +28,7 @@ export function ColunaPessoas({ itens, item, aoEscolher }: { itens: ItemRonda[];
                   {i.situacao === "inadimplente" && <Badge variant="outline" className="text-[10px] text-destructive">Inadimplente</Badge>}
                   {i.situacao === "pausado" && <Badge variant="outline" className="text-[10px]">Pausado</Badge>}
                 </span>
-                {i.feito_em && <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-label="Contatado hoje" />}
+                {i.feito_em && <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-label="Contatado" />}
               </span>
               <span className="block truncate text-xs text-muted-foreground">
                 {i.lead_id ? "Interessado" : "Aluno"}

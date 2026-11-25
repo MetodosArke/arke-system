@@ -100,8 +100,10 @@ grant all on public.ronda_itens, public.ronda_contatos, public.ronda_scripts to 
 create policy "leitura" on public.ronda_itens for select to authenticated
   using (public.pode_ver_item_ronda(organization_id, responsavel_id));
 
+-- O histórico de contatos: gestor, recepção e professor (quem trabalha a
+-- Ronda). A nutricionista fica de fora: não tem a tela.
 create policy "leitura" on public.ronda_contatos for select to authenticated
-  using ((select public.is_org_staff(auth.uid(), organization_id)));
+  using (public.pode_ver_item_ronda(organization_id, null));
 
 -- Dado de aluno: as duas etapas da gestão valem aqui também (20261363010000).
 create policy "duas etapas" on public.ronda_itens as restrictive for all to authenticated

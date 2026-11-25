@@ -110,7 +110,7 @@ begin
     join public.organizations o on o.id = m.organization_id and o.status in ('ativo', 'trial', 'inadimplente')
    where m.status = 'ativa'
      and (_data - m.data_inicio) in (7, 30, 60, 90)
-     and public.plano_do_aluno(a.metodo_arke_status, a.nivel_atacado) = 'free'
+     and not public.aluno_no_metodo(a.id)
   on conflict (organization_id, data, fase, aluno_id) where aluno_id is not null do nothing;
   get diagnostics n = row_count; criados := criados + n;
 
@@ -128,9 +128,10 @@ begin
   on conflict (organization_id, data, fase, aluno_id) where aluno_id is not null do nothing;
   get diagnostics n = row_count; criados := criados + n;
 
-  -- Retornos agendados para hoje: vão para quem agendou
+  -- Retornos agendados para hoje: vão para o professor que agendou; o que a
+  -- recepção ou a gestão agendou fica na Ronda geral
   insert into public.ronda_itens (organization_id, data, fase, aluno_id, responsavel_id, motivo)
-  select distinct on (c.organization_id, c.aluno_id) c.organization_id, _data, 'retorno', c.aluno_id, c.criado_por,
+  select distinct on (c.organization_id, c.aluno_id) c.organization_id, _data, 'retorno', c.aluno_id, case when exists (select 1 from public.organization_members om where om.user_id = c.criado_por and om.organization_id = c.organization_id and om.role = 'professor' and om.status = 'active') then c.criado_por end,
          'Retorno combinado: ' || left(c.comentario, 120)
     from public.ronda_contatos c
     join public.organizations o on o.id = c.organization_id and o.status in ('ativo', 'trial', 'inadimplente')
@@ -142,10 +143,11 @@ begin
   get diagnostics n = row_count; criados := criados + n;
 
   insert into public.ronda_itens (organization_id, data, fase, lead_id, responsavel_id, motivo)
-  select distinct on (c.organization_id, c.lead_id) c.organization_id, _data, 'retorno', c.lead_id, c.criado_por,
+  select distinct on (c.organization_id, c.lead_id) c.organization_id, _data, 'retorno', c.lead_id, case when exists (select 1 from public.organization_members om where om.user_id = c.criado_por and om.organization_id = c.organization_id and om.role = 'professor' and om.status = 'active') then c.criado_por end,
          'Retorno combinado: ' || left(c.comentario, 120)
     from public.ronda_contatos c
     join public.organizations o on o.id = c.organization_id and o.status in ('ativo', 'trial', 'inadimplente')
+    join public.leads l on l.id = c.lead_id and l.etapa not in ('matriculado', 'perdido')
    where c.resultado = 'agendado'
      and (c.agendado_para at time zone 'America/Sao_Paulo')::date = _data
      and c.lead_id is not null
@@ -197,10 +199,11 @@ security definer
 set search_path = public
 as $$
 begin
+  -- Sem bloco de exceção: se a geração falha, o cron marca a falha e o alerta
+  -- de rotinas vê (o avaliar_rotinas só cruza execucoes_agendadas para rotina
+  -- que chama edge function).
   perform public.gerar_ronda_do_dia(current_date);
   perform public.registrar_execucao_agendada('arke-ronda-diaria', true);
-exception when others then
-  perform public.registrar_execucao_agendada('arke-ronda-diaria', false, sqlerrm);
 end;
 $$;
 

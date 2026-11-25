@@ -198,6 +198,16 @@ O fecho da etapa 1 e da etapa 2 do roteiro do Prime.
 - A saída do aluno não alcançava a Ronda (`saidaDoAluno.guarda`). `anonimizar_dados_do_aluno` foi redefinida em `20261469010000` a partir da versão de `20261452010000` (conferida igual à de produção pelo md5 do corpo), com o item do dia apagado e o contato mantido sem o texto, como a sugestão ao mentor. Na prova em transação desfeita, anular a objeção violava o `check` do contato de objeção; ela passa a receber o mesmo texto de remoção.
 - O plano usava `organizations.name`; a coluna é `nome`. `plano_do_aluno` recebe `(metodo_arke_status, nivel_atacado)`, e não o id do aluno.
 
+**A revisão final do branch** não achou nada grave de segurança. Os pontos que ela levantou entraram antes da Task 9:
+- A rotina engolia o erro (`exception when others`), e o `avaliar_rotinas` só cruza `execucoes_agendadas` para rotina que chama edge function. A Ronda podia faltar com o alerta dizendo "ok". O bloco saiu: a falha agora aparece no cron.
+- O retorno marcado para o mesmo dia nunca aparecia, porque a rotina do dia já tinha rodado. Agora `registrar_contato_ronda` cria na hora o item de retorno de hoje.
+- `registrar_contato_ronda` e `definir_professor_referencia` são `security definer` e passavam por cima da regra restritiva das duas etapas. As duas conferem `sessao_cumpre_duas_etapas()`.
+- A nutricionista lia os contatos pela API (`is_org_staff`). A leitura passou a usar o critério dos itens (gestor, recepção e professor).
+- O último acesso ignorava `liberado_remoto`, `liberado_avulso` e `liberado_parceiro_externo`; passou a `like 'liberado%'`.
+- O retorno agendado pela recepção ia para quem agendou e sumia da Ronda geral. Agora vai para o professor só quando quem agendou é professor.
+- O pós-venda usa `aluno_no_metodo()`. O retorno de interessado já matriculado ou perdido não é mais gerado. O sinal de feito diz "Contatado", e não "Contatado hoje", porque aparece também nos dias anteriores.
+- Prova em transação desfeita das quatro migrations corrigidas: 20 itens gerados e 0 na segunda vez; a rotina sem bloco de exceção; a recepção registra um retorno para hoje e o item nasce na hora na Ronda geral; o professor lê o contato. Depois disso, conferido que nada ficou no banco.
+
 **Os tipos** das tabelas e funções novas foram escritos à mão em `types.ts`, no formato do gerado; depois de aplicar as migrations, gerar de novo e conferir que o diff é só a Ronda.
 
 **Conferido (parcial: falta a Task 9):**
