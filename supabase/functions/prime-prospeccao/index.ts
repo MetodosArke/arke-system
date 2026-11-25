@@ -17,7 +17,8 @@ const corsHeaders = {
 };
 
 const jsonResponse = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  // no-store: a resposta de `abrir_prime` é um link de entrada de uso único.
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 const PRIME_API = "https://iconprime.com.br/api/v1";
 const PRAZO_MS = 20_000;

@@ -516,10 +516,10 @@ export const ARTIGOS: ArtigoAjuda[] = [
   {
     slug: "vm-prospeccao",
     titulo: "Prospecção de academias",
-    resumo: "A base de academias no Prime, as ligações da Roberta, as conversas de quem aceitou e a importação do CSV do garimpo.",
+    resumo: "A base de academias no Prime, as ligações da Roberta, as conversas de quem aceitou, a importação do CSV do garimpo e o Prime embutido na tela Atendimento.",
     secao: "Visão Master",
     publicos: ["arkefit"],
-    rotas: ["/superadmin/prospeccao"],
+    rotas: ["/superadmin/prospeccao", "/superadmin/atendimento"],
   },
   {
     slug: "vm-configuracoes",

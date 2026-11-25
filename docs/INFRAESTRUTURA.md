@@ -115,6 +115,7 @@ Ficam em Supabase → Project Settings → Edge Functions → Secrets. O Supabas
 | `arkefit.com.br` | A | `216.198.79.1` (Vercel) | Redireciona para o `www` |
 | `www` | CNAME | `bdcd07e5eb5d98ec.vercel-dns-017.com` | Página de vendas |
 | `app` | CNAME | `bdcd07e5eb5d98ec.vercel-dns-017.com` | App |
+| `atendimento` | A | `76.76.21.21` (Vercel) | O Prime da Icon Prime com a marca da ArkeFit, embutido na Visão Master → Atendimento (25/11/2026). Aceita iframe só do app, da raiz e do `www` |
 | `arkefit.com.br` | MX | `inbound-smtp.sa-east-1.amazonaws.com` | E-mail recebido pelo Resend |
 | `resend._domainkey` | TXT | Chave DKIM do Resend | Assinatura dos e-mails enviados |
 | `send` | MX e TXT (SPF) | Servidores do Resend | Retorno e autorização dos e-mails enviados |
@@ -163,6 +164,7 @@ Ficam em Supabase → Project Settings → Edge Functions → Secrets. O Supabas
 - **Código:** `supabase/functions/prime-prospeccao` (o proxy, só a área comercial, com as duas etapas) e `supabase/functions/prime-webhook` (os avisos, pública e assinada). Os avisos ficam em `prime_eventos`, por 12 meses (`arke-retencao-prime-eventos`).
 - **API:** `https://iconprime.com.br/api/v1`, com a chave da empresa `arkefit`, 120 pedidos por minuto.
 - **Endereço dos avisos, a cadastrar no Prime:** `https://lzyxqjibkfblrrjboylp.supabase.co/functions/v1/prime-webhook`.
+- **O Prime embutido (25/11/2026):** a Visão Master → Atendimento abre `https://atendimento.arkefit.com.br` num iframe, com o link de entrada que `prime-prospeccao` pede em `POST /sessao` (ação `abrir_prime`; vale 2 minutos e uma vez só, entra o dono da ArkeFit no Prime). O `vercel.json` libera esse domínio no `frame-src` da CSP e no microfone da `Permissions-Policy`, e mais nenhum.
 
 ## Cloudflare (Turnstile)
 

@@ -118,6 +118,7 @@ const SuperAdminImplantacao = paginaPreguicosa(() => import("@/pages/superadmin/
 const SuperAdminSuporte = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminSuporte"));
 const SuperAdminPesquisaMercado = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminPesquisaMercado"));
 const SuperAdminProspeccao = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminProspeccao"));
+const SuperAdminAtendimento = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminAtendimento"));
 const SuperAdminEquipe = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminEquipe"));
 const SuperAdminFichaAluno = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminFichaAluno"));
 
@@ -390,6 +391,7 @@ const App = () => (
                 <Route path="comercial" element={<SuperAdminComercial />} />
                 <Route path="pesquisa" element={<SuperAdminPesquisaMercado />} />
                 <Route path="prospeccao" element={<SuperAdminProspeccao />} />
+                <Route path="atendimento" element={<SuperAdminAtendimento />} />
                 <Route path="implantacao" element={<SuperAdminImplantacao />} />
                 <Route path="suporte" element={<SuperAdminSuporte />} />
                 {/* Endereço antigo, dos e-mails de aviso enviados antes do Pipeline comercial. */}

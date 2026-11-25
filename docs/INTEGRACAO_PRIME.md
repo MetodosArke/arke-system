@@ -42,7 +42,7 @@ Os status da base são:
 
 A `anotacao` traz o resumo de cada ligação, escrito pela Roberta.
 
-**Avisos do Prime:** um POST JSON no endereço que o André cadastrar em `/plataforma/integracoes` do Prime, como dono da ArkeFit.
+**Avisos do Prime:** um POST JSON no endereço que o André cadastrar no menu **Integrações** do Prime da ArkeFit (`/plataforma/integracoes`), entrando como dono.
 - **Corpo:** `{ id, evento, quando, empresa, dados }`.
 - **Cabeçalhos:** `X-Prime-Evento` e `X-Prime-Assinatura`, que vale `sha256=` mais o HMAC-SHA256 do corpo cru, feito com o segredo da integração.
 - **Eventos:** `ligacao_resultado` (cada ligação, menos "não atendeu", com o contato quando aceitou), `mensagem_recebida`, `contato_novo`, `conversa_passada` e `horario_marcado`.
@@ -100,7 +100,29 @@ São quatro abas. Siga os componentes e o estilo das telas vizinhas.
 
 ## O que depende do André (fora do código)
 
-- **Chave:** gerar em `/admin/plataforma/arkefit` do Prime e pôr em `PRIME_API_KEY`.
-- **Avisos:** cadastrar o endereço do `prime-webhook` em `/plataforma/integracoes` do Prime, como dono da ArkeFit, marcar os avisos e copiar o segredo para `PRIME_WEBHOOK_SEGREDO`.
+- **Chave:** no /admin do Prime, menu **Empresas** → **ArkeFit** → bloco "API para sistema parceiro" (logo acima de "Equipe"), e pôr em `PRIME_API_KEY`.
+- **Avisos:** no Prime da ArkeFit (login do dono), menu **Integrações**: cadastrar o endereço do `prime-webhook`, marcar os avisos e copiar o segredo para `PRIME_WEBHOOK_SEGREDO`.
 - **WhatsApp e modelo:** conectar o WhatsApp da ArkeFit ao Prime e aprovar o modelo de retorno da ligação na conta dela. Sem isso, a Roberta não liga pela ArkeFit, porque quem aceita tem de receber o WhatsApp no mesmo minuto.
 - **Discador:** ligar o discador da ArkeFit no servidor de voz (`systemctl enable --now discador-arkefit`). Hoje ele está criado e desligado.
+
+## Etapa 2: o Prime embutido no ArkeFit (25/11/2026)
+
+A decisão do André é o modelo B: o ArkeFit **não copia** o Prime, ele embute o Prime de verdade com a marca da ArkeFit. A ArkeFit é parceira no Prime, com marca, cor e domínio próprios, e as empresas dela já mostram a marca dela no menu do Prime.
+
+### Como embutir
+
+- **Endereço:** o Prime responde em `https://atendimento.arkefit.com.br` (no ar desde 25/11/2026, com certificado; o `url` devolvido por `/api/v1/sessao` já vem nesse domínio). Esse domínio aceita iframe só de `https://app.arkefit.com.br`, `https://arkefit.com.br` e `https://www.arkefit.com.br`. Como é o mesmo site do app, o login funciona dentro do iframe, inclusive no Safari e no PWA.
+- **Login por link:** a Edge Function `prime-prospeccao` ganha a ação `abrir_prime`, que chama `POST https://iconprime.com.br/api/v1/sessao` com a chave e o corpo `{ "volta": "/plataforma" }`.
+  - Para abrir uma conversa específica, `volta` vale `/plataforma?c=<id da conversa>`.
+  - Sem `email`, entra o dono da empresa no Prime. Para entrar como outro usuário, mande o `email` de um usuário ativo dele.
+  - A resposta é `{ url, expira_em }`. A URL vale **2 minutos e uma vez só**: peça uma nova a cada abertura e nunca guarde.
+- **Tela "Atendimento":** um item no menu da Visão Master. A tela pede o link à função e põe o `<iframe src={url}>` em tela cheia, sem moldura, com `allow="microphone; clipboard-write"` (o microfone é para o Ponto Prime e para o áudio da caixa). Se o iframe voltar para `/plataforma/entrar?erro=link`, peça um link novo.
+- **Botão nos aceites:** na aba Aceites da Prospecção, "Abrir conversa" leva à tela Atendimento com o `volta` daquela conversa. O id da conversa vem em `GET /api/v1/contatos/<id do contato>`, no campo `conversa.id` (sem conversa ainda, `conversa` vem `null`: aí o botão abre só a caixa, `/plataforma`).
+
+### Mais para frente: o módulo para as academias
+
+Ainda não construa: fica registrado para não fechar caminho.
+- O item "Atendimento" aparece no menu do gestor de cada academia, **travado com cadeado** para quem não contratou. Ao tocar, abre uma tela de apresentação com o botão "Ativar".
+- Ativar e pagar cria a academia no Prime pela API de parceiro, que é a próxima etapa da Icon Prime, e a partir daí o item abre o Prime embutido da academia.
+- Parar de pagar suspende a academia no Prime pela API, e o item volta a ficar travado.
+- O preço do módulo e o repasse à Icon Prime ainda vão ser decididos pelo André.
