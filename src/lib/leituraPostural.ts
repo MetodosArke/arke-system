@@ -597,3 +597,157 @@ export function compararLeituras(anterior: Medida[], atual: Medida[]): Comparaca
   }
   return resultado;
 }
+
+// ── A checagem de cada foto ─────────────────────────────────────────────────
+
+export type ResultadoChecagem = { ok: true } | { ok: false; motivo: string };
+
+/** Largura dos ombros abaixo disto (em fração da altura do tronco): a pessoa está de lado. */
+const OMBROS_DE_PERFIL = 0.25;
+const MARGEM = 0.02;
+
+const comMaiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/**
+ * Logo depois de cada foto: uma pessoa só, o corpo inteiro com margem, a
+ * vista certa e os pontos usados visíveis. O motivo vai para a tela, com o
+ * botão de tirar de novo.
+ */
+export function checarFoto(vista: Vista, pessoas: Ponto[][], largura: number, altura: number): ResultadoChecagem {
+  if (pessoas.length === 0) return { ok: false, motivo: "Ninguém apareceu na foto. Enquadre o corpo inteiro e tire de novo." };
+  if (pessoas.length > 1) return { ok: false, motivo: "Apareceu mais de uma pessoa na foto. Tire de novo só com o aluno no quadro." };
+  const pontos = pessoas[0];
+  const l: LeituraVista = { pontos, largura, altura };
+  const vis = (i: number) => visibilidade(pontos[i]);
+  const perfil = vista === "perfil_direito" || vista === "perfil_esquerdo";
+  const lado: Lado = vista === "perfil_esquerdo" ? "esquerdo" : "direito";
+
+  const cabeca = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  if (cabeca.some((i) => pontos[i].y < MARGEM) || (vista !== "costas" && vis(PONTO.nariz) < VISIBILIDADE_MINIMA)) {
+    return { ok: false, motivo: "A cabeça ficou fora da foto. Afaste um pouco e tire de novo." };
+  }
+
+  const oE = px(l, PONTO.ombroE);
+  const oD = px(l, PONTO.ombroD);
+  const tronco = Math.abs(meio(px(l, PONTO.quadrilE), px(l, PONTO.quadrilD)).y - meio(oE, oD).y) || 1;
+  const deLado = Math.abs(oE.x - oD.x) / tronco < OMBROS_DE_PERFIL;
+  if (perfil) {
+    if (!deLado) return { ok: false, motivo: "Vire o aluno de lado: na foto de perfil, um ombro tampa o outro." };
+    const [esta, outra] = lado === "direito" ? [PONTO.orelhaD, PONTO.orelhaE] : [PONTO.orelhaE, PONTO.orelhaD];
+    if (vis(esta) < vis(outra)) return { ok: false, motivo: `Parece o outro perfil. Vire o aluno para mostrar o lado ${lado}.` };
+  } else {
+    if (deLado) return { ok: false, motivo: `Parece uma foto de perfil. Vire o aluno ${vista === "frente" ? "de frente" : "de costas"} para a câmera.` };
+    // De frente, o ombro esquerdo do aluno fica à direita da imagem; de costas, à esquerda.
+    const deFrente = oE.x > oD.x;
+    if (vista === "frente" && !deFrente) return { ok: false, motivo: "Parece a foto de costas. Vire o aluno de frente para a câmera." };
+    if (vista === "costas" && deFrente) return { ok: false, motivo: "Parece a foto de frente. Vire o aluno de costas para a câmera." };
+  }
+
+  const calcanhares = perfil ? [lado === "direito" ? PONTO.calcanharD : PONTO.calcanharE] : [PONTO.calcanharE, PONTO.calcanharD];
+  if (calcanhares.some((i) => pontos[i].y > 1 - MARGEM || vis(i) < VISIBILIDADE_MINIMA)) {
+    return { ok: false, motivo: "Os pés ficaram fora da foto. Afaste um pouco e tire de novo." };
+  }
+
+  const p = pontosDoPerfil(lado);
+  const usados = perfil
+    ? [PONTO.nariz, p.orelha, p.ombro, p.quadril, p.joelho, p.tornozelo]
+    : [PONTO.ombroE, PONTO.ombroD, PONTO.quadrilE, PONTO.quadrilD, PONTO.joelhoE, PONTO.joelhoD, PONTO.tornozeloE, PONTO.tornozeloD];
+  const escondido = pontoInvisivel(l, usados);
+  if (escondido != null) {
+    const nome = NOME_PONTO[escondido] ?? "um ponto";
+    const ficou = nome.startsWith("a ") ? "ficou escondida" : "ficou escondido";
+    return { ok: false, motivo: `${comMaiuscula(nome)} ${ficou}. Ajuste a roupa ou a posição e tire de novo.` };
+  }
+  return { ok: true };
+}
+
+// ── O rosto, para pixelar antes de guardar a foto ───────────────────────────
+
+/**
+ * A região do rosto em pixels, pelos pontos do rosto (nariz, olhos, boca e
+ * orelhas), com folga para a testa e o queixo, dentro da imagem.
+ */
+export function regiaoDoRosto(l: LeituraVista): { x: number; y: number; largura: number; altura: number } | null {
+  const rosto = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    .map((i) => l.pontos[i])
+    .filter(Boolean)
+    .map((p) => ({ x: p.x * l.largura, y: p.y * l.altura }));
+  if (rosto.length === 0) return null;
+  const xs = rosto.map((p) => p.x);
+  const ys = rosto.map((p) => p.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const s = Math.max(x1 - x0, y1 - y0, 1);
+  const x = Math.max(0, Math.floor(x0 - 0.5 * s));
+  const y = Math.max(0, Math.floor(y0 - 0.9 * s));
+  const fimX = Math.min(l.largura, Math.ceil(x1 + 0.5 * s));
+  const fimY = Math.min(l.altura, Math.ceil(y1 + 0.7 * s));
+  return { x, y, largura: fimX - x, altura: fimY - y };
+}
+
+// ── A silhueta (fase 1b): larguras e profundidades, para calibrar ────────────
+
+export type Mascara = { largura: number; altura: number; dados: ArrayLike<number> };
+export type LocalSilhueta = "pescoco" | "cintura" | "quadril" | "coxa" | "braco";
+export type SilhuetaVista = {
+  alturaPx: number;
+  pxPorCm: number | null;
+  locais: Partial<Record<LocalSilhueta, { px: number; cm: number | null }>>;
+};
+
+const entre = (a: Xy, b: Xy, t: number): Xy => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+
+/**
+ * A largura (de frente e de costas) ou a profundidade (de perfil) da máscara
+ * do corpo em cada local, em pixels da imagem e, com a altura do aluno, em
+ * centímetros. Só números, gravados para a calibração da fase 1b: nada disso
+ * aparece como circunferência enquanto o erro não for medido.
+ */
+export function medirSilhueta(vista: Vista, l: LeituraVista, mascara: Mascara, alturaCm: number | null): SilhuetaVista | null {
+  const { largura: mL, altura: mA, dados } = mascara;
+  const corpo = (cx: number, cy: number) => (dados[cy * mL + cx] ?? 0) >= 0.5;
+  let topo = -1;
+  for (let y = 0; y < mA && topo < 0; y++) {
+    for (let x = 0; x < mL; x++) {
+      if (corpo(x, y)) {
+        topo = y;
+        break;
+      }
+    }
+  }
+  if (topo < 0) return null;
+
+  const escalaX = l.largura / mL;
+  const escalaY = l.altura / mA;
+  const pes = [PONTO.calcanharE, PONTO.calcanharD, PONTO.peE, PONTO.peD].map((i) => px(l, i).y);
+  const alturaPx = Math.round(Math.max(...pes) - topo * escalaY);
+  const pxPorCm = alturaCm && alturaCm > 0 && alturaPx > 0 ? alturaPx / alturaCm : null;
+
+  const perfil = vista === "perfil_direito" || vista === "perfil_esquerdo";
+  const lado: Lado = vista === "perfil_esquerdo" ? "esquerdo" : "direito";
+  const p = pontosDoPerfil(lado);
+  const cotovelo = lado === "direito" ? PONTO.cotoveloD : PONTO.cotoveloE;
+  const ombros = perfil ? px(l, p.ombro) : meio(px(l, PONTO.ombroE), px(l, PONTO.ombroD));
+  const quadril = perfil ? px(l, p.quadril) : meio(px(l, PONTO.quadrilE), px(l, PONTO.quadrilD));
+  const boca = meio(px(l, PONTO.bocaE), px(l, PONTO.bocaD));
+  const alvos: Record<LocalSilhueta, Xy> = {
+    pescoco: { x: ombros.x, y: ombros.y - 0.3 * (ombros.y - boca.y) },
+    cintura: entre(ombros, quadril, 0.6),
+    quadril,
+    coxa: entre(px(l, p.quadril), px(l, p.joelho), 0.3),
+    braco: entre(px(l, p.ombro), px(l, cotovelo), 0.4),
+  };
+
+  const locais: SilhuetaVista["locais"] = {};
+  for (const [local, alvo] of Object.entries(alvos) as [LocalSilhueta, Xy][]) {
+    const cx = Math.floor(alvo.x / escalaX);
+    const cy = Math.floor(alvo.y / escalaY);
+    if (cx < 0 || cy < 0 || cx >= mL || cy >= mA || !corpo(cx, cy)) continue;
+    let ini = cx;
+    let fim = cx;
+    while (ini > 0 && corpo(ini - 1, cy)) ini--;
+    while (fim < mL - 1 && corpo(fim + 1, cy)) fim++;
+    const larguraPx = Math.round((fim - ini + 1) * escalaX);
+    locais[local] = { px: larguraPx, cm: pxPorCm ? Math.round((larguraPx / pxPorCm) * 10) / 10 : null };
+  }
+  return { alturaPx, pxPorCm: pxPorCm ? Math.round(pxPorCm * 1000) / 1000 : null, locais };
+}

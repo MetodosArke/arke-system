@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   achadosDaLeitura,
+  checarFoto,
   classificar,
   compararLeituras,
   medirLeitura,
+  medirSilhueta,
+  regiaoDoRosto,
   textoAluno,
   textoEquipe,
   type LeituraVista,
@@ -355,5 +358,105 @@ describe("compararLeituras", () => {
       [med("desnivel_ombros", 5, "moderado"), med("joelho_direito", 12, "moderado")],
     );
     expect(r.map((c) => c.chave)).toEqual(["desnivel_ombros"]);
+  });
+});
+
+describe("checarFoto", () => {
+  const checar = (vista: Parameters<typeof checarFoto>[0], ...pxs: Record<number, Px>[]) =>
+    checarFoto(vista, pxs.map((p) => leitura(p).pontos), LARGURA, ALTURA);
+
+  it("as quatro vistas certas passam", () => {
+    expect(checar("frente", frentePx())).toEqual({ ok: true });
+    expect(checar("costas", espelhar(frentePx()))).toEqual({ ok: true });
+    expect(checar("perfil_direito", perfilDireitoPx())).toEqual({ ok: true });
+    expect(checar("perfil_esquerdo", perfilEsquerdoPx())).toEqual({ ok: true });
+  });
+
+  it("uma pessoa só", () => {
+    expect(checar("frente")).toMatchObject({ ok: false, motivo: expect.stringMatching(/Ninguém apareceu/) });
+    expect(checar("frente", frentePx(), frentePx())).toMatchObject({ ok: false, motivo: expect.stringMatching(/mais de uma pessoa/) });
+  });
+
+  it("o corpo inteiro no quadro", () => {
+    const pes = frentePx();
+    pes[29] = { ...pes[29], y: 1990 };
+    expect(checar("frente", pes)).toMatchObject({ ok: false, motivo: "Os pés ficaram fora da foto. Afaste um pouco e tire de novo." });
+    const escondido = frentePx();
+    escondido[30] = { ...escondido[30], v: 0.4 };
+    expect(checar("frente", escondido)).toMatchObject({ ok: false, motivo: expect.stringMatching(/pés ficaram fora/) });
+    const cabeca = frentePx();
+    cabeca[2] = { ...cabeca[2], y: 10 };
+    expect(checar("frente", cabeca)).toMatchObject({ ok: false, motivo: expect.stringMatching(/cabeça ficou fora/) });
+  });
+
+  it("a vista certa", () => {
+    expect(checar("frente", espelhar(frentePx()))).toMatchObject({ ok: false, motivo: expect.stringMatching(/foto de costas/) });
+    expect(checar("costas", frentePx())).toMatchObject({ ok: false, motivo: expect.stringMatching(/foto de frente/) });
+    expect(checar("perfil_direito", frentePx())).toMatchObject({ ok: false, motivo: expect.stringMatching(/um ombro tampa o outro/) });
+    expect(checar("frente", perfilDireitoPx())).toMatchObject({ ok: false, motivo: expect.stringMatching(/de perfil/) });
+    expect(checar("perfil_direito", perfilEsquerdoPx())).toMatchObject({ ok: false, motivo: expect.stringMatching(/lado direito/) });
+  });
+
+  it("um ponto usado pouco visível", () => {
+    const px = frentePx();
+    px[25] = { ...px[25], v: 0.5 };
+    expect(checar("frente", px)).toMatchObject({ ok: false, motivo: "O joelho esquerdo ficou escondido. Ajuste a roupa ou a posição e tire de novo." });
+  });
+});
+
+describe("regiaoDoRosto", () => {
+  it("cobre nariz, olhos, boca e orelhas, com folga, sem descer até os ombros", () => {
+    const l = leitura(frentePx());
+    const r = regiaoDoRosto(l)!;
+    for (const i of [0, 2, 5, 7, 8, 9, 10]) {
+      const p = frentePx()[i];
+      expect(p.x).toBeGreaterThan(r.x);
+      expect(p.x).toBeLessThan(r.x + r.largura);
+      expect(p.y).toBeGreaterThan(r.y);
+      expect(p.y).toBeLessThan(r.y + r.altura);
+    }
+    expect(r.y).toBeLessThan(280 - 40);
+    expect(r.y + r.altura).toBeLessThan(450);
+  });
+
+  it("fica dentro da imagem", () => {
+    const px = frentePx();
+    for (const i of [0, 2, 5, 7, 8, 9, 10]) px[i] = { ...px[i], y: px[i].y - 250 };
+    const r = regiaoDoRosto(leitura(px))!;
+    expect(r.y).toBe(0);
+    expect(r.x).toBeGreaterThanOrEqual(0);
+    expect(r.x + r.largura).toBeLessThanOrEqual(LARGURA);
+  });
+});
+
+describe("medirSilhueta (fase 1b, só para calibrar)", () => {
+  // Máscara de 100 × 200 (a imagem é 1000 × 2000): um bloco de 20 colunas, da
+  // linha 20 (o alto da cabeça, y = 200 px) até o fim dos pés.
+  const mascara = () => {
+    const dados = new Float32Array(100 * 200);
+    for (let y = 20; y < 190; y++) for (let x = 40; x < 60; x++) dados[y * 100 + x] = 0.9;
+    return { largura: 100, altura: 200, dados };
+  };
+
+  it("mede a largura em px e em cm, pela altura do aluno", () => {
+    const s = medirSilhueta("frente", leitura(frentePx()), mascara(), 168)!;
+    expect(s.alturaPx).toBe(1680);
+    expect(s.pxPorCm).toBe(10);
+    expect(s.locais.cintura).toEqual({ px: 200, cm: 20 });
+    expect(s.locais.quadril).toEqual({ px: 200, cm: 20 });
+    expect(s.locais.pescoco).toEqual({ px: 200, cm: 20 });
+    expect(s.locais.coxa).toEqual({ px: 200, cm: 20 });
+    // O braço fica fora do bloco: sem silhueta ali, sem número.
+    expect(s.locais.braco).toBeUndefined();
+  });
+
+  it("sem altura, só pixels", () => {
+    const s = medirSilhueta("frente", leitura(frentePx()), mascara(), null)!;
+    expect(s.pxPorCm).toBeNull();
+    expect(s.locais.cintura).toEqual({ px: 200, cm: null });
+  });
+
+  it("máscara vazia: nada", () => {
+    expect(medirSilhueta("frente", leitura(frentePx()), { largura: 10, altura: 20, dados: new Float32Array(200) }, 170)).toBeNull();
   });
 });
