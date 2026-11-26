@@ -358,6 +358,7 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   // A Leitura Postural, na mesma avaliação (20261470010000): o RLS e as regras do Storage decidem.
   "from:leituras_posturais": { area: "mentoria", motivo: TABELA },
   "from:aluno_consentimento_fotos_postural": { area: "mentoria", motivo: "só leitura, para saber se as fotos podem ficar; quem autoriza é o aluno" },
+  "rpc:liberacao_leitura_postural": { area: "mentoria", motivo: "confere atende_saude ou equipe_metodo() com as duas etapas antes de abrir a captura" },
   "storage:avaliacao-postural": { area: "mentoria", motivo: "pode_ver_foto_postural e pode_gravar_foto_postural pedem equipe_metodo() com as duas etapas" },
   // No formulário da avaliação, as métricas personalizadas são da academia:
   // pela mentoria a consulta fica desligada e a tela as esconde.
