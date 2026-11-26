@@ -83,6 +83,7 @@ export default function CapturaPostural({
   fotosAutorizadas,
   onConcluir,
   onCancelar,
+  onOcupado,
 }: {
   alunoId: string;
   organizationId: string;
@@ -91,6 +92,8 @@ export default function CapturaPostural({
   fotosAutorizadas: boolean;
   onConcluir: () => void;
   onCancelar: () => void;
+  /** Enquanto as fotos sobem, quem abriu a captura não deixa fechar (fechar soltava os bitmaps e derrubava o envio). */
+  onOcupado?: (ocupado: boolean) => void;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -200,6 +203,28 @@ export default function CapturaPostural({
   const achados = useMemo(() => achadosDaLeitura(medidas), [medidas]);
   const semAchado = medidas.filter((m) => m.situacao !== "medida");
 
+  const [pendente, setPendente] = useState<{ leituraId: string; vistas: Vista[] } | null>(null);
+
+  /** Envia as fotos da leitura gravada, com o rosto pixelado; devolve as vistas que falharam. */
+  const enviarFotos = async (leituraId: string, vistas: Vista[]): Promise<Vista[]> => {
+    const falharam: Vista[] = [];
+    for (const v of vistas) {
+      try {
+        const foto = await fotoComRostoPixelado(fotos[v]!.bitmap, fotos[v]!.leitura);
+        const { error: erroEnvio } = await supabase.storage
+          .from("avaliacao-postural")
+          .upload(`${organizationId}/${alunoId}/${leituraId}/${v}.jpg`, foto, {
+            contentType: "image/jpeg",
+            cacheControl: "31536000",
+          });
+        if (erroEnvio) falharam.push(v);
+      } catch {
+        falharam.push(v);
+      }
+    }
+    return falharam;
+  };
+
   const salvar = useMutation({
     mutationFn: async (d: DadosGravacao) => {
       if (!user) throw new Error("Sessão expirada. Entre de novo.");
@@ -237,39 +262,21 @@ export default function CapturaPostural({
       if (error) throw new Error(mensagemDoBanco(error, "Não foi possível salvar a leitura. Confira a conexão e tente de novo."));
 
       // Só depois de a leitura gravar, e só com a autorização: a foto, com o rosto pixelado.
-      let falhas = 0;
-      if (d.guardarFotos) {
-        for (const v of vistas) {
-          try {
-            const foto = await fotoComRostoPixelado(
-              fotos[v]!.bitmap,
-              fotos[v]!.leitura,
-            );
-            const { error: erroEnvio } = await supabase.storage
-              .from("avaliacao-postural")
-              .upload(
-                `${organizationId}/${alunoId}/${gravada.id}/${v}.jpg`,
-                foto,
-                { contentType: "image/jpeg", cacheControl: "31536000" },
-              );
-            if (erroEnvio) falhas++;
-          } catch {
-            falhas++;
-          }
-        }
-      }
-      return { falhas };
+      const falharam = d.guardarFotos ? await enviarFotos(gravada.id, vistas) : [];
+      return { leituraId: gravada.id, falharam };
     },
-    onSuccess: ({ falhas }) => {
-      toast(
-        falhas
-          ? {
-              title: "Leitura salva",
-              description: `${falhas} foto(s) não subiram. As medidas e os pontos estão guardados.`,
-              variant: "destructive",
-            }
-          : { title: "Leitura postural salva" },
-      );
+    onSuccess: ({ leituraId, falharam }) => {
+      if (falharam.length) {
+        // A leitura está salva; as fotos que faltam sobem de novo daqui, enquanto os bitmaps estão na tela.
+        setPendente({ leituraId, vistas: falharam });
+        toast({
+          title: "Leitura salva",
+          description: `${falharam.length} foto(s) não subiram. Reenvie antes de fechar.`,
+          variant: "destructive",
+        });
+        return;
+      }
+      toast({ title: "Leitura postural salva" });
       onConcluir();
     },
     onError: (e: Error) =>
@@ -279,6 +286,26 @@ export default function CapturaPostural({
         variant: "destructive",
       }),
   });
+
+  const reenviar = useMutation({
+    mutationFn: (p: { leituraId: string; vistas: Vista[] }) => enviarFotos(p.leituraId, p.vistas),
+    onSuccess: (falharam, p) => {
+      if (falharam.length) {
+        setPendente({ leituraId: p.leituraId, vistas: falharam });
+        toast({ title: `${falharam.length} foto(s) ainda não subiram`, description: "Confira a conexão e tente de novo.", variant: "destructive" });
+        return;
+      }
+      setPendente(null);
+      toast({ title: "Fotos enviadas" });
+      onConcluir();
+    },
+  });
+
+  const enviando = salvar.isPending || reenviar.isPending;
+  useEffect(() => {
+    onOcupado?.(enviando);
+  }, [enviando, onOcupado]);
+  useEffect(() => () => onOcupado?.(false), [onOcupado]);
 
   if (etapa === "protocolo") {
     return (
@@ -427,6 +454,7 @@ export default function CapturaPostural({
               size="sm"
               variant="ghost"
               className="h-7 w-full text-xs"
+              disabled={enviando || !!pendente}
               onClick={() => setEtapa("fotos")}
             >
               Refazer {TITULO_VISTA[v].toLowerCase()}
@@ -531,29 +559,44 @@ export default function CapturaPostural({
         </p>
       )}
 
-      <div className="flex gap-2">
-        <Button
-          disabled={salvar.isPending}
-          onClick={() =>
-            salvar.mutate({
-              medidas,
-              mantidos,
-              descartados: tirados,
-              observacao,
-              guardarFotos: fotosAutorizadas && guardarFotos,
-            })
-          }
-        >
-          {salvar.isPending ? "Salvando..." : "Salvar a leitura"}
-        </Button>
-        <Button
-          variant="ghost"
-          disabled={salvar.isPending}
-          onClick={onCancelar}
-        >
-          <X className="mr-1 h-4 w-4" aria-hidden="true" /> Descartar tudo
-        </Button>
-      </div>
+      {pendente ? (
+        <div role="alert" className="space-y-2 rounded-md border border-destructive/40 p-3">
+          <p className="text-sm">
+            A leitura está salva, mas {pendente.vistas.length === 1 ? "esta foto não subiu" : "estas fotos não subiram"}:{" "}
+            {pendente.vistas.map((v) => TITULO_VISTA[v].toLowerCase()).join(", ")}. Reenvie antes de fechar: depois, as fotos
+            saem da memória do aparelho.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={reenviar.isPending} onClick={() => reenviar.mutate(pendente)}>
+              <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              {reenviar.isPending ? "Enviando..." : "Reenviar as que falharam"}
+            </Button>
+            <Button variant="ghost" disabled={reenviar.isPending} onClick={onConcluir}>
+              Concluir sem elas
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex gap-2">
+          <Button
+            disabled={enviando}
+            onClick={() =>
+              salvar.mutate({
+                medidas,
+                mantidos,
+                descartados: tirados,
+                observacao,
+                guardarFotos: fotosAutorizadas && guardarFotos,
+              })
+            }
+          >
+            {salvar.isPending ? "Salvando..." : "Salvar a leitura"}
+          </Button>
+          <Button variant="ghost" disabled={enviando} onClick={onCancelar}>
+            <X className="mr-1 h-4 w-4" aria-hidden="true" /> Descartar tudo
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

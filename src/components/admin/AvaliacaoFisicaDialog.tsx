@@ -199,6 +199,8 @@ export function AvaliacaoFisicaDialog({ open, onOpenChange, alunoId, alunoNome, 
   const [observacoes, setObservacoes] = useState("");
   const [novaMetricaNome, setNovaMetricaNome] = useState("");
   const [valoresMetricas, setValoresMetricas] = useState<Record<string, string>>({});
+  // As fotos da Leitura Postural subindo: fechar ou trocar de aba desmontava a captura, soltava os bitmaps e derrubava o envio.
+  const [enviandoFotos, setEnviandoFotos] = useState(false);
 
   const {
     data: historico = [],
@@ -416,6 +418,10 @@ export function AvaliacaoFisicaDialog({ open, onOpenChange, alunoId, alunoNome, 
   });
 
   const fechar = (novoEstado: boolean) => {
+    if (!novoEstado && enviandoFotos) {
+      toast({ title: "Aguarde o envio das fotos", description: "A janela fecha quando as fotos da leitura postural terminarem de subir." });
+      return;
+    }
     if (!novoEstado) limpar();
     onOpenChange(novoEstado);
   };
@@ -432,8 +438,8 @@ export function AvaliacaoFisicaDialog({ open, onOpenChange, alunoId, alunoNome, 
 
         <Tabs defaultValue="nova">
           <TabsList>
-            <TabsTrigger value="nova">Nova avaliação</TabsTrigger>
-            <TabsTrigger value="historico">Histórico ({historico.length})</TabsTrigger>
+            <TabsTrigger value="nova" disabled={enviandoFotos}>Nova avaliação</TabsTrigger>
+            <TabsTrigger value="historico" disabled={enviandoFotos}>Histórico ({historico.length})</TabsTrigger>
             <TabsTrigger value="postural">Leitura postural</TabsTrigger>
           </TabsList>
 
@@ -654,7 +660,7 @@ export function AvaliacaoFisicaDialog({ open, onOpenChange, alunoId, alunoNome, 
                   </p>
                 }
               >
-                <LeituraPosturalAba alunoId={alunoId} organizationId={organization.id} />
+                <LeituraPosturalAba alunoId={alunoId} organizationId={organization.id} onOcupado={setEnviandoFotos} />
               </Suspense>
             )}
           </TabsContent>

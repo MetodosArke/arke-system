@@ -137,9 +137,12 @@ export default function LeituraPosturalAba({
   organizationId,
 }: {
   alunoId: string;
+  onOcupado,
   organizationId: string;
 }) {
   const queryClient = useQueryClient();
+  /** Repassado à captura: enquanto as fotos sobem, o diálogo não fecha. */
+  onOcupado?: (ocupado: boolean) => void;
   const [capturando, setCapturando] = useState(false);
 
   const {
@@ -263,6 +266,7 @@ export default function LeituraPosturalAba({
           fotosAutorizadas={autorizacaoQ.data === true}
           onCancelar={() => setCapturando(false)}
           onConcluir={() => {
+          onOcupado={onOcupado}
             setCapturando(false);
             void queryClient.invalidateQueries({
               queryKey: ["leituras-posturais", alunoId],
