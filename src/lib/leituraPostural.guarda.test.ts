@@ -1,6 +1,17 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  CHAVES_MEDIDA,
+  RODAPE_LEITURA,
+  TIPO_DA_CHAVE,
+  UNIDADE_DO_TIPO,
+  compararLeituras,
+  textoAluno,
+  type Faixa,
+  type Lado,
+  type Medida,
+} from "./leituraPostural";
 
 /**
  * Leitura Postural (25/11/2026): a foto é lida no aparelho, pelo MediaPipe
@@ -41,5 +52,53 @@ describe("o modelo e o WASM no nosso domínio", () => {
     const connectSrc = csp.match(/connect-src ([^;]+)/)?.[1] ?? "";
     expect(connectSrc).not.toBe("");
     expect(connectSrc).not.toMatch(/googleapis|\*\.google|https:(\s|$)|\*(\s|$)/);
+  });
+});
+
+describe("o texto do aluno", () => {
+  // O resultado é triagem conferida pelo professor (especificação, "Os textos"):
+  // o aluno nunca lê diagnóstico, lesão nem problema, e todo achado termina
+  // com o que o treino faz por aquilo.
+  const PROIBIDAS = /diagn[oó]stic|les[aã]o|les[oõ]es|problema/i;
+  const faixas: Faixa[] = ["leve", "moderado", "acentuado"];
+  const lados: (Lado | null)[] = ["direito", "esquerdo", null];
+  const medidas: Medida[] = CHAVES_MEDIDA.flatMap((chave) =>
+    faixas.flatMap((faixa) =>
+      lados.flatMap((lado) =>
+        (["dentro", "fora"] as const).map((direcao) => ({
+          chave,
+          situacao: "medida" as const,
+          valor: 12,
+          unidade: UNIDADE_DO_TIPO[TIPO_DA_CHAVE[chave]],
+          faixa,
+          lado,
+          direcao,
+        })),
+      ),
+    ),
+  );
+
+  it("nenhum achado usa as palavras proibidas, e todos terminam com o que o treino faz", () => {
+    for (const m of medidas) {
+      const t = textoAluno(m);
+      expect(t, m.chave).not.toMatch(PROIBIDAS);
+      expect(t, m.chave).toMatch(/(Vamos|treino)[^.]*\.$/);
+    }
+  });
+
+  it("nem a comparação nem o rodapé", () => {
+    const menor = medidas.map((m) => ({ ...m, valor: 2 }));
+    const textos = [
+      ...compararLeituras(medidas, menor).map((c) => c.textoAluno),
+      ...compararLeituras(medidas, medidas).map((c) => c.textoAluno),
+      RODAPE_LEITURA,
+    ];
+    expect(textos.length).toBeGreaterThan(10);
+    for (const t of textos) expect(t ?? "").not.toMatch(PROIBIDAS);
+  });
+
+  it("o detector detecta", () => {
+    expect("Seu problema no joelho").toMatch(PROIBIDAS);
+    expect("Diagnóstico").toMatch(PROIBIDAS);
   });
 });

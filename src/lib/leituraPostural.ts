@@ -416,3 +416,184 @@ export function medirLeitura(vistas: Partial<Record<Vista, LeituraVista>>, versa
     deUmaVista("hiperextensao_joelho_esquerdo", "perfil_esquerdo", vistas.perfil_esquerdo, (l) => hiperextensaoJoelho(l, "esquerdo", "perfil_esquerdo"), "esquerdo", versao),
   ];
 }
+
+// ── Os textos ───────────────────────────────────────────────────────────────
+
+export const ROTULO_MEDIDA: Record<ChaveMedida, string> = {
+  desnivel_ombros: "Desnível dos ombros",
+  desnivel_quadril: "Desnível do quadril",
+  inclinacao_cabeca: "Inclinação da cabeça",
+  desvio_tronco: "Desvio lateral do tronco",
+  joelho_direito: "Alinhamento do joelho direito",
+  joelho_esquerdo: "Alinhamento do joelho esquerdo",
+  cabeca_frente_direito: "Cabeça à frente (perfil direito)",
+  cabeca_frente_esquerdo: "Cabeça à frente (perfil esquerdo)",
+  ombro_frente_direito: "Ombro à frente (perfil direito)",
+  ombro_frente_esquerdo: "Ombro à frente (perfil esquerdo)",
+  hiperextensao_joelho_direito: "Joelho direito estendido demais",
+  hiperextensao_joelho_esquerdo: "Joelho esquerdo estendido demais",
+};
+
+export const RODAPE_LEITURA =
+  "Triagem feita por foto, conferida pelo seu professor. Não substitui avaliação médica ou fisioterapêutica.";
+
+const sufixo = (u: Unidade) => (u === "graus" ? "°" : "%");
+/** O valor como aparece no texto: inteiro, com a unidade. */
+export const valorComUnidade = (valor: number, unidade: Unidade) => `${Math.round(valor)}${sufixo(unidade)}`;
+const paraO = (lado: Lado | null) => (lado === "esquerdo" ? "para a esquerda" : lado === "direito" ? "para a direita" : "para um dos lados");
+const doLado = (lado: Lado | null) => (lado ? ` ${lado}` : "");
+
+/** O texto técnico, para a equipe. */
+export function textoEquipe(m: Medida): string {
+  const v = valorComUnidade(m.valor ?? 0, m.unidade);
+  const f = m.faixa ?? "dentro do esperado";
+  switch (TIPO_DA_CHAVE[m.chave]) {
+    case "desnivel_ombros":
+      return `Ombro${doLado(m.lado)} ${v} mais baixo (${f})`;
+    case "desnivel_quadril":
+      return `Quadril${doLado(m.lado)} ${v} mais baixo (${f})`;
+    case "inclinacao_cabeca":
+      return `Inclinação da cabeça ${paraO(m.lado)}, ${v} (${f})`;
+    case "desvio_tronco":
+      return `Desvio lateral do tronco ${paraO(m.lado)}, ${v} do tronco (${f})`;
+    case "alinhamento_joelho":
+      return `${m.direcao === "fora" ? "Varo" : "Valgo"} de joelho${doLado(m.lado)}, ${v} (${f})`;
+    case "cabeca_frente":
+      return `Anteriorização da cabeça, ${v} (${f})${m.lado ? `, lado ${m.lado}` : ""}`;
+    case "ombro_frente":
+      return `Anteriorização do ombro, ${v} do tronco (${f})${m.lado ? `, lado ${m.lado}` : ""}`;
+    case "hiperextensao_joelho":
+      return `Hiperextensão de joelho${doLado(m.lado)}, ${v} (${f})`;
+  }
+}
+
+/**
+ * O texto simples, para o aluno: sem diagnóstico, lesão nem problema, e
+ * terminando com o que o treino faz por aquilo (`leituraPostural.guarda`).
+ */
+export function textoAluno(m: Medida): string {
+  const joelho = `Seu joelho${doLado(m.lado)}`;
+  switch (TIPO_DA_CHAVE[m.chave]) {
+    case "desnivel_ombros":
+      return "Um dos seus ombros fica um pouco mais baixo que o outro. É comum, e o treino ajuda a equilibrar.";
+    case "desnivel_quadril":
+      return "Um lado do seu quadril fica um pouco mais baixo que o outro. É comum, e o treino ajuda a equilibrar.";
+    case "inclinacao_cabeca":
+      return "Sua cabeça tende a inclinar um pouco para um dos lados. Vamos trabalhar a mobilidade e o fortalecimento do pescoço.";
+    case "desvio_tronco":
+      return "Seu tronco tende a ficar um pouco deslocado para um dos lados. Vamos trabalhar o fortalecimento do abdômen e das costas.";
+    case "alinhamento_joelho":
+      return `${joelho} tende a ir para ${m.direcao === "fora" ? "fora" : "dentro"}. Vamos cuidar disso nos exercícios de perna.`;
+    case "cabeca_frente":
+      return "Sua cabeça fica um pouco à frente da linha dos ombros. Vamos trabalhar o fortalecimento do pescoço e das costas.";
+    case "ombro_frente":
+      return "Seu ombro fica um pouco à frente da linha do corpo. Vamos trabalhar o fortalecimento das costas e a mobilidade do peito.";
+    case "hiperextensao_joelho":
+      return `${joelho} tende a se esticar além da linha da perna. Vamos trabalhar o controle e o fortalecimento das pernas.`;
+  }
+}
+
+export type Achado = {
+  chave: ChaveMedida;
+  valor: number;
+  unidade: Unidade;
+  faixa: Faixa;
+  lado: Lado | null;
+  direcao?: "dentro" | "fora";
+  textoEquipe: string;
+  textoAluno: string;
+};
+
+/** O que passou da faixa leve vira achado; dentro do esperado, "conferir" e "não medida", não. */
+export function achadosDaLeitura(medidas: Medida[]): Achado[] {
+  return medidas
+    .filter((m): m is Medida & { valor: number; faixa: Faixa } => m.situacao === "medida" && m.faixa != null && m.valor != null)
+    .map((m) => ({
+      chave: m.chave,
+      valor: m.valor,
+      unidade: m.unidade,
+      faixa: m.faixa,
+      lado: m.lado,
+      ...(m.direcao ? { direcao: m.direcao } : {}),
+      textoEquipe: textoEquipe(m),
+      textoAluno: textoAluno(m),
+    }));
+}
+
+// ── A comparação ────────────────────────────────────────────────────────────
+
+/** Até isto de diferença (graus ou % do tronco) é ruído de medida: igual. */
+export const TOLERANCIA_COMPARACAO = 2;
+
+export type Comparacao = {
+  chave: ChaveMedida;
+  situacao: "igual" | "melhorou" | "piorou";
+  anterior: number;
+  atual: number;
+  diferenca: number;
+  unidade: Unidade;
+  /** Uma das duas leituras tinha achado nesta medida. */
+  relevante: boolean;
+  textoEquipe: string;
+  /** Nulo quando piorou: isso a equipe conversa com o aluno. */
+  textoAluno: string | null;
+};
+
+function melhoraParaOAluno(chave: ChaveMedida, lado: Lado | null, diferenca: string): string {
+  const joelho = `O joelho${doLado(lado)}`;
+  switch (TIPO_DA_CHAVE[chave]) {
+    case "desnivel_ombros":
+      return `Os ombros ficaram ${diferenca} mais nivelados`;
+    case "desnivel_quadril":
+      return `O quadril ficou ${diferenca} mais nivelado`;
+    case "inclinacao_cabeca":
+      return `A cabeça ficou ${diferenca} mais alinhada`;
+    case "desvio_tronco":
+      return `O tronco ficou ${diferenca} mais centrado`;
+    case "alinhamento_joelho":
+    case "hiperextensao_joelho":
+      return `${joelho} ficou ${diferenca} mais alinhado`;
+    case "cabeca_frente":
+      return `A cabeça voltou ${diferenca}`;
+    case "ombro_frente":
+      return `O ombro voltou ${diferenca}`;
+  }
+}
+
+/** Medida por medida, só o que foi medido nas duas leituras. */
+export function compararLeituras(anterior: Medida[], atual: Medida[]): Comparacao[] {
+  const antes = new Map(anterior.filter((m) => m.situacao === "medida" && m.valor != null).map((m) => [m.chave, m]));
+  const resultado: Comparacao[] = [];
+  for (const m of atual) {
+    const a = antes.get(m.chave);
+    if (!a || m.situacao !== "medida" || m.valor == null || a.valor == null) continue;
+    const delta = Math.round((m.valor - a.valor) * 10) / 10;
+    const diferenca = Math.abs(delta);
+    const situacao = diferenca <= TOLERANCIA_COMPARACAO ? "igual" : delta < 0 ? "melhorou" : "piorou";
+    const u = m.unidade;
+    const de = `${valorComUnidade(a.valor, u)} → ${valorComUnidade(m.valor, u)}`;
+    const rotulo = ROTULO_MEDIDA[m.chave];
+    resultado.push({
+      chave: m.chave,
+      situacao,
+      anterior: a.valor,
+      atual: m.valor,
+      diferenca,
+      unidade: u,
+      relevante: a.faixa != null || m.faixa != null,
+      textoEquipe:
+        situacao === "igual"
+          ? `${rotulo}: igual (${de})`
+          : situacao === "melhorou"
+            ? `${rotulo}: melhorou ${valorComUnidade(diferenca, u)} (${de})`
+            : `${rotulo}: piorou ${valorComUnidade(diferenca, u)} (${de}). Vale uma conversa com o aluno sobre o treino e a rotina.`,
+      textoAluno:
+        situacao === "igual"
+          ? `${rotulo}: igual à leitura anterior. Seguimos trabalhando nisso no treino.`
+          : situacao === "melhorou"
+            ? `${melhoraParaOAluno(m.chave, m.lado, valorComUnidade(diferenca, u))}. Continue assim: o treino está fazendo efeito.`
+            : null,
+    });
+  }
+  return resultado;
+}

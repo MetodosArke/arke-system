@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { classificar, medirLeitura, type LeituraVista, type Medida, type Ponto } from "./leituraPostural";
+import {
+  achadosDaLeitura,
+  classificar,
+  compararLeituras,
+  medirLeitura,
+  textoAluno,
+  textoEquipe,
+  type LeituraVista,
+  type Medida,
+  type Ponto,
+} from "./leituraPostural";
 
 /**
  * Esqueletos sintéticos em pixels, numa imagem de 1000 × 2000, convertidos
@@ -265,5 +275,85 @@ describe("medirLeitura", () => {
     const px = ombroEsquerdoMaisBaixo(5);
     const m = achar(medirLeitura({ frente: leitura(px, 1500, 2000) }), "desnivel_ombros");
     expect(m.valor).toBeCloseTo(5, 1);
+  });
+});
+
+describe("achados e textos", () => {
+  const m = (parcial: Partial<Medida> & Pick<Medida, "chave">): Medida => ({
+    situacao: "medida",
+    valor: 0,
+    unidade: "graus",
+    faixa: null,
+    lado: null,
+    ...parcial,
+  });
+
+  it("os textos dos exemplos da especificação", () => {
+    const cabeca = m({ chave: "cabeca_frente_direito", valor: 22, faixa: "leve", lado: "direito" });
+    expect(textoEquipe(cabeca)).toBe("Anteriorização da cabeça, 22° (leve), lado direito");
+    expect(textoAluno(cabeca)).toBe(
+      "Sua cabeça fica um pouco à frente da linha dos ombros. Vamos trabalhar o fortalecimento do pescoço e das costas.",
+    );
+    const ombro = m({ chave: "desnivel_ombros", valor: 5, faixa: "moderado", lado: "esquerdo" });
+    expect(textoEquipe(ombro)).toBe("Ombro esquerdo 5° mais baixo (moderado)");
+    expect(textoAluno(ombro)).toBe("Um dos seus ombros fica um pouco mais baixo que o outro. É comum, e o treino ajuda a equilibrar.");
+    const joelho = m({ chave: "joelho_direito", valor: 11.3, faixa: "moderado", lado: "direito", direcao: "dentro" });
+    expect(textoEquipe(joelho)).toBe("Valgo de joelho direito, 11° (moderado)");
+    expect(textoAluno(joelho)).toBe("Seu joelho direito tende a ir para dentro. Vamos cuidar disso nos exercícios de perna.");
+  });
+
+  it("o desvio em % do tronco sai com %", () => {
+    expect(textoEquipe(m({ chave: "desvio_tronco", valor: 7.4, unidade: "pct_tronco", faixa: "moderado", lado: "direito" }))).toBe(
+      "Desvio lateral do tronco para a direita, 7% do tronco (moderado)",
+    );
+  });
+
+  it("só vira achado o que foi medido e passou da faixa leve", () => {
+    const achados = achadosDaLeitura([
+      m({ chave: "desnivel_ombros", valor: 5, faixa: "moderado", lado: "esquerdo" }),
+      m({ chave: "desnivel_quadril", valor: 1, faixa: null }),
+      m({ chave: "desvio_tronco", situacao: "conferir", valor: 5, unidade: "pct_tronco", motivo: "x" }),
+      m({ chave: "joelho_direito", situacao: "nao_medida", valor: null, motivo: "x" }),
+    ]);
+    expect(achados).toHaveLength(1);
+    expect(achados[0]).toMatchObject({ chave: "desnivel_ombros", faixa: "moderado", textoEquipe: "Ombro esquerdo 5° mais baixo (moderado)" });
+  });
+});
+
+describe("compararLeituras", () => {
+  const med = (chave: Medida["chave"], valor: number | null, faixa: Medida["faixa"] = null, situacao: Medida["situacao"] = "medida"): Medida => ({
+    chave,
+    situacao,
+    valor,
+    unidade: chave === "desvio_tronco" ? "pct_tronco" : "graus",
+    faixa,
+    lado: "direito",
+  });
+
+  it("até 2 de diferença é igual", () => {
+    const [c] = compararLeituras([med("cabeca_frente_direito", 22, "leve")], [med("cabeca_frente_direito", 21, "leve")]);
+    expect(c.situacao).toBe("igual");
+    expect(c.textoAluno).toMatch(/igual/);
+  });
+
+  it("melhorou, com o valor", () => {
+    const [c] = compararLeituras([med("cabeca_frente_direito", 22, "leve")], [med("cabeca_frente_direito", 16, "leve")]);
+    expect(c).toMatchObject({ situacao: "melhorou", diferenca: 6 });
+    expect(c.textoAluno).toBe("A cabeça voltou 6°. Continue assim: o treino está fazendo efeito.");
+  });
+
+  it("piorou aparece para a equipe, sem texto para o aluno", () => {
+    const [c] = compararLeituras([med("desvio_tronco", 4, "leve")], [med("desvio_tronco", 8, "moderado")]);
+    expect(c.situacao).toBe("piorou");
+    expect(c.textoAluno).toBeNull();
+    expect(c.textoEquipe).toMatch(/piorou 4% .*conversa/);
+  });
+
+  it("só compara o que foi medido nas duas leituras", () => {
+    const r = compararLeituras(
+      [med("desnivel_ombros", 5, "moderado"), med("joelho_direito", null, null, "nao_medida")],
+      [med("desnivel_ombros", 5, "moderado"), med("joelho_direito", 12, "moderado")],
+    );
+    expect(r.map((c) => c.chave)).toEqual(["desnivel_ombros"]);
   });
 });
