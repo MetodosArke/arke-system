@@ -24,7 +24,7 @@ import {
  */
 export function comparacaoParaOAluno(atual: LeituraGravada, anterior: LeituraGravada | null) {
   if (!anterior) return [];
-  return compararLeituras(anterior.medidas, atual.medidas).filter((c) => c.relevante && c.situacao !== "piorou" && c.textoAluno);
+  return compararLeituras(anterior.medidas, atual.medidas).filter((c) => c.relevante && (c.situacao === "igual" || c.situacao === "melhorou") && c.textoAluno);
 }
 
 export function LeituraParaOAluno({ leitura, anterior }: { leitura: LeituraGravada; anterior: LeituraGravada | null }) {

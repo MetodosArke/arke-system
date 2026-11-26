@@ -352,6 +352,31 @@ describe("compararLeituras", () => {
     expect(c.textoEquipe).toMatch(/piorou 4% .*conversa/);
   });
 
+  it("trocou de lado: a equipe vê \"mudou de lado\", e o aluno nunca vê \"igual\"", () => {
+    const antes = { ...med("desnivel_ombros", 4, "leve"), lado: "esquerdo" as const };
+    const depois = { ...med("desnivel_ombros", 4, "leve"), lado: "direito" as const };
+    const [c] = compararLeituras([antes], [depois]);
+    expect(c.situacao).toBe("mudou_lado");
+    expect(c.mudouDeLado).toBe(true);
+    expect(c.diferenca).toBe(8); // com sinal: +4 (esquerdo) → −4 (direito)
+    expect(c.textoEquipe).toMatch(/mudou de lado.*esquerdo.*direito/);
+    expect(c.textoAluno).toBeNull();
+  });
+
+  it("o joelho que passou de dentro para fora também mudou de lado", () => {
+    const antes = { ...med("joelho_direito", 8, "leve"), direcao: "dentro" as const };
+    const depois = { ...med("joelho_direito", 8, "leve"), direcao: "fora" as const };
+    const [c] = compararLeituras([antes], [depois]);
+    expect(c.situacao).toBe("mudou_lado");
+    expect(c.textoAluno).toBeNull();
+  });
+
+  it("do mesmo lado, não mudou de lado", () => {
+    const [c] = compararLeituras([med("desnivel_ombros", 4, "leve")], [med("desnivel_ombros", 3, "leve")]);
+    expect(c.mudouDeLado).toBe(false);
+    expect(c.situacao).toBe("igual");
+  });
+
   it("só compara o que foi medido nas duas leituras", () => {
     const r = compararLeituras(
       [med("desnivel_ombros", 5, "moderado"), med("joelho_direito", null, null, "nao_medida")],

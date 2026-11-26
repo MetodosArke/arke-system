@@ -1,6 +1,6 @@
 import { Suspense, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, TrendingDown, TrendingUp, Minus } from "lucide-react";
+import { ArrowLeftRight, Camera, TrendingDown, TrendingUp, Minus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,11 +30,13 @@ const ICONE: Record<Comparacao["situacao"], typeof Minus> = {
   igual: Minus,
   melhorou: TrendingDown,
   piorou: TrendingUp,
+  mudou_lado: ArrowLeftRight,
 };
 const COR: Record<Comparacao["situacao"], string> = {
   igual: "text-muted-foreground",
   melhorou: "text-success",
   piorou: "text-warning",
+  mudou_lado: "text-warning",
 };
 
 export function LeituraGravadaEquipe({
@@ -135,14 +137,14 @@ export function LeituraGravadaEquipe({
 export default function LeituraPosturalAba({
   alunoId,
   organizationId,
+  onOcupado,
 }: {
   alunoId: string;
-  onOcupado,
   organizationId: string;
-}) {
-  const queryClient = useQueryClient();
   /** Repassado à captura: enquanto as fotos sobem, o diálogo não fecha. */
   onOcupado?: (ocupado: boolean) => void;
+}) {
+  const queryClient = useQueryClient();
   const [capturando, setCapturando] = useState(false);
 
   const {
@@ -264,9 +266,9 @@ export default function LeituraPosturalAba({
             avaliacoes.find((a) => a.altura_cm != null)?.altura_cm ?? null
           }
           fotosAutorizadas={autorizacaoQ.data === true}
+          onOcupado={onOcupado}
           onCancelar={() => setCapturando(false)}
           onConcluir={() => {
-          onOcupado={onOcupado}
             setCapturando(false);
             void queryClient.invalidateQueries({
               queryKey: ["leituras-posturais", alunoId],

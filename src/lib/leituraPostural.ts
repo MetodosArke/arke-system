@@ -527,15 +527,23 @@ export const TOLERANCIA_COMPARACAO = 2;
 
 export type Comparacao = {
   chave: ChaveMedida;
-  situacao: "igual" | "melhorou" | "piorou";
+  /**
+   * "mudou_lado": o desvio trocou de lado (o ombro mais baixo era o
+   * esquerdo e agora é o direito; o joelho ia para dentro e agora vai para
+   * fora). Revisão de 26/11: a comparação pelo módulo dizia "igual" de 4°
+   * esquerdo a 4° direito.
+   */
+  situacao: "igual" | "melhorou" | "piorou" | "mudou_lado";
+  mudouDeLado: boolean;
   anterior: number;
   atual: number;
+  /** Com sinal: de 4 à esquerda a 4 à direita, 8. */
   diferenca: number;
   unidade: Unidade;
   /** Uma das duas leituras tinha achado nesta medida. */
   relevante: boolean;
   textoEquipe: string;
-  /** Nulo quando piorou: isso a equipe conversa com o aluno. */
+  /** Nulo quando piorou ou mudou de lado: isso a equipe conversa com o aluno. */
   textoAluno: string | null;
 };
 
@@ -560,33 +568,59 @@ function melhoraParaOAluno(chave: ChaveMedida, lado: Lado | null, diferenca: str
   }
 }
 
-/** Medida por medida, só o que foi medido nas duas leituras. */
+/** As medidas em que o lado é o do desvio; nas outras (joelho direito, perfil esquerdo) é o da medida. */
+const LADO_DO_DESVIO = new Set<ChaveMedida>(["desnivel_ombros", "desnivel_quadril", "inclinacao_cabeca", "desvio_tronco"]);
+
+/** O lado da medida como sinal (esquerdo ou "para fora" positivo); nulo quando a medida não tem lado. */
+function sentido(m: Medida): 1 | -1 | null {
+  if (m.direcao) return m.direcao === "fora" ? 1 : -1;
+  if (m.lado && LADO_DO_DESVIO.has(m.chave)) return m.lado === "esquerdo" ? 1 : -1;
+  return null;
+}
+
+const descreverLado = (m: Medida) => (m.direcao ? (m.direcao === "fora" ? "para fora" : "para dentro") : (m.lado ?? ""));
+
+/** Medida por medida, só o que foi medido nas duas leituras, com o lado (o sinal) contando. */
 export function compararLeituras(anterior: Medida[], atual: Medida[]): Comparacao[] {
   const antes = new Map(anterior.filter((m) => m.situacao === "medida" && m.valor != null).map((m) => [m.chave, m]));
   const resultado: Comparacao[] = [];
   for (const m of atual) {
     const a = antes.get(m.chave);
     if (!a || m.situacao !== "medida" || m.valor == null || a.valor == null) continue;
+    const sa = sentido(a);
+    const sm = sentido(m);
+    const mudouDeLado = sa != null && sm != null && sa !== sm;
     const delta = Math.round((m.valor - a.valor) * 10) / 10;
-    const diferenca = Math.abs(delta);
-    const situacao = diferenca <= TOLERANCIA_COMPARACAO ? "igual" : delta < 0 ? "melhorou" : "piorou";
+    const diferenca = mudouDeLado ? Math.round((m.valor + a.valor) * 10) / 10 : Math.abs(delta);
+    const situacao: Comparacao["situacao"] = mudouDeLado
+      ? "mudou_lado"
+      : diferenca <= TOLERANCIA_COMPARACAO
+        ? "igual"
+        : delta < 0
+          ? "melhorou"
+          : "piorou";
     const u = m.unidade;
-    const de = `${valorComUnidade(a.valor, u)} → ${valorComUnidade(m.valor, u)}`;
+    const de = mudouDeLado
+      ? `${valorComUnidade(a.valor, u)} ${descreverLado(a)} → ${valorComUnidade(m.valor, u)} ${descreverLado(m)}`
+      : `${valorComUnidade(a.valor, u)} → ${valorComUnidade(m.valor, u)}`;
     const rotulo = ROTULO_MEDIDA[m.chave];
     resultado.push({
       chave: m.chave,
       situacao,
+      mudouDeLado,
       anterior: a.valor,
       atual: m.valor,
       diferenca,
       unidade: u,
       relevante: a.faixa != null || m.faixa != null,
       textoEquipe:
-        situacao === "igual"
-          ? `${rotulo}: igual (${de})`
-          : situacao === "melhorou"
-            ? `${rotulo}: melhorou ${valorComUnidade(diferenca, u)} (${de})`
-            : `${rotulo}: piorou ${valorComUnidade(diferenca, u)} (${de}). Vale uma conversa com o aluno sobre o treino e a rotina.`,
+        situacao === "mudou_lado"
+          ? `${rotulo}: mudou de lado (${de}). Confira as fotos e converse com o aluno sobre o treino.`
+          : situacao === "igual"
+            ? `${rotulo}: igual (${de})`
+            : situacao === "melhorou"
+              ? `${rotulo}: melhorou ${valorComUnidade(diferenca, u)} (${de})`
+              : `${rotulo}: piorou ${valorComUnidade(diferenca, u)} (${de}). Vale uma conversa com o aluno sobre o treino e a rotina.`,
       textoAluno:
         situacao === "igual"
           ? `${rotulo}: igual à leitura anterior. Seguimos trabalhando nisso no treino.`
