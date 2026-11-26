@@ -111,6 +111,9 @@ describe("baixar os meus dados", () => {
     ]) {
       expect(tabelas.has(t), t).toBe(true);
     }
+    // A Leitura Postural leva tudo o que é do aluno: a silhueta, os achados descartados e a avaliação a que aponta.
+    const postural = /\.from\("leituras_posturais"\)\s*\.select\("([^"]+)"\)/.exec(codigo)?.[1] ?? "";
+    for (const c of ["silhueta", "descartados", "avaliacao_id", "medidas", "achados", "pontos"]) expect(postural, c).toContain(c);
     // A divisão do pagamento entre a academia e a ArkeFit não é dado do aluno.
     expect(codigo).not.toMatch(/valor_repasse_arke|valor_liquido_academia|taxa_gateway/);
   });

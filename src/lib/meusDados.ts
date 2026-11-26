@@ -320,13 +320,14 @@ export async function lerMeusDados(userId: string, email: string | null): Promis
     ),
   ]);
 
-  // A Leitura Postural (25/11/2026): os pontos, as medidas e os achados, sem as
+  // A Leitura Postural (25/11/2026): os pontos, as medidas, os achados e os
+  // descartados pelo professor, a silhueta e a avaliação a que aponta, sem as
   // fotos (que, quando guardadas, o aluno vê no app), e a autorização delas.
   const [leiturasPosturais, consentimentoFotosPostural] = await Promise.all([
     doAluno(ids, (lote, de, ate) =>
       supabase
         .from("leituras_posturais")
-        .select("aluno_id, feita_em, versao_regra, medidas, achados, pontos, observacao, fotos_guardadas")
+        .select("aluno_id, avaliacao_id, feita_em, versao_regra, medidas, achados, descartados, pontos, silhueta, observacao, fotos_guardadas")
         .in("aluno_id", lote)
         .order("feita_em")
         .order("id")
