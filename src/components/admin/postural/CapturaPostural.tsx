@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DesenhoPostural } from "@/components/postural/DesenhoPostural";
 import { reduzirImagem } from "@/lib/reduzirImagem";
 import { fotoComRostoPixelado } from "@/lib/fotoPostural";
+import { mensagemDoBanco } from "@/lib/erroDoBanco";
 import {
   ErroMotor,
   carregarMotor,
@@ -105,6 +106,9 @@ export default function CapturaPostural({
   const [descartados, setDescartados] = useState<Record<string, string>>({});
   const [observacao, setObservacao] = useState("");
   const [guardarFotos, setGuardarFotos] = useState(fotosAutorizadas);
+  // A autorização chega pronta (a aba só monta a captura depois da consulta);
+  // se ela mudar com a captura aberta, a caixa acompanha.
+  useEffect(() => setGuardarFotos(fotosAutorizadas), [fotosAutorizadas]);
 
   // O motor só carrega quando a pessoa passa do protocolo: são ~23 MB na primeira vez.
   useEffect(() => {
@@ -230,7 +234,7 @@ export default function CapturaPostural({
         })
         .select("id")
         .single();
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(mensagemDoBanco(error, "Não foi possível salvar a leitura. Confira a conexão e tente de novo."));
 
       // Só depois de a leitura gravar, e só com a autorização: a foto, com o rosto pixelado.
       let falhas = 0;

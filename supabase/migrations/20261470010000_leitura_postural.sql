@@ -310,6 +310,38 @@ $$;
 create trigger trg_carimbar_leitura_postural before insert on public.leituras_posturais
   for each row execute function public.carimbar_leitura_postural();
 
+-- A tela confere a liberação antes de abrir a câmera (revisão de 26/11): o
+-- menor sem a liberação de saúde, ou sem data de nascimento, ouvia a recusa
+-- só ao salvar, depois das quatro fotos. Devolve a mensagem da trava, ou
+-- nulo quando a leitura pode ser feita. Só quem lança a leitura pergunta.
+create or replace function public.liberacao_leitura_postural(_aluno_id uuid)
+returns text
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  v_org uuid;
+begin
+  select organization_id into v_org from public.alunos where id = _aluno_id;
+  if v_org is null
+     or not public.sessao_cumpre_duas_etapas()
+     or not (public.atende_saude(v_org) or (public.equipe_metodo() and public.aluno_no_metodo(_aluno_id))) then
+    raise exception 'Sem acesso à avaliação deste aluno.' using errcode = '42501';
+  end if;
+  begin
+    perform public.exigir_liberacao_consentimento(_aluno_id, 'saude');
+  exception when sqlstate 'P0001' then
+    return sqlerrm;
+  end;
+  return null;
+end;
+$$;
+
+revoke execute on function public.liberacao_leitura_postural(uuid) from public, anon;
+grant execute on function public.liberacao_leitura_postural(uuid) to authenticated;
+
 -- ── 4. As fotos: o bucket privado ───────────────────────────────────────────
 -- `<academia>/<aluno>/<leitura>/<vista>.jpg`, a imagem reduzida e com o rosto
 -- pixelado no aparelho. Até 2 MB, só JPEG.

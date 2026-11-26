@@ -21,6 +21,7 @@ import {
   type LeituraGravada,
 } from "@/lib/leituraPostural";
 import { VERSAO_CONSENTIMENTO_FOTOS_POSTURAL } from "@/lib/consentimentoFotosPostural";
+import { mensagemDoBanco } from "@/lib/erroDoBanco";
 
 // A captura traz o motor (e, por ele, o MediaPipe): só baixa quando a pessoa abre.
 const CapturaPostural = paginaPreguicosa(() => import("./CapturaPostural"));
@@ -161,8 +162,12 @@ export default function LeituraPosturalAba({
     },
   });
 
-  // A avaliação física de hoje (a leitura aponta para ela) e a altura mais recente (a escala da silhueta).
-  const { data: avaliacoes = [] } = useQuery({
+  // Antes de montar a captura, três respostas: a avaliação física de hoje (a
+  // leitura aponta para ela) e a altura mais recente (a escala da silhueta);
+  // a autorização das fotos (a caixa "guardar as fotos" nasce dela); e a
+  // liberação de idade e saúde (o menor sem ela ouvia a recusa só ao salvar).
+  // Consulta que falha não vira "não autorizado": a captura não abre.
+  const avaliacoesQ = useQuery({
     queryKey: ["avaliacoes-fisicas-postural", alunoId],
     enabled: capturando,
     queryFn: async () => {
@@ -177,7 +182,7 @@ export default function LeituraPosturalAba({
     },
   });
 
-  const { data: fotosAutorizadas = false } = useQuery({
+  const autorizacaoQ = useQuery({
     queryKey: ["consentimento-fotos-postural-equipe", alunoId],
     enabled: capturando,
     queryFn: async () => {
@@ -193,8 +198,48 @@ export default function LeituraPosturalAba({
     },
   });
 
+  const liberacaoQ = useQuery({
+    queryKey: ["liberacao-leitura-postural", alunoId],
+    enabled: capturando,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("liberacao_leitura_postural", { _aluno_id: alunoId });
+      if (error) throw new Error(mensagemDoBanco(error, "Não foi possível conferir a liberação do aluno."));
+      return (data as string | null) ?? null;
+    },
+  });
+
   if (capturando) {
     const hoje = hojeBrasilia();
+    const consultas = [avaliacoesQ, autorizacaoQ, liberacaoQ];
+    const falhou = consultas.some((q) => q.error);
+    if (falhou || liberacaoQ.data) {
+      return (
+        <div role="alert" className="space-y-2 rounded-md border border-destructive/40 p-3">
+          <p className="text-sm text-destructive">
+            {liberacaoQ.data ??
+              "Não foi possível conferir a autorização das fotos e as avaliações deste aluno. A captura só abre com essas respostas: confira a conexão e tente de novo."}
+          </p>
+          <div className="flex gap-2">
+            {falhou && (
+              <Button size="sm" variant="outline" onClick={() => consultas.forEach((q) => q.error && void q.refetch())}>
+                Tentar de novo
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => setCapturando(false)}>
+              Voltar
+            </Button>
+          </div>
+        </div>
+      );
+    }
+    if (consultas.some((q) => q.isLoading)) {
+      return (
+        <p className="py-4 text-center text-sm text-muted-foreground" role="status">
+          Abrindo a captura...
+        </p>
+      );
+    }
+    const avaliacoes = avaliacoesQ.data ?? [];
     return (
       <Suspense
         fallback={
@@ -215,7 +260,7 @@ export default function LeituraPosturalAba({
           alturaCm={
             avaliacoes.find((a) => a.altura_cm != null)?.altura_cm ?? null
           }
-          fotosAutorizadas={fotosAutorizadas}
+          fotosAutorizadas={autorizacaoQ.data === true}
           onCancelar={() => setCapturando(false)}
           onConcluir={() => {
             setCapturando(false);

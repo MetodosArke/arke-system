@@ -10393,6 +10393,7 @@ export type Database = {
         Args: { _campo: string; _organization_id: string; _parceiro: string }
         Returns: string
       }
+      liberacao_leitura_postural: { Args: { _aluno_id: string }; Returns: string }
       liberar_progressao_aluno: {
         Args: { _aluno_id: string; _observacao?: string }
         Returns: undefined
