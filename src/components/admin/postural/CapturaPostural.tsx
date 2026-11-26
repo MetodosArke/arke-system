@@ -400,25 +400,26 @@ export default function CapturaPostural({
                     {erros[v]}
                   </p>
                 )}
-                <Label
-                  htmlFor={id}
-                  className={`inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1 rounded-md border text-xs ${!motor || lendo ? "pointer-events-none opacity-50" : ""}`}
-                >
-                  <Camera className="h-3.5 w-3.5" aria-hidden="true" />{" "}
-                  {f || erros[v] ? "Tirar de novo" : "Tirar a foto"}
-                </Label>
+                {/* O campo vem antes do rótulo: o anel de foco do teclado aparece no rótulo pelo peer-focus-visible. */}
                 <Input
                   id={id}
                   type="file"
                   accept="image/*"
                   capture="environment"
-                  className="sr-only"
+                  className="peer sr-only"
                   disabled={!motor || !!lendo}
                   onChange={(e) => {
                     void lerFoto(v, e.target.files?.[0]);
                     e.target.value = "";
                   }}
                 />
+                <Label
+                  htmlFor={id}
+                  className={`inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1 rounded-md border text-xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 ${!motor || lendo ? "pointer-events-none opacity-50" : ""}`}
+                >
+                  <Camera className="h-3.5 w-3.5" aria-hidden="true" />{" "}
+                  {f || erros[v] ? "Tirar de novo" : "Tirar a foto"}
+                </Label>
               </div>
             );
           })}

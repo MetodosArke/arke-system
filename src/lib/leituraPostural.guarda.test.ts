@@ -154,3 +154,14 @@ describe("a biblioteca só na tela da leitura", () => {
     expect(readFileSync(join(RAIZ, "src", "lib", "pacoteInicial.guarda.test.ts"), "utf8")).toMatch(/NUNCA_NO_INICIAL = \[[^\]]*"@mediapipe\/tasks-vision"/);
   });
 });
+
+describe("Leitura Postural: o botão de tirar a foto no teclado", () => {
+  it("o campo de arquivo escondido é o peer, e o rótulo mostra o anel de foco", () => {
+    const codigo = readFileSync(join(RAIZ, "src", "components", "admin", "postural", "CapturaPostural.tsx"), "utf8");
+    const campo = codigo.indexOf('type="file"');
+    const rotulo = codigo.indexOf("peer-focus-visible:ring-2");
+    expect(codigo).toMatch(/className="peer sr-only"/);
+    expect(rotulo, "o rótulo tem o anel de foco").toBeGreaterThan(-1);
+    expect(campo, "o campo vem antes do rótulo (o peer só alcança o irmão seguinte)").toBeLessThan(rotulo);
+  });
+});
