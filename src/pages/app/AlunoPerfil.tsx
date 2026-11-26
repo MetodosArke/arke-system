@@ -171,7 +171,7 @@ export default function AlunoPerfil() {
             <ConsentimentoSentinela alunoId={alunoId} organizationId={organization.id} noMetodo={metodoArkeAtivo} />
             <ConsentimentoBiometria alunoId={alunoId} organizationId={organization.id} />
             <FotoRostoCatraca alunoId={alunoId} />
-            <ConsentimentoFotosPostural alunoId={alunoId} />
+            <ConsentimentoFotosPostural alunoId={alunoId} organizationId={organization.id} />
             <BaixarMeusDados />
             <p className="text-xs text-muted-foreground">
               Como a academia e o ARKE tratam os seus dados:{" "}

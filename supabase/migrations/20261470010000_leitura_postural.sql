@@ -167,7 +167,8 @@ revoke execute on function public.consentir_fotos_postural(uuid) from public, an
 grant execute on function public.consentir_fotos_postural(uuid) to authenticated;
 
 -- O aluno retira: as leituras perdem as fotos (as medidas ficam), e a função
--- devolve os caminhos para o app apagar os arquivos. Sem a autorização, a
+-- devolve os caminhos de todas as leituras dele para o app apagar os
+-- arquivos (a tela também oferece apagar o que sobrou, listando a pasta). Sem a autorização, a
 -- equipe já não lê nenhuma foto (pode_ver_foto_postural), mesmo que um
 -- arquivo fique para trás por falha de rede; a saída do aluno apaga a pasta.
 create or replace function public.revogar_fotos_postural(_aluno_id uuid)
@@ -191,16 +192,18 @@ begin
      set revogado_em = now(), revogado_por = auth.uid()
    where aluno_id = _aluno_id and revogado_em is null;
 
+  update public.leituras_posturais
+     set fotos_guardadas = false
+   where aluno_id = _aluno_id and fotos_guardadas;
+
+  -- Os caminhos de todas as leituras do aluno, e não só das marcadas: se a
+  -- remoção do app falhou numa retirada anterior, a marca já saiu e o arquivo
+  -- ficou. Pedir a remoção de um caminho que não existe não custa nada.
   return query
-    with desmarcadas as (
-      update public.leituras_posturais l
-         set fotos_guardadas = false
-       where l.aluno_id = _aluno_id and l.fotos_guardadas
-      returning l.organization_id, l.aluno_id, l.id
-    )
-    select d.organization_id::text || '/' || d.aluno_id::text || '/' || d.id::text || '/' || v.vista || '.jpg'
-      from desmarcadas d
-     cross join unnest(array['frente', 'costas', 'perfil_direito', 'perfil_esquerdo']) as v(vista);
+    select l.organization_id::text || '/' || l.aluno_id::text || '/' || l.id::text || '/' || v.vista || '.jpg'
+      from public.leituras_posturais l
+     cross join unnest(array['frente', 'costas', 'perfil_direito', 'perfil_esquerdo']) as v(vista)
+     where l.aluno_id = _aluno_id;
 end;
 $$;
 

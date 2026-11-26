@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  apagarFotosQueSobraram,
+  type PastaFotosPostural,
   TEXTO_CONSENTIMENTO_FOTOS_POSTURAL,
   VERSAO_CONSENTIMENTO_FOTOS_POSTURAL,
   textoCanonicoFotosPostural,
@@ -55,5 +57,47 @@ describe("consentimento das fotos da avaliação postural", () => {
     expect(t).toMatch(/retirar/);
     expect(t).toMatch(/apagad/);
     expect(t).toMatch(/medidas/);
+  });
+});
+
+describe("a retirada e as fotos que sobraram", () => {
+  it("revogar_fotos_postural devolve os caminhos de todas as leituras, não só das marcadas", () => {
+    const def = ultimaDefinicao("revogar_fotos_postural");
+    const retorno = def.slice(def.indexOf("return query"));
+    expect(retorno, "o retorno não filtra por fotos_guardadas").not.toMatch(/fotos_guardadas/);
+    expect(retorno).toMatch(/where l\.aluno_id = _aluno_id/);
+  });
+
+  function pastaFalsa(arquivos: string[], falhaRemover = false) {
+    const removidos: string[] = [];
+    const pasta: PastaFotosPostural = {
+      list: async (prefixo) => {
+        const nomes = new Map<string, boolean>();
+        for (const a of arquivos) {
+          if (!a.startsWith(prefixo + "/")) continue;
+          const resto = a.slice(prefixo.length + 1).split("/");
+          nomes.set(resto[0], resto.length === 1);
+        }
+        return { data: [...nomes].map(([name, arquivo]) => ({ name, id: arquivo ? "id-" + name : null })), error: null };
+      },
+      remove: async (caminhos) => {
+        if (falhaRemover) return { error: new Error("rede") };
+        removidos.push(...caminhos);
+        return { error: null };
+      },
+    };
+    return { pasta, removidos };
+  }
+
+  it("lista as pastas das leituras e apaga as vistas de cada uma", async () => {
+    const { pasta, removidos } = pastaFalsa(["o/a/l1/frente.jpg", "o/a/l1/costas.jpg", "o/a/l2/perfil_direito.jpg", "o/b/l3/frente.jpg"]);
+    expect(await apagarFotosQueSobraram(pasta, "o", "a")).toBe(3);
+    expect(removidos.sort()).toEqual(["o/a/l1/costas.jpg", "o/a/l1/frente.jpg", "o/a/l2/perfil_direito.jpg"]);
+  });
+
+  it("sem fotos, não chama a remoção; com falha, lança", async () => {
+    const vazia = pastaFalsa([]);
+    expect(await apagarFotosQueSobraram(vazia.pasta, "o", "a")).toBe(0);
+    await expect(apagarFotosQueSobraram(pastaFalsa(["o/a/l1/frente.jpg"], true).pasta, "o", "a")).rejects.toThrow(/apagar/);
   });
 });
