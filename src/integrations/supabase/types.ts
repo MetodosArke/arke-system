@@ -4374,6 +4374,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "leads_indicado_por_aluno_id_fkey"
+            columns: ["indicado_por_aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "leads_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
@@ -4684,13 +4691,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "mapa_check_rota_mapa_id_fkey"
-            columns: ["mapa_id"]
-            isOneToOne: false
-            referencedRelation: "mapas"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "mapa_check_rota_item_id_fkey"
             columns: ["item_id"]
             isOneToOne: false
@@ -4698,17 +4698,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "mapa_check_rota_tarefa_id_fkey"
-            columns: ["tarefa_id"]
+            foreignKeyName: "mapa_check_rota_mapa_id_fkey"
+            columns: ["mapa_id"]
             isOneToOne: false
-            referencedRelation: "tarefas"
+            referencedRelation: "mapas"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "mapa_check_rota_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "mapa_check_rota_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapa_check_rota_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
             referencedColumns: ["id"]
           },
         ]
@@ -4733,9 +4747,16 @@ export type Database = {
           {
             foreignKeyName: "mapa_respostas_mapa_id_fkey"
             columns: ["mapa_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "mapas"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapa_respostas_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "mapa_respostas_organization_id_fkey"
@@ -4818,6 +4839,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "leads"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapas_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "mapas_organization_id_fkey"
@@ -10449,6 +10477,38 @@ export type Database = {
         }
         Returns: undefined
       }
+      gravar_mapa: {
+        Args: {
+          _aluno_id: string
+          _caminho: string
+          _faixa_idade: number
+          _lead_id: string
+          _organization_id: string
+          _origem: string
+          _primeira_conquista: number
+          _primeiro_check: number
+          _respondido_por: string
+          _respostas: Json
+          _tamanho: string
+          _user_agent: string
+        }
+        Returns: string
+      }
+      gravar_mapa_publico: {
+        Args: {
+          _caminho: string
+          _faixa_idade: number
+          _nome: string
+          _origem: string
+          _primeira_conquista: number
+          _primeiro_check: number
+          _respostas: Json
+          _slug: string
+          _telefone: string
+          _user_agent: string
+        }
+        Returns: Json
+      }
       guardar_chave_subconta_asaas: {
         Args: { _chave: string; _organization_id: string }
         Returns: undefined
@@ -10586,6 +10646,31 @@ export type Database = {
           token_parar: string
         }[]
       }
+      leitura_do_caminho_postural: {
+        Args: { _caminho: string }
+        Returns: {
+          achados: Json
+          aluno_id: string
+          avaliacao_id: string | null
+          descartados: Json
+          feita_em: string
+          feita_por: string
+          fotos_guardadas: boolean
+          id: string
+          medidas: Json
+          observacao: string | null
+          organization_id: string
+          pontos: Json
+          silhueta: Json | null
+          versao_regra: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "leituras_posturais"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       ler_chave_subconta_asaas: {
         Args: { _organization_id: string }
         Returns: string
@@ -10594,7 +10679,10 @@ export type Database = {
         Args: { _campo: string; _organization_id: string; _parceiro: string }
         Returns: string
       }
-      liberacao_leitura_postural: { Args: { _aluno_id: string }; Returns: string }
+      liberacao_leitura_postural: {
+        Args: { _aluno_id: string }
+        Returns: string
+      }
       liberar_progressao_aluno: {
         Args: { _aluno_id: string; _observacao?: string }
         Returns: undefined
@@ -10859,8 +10947,14 @@ export type Database = {
         Args: { _caminho: string }
         Returns: boolean
       }
-      pode_apagar_foto_postural: { Args: { _caminho: string }; Returns: boolean }
-      pode_gravar_foto_postural: { Args: { _caminho: string }; Returns: boolean }
+      pode_apagar_foto_postural: {
+        Args: { _caminho: string }
+        Returns: boolean
+      }
+      pode_gravar_foto_postural: {
+        Args: { _caminho: string }
+        Returns: boolean
+      }
       pode_gravar_midia_exercicio: {
         Args: { _pasta: string }
         Returns: boolean

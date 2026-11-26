@@ -100,7 +100,7 @@ describe("Mapa ARKE: nenhuma resposta de saúde fora de mapa_respostas", () => {
       const re = new RegExp(String.raw`create policy leitura on public\.${tabela} for select to authenticated\s+using \(([\s\S]*?)\n  \);`);
       const corpo = re.exec(sql)?.[1] ?? "";
       expect(corpo, `a regra de leitura de ${tabela}`).not.toBe("");
-      const ramo = corpo.split(/\n    or /).find((r) => r.includes("atende_saude")) ?? "";
+      const ramo = corpo.split(/\n {4}or /).find((r) => r.includes("atende_saude")) ?? "";
       expect(ramo, `${tabela}: atende_saude sem excluir o Método`).toMatch(/not exists[\s\S]*aluno_no_metodo/);
     }
     const ficha = ler(RAIZ, "src", "components", "admin", "AlunoPerfilSheet.tsx");

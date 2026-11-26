@@ -957,3 +957,27 @@ A peça 1 da primeira etapa da nossa versão do EcoMQV (a Leitura Postural é a 
 - **Os testes e o check:** ver o relatório da rodada.
 
 **O que falta, nesta ordem, com a autorização do responsável:** aplicar as três migrations (a de `20261470010000`, da Leitura Postural, antes); regenerar `types.ts`; publicar `mapa-publico`, `excluir-aluno`, `anonimizar-aluno` e `assistente-academia`; o desfecho `ajuste` numa transação desfeita depois do enum aplicado; uma chamada de verdade ao link na academia de homologação, com o lead apagado no fim; e a prova de tela na Ponto Alto, no computador e no celular (o aluno responde a Padrão, a recepção mapeia um visitante, o link público, a ficha do professor, a conversa de 30 dias forçada para hoje).
+
+**Revisão final do Mapa (26/11/2026) e a subida:** a revisão achou três pontos bloqueantes, corrigidos antes de aplicar:
+- A academia lia as respostas e as notas do aluno do Método, que são do mentor, como a anamnese. A regra de leitura de `mapa_respostas` e de `mapa_check_rota` ganhou `and not exists (... aluno_no_metodo ...)` no ramo de quem atende a saúde, a ficha passa `veSaude && !doMetodo`, e a `mapaSemSaude.guarda` cobra as duas coisas (o defeito plantado, `exists` no lugar de `not exists`, derrubou a guarda).
+- A 24 ("Onde?") era obrigatória para quem respondeu "Não" na 23 e gravava dado de saúde falso. Agora ela some e não vai ao banco (`perguntaVisivel`, `semEscondidas`).
+- O Mapa virava a Próxima Ação para quem não consegue responder: o menor sem o aceite do responsável e o aluno sem a data de nascimento. Agora ele só entra com a liberação de saúde `livre`.
+
+Também entraram:
+- `ligar_mapa_ao_aluno` só para quem atende a saúde, com `exigir_liberacao_consentimento(_, 'saude')`;
+- o balcão confere a faixa pela pergunta 1 no banco;
+- a 38 ganhou "Nada disso agora" (com `ignora` na contagem);
+- o selo "Mapeado" usa `todasAsLinhas`;
+- o retorno da conversa marcada tem texto neutro.
+
+**A subida, autorizada pelo responsável em 26/11** (pediu para pular a prévia):
+- **Migrations:** `20261470010000` a `20261473010000` aplicadas em produção, na ordem.
+- **Funções publicadas:** `mapa-publico`, `excluir-aluno`, `anonimizar-aluno`, `encerramento-organizacao` e `assistente-academia`.
+- **Tipos:** gerados de novo.
+- **Histórico:** `supabase/historico/` renovado.
+
+**Conferido:**
+- **Em transação desfeita, antes de aplicar:** o balcão recusa a faixa divergente da pergunta 1 e grava a certa; a recepção não liga o Mapa ("Mapa não encontrado") e lê 0 respostas.
+- **Depois de aplicar, também em transação desfeita:** a nota baixa no Check de Rota (média 4) deu `ajuste` e abriu a `ajuste_plano` da academia para o professor de referência.
+- **O link no ar:** o `mapa-publico` responde e valida (pedido incompleto recusado, campo-isca respondendo `ok`). A gravação pelo link fica para a prova de tela, porque o captcha exige uma pessoa.
+- **Verificação:** `npm run check` sem erro (o `deno check` passou nas 64 funções e a auditoria não achou vulnerabilidades).
