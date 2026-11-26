@@ -148,9 +148,10 @@ export default function CapturaPostural({
       const bitmap = await createImageBitmap(reduzida);
       const { pessoas, mascara } = motor.ler(bitmap);
       const checagem = checarFoto(vista, pessoas, bitmap.width, bitmap.height);
-      if (!checagem.ok) {
+      if ("motivo" in checagem) {
+        const { motivo } = checagem;
         bitmap.close();
-        setErros((e) => ({ ...e, [vista]: checagem.motivo }));
+        setErros((e) => ({ ...e, [vista]: motivo }));
         return;
       }
       setFotos((f) => {
