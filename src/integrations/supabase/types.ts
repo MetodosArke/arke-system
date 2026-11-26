@@ -661,6 +661,67 @@ export type Database = {
           },
         ]
       }
+      aluno_consentimento_fotos_postural: {
+        Row: {
+          aceito_em: string
+          aluno_id: string
+          created_at: string
+          id: string
+          organization_id: string
+          revogado_em: string | null
+          revogado_por: string | null
+          texto_sha256: string | null
+          user_agent: string | null
+          versao_texto: string
+        }
+        Insert: {
+          aceito_em?: string
+          aluno_id: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          revogado_em?: string | null
+          revogado_por?: string | null
+          texto_sha256?: string | null
+          user_agent?: string | null
+          versao_texto: string
+        }
+        Update: {
+          aceito_em?: string
+          aluno_id?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          revogado_em?: string | null
+          revogado_por?: string | null
+          texto_sha256?: string | null
+          user_agent?: string | null
+          versao_texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aluno_consentimento_fotos_postural_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aluno_consentimento_fotos_postural_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "aluno_consentimento_fotos_postural_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       aluno_consentimento_ia: {
         Row: {
           aceito_em: string
@@ -4264,11 +4325,13 @@ export type Database = {
           email: string | null
           etapa: string
           id: string
+          indicado_por_aluno_id: string | null
           motivo_perda: string | null
           nome: string
           observacao: string | null
           organization_id: string
           origem: string | null
+          relacao: string | null
           responsavel_id: string | null
           telefone: string | null
           updated_at: string
@@ -4280,11 +4343,13 @@ export type Database = {
           email?: string | null
           etapa?: string
           id?: string
+          indicado_por_aluno_id?: string | null
           motivo_perda?: string | null
           nome: string
           observacao?: string | null
           organization_id: string
           origem?: string | null
+          relacao?: string | null
           responsavel_id?: string | null
           telefone?: string | null
           updated_at?: string
@@ -4296,16 +4361,25 @@ export type Database = {
           email?: string | null
           etapa?: string
           id?: string
+          indicado_por_aluno_id?: string | null
           motivo_perda?: string | null
           nome?: string
           observacao?: string | null
           organization_id?: string
           origem?: string | null
+          relacao?: string | null
           responsavel_id?: string | null
           telefone?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "leads_indicado_por_aluno_id_fkey"
+            columns: ["indicado_por_aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "leads_organization_id_fkey"
             columns: ["organization_id"]
@@ -4465,6 +4539,86 @@ export type Database = {
           },
         ]
       }
+      leituras_posturais: {
+        Row: {
+          achados: Json
+          aluno_id: string
+          avaliacao_id: string | null
+          descartados: Json
+          feita_em: string
+          feita_por: string
+          fotos_guardadas: boolean
+          id: string
+          medidas: Json
+          observacao: string | null
+          organization_id: string
+          pontos: Json
+          silhueta: Json | null
+          versao_regra: string
+        }
+        Insert: {
+          achados?: Json
+          aluno_id: string
+          avaliacao_id?: string | null
+          descartados?: Json
+          feita_em?: string
+          feita_por: string
+          fotos_guardadas?: boolean
+          id?: string
+          medidas: Json
+          observacao?: string | null
+          organization_id: string
+          pontos: Json
+          silhueta?: Json | null
+          versao_regra: string
+        }
+        Update: {
+          achados?: Json
+          aluno_id?: string
+          avaliacao_id?: string | null
+          descartados?: Json
+          feita_em?: string
+          feita_por?: string
+          fotos_guardadas?: boolean
+          id?: string
+          medidas?: Json
+          observacao?: string | null
+          organization_id?: string
+          pontos?: Json
+          silhueta?: Json | null
+          versao_regra?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leituras_posturais_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leituras_posturais_avaliacao_id_fkey"
+            columns: ["avaliacao_id"]
+            isOneToOne: false
+            referencedRelation: "avaliacoes_fisicas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leituras_posturais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "leituras_posturais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       links_ativacao: {
         Row: {
           action_link: string
@@ -4488,6 +4642,219 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      mapa_check_rota: {
+        Row: {
+          canal: string | null
+          comentario: string | null
+          created_at: string
+          criado_por: string
+          desfecho: string
+          id: string
+          item_id: string | null
+          mapa_id: string
+          marco: number
+          media: number
+          notas: Json
+          organization_id: string
+          tarefa_id: string | null
+        }
+        Insert: {
+          canal?: string | null
+          comentario?: string | null
+          created_at?: string
+          criado_por: string
+          desfecho: string
+          id?: string
+          item_id?: string | null
+          mapa_id: string
+          marco: number
+          media: number
+          notas: Json
+          organization_id: string
+          tarefa_id?: string | null
+        }
+        Update: {
+          canal?: string | null
+          comentario?: string | null
+          created_at?: string
+          criado_por?: string
+          desfecho?: string
+          id?: string
+          item_id?: string | null
+          mapa_id?: string
+          marco?: number
+          media?: number
+          notas?: Json
+          organization_id?: string
+          tarefa_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mapa_check_rota_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "ronda_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapa_check_rota_mapa_id_fkey"
+            columns: ["mapa_id"]
+            isOneToOne: false
+            referencedRelation: "mapas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapa_check_rota_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "mapa_check_rota_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapa_check_rota_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mapa_respostas: {
+        Row: {
+          mapa_id: string
+          organization_id: string
+          respostas: Json
+        }
+        Insert: {
+          mapa_id: string
+          organization_id: string
+          respostas: Json
+        }
+        Update: {
+          mapa_id?: string
+          organization_id?: string
+          respostas?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mapa_respostas_mapa_id_fkey"
+            columns: ["mapa_id"]
+            isOneToOne: true
+            referencedRelation: "mapas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapa_respostas_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "mapa_respostas_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mapas: {
+        Row: {
+          aceite_em: string
+          aceite_sha256: string | null
+          aceite_user_agent: string | null
+          aceite_versao: string
+          aluno_id: string | null
+          caminho: string | null
+          faixa_idade: number | null
+          id: string
+          lead_id: string | null
+          organization_id: string
+          origem: string
+          primeira_conquista: number | null
+          primeiro_check: number
+          respondido_em: string
+          respondido_por: string | null
+          tamanho: string
+          versao_conteudo: string
+        }
+        Insert: {
+          aceite_em?: string
+          aceite_sha256?: string | null
+          aceite_user_agent?: string | null
+          aceite_versao: string
+          aluno_id?: string | null
+          caminho?: string | null
+          faixa_idade?: number | null
+          id?: string
+          lead_id?: string | null
+          organization_id: string
+          origem: string
+          primeira_conquista?: number | null
+          primeiro_check?: number
+          respondido_em?: string
+          respondido_por?: string | null
+          tamanho: string
+          versao_conteudo: string
+        }
+        Update: {
+          aceite_em?: string
+          aceite_sha256?: string | null
+          aceite_user_agent?: string | null
+          aceite_versao?: string
+          aluno_id?: string | null
+          caminho?: string | null
+          faixa_idade?: number | null
+          id?: string
+          lead_id?: string | null
+          organization_id?: string
+          origem?: string
+          primeira_conquista?: number | null
+          primeiro_check?: number
+          respondido_em?: string
+          respondido_por?: string | null
+          tamanho?: string
+          versao_conteudo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mapas_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapas_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapas_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "mapas_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       matricula_publica_tentativas: {
         Row: {
@@ -5880,6 +6247,7 @@ export type Database = {
           limite_alunos: number | null
           logo_url: string | null
           logradouro: string | null
+          mapa_tamanho: string
           markup_padrao_pct: number
           metodo_direto: boolean
           nome: string
@@ -5931,6 +6299,7 @@ export type Database = {
           limite_alunos?: number | null
           logo_url?: string | null
           logradouro?: string | null
+          mapa_tamanho?: string
           markup_padrao_pct?: number
           metodo_direto?: boolean
           nome: string
@@ -5982,6 +6351,7 @@ export type Database = {
           limite_alunos?: number | null
           logo_url?: string | null
           logradouro?: string | null
+          mapa_tamanho?: string
           markup_padrao_pct?: number
           metodo_direto?: boolean
           nome?: string
@@ -8642,6 +9012,10 @@ export type Database = {
         Args: { _aluno_id: string; _janela?: number; _referencia: string }
         Returns: boolean
       }
+      aluno_autorizou_fotos_postural: {
+        Args: { _aluno_id: string }
+        Returns: boolean
+      }
       aluno_barrado_na_catraca: { Args: { _aluno_id: string }; Returns: string }
       aluno_ciclo_estourado: {
         Args: { _aluno_id: string; _dias?: number; _minimo_pct?: number }
@@ -9064,6 +9438,7 @@ export type Database = {
         Returns: number
       }
       consentir_biometria: { Args: { _aluno_id: string }; Returns: string }
+      consentir_fotos_postural: { Args: { _aluno_id: string }; Returns: string }
       consultar_pedido_responsavel: {
         Args: { _token_hash: string }
         Returns: Json
@@ -10102,6 +10477,38 @@ export type Database = {
         }
         Returns: undefined
       }
+      gravar_mapa: {
+        Args: {
+          _aluno_id: string
+          _caminho: string
+          _faixa_idade: number
+          _lead_id: string
+          _organization_id: string
+          _origem: string
+          _primeira_conquista: number
+          _primeiro_check: number
+          _respondido_por: string
+          _respostas: Json
+          _tamanho: string
+          _user_agent: string
+        }
+        Returns: string
+      }
+      gravar_mapa_publico: {
+        Args: {
+          _caminho: string
+          _faixa_idade: number
+          _nome: string
+          _origem: string
+          _primeira_conquista: number
+          _primeiro_check: number
+          _respostas: Json
+          _slug: string
+          _telefone: string
+          _user_agent: string
+        }
+        Returns: Json
+      }
       guardar_chave_subconta_asaas: {
         Args: { _chave: string; _organization_id: string }
         Returns: undefined
@@ -10239,6 +10646,31 @@ export type Database = {
           token_parar: string
         }[]
       }
+      leitura_do_caminho_postural: {
+        Args: { _caminho: string }
+        Returns: {
+          achados: Json
+          aluno_id: string
+          avaliacao_id: string | null
+          descartados: Json
+          feita_em: string
+          feita_por: string
+          fotos_guardadas: boolean
+          id: string
+          medidas: Json
+          observacao: string | null
+          organization_id: string
+          pontos: Json
+          silhueta: Json | null
+          versao_regra: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "leituras_posturais"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       ler_chave_subconta_asaas: {
         Args: { _organization_id: string }
         Returns: string
@@ -10247,8 +10679,16 @@ export type Database = {
         Args: { _campo: string; _organization_id: string; _parceiro: string }
         Returns: string
       }
+      liberacao_leitura_postural: {
+        Args: { _aluno_id: string }
+        Returns: string
+      }
       liberar_progressao_aluno: {
         Args: { _aluno_id: string; _observacao?: string }
+        Returns: undefined
+      }
+      ligar_mapa_ao_aluno: {
+        Args: { _aluno_id: string; _mapa_id: string }
         Returns: undefined
       }
       limite_padrao_plano: {
@@ -10271,6 +10711,19 @@ export type Database = {
         Returns: {
           parceiro: string
         }[]
+      }
+      mapear_visitante: {
+        Args: {
+          _caminho: string
+          _faixa_idade: number
+          _nome: string
+          _organization_id: string
+          _primeira_conquista: number
+          _primeiro_check: number
+          _respostas: Json
+          _telefone: string
+        }
+        Returns: Json
       }
       marca_academia: { Args: { _slug: string }; Returns: Json }
       marca_do_usuario: { Args: { _user_id: string }; Returns: Json }
@@ -10467,6 +10920,7 @@ export type Database = {
         Returns: boolean
       }
       parar_agente_comercial: { Args: { _token: string }; Returns: undefined }
+      perguntas_do_mapa: { Args: { _tamanho: string }; Returns: number[] }
       pesquisa_satisfacao_do_aluno: {
         Args: { _aluno_id: string }
         Returns: {
@@ -10493,6 +10947,14 @@ export type Database = {
         Args: { _caminho: string }
         Returns: boolean
       }
+      pode_apagar_foto_postural: {
+        Args: { _caminho: string }
+        Returns: boolean
+      }
+      pode_gravar_foto_postural: {
+        Args: { _caminho: string }
+        Returns: boolean
+      }
       pode_gravar_midia_exercicio: {
         Args: { _pasta: string }
         Returns: boolean
@@ -10511,10 +10973,20 @@ export type Database = {
         Args: { _caminho: string }
         Returns: boolean
       }
-      pode_ver_item_ronda: {
-        Args: { _organization_id: string; _responsavel_id: string }
-        Returns: boolean
-      }
+      pode_ver_foto_postural: { Args: { _caminho: string }; Returns: boolean }
+      pode_ver_item_ronda:
+        | {
+            Args: { _organization_id: string; _responsavel_id: string }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              _fase: string
+              _organization_id: string
+              _responsavel_id: string
+            }
+            Returns: boolean
+          }
       pontos_arke: {
         Args: { _aluno_id: string; _ate: string; _de: string }
         Returns: {
@@ -10611,6 +11083,16 @@ export type Database = {
       registrar_chamada: {
         Args: { _chave: string; _janela_seg: number; _limite: number }
         Returns: boolean
+      }
+      registrar_check_rota: {
+        Args: {
+          _canal?: string
+          _comentario?: string
+          _conversa_em?: string
+          _item_id: string
+          _notas: Json
+        }
+        Returns: Json
       }
       registrar_conferencia_asaas_implantacao: {
         Args: { _organization_id: string; _status: string }
@@ -10778,6 +11260,18 @@ export type Database = {
           taxa_id: string
         }[]
       }
+      responder_mapa: {
+        Args: {
+          _aluno_id: string
+          _caminho: string
+          _faixa_idade: number
+          _primeira_conquista: number
+          _primeiro_check: number
+          _respostas: Json
+          _tamanho: string
+        }
+        Returns: string
+      }
       responder_pesquisa_satisfacao: {
         Args: { _aluno_id: string; _comentario?: string; _nota: number }
         Returns: undefined
@@ -10805,6 +11299,7 @@ export type Database = {
         Args: { _aluno_id: string }
         Returns: undefined
       }
+      revogar_fotos_postural: { Args: { _aluno_id: string }; Returns: string[] }
       rodar_ronda_diaria: { Args: never; Returns: undefined }
       rotinas_para_alertar: {
         Args: never
@@ -10933,7 +11428,9 @@ export type Database = {
         Args: { _lote: string }
         Returns: undefined
       }
+      versao_aceite_mapa: { Args: never; Returns: string }
       versao_consentimento_biometrico: { Args: never; Returns: string }
+      versao_consentimento_fotos_postural: { Args: never; Returns: string }
       versao_consentimento_ia: { Args: never; Returns: string }
       versao_consentimento_rosto: { Args: never; Returns: string }
       versao_consentimento_saude: { Args: never; Returns: string }
@@ -11182,6 +11679,7 @@ export type Database = {
         | "instrucao_presencial"
         | "equipamento"
         | "avaliacao_baixa"
+        | "ajuste_plano"
       tipo_documento_legal: "termos_uso" | "privacidade" | "contrato_academia"
     }
     CompositeTypes: {
@@ -11440,6 +11938,7 @@ export const Constants = {
         "instrucao_presencial",
         "equipamento",
         "avaliacao_baixa",
+        "ajuste_plano",
       ],
       tipo_documento_legal: ["termos_uso", "privacidade", "contrato_academia"],
     },

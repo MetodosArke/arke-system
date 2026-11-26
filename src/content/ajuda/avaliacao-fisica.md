@@ -13,6 +13,8 @@ No aluno do Método ARKE, a avaliação também pode ser feita pela mentoria da 
 
 Os campos conferem valores impossíveis, como gordura acima de 100% ou medida negativa, para evitar erro de digitação.
 
+A aba **Leitura postural** da avaliação física faz a triagem da postura por quatro fotos: veja [Leitura postural por foto](ajuda:leitura-postural).
+
 ## Metas até a próxima avaliação
 
 Para cada medida você pode definir a direção da meta: **aumentar**, **diminuir** ou **manter**. Na avaliação seguinte, meta atingida vale +20 pontos e meta superada vale +30 pontos na evolução do aluno.

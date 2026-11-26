@@ -42,6 +42,7 @@ export type Leituras = {
   anamnese: Linha[];
   parq: Linha[];
   avaliacoes: Linha[];
+  leiturasPosturais: Linha[];
   treinos: Linha[];
   registrosTreino: Linha[];
   dietas: Linha[];
@@ -53,6 +54,7 @@ export type Leituras = {
   mensagensMentor: Linha[];
   consentimentoIa: Linha[];
   consentimentoBiometria: Linha[];
+  consentimentoFotosPostural: Linha[];
   documentosAceitos: Linha[];
   contratos: Linha[];
   responsavel: Linha[];
@@ -72,7 +74,7 @@ export function montarMeusDados(l: Leituras, geradoEm: string) {
       perfil: l.perfil,
       matriculas: l.matriculas.map((m) => ({ ...m, academia: nomeDaAcademia.get(m.organization_id) ?? null })),
     },
-    saude: { anamnese: l.anamnese, par_q: l.parq },
+    saude: { anamnese: l.anamnese, par_q: l.parq, leituras_posturais: l.leiturasPosturais },
     avaliacoes_fisicas: l.avaliacoes,
     treinos: { fichas: l.treinos, registros: l.registrosTreino },
     dietas: { planos: l.dietas, adesao: l.adesaoDieta },
@@ -81,6 +83,7 @@ export function montarMeusDados(l: Leituras, geradoEm: string) {
     autorizacoes: {
       inteligencia_artificial: l.consentimentoIa,
       biometria: l.consentimentoBiometria,
+      fotos_da_avaliacao_postural: l.consentimentoFotosPostural,
       documentos_aceitos: l.documentosAceitos,
       contrato_de_matricula: l.contratos,
       responsavel_legal: l.responsavel,
@@ -317,6 +320,30 @@ export async function lerMeusDados(userId: string, email: string | null): Promis
     ),
   ]);
 
+  // A Leitura Postural (25/11/2026): os pontos, as medidas, os achados e os
+  // descartados pelo professor, a silhueta e a avaliação a que aponta, sem as
+  // fotos (que, quando guardadas, o aluno vê no app), e a autorização delas.
+  const [leiturasPosturais, consentimentoFotosPostural] = await Promise.all([
+    doAluno(ids, (lote, de, ate) =>
+      supabase
+        .from("leituras_posturais")
+        .select("aluno_id, avaliacao_id, feita_em, versao_regra, medidas, achados, descartados, pontos, silhueta, observacao, fotos_guardadas")
+        .in("aluno_id", lote)
+        .order("feita_em")
+        .order("id")
+        .range(de, ate)
+    ),
+    doAluno(ids, (lote, de, ate) =>
+      supabase
+        .from("aluno_consentimento_fotos_postural")
+        .select("aluno_id, versao_texto, aceito_em, revogado_em")
+        .in("aluno_id", lote)
+        .order("aceito_em")
+        .order("id")
+        .range(de, ate)
+    ),
+  ]);
+
   return {
     email,
     perfil: perfil ?? null,
@@ -325,6 +352,7 @@ export async function lerMeusDados(userId: string, email: string | null): Promis
     anamnese,
     parq,
     avaliacoes,
+    leiturasPosturais,
     treinos,
     registrosTreino,
     dietas,
@@ -336,6 +364,7 @@ export async function lerMeusDados(userId: string, email: string | null): Promis
     mensagensMentor,
     consentimentoIa,
     consentimentoBiometria,
+    consentimentoFotosPostural,
     documentosAceitos,
     contratos,
     responsavel,

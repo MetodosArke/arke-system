@@ -1,0 +1,39 @@
+O **Mapa ARKE** é o questionário de entrada. Toda pessoa que chega (aluno novo, visitante, interessado pelo link) responde perguntas fechadas, e a equipe passa a saber as **3 prioridades** dela, o **perfil de atendimento**, a **Primeira Conquista** (o sinal que ela quer notar em 90 dias) e os **pontos para conversar**. O cálculo é uma regra fixa, sem inteligência artificial.
+
+## Os três tamanhos
+
+- **Essencial**, com 10 perguntas: o link público e o balcão.
+- **Padrão**, com 15: o aluno pelo app, salvo outra escolha da academia.
+- **Completo**, com 40: o aluno do Método ARKE.
+
+Um contém o outro. Quem respondeu a Essencial como interessado e depois se matriculou vê, no app, só as perguntas que faltam.
+
+## O aceite é o botão "Começar"
+
+Não há tela nem caixa de aceite. Logo acima do botão **Começar** aparece a frase: "Ao começar, você concorda que a academia use as suas respostas, incluindo as de saúde, para montar o seu acompanhamento e entrar em contato." O sistema guarda a prova do clique: quando, a versão do texto e o aparelho. No balcão, quem toca em **Começar** é o visitante, no aparelho da academia.
+
+## Como cada um responde
+
+- **O aluno, pelo app:** sem Mapa, a home dele mostra "Faça o seu Mapa ARKE". Aos 90 dias, "Refaça o seu Mapa ARKE".
+- **O visitante, no balcão:** no [Funil](/admin/funil), **Mapear visitante**. O visitante põe o nome e o telefone, toca em **Começar** e responde a Essencial. O interessado entra no Funil e na Ronda de hoje.
+- **O interessado, pelo link:** veja "Link público do Mapa" abaixo.
+
+Menor de 18 anos não responde pelo link nem no balcão: responde na academia, com o responsável. No app, vale a mesma liberação do responsável dos outros dados de saúde.
+
+## O que a ficha mostra
+
+Na ficha do aluno, o bloco **Mapa ARKE** mostra o **Índice de Equilíbrio** (de 0 a 100, quanto maior, mais equilibrado), os **8 Pilares** (sono, energia, corpo sem dor, mente, alimentação, movimento, trabalho e vínculos) com a faixa de cada um (Em dia, Atenção, Prioridade, Cuidado especial), as prioridades, até dois perfis com o texto de como acolher, o que evitar e o ritmo das primeiras semanas, os pontos para conversar, o caminho e os assuntos para puxar conversa. Com dois Mapas, mostra o índice anterior.
+
+Os perfis são **Recomeço**, **Rotina Intensa**, **Cuidado Especial**, **Equilíbrio**, **Alta Performance** e **Vitalidade**.
+
+**A recepção vê só "Mapa feito em" e o caminho.** As respostas têm dados de saúde e ficam com quem atende a saúde: gestão, professor, nutricionista e, no Método, o mentor.
+
+No Funil, o interessado que respondeu tem o selo **Mapeado**. Quando ele se matricula, abra a ficha do aluno e use **Ligar a este aluno** no bloco Mapa ARKE.
+
+## Link público do Mapa
+
+O endereço é `app.arkefit.com.br/#/mapa/<o endereço da academia>`, o mesmo da matrícula pública. Para saber de onde veio cada interessado, acrescente `?origem=instagram` (ou outro nome) no fim: a origem aparece no Funil. A página tem a marca da academia, pede nome e telefone e traz a Essencial.
+
+## As conversas de 30, 60 e 90 dias
+
+Depois do Mapa, a Ronda traz o **Check de Rota**. Veja o artigo [Check de Rota](ajuda:painel-check-de-rota).

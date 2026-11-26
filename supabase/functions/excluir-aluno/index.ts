@@ -203,6 +203,7 @@ servir("excluir-aluno", async (req: Request) => {
       "atestados",
       "chat-videos",
       "termos-biometria",
+      "avaliacao-postural",
     ]);
     const publicos = await apagarArquivosPorUrl(adminClient, resultado.imagens_feed ?? []);
 

@@ -60,7 +60,7 @@ const ORCAMENTO_ASAAS_MS = 60_000;
 // As pendências de saída da academia, antes: nenhuma começa depois disto.
 const ORCAMENTO_PENDENCIAS_MS = 20_000;
 // Buckets organizados por <organização>/...; e por <usuário>/... (contas apagadas).
-const BUCKETS_DA_ORGANIZACAO = ["atestados", "chat-videos", "termos-biometria", "exercicio-videos", "exercicio-imagens", "dietas"];
+const BUCKETS_DA_ORGANIZACAO = ["atestados", "chat-videos", "termos-biometria", "exercicio-videos", "exercicio-imagens", "dietas", "avaliacao-postural"];
 const BUCKETS_DO_USUARIO = ["avatars", "feed-images"];
 
 type Encerramento = { id: string; organization_id: string; proxima: "termino" | "eliminacao"; organizacao_nome: string };

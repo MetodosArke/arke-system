@@ -162,3 +162,14 @@ describe("mensalidade em aberto na home (15/10/2026)", () => {
     expect(`${titulo} ${descricao}`).not.toMatch(/R\$|bloque|suspens/i);
   });
 });
+
+describe("o Mapa ARKE na Próxima Ação", () => {
+  it("sem Mapa, convida a fazer; aos 90 dias, a refazer; depois da mensagem nova", () => {
+    expect(definirProximaAcao({ ...BASE, mapa: "fazer" })).toMatchObject({ chave: "mapa", destino: "/app/mapa", titulo: "Faça o seu Mapa ARKE" });
+    expect(definirProximaAcao({ ...BASE, mapa: "refazer" }).titulo).toBe("Refaça o seu Mapa ARKE");
+    expect(definirProximaAcao({ ...BASE, mapa: "fazer", mensagemNova: "treino" }).chave).toBe("mensagem_nova");
+    expect(definirProximaAcao({ ...BASE, mapa: null }).chave).toBe("treinar_hoje");
+    expect(definirProximaAcao({ ...BASE }).chave).toBe("treinar_hoje");
+  });
+});
+

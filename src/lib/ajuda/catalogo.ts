@@ -143,6 +143,13 @@ export const ARTIGOS: ArtigoAjuda[] = [
     publicos: ["gestor", "professor", "nutricionista", "autonomo"],
   },
   {
+    slug: "leitura-postural",
+    titulo: "Leitura postural por foto",
+    resumo: "Quatro fotos lidas no aparelho: os achados de postura com o ângulo, a revisão, as fotos só com a autorização do aluno e a comparação.",
+    secao: "Treino e dieta",
+    publicos: ["gestor", "professor", "nutricionista", "autonomo"],
+  },
+  {
     slug: "documentos-da-matricula",
     titulo: "Contrato de matrícula, PAR-Q e atestado",
     resumo: "O contrato que o aluno assina no app, o questionário de saúde e a conferência do atestado.",
@@ -210,6 +217,20 @@ export const ARTIGOS: ArtigoAjuda[] = [
     secao: "Recepção e frequência",
     publicos: ["gestor", "recepcao", "autonomo"],
     rotas: ["/admin/funil"],
+  },
+  {
+    slug: "painel-mapa-arke",
+    titulo: "Mapa ARKE",
+    resumo: "O questionário de entrada: os três tamanhos, o aceite pelo botão Começar, o balcão, o link público, os 8 Pilares, os perfis e o que a recepção vê.",
+    secao: "Recepção e frequência",
+    publicos: ["gestor", "recepcao", "professor", "nutricionista"],
+  },
+  {
+    slug: "painel-check-de-rota",
+    titulo: "Check de Rota",
+    resumo: "As conversas de 30, 60 e 90 dias depois do Mapa: quem faz, o roteiro, as notas, o ajuste do plano e a indicação.",
+    secao: "Recepção e frequência",
+    publicos: ["gestor", "professor"],
   },
   {
     slug: "painel-ronda-diaria",
@@ -334,6 +355,14 @@ export const ARTIGOS: ArtigoAjuda[] = [
     secao: "Começando",
     publicos: ["aluno"],
     rotas: ["/app"],
+  },
+  {
+    slug: "app-seu-mapa",
+    titulo: "Seu Mapa ARKE",
+    resumo: "As perguntas de entrada, o aceite ao tocar em Começar, o cartão Seu Mapa em Evolução, quem vê as respostas e o Mapa de novo aos 90 dias.",
+    secao: "Começando",
+    publicos: ["aluno"],
+    rotas: ["/app/mapa"],
   },
   {
     slug: "app-treino",

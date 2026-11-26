@@ -68,6 +68,8 @@ const AdminComunicados = paginaPreguicosa(() => import("@/pages/admin/AdminComun
 const AdminFunil = paginaPreguicosa(() => import("@/pages/admin/AdminFunil"));
 const AlunoDashboard = paginaPreguicosa(() => import("@/pages/app/AlunoDashboard"));
 const AlunoPerfil = paginaPreguicosa(() => import("@/pages/app/AlunoPerfil"));
+const AlunoMapa = paginaPreguicosa(() => import("@/pages/app/AlunoMapa"));
+const MapaPublico = paginaPreguicosa(() => import("@/pages/public/MapaPublico"));
 const AlunoTreinos = paginaPreguicosa(() => import("@/pages/app/AlunoTreinos"));
 const TreinoExecucao = paginaPreguicosa(() => import("@/pages/app/TreinoExecucao"));
 const AlunoDieta = paginaPreguicosa(() => import("@/pages/app/AlunoDieta"));
@@ -256,6 +258,8 @@ const App = () => (
               <Route path="/contato/parar" element={<PararContatoSite />} />
               {/* Pesquisa de mercado com donos e gestores de academia (sem login, anônima) */}
               <Route path="/pesquisa" element={<PesquisaMercado />} />
+              {/* O link público do Mapa ARKE: o interessado responde a Essencial e vira lead. */}
+              <Route path="/mapa/:slug" element={<MapaPublico />} />
               {/* O link que o responsável legal do aluno menor recebe por e-mail (sem login) */}
               <Route path="/responsavel/:token" element={<AceiteResponsavel />} />
 
@@ -313,6 +317,7 @@ const App = () => (
                 <Route path="treinos/executar/:divisao" element={<TreinoExecucao />} />
                 <Route path="dieta" element={<AlunoDieta />} />
                 <Route path="evolucao" element={<AlunoEvolucao />} />
+                <Route path="mapa" element={<AlunoMapa />} />
                 <Route path="jornada" element={<AlunoJornada />} />
                 <Route path="desafios" element={<AlunoDesafios />} />
                 <Route path="competicoes" element={<AlunoCompeticoes />} />

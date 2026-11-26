@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dumbbell, UtensilsCrossed, Phone, Cake, Ruler, ClipboardList, AlertTriangle, Printer, MessageCircle, Wallet, FlaskConical, Route, Fingerprint, Target, History, FileSignature, Sparkles, ShieldCheck, Receipt, MapPin } from "lucide-react";
+import { Dumbbell, UtensilsCrossed, Phone, Cake, Ruler, ClipboardList, AlertTriangle, Printer, MessageCircle, Wallet, FlaskConical, Route, Fingerprint, Target, History, FileSignature, Sparkles, ShieldCheck, Receipt, MapPin, Compass } from "lucide-react";
 import { ImprimirTreinoDialog, type ExercicioSnapshotImpressao } from "@/components/admin/ImprimirTreinoDialog";
 import { Bloco, formatarData } from "@/components/admin/perfilSheetHelpers";
 import { ChatPanel } from "@/components/chat/ChatPanel";
@@ -43,6 +43,7 @@ import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos"
 import { useCobrancaNaContaDaAcademia } from "@/hooks/useContaDasCobrancas";
 import { EnderecoAluno } from "@/components/pagamento/EnderecoAluno";
 import { TAREFAS_DE_SAUDE, atendeSaude, cuidaDoDinheiro } from "@/lib/acessoPainel";
+import { MapaDoAluno } from "@/components/admin/MapaDoAluno";
 
 const PERIODICIDADE_LABEL: Record<string, string> = {
   mensal: "Mensal",
@@ -93,6 +94,7 @@ const TAREFA_TIPO_LABEL: Record<string, string> = {
   engajamento_baixo: "Engajamento baixo",
   atestado: "Atestado médico",
   avaliacao_baixa: "Avaliação baixa do aluno",
+  ajuste_plano: "Ajustar o plano (Check de Rota)",
 };
 
 // Painel lateral com o perfil completo do aluno — aberto clicando no nome
@@ -660,6 +662,12 @@ export function AlunoPerfilSheet({
                   <ResumoSentinela alunoId={perfil.aluno.id} />
                 </Bloco>
               )}
+
+              {/* O Mapa ARKE: completo para quem atende a saúde; a recepção vê a data e o caminho.
+                  No Método as respostas são do mentor, como a anamnese. */}
+              <Bloco titulo="Mapa ARKE" icon={Compass}>
+                <MapaDoAluno alunoId={perfil.aluno.id} organizationId={perfil.aluno.organization_id} veSaude={veSaude && !doMetodo} />
+              </Bloco>
 
               <Bloco titulo="Documentos da Matrícula" icon={FileSignature}>
                 <DocumentosMatriculaAluno

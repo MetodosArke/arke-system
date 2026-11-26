@@ -270,7 +270,7 @@ describe("os detectores pegam o defeito plantado (a trava trava)", () => {
       `alter policy "objetos: leitura" on storage.objects using ((bucket_id = any (array['avatars', '${BUCKET}'])));`,
     ];
     expect(regrasDoBucket(aberto).some((p) => p.includes('"objetos: leitura"'))).toBe(true);
-    const exclusao = textos.map((t) => t.replace(/pode_apagar_documento_equipe_arkefit\(name\)\)\n\);/, "pode_ver_documento_equipe_arkefit(name))\n);"));
+    const exclusao = textos.map((t) => t.replace(/pode_apagar_documento_equipe_arkefit\(name\)\)\n/g, "pode_ver_documento_equipe_arkefit(name))\n"));
     expect(regrasDoBucket(exclusao).some((p) => p.includes('"objetos: exclusão"'))).toBe(true);
     const apagar = textos.map((t) => t.replace("return public.has_role(auth.uid(), 'superadmin')\n     and not public.sessao_simulada()", "return true"));
     expect(funcoesDoBucket(apagar)).toContain("apagar o documento não é só do sócio verificado");

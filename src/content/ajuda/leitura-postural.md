@@ -1,0 +1,68 @@
+A **Leitura postural** usa quatro fotos do aluno, tiradas no celular, para apontar os achados de postura com o ângulo de cada um. A foto é lida no próprio aparelho e não vai para nenhum serviço de fora. É **triagem**: você confere tudo antes de salvar, e nada vira diagnóstico.
+
+Abra a [avaliação física](/admin/alunos) do aluno e escolha a aba **Leitura postural**. Lança quem já lança avaliação física. No aluno do Método ARKE, o mentor da ArkeFit também lança, pela mentoria, e a academia continua lançando e vendo. A recepção não vê, porque é dado de saúde.
+
+## O protocolo das fotos
+
+Antes da primeira foto, a tela mostra o protocolo. Ele é o que garante que duas leituras do mesmo aluno deem o mesmo resultado:
+
+- roupa justa ou de treino, e o aluno descalço;
+- fundo liso, sem outra pessoa no quadro;
+- o aluno a 2,5 a 3 m, com o celular na altura do quadril e na vertical;
+- o corpo inteiro no quadro, com folga em cima e embaixo;
+- na foto de frente, os braços levemente afastados do corpo.
+
+Na primeira vez, o aparelho baixa a leitura (cerca de 23 MB). Use o Wi-Fi da academia, se puder.
+
+## As quatro fotos
+
+**De frente, de costas, perfil direito e perfil esquerdo.** Toque em **Tirar a foto** em cada uma: abre a câmera do aparelho. Logo depois, a foto é conferida:
+
+- uma pessoa só no quadro;
+- a cabeça e os pés dentro da foto;
+- a vista certa (de frente, de costas ou de lado);
+- os pontos do corpo visíveis.
+
+Se algo falhar, aparece o motivo, como "Os pés ficaram fora da foto", e o botão **Tirar de novo**.
+
+## A revisão
+
+Cada foto aparece com os pontos e as linhas do corpo desenhados por cima. Abaixo vêm os **achados**, com o ângulo e a faixa (leve, moderado ou acentuado), na linguagem técnica:
+
+- de frente e de costas: desnível dos ombros e do quadril, desvio lateral do tronco;
+- de frente: inclinação da cabeça e o alinhamento de cada joelho (para dentro ou para fora);
+- de perfil: cabeça à frente, ombro à frente e joelho estendido demais.
+
+O que fica dentro do esperado não vira achado. Uma medida pode aparecer em **Para conferir**:
+
+- **não medida**, quando um ponto do corpo ficou pouco visível na foto. O motivo aparece, e a medida nunca vira zero;
+- **conferir**, quando a foto de frente e a de costas discordam em mais de 3°.
+
+Se um achado não faz sentido (por exemplo, a camiseta larga atrapalhou), toque em **Descartar** e escreva o motivo. O descartado fica guardado à parte e ajuda a equipe técnica a calibrar a regra. Para corrigir uma vista, use **Refazer**. Escreva uma observação, se quiser, e toque em **Salvar a leitura**.
+
+Depois de salva, a leitura não se edita. Para corrigir, faça uma leitura nova.
+
+## As fotos ficam?
+
+**Por padrão, não.** A foto não sai do aparelho: ficam só os pontos, as medidas e o desenho feito a partir dos pontos.
+
+As fotos ficam guardadas só quando o **aluno autoriza**, pelo app dele, em **Perfil → Privacidade → Guardar as fotos da minha avaliação postural**. Com a autorização, a revisão mostra a opção **Guardar as fotos**. Antes de sair do aparelho, a foto é reduzida e o rosto é pixelado. Se o aluno retirar a autorização, as fotos são apagadas e as medidas ficam.
+
+Se alguma foto não subir (a internet caiu no meio do envio), a leitura já fica salva e aparece **Reenviar as que falharam**: use antes de fechar, enquanto as fotos ainda estão no aparelho. Durante o envio, a janela da avaliação não fecha. Se o aparelho não consegue fazer a leitura, a tela pede para usar outro aparelho; a avaliação digitada continua funcionando. Aluno menor de idade sem a liberação do responsável, ou sem data de nascimento, ouve o aviso antes da primeira foto.
+
+Aluno menor de idade não guarda fotos nesta versão. A leitura dele depende do aceite do responsável para os dados de saúde, como o resto da avaliação.
+
+## A comparação
+
+A partir da segunda leitura, a aba compara a última com a anterior, medida por medida:
+
+- uma diferença de até 2° (ou 2% do tronco) conta como **igual**, porque é o ruído normal da foto;
+- acima disso, **melhorou** ou **piorou**, com o valor.
+
+O que piorou aparece só para a equipe, com a sugestão de conversar com o aluno sobre o treino e a rotina.
+
+## O que o aluno vê
+
+Em **Evolução**, o aluno vê a última leitura: o desenho dos pontos (com as fotos, quando guardadas), os achados numa linguagem simples e, a partir da segunda leitura, o que melhorou e o que ficou igual. O rodapé diz que é uma triagem feita por foto e conferida pelo professor, e que não substitui avaliação médica ou fisioterapêutica.
+
+> As faixas de cada medida são valores iniciais, que a equipe técnica da ArkeFit calibra com os primeiros casos. Cada leitura guarda a versão da regra com que foi feita.

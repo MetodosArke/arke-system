@@ -1,9 +1,9 @@
 {
   "explicacao": "Ordem e texto das migrations que construíram o banco de produção. Ver supabase/historico/README.md.",
-  "gerado_em": "2026-11-25",
+  "gerado_em": "2026-11-26",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261469010000",
+  "ultima_versao": "20261473010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1879,6 +1879,26 @@
       "versao": "20261469010000",
       "nome": "ronda_contato",
       "arquivo": "supabase/migrations/20261469010000_ronda_contato.sql"
+    },
+    {
+      "versao": "20261470010000",
+      "nome": "leitura_postural",
+      "arquivo": "supabase/migrations/20261470010000_leitura_postural.sql"
+    },
+    {
+      "versao": "20261471010000",
+      "nome": "mapa_tipo_tarefa",
+      "arquivo": "supabase/migrations/20261471010000_mapa_tipo_tarefa.sql"
+    },
+    {
+      "versao": "20261472010000",
+      "nome": "mapa_tabelas",
+      "arquivo": "supabase/migrations/20261472010000_mapa_tabelas.sql"
+    },
+    {
+      "versao": "20261473010000",
+      "nome": "mapa_ronda",
+      "arquivo": "supabase/migrations/20261473010000_mapa_ronda.sql"
     }
   ],
   "fora_da_ordem": [

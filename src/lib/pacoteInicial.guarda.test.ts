@@ -41,7 +41,7 @@ const PACOTES_DO_INICIAL: Record<string, string> = {
 };
 
 /** O que nunca entra: pesado, e de uma tela só. */
-const NUNCA_NO_INICIAL = ["framer-motion", "recharts", "jspdf", "pdfjs-dist", "xlsx", "html2canvas", "qrcode", "@dnd-kit/core", "embla-carousel-react", "cmdk"];
+const NUNCA_NO_INICIAL = ["framer-motion", "recharts", "jspdf", "pdfjs-dist", "xlsx", "html2canvas", "qrcode", "@dnd-kit/core", "embla-carousel-react", "cmdk", "@mediapipe/tasks-vision"];
 
 function resolver(de: string, alvo: string): string | null {
   const limpo = alvo.replace(/\?raw$/, "");

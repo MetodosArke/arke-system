@@ -80,6 +80,7 @@ const ACOES_RAPIDAS: Record<Tipo, ("treino" | "dieta")[]> = {
   instrucao_presencial: [],
   equipamento: [],
   avaliacao_baixa: [],
+  ajuste_plano: [],
 };
 
 const ANAMNESE_CAMPOS: { key: keyof Anamnese; label: string }[] = [
@@ -140,6 +141,7 @@ const TIPO_ICON: Record<Tipo, typeof HeartPulse> = {
   instrucao_presencial: Handshake,
   equipamento: Fingerprint,
   avaliacao_baixa: ThumbsDown,
+  ajuste_plano: ThumbsDown,
 };
 
 // Indicadores visuais de SLA: vermelho para dor/vencido, amarelo para
@@ -164,6 +166,8 @@ const TIPO_COLOR_CLASS: Record<Tipo, string> = {
   equipamento: "bg-rose-500/15 text-destructive border-rose-500/40",
   // A nota de 0 a 6 da pesquisa de satisfação: risco de evasão, como a inércia.
   avaliacao_baixa: "bg-orange-500/15 text-warning border-orange-500/40",
+  // O Check de Rota com nota baixa (Mapa ARKE): ajustar o plano antes do desânimo.
+  ajuste_plano: "bg-orange-500/15 text-warning border-orange-500/40",
 };
 
 const FILTRO_STATUS_OPCOES: Status[] = ["aberta", "em_andamento", "aguardando"];

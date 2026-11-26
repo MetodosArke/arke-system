@@ -887,3 +887,97 @@ O Jean pediu para acompanhar pela Visão Master o engajamento e a Pontuação AR
   - as duas funções foram recusadas ao aluno (42501).
 - **O defeito plantado:** com o ranking marcado como da área carteira, `acessosArkefit.guarda` falhou ("não confere a área carteira"); desfeito.
 - **Os testes:** `npx tsc --noEmit -p tsconfig.app.json` sem erro; as 75 guardas, com 492 testes, passando; os testes da Visão Master e da Central, 150 passando. Na rodada completa, que levou 41 minutos com a máquina carregada, 5 testes de tela esgotaram o tempo; a Auditoria, que estava entre eles, passou sozinha.
+
+## Leitura Postural ARKE: triagem de postura por foto (25/11/2026)
+
+A segunda peça da primeira etapa da nossa versão do EcoMQV, depois do Mapeamento ARKE. Especificação em `docs/superpowers/specs/2026-11-25-leitura-postural-design.md`; plano em `docs/superpowers/plans/2026-11-25-leitura-postural.md`. Feito no branch `leitura-postural`, sem nada aplicado em produção.
+
+- **A leitura roda no aparelho.** O MediaPipe Pose Landmarker 1.2.2 (Apache 2.0, o modelo completo em float16, versão 1) é carregado por `import()` só quando a captura começa (`motorPostural.ts`), com o modelo e o WASM servidos de `public/modelos/pose/`, a versão no caminho e cache de 1 ano. O `script-src` ganhou `'wasm-unsafe-eval'`, que o navegador exige para compilar WASM. O SHA-256 do modelo baixado de `storage.googleapis.com/mediapipe-models` é `5134a3aa…11b1`.
+- **A regra pura** (`src/lib/leituraPostural.ts`, versão `"1"`): doze medidas das quatro fotos, em graus ou em % do tronco, com a correção de proporção da imagem e os lados sempre pelos pontos anatômicos (de frente o lado esquerdo do aluno aparece à direita da imagem, e de costas, à esquerda). Ponto com visibilidade abaixo de 0,7 deixa a medida "não medida", com o motivo; frente e costas que divergem mais de 3 saem como "conferir". Os textos da equipe e do aluno são modelos, sem IA; a comparação conta até 2 como igual. A checagem de cada foto (uma pessoa, a cabeça e os pés no quadro, a vista certa, os pontos visíveis) e as medidas da silhueta da fase 1b (larguras e profundidades em px e cm, só para calibrar) também estão lá.
+- **O banco** (`20261470010000_leitura_postural.sql`, pronta, **não aplicada**): `leituras_posturais` com a leitura e a inclusão de `avaliacoes_fisicas`, sem alteração nem exclusão pela API, e o gatilho que carimba quem e quando, recusa o menor sem a liberação de saúde e as fotos sem autorização; o propósito `fotos_postural` (versão `2026-11-25`, com a linha do hash), gravado só por `consentir_fotos_postural` e `revogar_fotos_postural`; o bucket privado `avaliacao-postural`; e a saída do aluno.
+- **As telas:** a aba **Leitura postural** na avaliação física (o protocolo, as quatro fotos, a revisão com os pontos desenhados e o descarte com motivo, a gravação, a comparação com o que piorou para a equipe); o cartão em **Evolução** (os achados na linguagem do aluno, só o que melhorou e o que ficou igual, o rodapé de triagem); a autorização das fotos em **Perfil → Privacidade**; e o arquivo "Baixar os meus dados", que leva as leituras e a autorização.
+
+**Desvios e decisões do plano, com o porquê:**
+- **O modelo tem 9,4 MB**, e não 6 MB: é o tamanho do `pose_landmarker_full.task` publicado. Somado ao WASM de 14,6 MB, são cerca de 23 MB na primeira leitura, uma vez por aparelho, e a tela avisa.
+- **A 1.2.2 não tem mais o WASM sem SIMD**: vai só `vision_wasm_internal.{js,wasm}`.
+- **O pacote manda ao Google, de minuto em minuto, uma contagem de uso** (`odml.pa.googleapis.com`: o nome da tarefa e tempos, sem foto nem ponto). O `connect-src` não libera o Google, então a chamada é recusada pelo navegador; a guarda trava. Pode gerar um relato de CSP no Sentry por sessão de leitura.
+- **Rosto pixelado, e não borrado:** o `filter: blur` do canvas não existe no Safari de todos os iPhones; reduzir a região e ampliar sem suavizar funciona em todo navegador.
+- **O menor não guarda fotos nesta versão:** a autorização chama `exigir_liberacao_consentimento(aluno, 'fotos_postural')`, e o fluxo do responsável ainda não tem esse propósito. A leitura em si exige a liberação de `saude`. Quando o propósito entrar no fluxo do responsável, a trava já está no lugar.
+- **"Pelo termo na hora" ficou para depois:** o aluno autoriza pelo app dele, que ele tem na mão na avaliação. O termo impresso pede o anexo assinado, como o da digital.
+- **Retirar a autorização:** o banco retira, desmarca as fotos e devolve os caminhos; o app do aluno apaga os arquivos. A equipe só vê foto com a autorização vigente, então um arquivo que fique por falha de rede não aparece para ninguém além do aluno, e a saída apaga a pasta.
+- **Quem fez a leitura** é carimbado pelo gatilho, que roda antes da regra de inclusão: gravar "em nome de outro" grava quem gravou.
+- **Divergência frente × costas em %:** o limite de 3 vale nas duas unidades.
+- **O aluno do Método:** a leitura segue a regra da avaliação física (o mentor lê e lança, a academia continua lendo e lançando), pela mesma `equipe_metodo()` com as duas etapas.
+- **Os tipos novos em `types.ts`** foram escritos à mão no formato do gerado; regenerar depois de aplicar a migration.
+
+**Conferido:**
+- **O banco, em transação desfeita** (a migration inteira e os cenários num só pedido, terminando em `raise exception`; a conferência depois mostrou que nem a tabela, nem as funções, nem o bucket ficaram), na Ponto Alto:
+  - o professor gravou, e o `feita_em` mandado pelo cliente (2020) virou a hora do banco;
+  - fotos sem autorização: recusado (P0001);
+  - a recepção leu 0 e não gravou (42501); o aluno leu a dele (1), e outro aluno, 0;
+  - a gestora não editou nem apagou (42501 nos dois);
+  - o mentor, com as duas etapas, gravou e leu a do aluno do Método (1) e não a de aluno fora do Método (0); sem as duas etapas, leu 0;
+  - o aluno com 12 anos sem o aceite do responsável: a leitura recusada (P0001) e a autorização das fotos também;
+  - o professor autorizando pelo aluno e o insert direto na autorização: recusados (42501); o aluno autorizou, com a versão `2026-11-25` e o hash `6c5e0caf…` carimbados pelo banco;
+  - com a autorização, o professor pôde enviar a foto da leitura dele; caminho torto e outro aluno no caminho, não; a gestora viu a foto e não pôde enviar; a recepção não viu nem apagou;
+  - retirar devolveu os 4 caminhos, desmarcou as fotos, e a gestora deixou de ver; o aluno continuou vendo e apagando as dele;
+  - `anonimizar_dados_do_aluno` apagou as leituras e retirou a autorização; a função de gatilho e `consentir_fotos_postural` não são alcançáveis por `authenticated` e `anon`, respectivamente.
+  - As três `alter policy` de `storage.objects` não rodaram na transação (o usuário do `execute_sql` não é dono da tabela do Storage); o texto delas é o vigente de `20261430010000` com o bucket novo, e `bucketsBanco.guarda` confere o roteiro de reconstrução contra elas.
+- **Os defeitos plantados:** a faixa moderada do desnível dos ombros trocada de 4 para 5 derrubou 2 testes da regra; a palavra "problema" num texto do aluno derrubou a guarda do texto; desfeitos.
+- **Os testes:** `npx vitest run`: 240 arquivos, 1.973 testes passando (na primeira rodada, 6 falharam: o mapa da Visão Master sem as três chamadas novas da avaliação, o link do artigo fora do formato `ajuda:`, o detector de `cadastroEquipeArkefit.guarda` que esperava a regra de exclusão do Storage terminando no bucket da equipe, e três esgotamentos de tempo da máquina carregada, que passaram sozinhos; corrigidos). `npm run check`: sem erro (tipos, lint com 164 avisos e nenhum erro, `deno check` das funções e a auditoria das dependências de produção sem aviso alto nem crítico).
+
+**Revisão de 26/11/2026 e as correções, no mesmo branch:** a retirada devolve os caminhos de todas as leituras do aluno, e não só das marcadas (se a remoção falhasse, a marca saía e o arquivo ficava para sempre), e o aluno tem "Apagar as fotos que sobraram", que lista a própria pasta, também com a autorização desligada; o aparelho sem SIMD no WebAssembly ouve "use outro aparelho", e não "conecte-se à internet"; consulta que falha não vira "não autorizado" (`ErroAoCarregar` na autorização, e a captura não abre sem a autorização, as avaliações e a liberação); a caixa "guardar as fotos" nasce da autorização carregada; o envio parcial oferece "Reenviar as que falharam" com as fotos ainda na memória, e o diálogo não fecha nem troca de aba durante o envio; a comparação conta o lado ("mudou de lado" para a equipe; o aluno nunca vê "igual" quando trocou de lado); a mensagem do banco passa por `mensagemDoBanco()` (o 42501 do RLS em português) e a liberação de idade e saúde é conferida antes das fotos (`liberacao_leitura_postural`, nova na mesma migration); "Baixar os meus dados" leva a silhueta, os descartados e a avaliação; o botão "Tirar a foto" ganhou o anel de foco. Conferido: em transação desfeita, com as funções novas e só as tabelas de que dependem (sem o Storage), a retirada devolveu 8 caminhos para 2 leituras (uma já desmarcada) e deixou 0 marcadas; a liberação respondeu nulo ao adulto, a mensagem da data ao aluno sem data, e recusou a recepção (42501); nada ficou. Defeito plantado: o filtro `fotos_guardadas` de volta no retorno da retirada derrubou o teste.
+
+**O que falta, nesta ordem, com a autorização do responsável:** aplicar a migration; regenerar `types.ts`; publicar `excluir-aluno`, `anonimizar-aluno`, `encerramento-organizacao` e `assistente-academia`; o deploy; e a prova de tela na Ponto Alto (inclusive o reenvio com a rede cortada no meio e o aparelho sem SIMD), no celular, com fotos reais de uma pessoa da equipe, cada vista tirada duas vezes para medir a repetição (meta: ±2°). Para o Jean: as faixas iniciais, mais medidas na fase 1 (pés e rotação do tronco) e os textos do aluno.
+
+## Mapa ARKE: o questionário de entrada e o Check de Rota (26/11/2026)
+
+A peça 1 da primeira etapa da nossa versão do EcoMQV (a Leitura Postural é a peça 2). Especificação em `docs/superpowers/specs/2026-11-25-mapa-arke-design.md`; plano em `docs/superpowers/plans/2026-11-25-mapa-arke.md`. Feito no branch `mapa-arke`, a partir de `leitura-postural`, sem nada aplicado em produção.
+
+- **O conteúdo e o cálculo** (`src/lib/mapa/`): as 40 perguntas aprovadas pelo Jean, as versões Essencial (10), Padrão (15) e Completo (40), a marca de saúde, os pesos da versão `"1"`, os 6 perfis com os textos aprovados, o caminho e a Primeira Conquista; os 8 Pilares, as faixas, o Índice de Equilíbrio, as prioridades e os 7 pontos para conversar. Regra pura, sem IA; o banco guarda só as respostas (os índices das opções), e o resultado é calculado na leitura.
+- **O aceite é o botão "Começar"**: a linha acima do botão, sem tela nem caixa; a prova (a versão `2026-11-25`, o hash do texto com `{academia}`, o navegador e a hora) é carimbada pelo banco na própria linha de `mapas`, no propósito `mapa`, com a linha do hash em `hash_texto_consentimento`.
+- **O banco** (três migrations, prontas, **não aplicadas**): `20261471010000_mapa_tipo_tarefa.sql` (o tipo `ajuste_plano`), `20261472010000_mapa_tabelas.sql` (`mapas`, `mapa_respostas`, `mapa_check_rota`, as portas de gravação, a indicação em `leads`, a saída do aluno) e `20261473010000_mapa_ronda.sql` (a fase `check_rota`, `pode_ver_item_ronda` com a fase, a geração, `registrar_check_rota`).
+- **A edge function** `mapa-publico` (o link público), com o espelho do conteúdo.
+- **As telas:** a Próxima Ação e `/app/mapa` do aluno, "Seu Mapa" em Evolução, a página pública `/mapa/:slug`, o bloco Mapa ARKE na ficha do aluno, "Mapear visitante" e o selo Mapeado no Funil, e a ficha do Check de Rota na Ronda.
+
+**Desvios da especificação, com o porquê:**
+- **Nomes das tabelas:** `mapeamentos` → `mapas`, `mapeamento_respostas` → `mapa_respostas` (e `src/lib/mapa/`, `mapa-publico`, `/mapa/:slug`): um nome só, o do produto.
+- **`aluno_id` e `lead_id`: "pelo menos um", e não "exatamente um"**: a própria especificação manda manter o `lead_id` quando o lead vira aluno. O lead apagado leva o Mapa só dele; o já ligado a um aluno fica.
+- **A ligação do lead ao aluno é pela equipe** (`ligar_mapa_ao_aluno`, "Ligar a este aluno" na ficha): o lead não tem vínculo com o aluno no banco, e casar por telefone erraria.
+- **"Marcar conversa" pelo retorno da Ronda**, e não por `agendamentos`, que é reserva de turma: a conversa marcada vira um `ronda_contatos` agendado e volta como item no dia para quem marcou.
+- **`ajuste_plano` não é tarefa de saúde:** o motivo é neutro ("Check de Rota de 30 dias: ajustar o plano com o aluno"); as notas ficam em `mapa_check_rota`. A recepção vê que a pendência existe, sem o conteúdo. Vai para o professor de referência; "para quem atende saúde, se a prioridade for de saúde" ficou para depois (a tarefa sem professor já fica com a academia).
+- **O marco de 21 dias** vai gravado em `mapas.primeiro_check`, para a rotina da Ronda não ler respostas.
+- **A escolha do tamanho do Mapa pela academia** (`organizations.mapa_tamanho`, padrão `padrao`) está no banco, sem tela por enquanto.
+- **Fora desta entrega**, como manda a especificação: a ficha sugerida, a troca do acolhimento do Método, o painel da base e os links de captação; e, por falta de tempo de máquina, o quadro da prescrição ao montar o treino.
+
+**Conferido (parcial):**
+- **O banco, em transação desfeita** (as três migrations e os cenários num pedido só, terminando em `raise exception`; depois, a conferência mostrou que nem as tabelas, nem as funções, nem o valor novo do enum, nem as colunas novas ficaram), na Ponto Alto: o aluno gravou a Padrão e leu as respostas (1), com a versão, o hash e o navegador carimbados (1); pergunta fora do tamanho e formato errado recusados (P0001); a recepção leu a ficha (1) e não as respostas (0), e o insert direto foi recusado (42501); a recepção mapeou um visitante, que entrou na Ronda de hoje (1); o professor leu as respostas (1); o link recusou o menor e gravou o lead com a origem (`Mapa pelo link · instagram`), e `authenticated` não chama a função do link; a gestão ligou o Mapa do lead ao aluno, e apagar o lead deixou o Mapa (1), enquanto o visitante apagado levou o dele (0); com o Mapa de 30 dias atrás, a rotina gerou o Check de Rota para o professor de referência (1) e não o pós-venda (0), e a segunda rodada não duplicou; a recepção não viu o item (0) nem registrou; o professor viu (1), o contato comum foi recusado no item, a nota 11 recusada, e as notas 9 e 10 deram `indicacao`, média 9,5, marco 30; a repetição foi recusada; o professor leu a nota (1), a recepção não (0); a indicação nasceu com o aluno e a relação; a saída apagou as respostas (0), anonimizou a ficha e soltou a indicação. Na primeira rodada, com as funções inteiras da Ronda e da saída, os cenários até a saída rodaram; a saída parou na trava de quem altera a situação do aluno porque a sessão de teste ainda era a do professor (corrigido no roteiro de teste, não no código).
+- **O desfecho `ajuste` não rodou na transação desfeita:** o valor novo do enum não pode ser usado na transação em que nasce (55P04). Fica para depois de aplicar a primeira migration.
+- **Os defeitos plantados:** o peso da dor moderada (pergunta 23) trocado de 3 para 2 derrubou o teste do espelho e, depois de reforçado, o do cálculo; desfeito.
+- **Os testes e o check:** ver o relatório da rodada.
+
+**O que falta, nesta ordem, com a autorização do responsável:** aplicar as três migrations (a de `20261470010000`, da Leitura Postural, antes); regenerar `types.ts`; publicar `mapa-publico`, `excluir-aluno`, `anonimizar-aluno` e `assistente-academia`; o desfecho `ajuste` numa transação desfeita depois do enum aplicado; uma chamada de verdade ao link na academia de homologação, com o lead apagado no fim; e a prova de tela na Ponto Alto, no computador e no celular (o aluno responde a Padrão, a recepção mapeia um visitante, o link público, a ficha do professor, a conversa de 30 dias forçada para hoje).
+
+**Revisão final do Mapa (26/11/2026) e a subida:** a revisão achou três pontos bloqueantes, corrigidos antes de aplicar:
+- A academia lia as respostas e as notas do aluno do Método, que são do mentor, como a anamnese. A regra de leitura de `mapa_respostas` e de `mapa_check_rota` ganhou `and not exists (... aluno_no_metodo ...)` no ramo de quem atende a saúde, a ficha passa `veSaude && !doMetodo`, e a `mapaSemSaude.guarda` cobra as duas coisas (o defeito plantado, `exists` no lugar de `not exists`, derrubou a guarda).
+- A 24 ("Onde?") era obrigatória para quem respondeu "Não" na 23 e gravava dado de saúde falso. Agora ela some e não vai ao banco (`perguntaVisivel`, `semEscondidas`).
+- O Mapa virava a Próxima Ação para quem não consegue responder: o menor sem o aceite do responsável e o aluno sem a data de nascimento. Agora ele só entra com a liberação de saúde `livre`.
+
+Também entraram:
+- `ligar_mapa_ao_aluno` só para quem atende a saúde, com `exigir_liberacao_consentimento(_, 'saude')`;
+- o balcão confere a faixa pela pergunta 1 no banco;
+- a 38 ganhou "Nada disso agora" (com `ignora` na contagem);
+- o selo "Mapeado" usa `todasAsLinhas`;
+- o retorno da conversa marcada tem texto neutro.
+
+**A subida, autorizada pelo responsável em 26/11** (pediu para pular a prévia):
+- **Migrations:** `20261470010000` a `20261473010000` aplicadas em produção, na ordem.
+- **Funções publicadas:** `mapa-publico`, `excluir-aluno`, `anonimizar-aluno`, `encerramento-organizacao` e `assistente-academia`.
+- **Tipos:** gerados de novo.
+- **Histórico:** `supabase/historico/` renovado.
+
+**Conferido:**
+- **Em transação desfeita, antes de aplicar:** o balcão recusa a faixa divergente da pergunta 1 e grava a certa; a recepção não liga o Mapa ("Mapa não encontrado") e lê 0 respostas.
+- **Depois de aplicar, também em transação desfeita:** a nota baixa no Check de Rota (média 4) deu `ajuste` e abriu a `ajuste_plano` da academia para o professor de referência.
+- **O link no ar:** o `mapa-publico` responde e valida (pedido incompleto recusado, campo-isca respondendo `ok`). A gravação pelo link fica para a prova de tela, porque o captcha exige uma pessoa.
+- **Verificação:** `npm run check` sem erro (o `deno check` passou nas 64 funções e a auditoria não achou vulnerabilidades).

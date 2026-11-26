@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useMenorDeIdade } from "@/components/responsavel/useMenorDeIdade";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,6 +31,8 @@ import { PesquisaSatisfacao } from "@/components/aluno/PesquisaSatisfacao";
 import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
 import { CHAVE_CHECKIN_PENDENTE } from "@/lib/checkin";
 import { canalDaMensagemNova, definirProximaAcao } from "@/lib/proximaAcao";
+import { mapaPendente } from "@/lib/mapa/checkRota";
+import { useMapasDoAluno } from "@/components/mapa/consultasMapa";
 import { useMensagensNaoLidasAluno } from "@/hooks/useMensagensNaoLidasAluno";
 import { atalhoDeConversa, destinoDoEvento, TITULO_DO_EVENTO, type DestinoNoApp } from "@/lib/eventoAcompanhamento";
 import type { Enums } from "@/integrations/supabase/types";
@@ -198,6 +201,17 @@ export default function AlunoDashboard() {
   // Ação (proximaAcao.ts). A mesma consulta acende o sinal do menu.
   const { data: naoLidas } = useMensagensNaoLidasAluno();
   const mensagemNova = naoLidas ? canalDaMensagemNova(naoLidas) : undefined;
+  // O Mapa ARKE: ausente enquanto a consulta não respondeu (ou falhou), como a mensagem nova.
+  const { data: mapas } = useMapasDoAluno(alunoId);
+  // O banco recusa o Mapa do menor sem o aceite do responsável e do aluno sem a
+  // data de nascimento (exigir_liberacao_consentimento 'saude'): sem a
+  // liberação, o Mapa não vira a Próxima Ação, para não prender o aluno numa
+  // ação que ele não consegue fazer.
+  const liberacaoSaude = useMenorDeIdade(alunoId).liberacao("saude");
+  const mapa =
+    mapas && liberacaoSaude === "livre"
+      ? mapaPendente(mapas[0] ? dataBrasilia(new Date(mapas[0].respondido_em)) : null, HOJE)
+      : undefined;
 
   // A mensalidade da academia vencida e em aberto, a mais antiga: vira a
   // Próxima Ação com o botão da fatura. É para onde o aviso no celular do D+1
@@ -318,6 +332,7 @@ export default function AlunoDashboard() {
     tituloTreino: treinoAtivo?.titulo,
     mensagemNova,
     mensalidadeEmAberto,
+    mapa,
   });
 
   const irParaProximaAcao = () => {

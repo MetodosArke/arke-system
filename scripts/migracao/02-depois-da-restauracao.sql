@@ -30,8 +30,8 @@
 
 -- ---------------------------------------------------------------- Storage ---
 
--- Os 10 buckets de produção (retrato de 06/10/2026, e `equipe-arkefit-documentos`,
--- de 20261430010000). Os que uma migration cria
+-- Os 11 buckets de produção (retrato de 06/10/2026, `equipe-arkefit-documentos`,
+-- de 20261430010000, e `avaliacao-postural`, de 20261470010000). Os que uma migration cria
 -- ou altera têm aqui os mesmos valores dela, e `src/lib/bucketsBanco.guarda.test.ts`
 -- falha se um bucket novo de migration ficar fora desta lista (como ficou
 -- `termos-biometria`, de 20261250010000, até 06/10/2026). Avatars, dietas,
@@ -40,6 +40,7 @@
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
   ('atestados',         'atestados',         false,  5242880, array['application/pdf','image/jpeg','image/png','image/webp']),
+  ('avaliacao-postural', 'avaliacao-postural', false, 2097152, array['image/jpeg']),
   ('avatars',           'avatars',           true,   1572864, array['image/png','image/jpeg','image/webp','image/svg+xml']),
   ('chat-videos',       'chat-videos',       false, 10485760, array['video/mp4','video/webm','video/quicktime']),
   ('dietas',            'dietas',            false,  3145728, array['image/png','image/jpeg','image/webp','application/pdf']),
@@ -58,7 +59,8 @@ on conflict (id) do update
 -- `authenticated`, mais a leitura pública para `anon` (20261214010000), com
 -- o termo da digital na leitura e na inclusão (20261250010000), o teto
 -- diário de envio na inclusão (20261322010000) e os documentos da equipe
--- ArkeFit na leitura, na inclusão e na exclusão (20261430010000).
+-- ArkeFit na leitura, na inclusão e na exclusão (20261430010000) e as fotos
+-- da avaliação postural nas mesmas três (20261470010000).
 -- `bucketsBanco.guarda` confere cada uma contra a última versão das migrations.
 drop policy if exists "objetos: leitura pública" on storage.objects;
 drop policy if exists "objetos: leitura" on storage.objects;
@@ -78,6 +80,7 @@ create policy "objetos: leitura"
     (bucket_id = any (array['avatars', 'email-assets', 'exercicio-videos', 'exercicio-imagens', 'feed-images']))
     or ((bucket_id = any (array['atestados', 'chat-videos', 'termos-biometria'])) and public.pode_acessar_atestado(name))
     or (bucket_id = 'equipe-arkefit-documentos' and public.pode_ver_documento_equipe_arkefit(name))
+    or (bucket_id = 'avaliacao-postural' and public.pode_ver_foto_postural(name))
   );
 
 create policy "objetos: inclusão"
@@ -90,6 +93,7 @@ create policy "objetos: inclusão"
       or (bucket_id = any (array['atestados', 'chat-videos']) and public.pode_acessar_atestado(name))
       or (bucket_id = 'termos-biometria' and public.pode_gravar_termo_biometria(name))
       or (bucket_id = 'equipe-arkefit-documentos' and public.pode_ver_documento_equipe_arkefit(name))
+      or (bucket_id = 'avaliacao-postural' and public.pode_gravar_foto_postural(name))
     )
     and public.envio_dentro_do_teto(bucket_id, name)
   );
@@ -118,6 +122,7 @@ create policy "objetos: exclusão"
         and public.pode_gravar_midia_exercicio((storage.foldername(name))[1]))
     or (bucket_id = any (array['atestados','chat-videos']) and public.pode_acessar_atestado(name))
     or (bucket_id = 'equipe-arkefit-documentos' and public.pode_apagar_documento_equipe_arkefit(name))
+    or (bucket_id = 'avaliacao-postural' and public.pode_apagar_foto_postural(name))
   );
 
 grant execute on function public.pode_acessar_atestado(text) to authenticated;

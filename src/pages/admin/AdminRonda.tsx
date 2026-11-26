@@ -15,6 +15,7 @@ import type { FaseRonda } from "@/lib/rondaDiaria";
 import { ColunaFases } from "@/components/admin/ronda/ColunaFases";
 import { ColunaPessoas } from "@/components/admin/ronda/ColunaPessoas";
 import { FichaRonda } from "@/components/admin/ronda/FichaRonda";
+import { FichaCheckRota } from "@/components/admin/ronda/FichaCheckRota";
 import { ScriptsRonda } from "@/components/admin/ronda/ScriptsRonda";
 import { useProfessoresDaAcademia } from "@/components/admin/ProfessorReferencia";
 
@@ -184,7 +185,11 @@ export default function AdminRonda() {
                     <Button variant="ghost" size="sm" className="mb-2 lg:hidden" onClick={() => setItemId(null)}>
                       Voltar à lista
                     </Button>
-                    <FichaRonda key={item.id} item={item} somenteLeitura={data !== hoje} organizationId={orgId} academia={organization?.nome ?? ""} />
+                    {item.fase === "check_rota" ? (
+                      <FichaCheckRota key={item.id} item={item} somenteLeitura={data !== hoje} organizationId={orgId} />
+                    ) : (
+                      <FichaRonda key={item.id} item={item} somenteLeitura={data !== hoje} organizationId={orgId} academia={organization?.nome ?? ""} />
+                    )}
                   </>
                 ) : (
                   <p className="p-3 text-sm text-muted-foreground">Escolha uma fase e uma pessoa.</p>

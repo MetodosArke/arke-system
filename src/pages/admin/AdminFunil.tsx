@@ -10,7 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, Filter, MessageCircle, Plus, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, Filter, MessageCircle, Plus, Trash2, X } from "lucide-react";
+import { MapaDoLead, MapearVisitante, useMapasDosLeads } from "@/components/admin/MapearVisitante";
+import type { MapaLinha } from "@/components/mapa/consultasMapa";
+import { atendeSaude } from "@/lib/acessoPainel";
 
 const ETAPAS = [
   { id: "novo", titulo: "Novo" },
@@ -43,7 +46,16 @@ const VAZIO = { nome: "", telefone: "", origem: "", observacao: "" };
  * pelo caminho de sempre; "Perdido" pede o motivo, que é o que ensina.
  */
 export default function AdminFunil() {
-  const { organization, user } = useAuth();
+  const { organization, user, organizationRole, hasRole } = useAuth();
+  const veSaude = atendeSaude({
+    tipoOrganizacao: organization?.tipo,
+    especialidade: organization?.especialidadeProfissional,
+    papel: organizationRole,
+    adminArke: hasRole("admin_arke"),
+  });
+  const [mapeando, setMapeando] = useState(false);
+  const [verMapa, setVerMapa] = useState<{ nome: string; mapa: MapaLinha } | null>(null);
+  const { data: mapasDosLeads } = useMapasDosLeads(organization?.id);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [novo, setNovo] = useState(false);
@@ -142,6 +154,9 @@ export default function AdminFunil() {
           <span className="text-xs text-muted-foreground">
             {abertos} em aberto · {conversao ? Math.round((matriculados / conversao) * 100) : 0}% de conversão
           </span>
+          <Button size="sm" variant="outline" onClick={() => setMapeando(true)}>
+            <Compass className="h-4 w-4 mr-1.5" aria-hidden="true" /> Mapear visitante
+          </Button>
           <Button size="sm" onClick={() => setNovo(true)}>
             <Plus className="h-4 w-4 mr-1.5" /> Novo interessado
           </Button>
@@ -160,6 +175,15 @@ export default function AdminFunil() {
                 <Card key={l.id}>
                   <CardContent className="p-3 space-y-1.5">
                     <p className="text-sm font-medium">{l.nome}</p>
+                    {mapasDosLeads?.get(l.id) && (
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1 rounded-full border border-primary/40 px-2 py-0.5 text-[11px] text-primary"
+                        onClick={() => setVerMapa({ nome: l.nome, mapa: mapasDosLeads.get(l.id)! })}
+                      >
+                        <Compass className="h-3 w-3" aria-hidden="true" /> Mapeado
+                      </button>
+                    )}
                     {l.origem && <p className="text-[11px] text-muted-foreground">Origem: {l.origem}</p>}
                     {l.observacao && <p className="text-xs text-muted-foreground line-clamp-2">{l.observacao}</p>}
                     {l.motivo_perda && <p className="text-xs text-destructive">Motivo: {l.motivo_perda}</p>}
@@ -193,6 +217,28 @@ export default function AdminFunil() {
           );
         })}
       </div>
+
+      {organization && (
+        <MapearVisitante
+          aberto={mapeando}
+          onFechar={() => setMapeando(false)}
+          organizationId={organization.id}
+          academia={organization.nome}
+          onGravado={() => {
+            recarregar();
+            void queryClient.invalidateQueries({ queryKey: ["mapas-dos-leads", organization.id] });
+          }}
+        />
+      )}
+
+      <Dialog open={!!verMapa} onOpenChange={(v) => !v && setVerMapa(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Mapa ARKE · {verMapa?.nome}</DialogTitle>
+          </DialogHeader>
+          {verMapa && <MapaDoLead mapa={verMapa.mapa} veSaude={veSaude} />}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={novo} onOpenChange={setNovo}>
         <DialogContent>
