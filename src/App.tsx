@@ -92,6 +92,7 @@ const AdminAcompanhamento = paginaPreguicosa(() => import("@/pages/admin/AdminAc
 const AdminTreinos = paginaPreguicosa(() => import("@/pages/admin/AdminTreinos"));
 const AdminDietas = paginaPreguicosa(() => import("@/pages/admin/AdminDietas"));
 const AdminRetencao = paginaPreguicosa(() => import("@/pages/admin/AdminRetencao"));
+const AdminRonda = paginaPreguicosa(() => import("@/pages/admin/AdminRonda"));
 const AdminImportarAlunos = paginaPreguicosa(() => import("@/pages/admin/AdminImportarAlunos"));
 const AdminOnboarding = paginaPreguicosa(() => import("@/pages/admin/AdminOnboarding"));
 const AdminCatracas = paginaPreguicosa(() => import("@/pages/admin/AdminCatracas"));
@@ -352,6 +353,7 @@ const App = () => (
                 <Route path="treinos" element={<AdminTreinos />} />
                 <Route path="dietas" element={<AdminDietas />} />
                 <Route path="retencao" element={<AdminRetencao />} />
+                <Route path="ronda" element={<AdminRonda />} />
                 <Route path="gestao-360" element={<AdminGestao360 />} />
                 <Route path="relatorio-semanal" element={<AdminRelatorioSemanal />} />
                 <Route path="acompanhamento" element={<AdminAcompanhamento />} />

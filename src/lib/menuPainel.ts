@@ -1,4 +1,4 @@
-import { Home, Users, UsersRound, Building2, ClipboardList, BarChart3, DoorOpen, CalendarDays, Dumbbell, UtensilsCrossed, Sparkles, DollarSign, Plug, MessageCircle, Megaphone, QrCode, Filter, CalendarCheck, HeartHandshake, ShoppingBag } from "lucide-react";
+import { Home, Users, UsersRound, Building2, ClipboardList, BarChart3, DoorOpen, CalendarDays, Dumbbell, UtensilsCrossed, Sparkles, DollarSign, Plug, MessageCircle, Megaphone, QrCode, Filter, CalendarCheck, HeartHandshake, ShoppingBag, Footprints } from "lucide-react";
 
 /**
  * O menu do painel da academia. Mora fora do componente para o teste conferir,
@@ -23,6 +23,7 @@ export function buildSections({
   podePrescreverDieta,
   alunosLabel,
   cuidaDoDinheiro = false,
+  fazRonda = false,
 }: {
   ehStudio: boolean;
   podeGerenciarEquipe: boolean;
@@ -31,10 +32,13 @@ export function buildSections({
   alunosLabel: string;
   /** Gestão e recepção: a loja vende. */
   cuidaDoDinheiro?: boolean;
+  /** Gestão, recepção e professor: a Ronda Diária (`ROTAS_DO_PAINEL.ronda`). */
+  fazRonda?: boolean;
 }): MenuSection[] {
   const operacao: MenuItem[] = [
     { icon: Home, label: "Home (Início)", path: "/admin/dashboard" },
     { icon: ClipboardList, label: "Atendimento (Fila)", path: "/admin" },
+    ...(fazRonda ? [{ icon: Footprints, label: "Ronda Diária", path: "/admin/ronda" }] : []),
     { icon: MessageCircle, label: "Mensagens", path: "/admin/mensagens" },
     { icon: Users, label: alunosLabel, path: "/admin/alunos" },
     { icon: Filter, label: "Funil de Vendas", path: "/admin/funil" },

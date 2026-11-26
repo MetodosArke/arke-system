@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   graphql_public: {
     Tables: {
@@ -1247,6 +1247,7 @@ export type Database = {
           organization_id: string
           peso_kg: number | null
           primeiro_acesso_em: string | null
+          professor_referencia_id: string | null
           provedor_nutricao: Database["public"]["Enums"]["provedor_nutricao"]
           provedor_treino: Database["public"]["Enums"]["provedor_treino"]
           situacao_academia: Database["public"]["Enums"]["situacao_aluno_academia"]
@@ -1281,6 +1282,7 @@ export type Database = {
           organization_id: string
           peso_kg?: number | null
           primeiro_acesso_em?: string | null
+          professor_referencia_id?: string | null
           provedor_nutricao?: Database["public"]["Enums"]["provedor_nutricao"]
           provedor_treino?: Database["public"]["Enums"]["provedor_treino"]
           situacao_academia?: Database["public"]["Enums"]["situacao_aluno_academia"]
@@ -1315,6 +1317,7 @@ export type Database = {
           organization_id?: string
           peso_kg?: number | null
           primeiro_acesso_em?: string | null
+          professor_referencia_id?: string | null
           provedor_nutricao?: Database["public"]["Enums"]["provedor_nutricao"]
           provedor_treino?: Database["public"]["Enums"]["provedor_treino"]
           situacao_academia?: Database["public"]["Enums"]["situacao_aluno_academia"]
@@ -6487,6 +6490,13 @@ export type Database = {
             foreignKeyName: "produtos_loja_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "produtos_loja_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -7113,6 +7123,217 @@ export type Database = {
           },
           {
             foreignKeyName: "responsavel_pedidos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ronda_contatos: {
+        Row: {
+          agendado_para: string | null
+          aluno_id: string | null
+          canal: string
+          comentario: string
+          created_at: string
+          criado_por: string
+          id: string
+          item_id: string | null
+          lead_id: string | null
+          objecao: string | null
+          organization_id: string
+          resultado: string
+        }
+        Insert: {
+          agendado_para?: string | null
+          aluno_id?: string | null
+          canal: string
+          comentario: string
+          created_at?: string
+          criado_por: string
+          id?: string
+          item_id?: string | null
+          lead_id?: string | null
+          objecao?: string | null
+          organization_id: string
+          resultado: string
+        }
+        Update: {
+          agendado_para?: string | null
+          aluno_id?: string | null
+          canal?: string
+          comentario?: string
+          created_at?: string
+          criado_por?: string
+          id?: string
+          item_id?: string | null
+          lead_id?: string | null
+          objecao?: string | null
+          organization_id?: string
+          resultado?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ronda_contatos_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_contatos_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "ronda_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_contatos_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_contatos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "ronda_contatos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ronda_itens: {
+        Row: {
+          aluno_id: string | null
+          contato_id: string | null
+          created_at: string
+          data: string
+          fase: string
+          feito_em: string | null
+          feito_por: string | null
+          id: string
+          lead_id: string | null
+          motivo: string
+          organization_id: string
+          responsavel_id: string | null
+          tarefa_id: string | null
+        }
+        Insert: {
+          aluno_id?: string | null
+          contato_id?: string | null
+          created_at?: string
+          data: string
+          fase: string
+          feito_em?: string | null
+          feito_por?: string | null
+          id?: string
+          lead_id?: string | null
+          motivo: string
+          organization_id: string
+          responsavel_id?: string | null
+          tarefa_id?: string | null
+        }
+        Update: {
+          aluno_id?: string | null
+          contato_id?: string | null
+          created_at?: string
+          data?: string
+          fase?: string
+          feito_em?: string | null
+          feito_por?: string | null
+          id?: string
+          lead_id?: string | null
+          motivo?: string
+          organization_id?: string
+          responsavel_id?: string | null
+          tarefa_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ronda_itens_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_itens_contato_fk"
+            columns: ["contato_id"]
+            isOneToOne: false
+            referencedRelation: "ronda_contatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_itens_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_itens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "ronda_itens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_itens_tarefa_id_fkey"
+            columns: ["tarefa_id"]
+            isOneToOne: false
+            referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ronda_scripts: {
+        Row: {
+          fase: string
+          id: string
+          organization_id: string | null
+          texto: string
+          updated_at: string
+        }
+        Insert: {
+          fase: string
+          id?: string
+          organization_id?: string | null
+          texto: string
+          updated_at?: string
+        }
+        Update: {
+          fase?: string
+          id?: string
+          organization_id?: string | null
+          texto?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ronda_scripts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "ronda_scripts_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -7946,6 +8167,90 @@ export type Database = {
         }
         Relationships: []
       }
+      vendas_loja: {
+        Row: {
+          aluno_id: string | null
+          cancelada_em: string | null
+          cobranca_avulsa_id: string | null
+          created_at: string
+          forma_pagamento: string
+          id: string
+          organization_id: string
+          produto_id: string
+          quantidade: number
+          status: string
+          valor_total: number
+          valor_unitario: number
+          vendido_por: string | null
+        }
+        Insert: {
+          aluno_id?: string | null
+          cancelada_em?: string | null
+          cobranca_avulsa_id?: string | null
+          created_at?: string
+          forma_pagamento: string
+          id?: string
+          organization_id: string
+          produto_id: string
+          quantidade: number
+          status: string
+          valor_total: number
+          valor_unitario: number
+          vendido_por?: string | null
+        }
+        Update: {
+          aluno_id?: string | null
+          cancelada_em?: string | null
+          cobranca_avulsa_id?: string | null
+          created_at?: string
+          forma_pagamento?: string
+          id?: string
+          organization_id?: string
+          produto_id?: string
+          quantidade?: number
+          status?: string
+          valor_total?: number
+          valor_unitario?: number
+          vendido_por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendas_loja_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendas_loja_cobranca_avulsa_id_fkey"
+            columns: ["cobranca_avulsa_id"]
+            isOneToOne: false
+            referencedRelation: "cobrancas_avulsas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendas_loja_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "vendas_loja_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendas_loja_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_loja"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vigia_acoes: {
         Row: {
           alvo: string | null
@@ -8244,62 +8549,6 @@ export type Database = {
         }
         Relationships: []
       }
-      vendas_loja: {
-        Row: {
-          aluno_id: string | null
-          cancelada_em: string | null
-          cobranca_avulsa_id: string | null
-          created_at: string
-          forma_pagamento: string
-          id: string
-          organization_id: string
-          produto_id: string
-          quantidade: number
-          status: string
-          valor_total: number
-          valor_unitario: number
-          vendido_por: string | null
-        }
-        Insert: {
-          aluno_id?: string | null
-          cancelada_em?: string | null
-          cobranca_avulsa_id?: string | null
-          created_at?: string
-          forma_pagamento: string
-          id?: string
-          organization_id: string
-          produto_id: string
-          quantidade: number
-          status: string
-          valor_total: number
-          valor_unitario: number
-          vendido_por?: string | null
-        }
-        Update: {
-          aluno_id?: string | null
-          cancelada_em?: string | null
-          cobranca_avulsa_id?: string | null
-          created_at?: string
-          forma_pagamento?: string
-          id?: string
-          organization_id?: string
-          produto_id?: string
-          quantidade?: number
-          status?: string
-          valor_total?: number
-          valor_unitario?: number
-          vendido_por?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "vendas_loja_produto_id_fkey"
-            columns: ["produto_id"]
-            isOneToOne: false
-            referencedRelation: "produtos_loja"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
     }
     Views: {
       org_churn_metrics: {
@@ -8366,6 +8615,14 @@ export type Database = {
       acionar_agente_comercial: {
         Args: { _lead_id: string }
         Returns: undefined
+      }
+      aderir_metodo_pela_arkefit: {
+        Args: {
+          _cpf: string
+          _nivel: Database["public"]["Enums"]["nivel_atacado"]
+          _organization_id: string
+        }
+        Returns: string
       }
       adiar_pesquisa_satisfacao: {
         Args: { _aluno_id: string }
@@ -8644,6 +8901,7 @@ export type Database = {
       }
       campos_cadastro_equipe_do_socio: { Args: never; Returns: string[] }
       campos_cadastro_equipe_pessoais: { Args: never; Returns: string[] }
+      cancelar_venda_loja: { Args: { _venda_id: string }; Returns: undefined }
       capturar_snapshot_mrr: { Args: never; Returns: undefined }
       catracas_a_avisar: {
         Args: never
@@ -8865,6 +9123,19 @@ export type Database = {
         Args: { _organization_id: string }
         Returns: boolean
       }
+      dados_contato_alunos_ronda: {
+        Args: { _aluno_ids: string[] }
+        Returns: {
+          aluno_id: string
+          data_nascimento: string
+          metodo: boolean
+          nome: string
+          proximo_vencimento: string
+          situacao: string
+          telefone: string
+          ultimo_acesso: string
+        }[]
+      }
       definir_agente_comercial: {
         Args: { _agenda_url: string; _ativo: boolean }
         Returns: undefined
@@ -8914,6 +9185,14 @@ export type Database = {
       definir_modo_regra_vigia: {
         Args: { _codigo: string; _modo: string }
         Returns: undefined
+      }
+      definir_professor_referencia: {
+        Args: {
+          _aluno_ids: string[]
+          _organization_id: string
+          _professor_id: string
+        }
+        Returns: number
       }
       definir_repasse_organizacao: {
         Args: { _organization_id: string; _tipo: string; _valor: number }
@@ -9180,6 +9459,7 @@ export type Database = {
         }
       }
       gerar_lancamentos_recorrentes: { Args: never; Returns: undefined }
+      gerar_ronda_do_dia: { Args: { _data?: string }; Returns: number }
       gerar_tarefas_acolhimento_elite: { Args: never; Returns: undefined }
       gerar_tarefas_atestado: { Args: never; Returns: undefined }
       gerar_tarefas_ativacao_pendente: { Args: never; Returns: undefined }
@@ -10160,6 +10440,16 @@ export type Database = {
           semana: string
         }[]
       }
+      organizacoes_para_venda_metodo: {
+        Args: never
+        Returns: {
+          ficticia: boolean
+          id: string
+          metodo_direto: boolean
+          nome: string
+          repasse_negociado: boolean
+        }[]
+      }
       paga_depois_do_aviso: {
         Args: {
           _aviso_d1_em: string
@@ -10220,6 +10510,28 @@ export type Database = {
       pode_ver_documento_equipe_arkefit: {
         Args: { _caminho: string }
         Returns: boolean
+      }
+      pode_ver_item_ronda: {
+        Args: { _organization_id: string; _responsavel_id: string }
+        Returns: boolean
+      }
+      pontos_arke: {
+        Args: { _aluno_id: string; _ate: string; _de: string }
+        Returns: {
+          checkins: number
+          constancia: number
+          desafios: number
+          total: number
+        }[]
+      }
+      pontos_arke_calcular: {
+        Args: { _aluno_id: string; _ate: string; _de: string }
+        Returns: {
+          checkins: number
+          constancia: number
+          desafios: number
+          total: number
+        }[]
       }
       prazo_util: { Args: { _horas: number; _inicio: string }; Returns: string }
       preparar_eliminacao_organizacao: {
@@ -10308,6 +10620,17 @@ export type Database = {
         Args: { _aluno_id: string; _termo_arquivo: string }
         Returns: string
       }
+      registrar_contato_ronda: {
+        Args: {
+          _agendado_para?: string
+          _canal: string
+          _comentario: string
+          _item_id: string
+          _objecao?: string
+          _resultado: string
+        }
+        Returns: string
+      }
       registrar_etapa_implantacao: {
         Args: { _agora?: string; _etapa: string; _organization_id: string }
         Returns: string
@@ -10372,6 +10695,25 @@ export type Database = {
         Args: { _ip_hash: string }
         Returns: number
       }
+      registrar_venda_loja: {
+        Args: {
+          _aluno_id?: string
+          _forma: string
+          _produto_id: string
+          _quantidade: number
+        }
+        Returns: string
+      }
+      registrar_visitante_avulso: {
+        Args: {
+          _aula?: string
+          _catraca_id: string
+          _forma?: string
+          _nome: string
+          _valor?: number
+        }
+        Returns: Json
+      }
       registro_metodo_exigido: { Args: never; Returns: boolean }
       renomear_equipe_arkefit: {
         Args: { _nome: string; _user_id: string }
@@ -10388,31 +10730,6 @@ export type Database = {
       reprocessar_nota_fiscal: {
         Args: { _nota_id: string }
         Returns: undefined
-      }
-      registrar_venda_loja: {
-        Args: { _aluno_id?: string; _forma: string; _produto_id: string; _quantidade: number }
-        Returns: string
-      }
-      vincular_cobranca_venda_loja: {
-        Args: { _cobranca_id: string; _venda_id: string }
-        Returns: undefined
-      }
-      cancelar_venda_loja: { Args: { _venda_id: string }; Returns: undefined }
-      aderir_metodo_pela_arkefit: {
-        Args: { _cpf: string; _nivel: Database["public"]["Enums"]["nivel_atacado"]; _organization_id: string }
-        Returns: string
-      }
-      organizacoes_para_venda_metodo: {
-        Args: never
-        Returns: { ficticia: boolean; id: string; metodo_direto: boolean; nome: string; repasse_negociado: boolean }[]
-      }
-      registrar_visitante_avulso: {
-        Args: { _aula?: string; _catraca_id: string; _forma?: string; _nome: string; _valor?: number }
-        Returns: Json
-      }
-      pontos_arke: {
-        Args: { _aluno_id: string; _ate: string; _de: string }
-        Returns: { checkins: number; constancia: number; desafios: number; total: number }[]
       }
       reservar_aviso_ao_aluno: {
         Args: {
@@ -10488,6 +10805,7 @@ export type Database = {
         Args: { _aluno_id: string }
         Returns: undefined
       }
+      rodar_ronda_diaria: { Args: never; Returns: undefined }
       rotinas_para_alertar: {
         Args: never
         Returns: {
@@ -10734,6 +11052,10 @@ export type Database = {
       vigia_rodar_rotina: { Args: { _nome: string }; Returns: Json }
       vigia_rotina_repetivel: { Args: { _nome: string }; Returns: boolean }
       vigia_varrer: { Args: never; Returns: Json }
+      vincular_cobranca_venda_loja: {
+        Args: { _cobranca_id: string; _venda_id: string }
+        Returns: undefined
+      }
       vincular_numero_catraca: {
         Args: { _aluno_id: string; _credencial: string; _numero: string }
         Returns: string
@@ -10770,11 +11092,11 @@ export type Database = {
       comissao_status: "pendente" | "pago"
       comissao_tipo_evento: "matricula_academia" | "adesao_metodo_arke"
       competicao_metrica:
-        | "pontos_arke"
         | "pontos_desafios"
         | "treinos_concluidos"
         | "km_total"
         | "dieta_adesao_media"
+        | "pontos_arke"
       desafio_tipo:
         | "sem_doce"
         | "sem_alcool"
@@ -11019,11 +11341,11 @@ export const Constants = {
       comissao_status: ["pendente", "pago"],
       comissao_tipo_evento: ["matricula_academia", "adesao_metodo_arke"],
       competicao_metrica: [
-        "pontos_arke",
         "pontos_desafios",
         "treinos_concluidos",
         "km_total",
         "dieta_adesao_media",
+        "pontos_arke",
       ],
       desafio_tipo: [
         "sem_doce",

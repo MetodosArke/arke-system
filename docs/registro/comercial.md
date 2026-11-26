@@ -173,3 +173,52 @@ O fecho da etapa 1 e da etapa 2 do roteiro do Prime.
 **Um ajuste no caminho.** `acessosArkefit.guarda` acusou `from:prime_eventos` no mapa sem tela que lesse a tabela; a linha saiu.
 
 **Conferido:** `npm run check` sem erro (63 funções no `deno check`); `npx vitest run` com 230 arquivos e 1.900 testes; o defeito plantado (`prime-prospeccao` aceitando qualquer ação) fez `primeAtendimento.test` falhar, e foi desfeito.
+
+## Ronda Diária: o CRM do dia da academia (25/11/2026)
+
+**Por quê.** Na apresentação comercial do Pacto (16/11/2026), a tela de CRM do dia foi o que mais chamou a atenção: a academia abre o dia e sabe com quem falar e por quê. A Ronda Diária é a nossa, com nome e desenho próprios (`docs/superpowers/specs/2026-11-25-ronda-diaria-design.md`, plano em `docs/superpowers/plans/2026-11-25-ronda-diaria.md`). A lista é uma **foto do dia** (`ronda_itens`), gerada de madrugada por `gerar_ronda_do_dia` e acrescida na hora pelo lead novo: o Objetivo do dia não muda de tamanho enquanto a recepção trabalha, e item não feito não passa para o dia seguinte (volta só se a pessoa continuar na condição). O contato grava só por `registrar_contato_ronda`, que marca o item e fecha a tarefa ligada com o comentário como desfecho.
+
+**A correção da fila.** A especificação dizia que a Ronda entrava no lugar da Retenção. Lendo o código, a fila que a academia trabalha é **Atendimento (Fila)**, e a Retenção é um relatório. Decisão do responsável (25/11): a Ronda entra no menu logo abaixo de Atendimento; a fila continua com todos os tipos de tarefa; as tarefas de cobrança, inércia e engajamento baixo aparecem nas duas telas e são as mesmas linhas; a Retenção fica como relatório. A especificação foi corrigida.
+
+**Decisões no caminho.**
+- **Professor de referência** (`alunos.professor_referencia_id`): troca só por `definir_professor_referencia` (gestão e recepção, auditada só com ids); o treino publicado preenche quando está vazio. O status do treino publicado é `ativo`, e não `publicado` como o plano supunha. A troca em lote ficou para depois: a lista de alunos não tem seleção múltipla. O seletor está na ficha do aluno.
+- **Academias em operação**: `ativo`, `trial` e `inadimplente` (a equipe ainda trabalha na tolerância de 7 dias; a tela fica pausada no modo essencial da recepção, como o Funil).
+- **Horário da rotina**: `arke-ronda-diaria` às 08:15 GMT (05:15 de Brasília), depois da inércia (06:10 GMT) e do engajamento baixo da segunda (08:00 GMT). O plano sugeria 07:00 GMT, que perderia o risco da segunda até a terça.
+- **O gestor é por academia**: as regras de escrita de `ronda_scripts` usam `has_org_role(..., 'gestor')`, e não `has_role`, que é o papel global.
+- **Último acesso e vencimento na ficha** (decisão de 25/11): `dados_contato_alunos_ronda` (security invoker) traz o último acesso liberado na catraca (`acessos_catraca_logs.resultado = 'liberado'`) e o menor vencimento em aberto (`mensalidades.status` em `pendente` ou `atrasado`). Quem não lê as mensalidades recebe nulo, e a ficha mostra "—".
+- **O e-mail do aluno** mora no Auth, que a API não lê: a ficha da Ronda não mostra e-mail de aluno (o do interessado, sim).
+- **WhatsApp**: o botão abre o WhatsApp do aparelho (`wa.me`) com o número e o script; o sistema não envia nada. A regra do CLAUDE.md mudou para dizer isso.
+- **Chaves de cache**: cada consulta da Ronda tem a própria chave (`ronda-itens`, `ronda-historico`, `ronda-script`, `ronda-scripts`), e `invalidarRonda` recarrega todas pelo prefixo; a chave única `["ronda", ...]` do plano juntava quatro consultas diferentes (`chavesDeCache.guarda`).
+
+**Defeitos achados no caminho.**
+- `replaceAll` não existe no alvo do TypeScript do app; `montarScript` troca por `split/join`.
+- `ronda_itens` e `ronda_contatos` têm `aluno_id` e nasceram sem a regra restritiva "duas etapas" (`duasEtapasNoBanco.guarda`); ganharam.
+- A gravação do script não conferia a linha (`gravacao.guarda`); passou por `exigirGravacao`.
+- O link do WhatsApp desligado não tem `href`, e um `<a>` sem `href` perde o papel de link para o leitor de tela; ganhou `role="link"` com `aria-disabled`.
+- A saída do aluno não alcançava a Ronda (`saidaDoAluno.guarda`). `anonimizar_dados_do_aluno` foi redefinida em `20261469010000` a partir da versão de `20261452010000` (conferida igual à de produção pelo md5 do corpo), com o item do dia apagado e o contato mantido sem o texto, como a sugestão ao mentor. Na prova em transação desfeita, anular a objeção violava o `check` do contato de objeção; ela passa a receber o mesmo texto de remoção.
+- O plano usava `organizations.name`; a coluna é `nome`. `plano_do_aluno` recebe `(metodo_arke_status, nivel_atacado)`, e não o id do aluno.
+
+**A revisão final do branch** não achou nada grave de segurança. Os pontos que ela levantou entraram antes da Task 9:
+- A rotina engolia o erro (`exception when others`), e o `avaliar_rotinas` só cruza `execucoes_agendadas` para rotina que chama edge function. A Ronda podia faltar com o alerta dizendo "ok". O bloco saiu: a falha agora aparece no cron.
+- O retorno marcado para o mesmo dia nunca aparecia, porque a rotina do dia já tinha rodado. Agora `registrar_contato_ronda` cria na hora o item de retorno de hoje.
+- `registrar_contato_ronda` e `definir_professor_referencia` são `security definer` e passavam por cima da regra restritiva das duas etapas. As duas conferem `sessao_cumpre_duas_etapas()`.
+- A nutricionista lia os contatos pela API (`is_org_staff`). A leitura passou a usar o critério dos itens (gestor, recepção e professor).
+- O último acesso ignorava `liberado_remoto`, `liberado_avulso` e `liberado_parceiro_externo`; passou a `like 'liberado%'`.
+- O retorno agendado pela recepção ia para quem agendou e sumia da Ronda geral. Agora vai para o professor só quando quem agendou é professor.
+- O pós-venda usa `aluno_no_metodo()`. O retorno de interessado já matriculado ou perdido não é mais gerado. O sinal de feito diz "Contatado", e não "Contatado hoje", porque aparece também nos dias anteriores.
+- Prova em transação desfeita das quatro migrations corrigidas: 20 itens gerados e 0 na segunda vez; a rotina sem bloco de exceção; a recepção registra um retorno para hoje e o item nasce na hora na Ronda geral; o professor lê o contato. Depois disso, conferido que nada ficou no banco.
+
+**Os tipos** das tabelas e funções novas foram escritos à mão em `types.ts`, no formato do gerado; depois de aplicar as migrations, gerar de novo e conferir que o diff é só a Ronda.
+
+**Conferido (parcial: falta a Task 9):**
+- `npm run check` sem erro (tipos, lint só com os avisos antigos, o `deno check` das 63 funções e a auditoria das dependências). `npx vitest run`: 234 arquivos e 1.914 testes; seis estouraram o prazo ou a guarda da saída (corrigida depois) na máquina lenta, e rodados de novo sozinhos passaram (25 testes).
+- Testes novos: `rondaDiaria.test` (6), `rondaSemSaude.guarda` (1), `AdminRonda.test` (2), `FichaRonda.test` (4) e o caso da Ronda em `acessoPainel.guarda`.
+- Banco, em transação desfeita no projeto de produção (rollback em todas, nada gravado): o professor de referência (gestor muda 2 alunos, de novo 0, professor recusado com P0001, 1 linha de auditoria); as tabelas (12 scripts padrão, objeção sem texto e comentário vazio recusados pelo `check`, recepção sem inclusão em itens e scripts, gestor grava o script da academia); a geração (20 itens na primeira, 0 na segunda, nenhum item de tarefa do mentor nem de saúde, o lead novo do gatilho uma vez só mesmo depois da rotina, a rotina registra a execução); o contato (a recepção registra e a tarefa de cobrança fecha com o desfecho e o `concluida_em` do gatilho, dia anterior, objeção vazia e retorno no passado recusados com P0001, o professor vê 2 de 3 itens e é recusado no item de outro, gestor de outra academia não vê nem registra; o professor lê o contato do aluno com vencimento nulo); a anonimização (o item sai, os dois contatos ficam com o texto removido, o aluno anonimizado).
+- Defeitos plantados: tirar `not public.tarefa_de_saude(...)` da geração fez `rondaSemSaude.guarda` falhar; `aria-disabled={false}` no WhatsApp fez `FichaRonda.test` falhar. Os dois desfeitos.
+- **Task 9 (autorizada pelo responsável em 25/11):** as quatro migrations aplicadas em produção, na ordem, e registradas em `schema_migrations`. A primeira Ronda, rodada na mão, gerou 20 itens: na Ponto Alto, 11 renovações, 3 pós-vendas, 2 interessados novos, 2 mensalidades e 1 aniversário; na Methodos Vitae, 1 mensalidade. A rotina `arke-ronda-diaria` ficou agendada para `15 8 * * *`; as quatro funções internas, sem EXECUTE para o PUBLIC; os 12 textos padrão estão no banco. Os tipos foram gerados de novo (a parte da Ronda bate com a escrita à mão) e o retrato `supabase/historico/` foi renovado. `npm run check` passou sem erro depois disso.
+- **Prova de tela na Ponto Alto** (o app do branch rodando local contra o banco de produção, porque a prévia da Vercel pede login da Vercel):
+  - A gestora, no computador, abre a Ronda com 19 itens nos quatro grupos e escolhe "Mensalidade atrasada". Na ficha da aluna, o script abre com o nome e a academia, e o WhatsApp monta o `wa.me/55…` com o texto.
+  - O contato por ligação é registrado: o Objetivo do dia vai de 0 para 1 de 19, a fase de 0/2 para 1/2, o sinal de feito aparece, o histórico mostra o contato e a tarefa de cobrança fica `concluida` no banco.
+  - O dia anterior abre só para consulta.
+  - O professor, no celular, abre a Ronda dele sem o filtro de professor. Como ninguém na demonstração tem professor de referência, ele vê os itens gerais.
+  - Nenhum erro de página. O último acesso e o vencimento aparecem como "—" porque a aluna da demonstração não tem acesso pela catraca nem mensalidade em aberto, como o banco confirma.

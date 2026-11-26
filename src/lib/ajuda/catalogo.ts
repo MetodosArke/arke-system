@@ -212,6 +212,14 @@ export const ARTIGOS: ArtigoAjuda[] = [
     rotas: ["/admin/funil"],
   },
   {
+    slug: "painel-ronda-diaria",
+    titulo: "Ronda Diária",
+    resumo: "A lista do dia de com quem falar: interessados, renovação, cobrança, faltosos, risco, pós-venda, aniversários e retornos, com o registro de cada contato.",
+    secao: "Recepção e frequência",
+    publicos: ["gestor", "recepcao", "professor"],
+    rotas: ["/admin/ronda"],
+  },
+  {
     slug: "agenda-studio",
     titulo: "Agenda de aulas (studio)",
     resumo: "Turmas com horário e vagas, presença e fila de espera.",

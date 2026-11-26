@@ -1,9 +1,9 @@
 {
   "explicacao": "Ordem e texto das migrations que construíram o banco de produção. Ver supabase/historico/README.md.",
-  "gerado_em": "2026-10-05",
+  "gerado_em": "2026-11-25",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261337010000",
+  "ultima_versao": "20261469010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1384,6 +1384,501 @@
       "versao": "20261337010000",
       "nome": "indices_fks_suporte",
       "arquivo": "supabase/migrations/20261337010000_indices_fks_suporte.sql"
+    },
+    {
+      "versao": "20261338010000",
+      "nome": "auditoria_dinheiro",
+      "arquivo": "supabase/migrations/20261338010000_auditoria_dinheiro.sql"
+    },
+    {
+      "versao": "20261339010000",
+      "nome": "saida_do_aluno",
+      "arquivo": "supabase/migrations/20261339010000_saida_do_aluno.sql"
+    },
+    {
+      "versao": "20261340010000",
+      "nome": "prazos_da_politica",
+      "arquivo": "supabase/migrations/20261340010000_prazos_da_politica.sql"
+    },
+    {
+      "versao": "20261345010000",
+      "nome": "catraca_matricula_encerrada",
+      "arquivo": "supabase/migrations/20261345010000_catraca_matricula_encerrada.sql"
+    },
+    {
+      "versao": "20261346010000",
+      "nome": "catraca_vinculo_manual_e_remocao",
+      "arquivo": "supabase/migrations/20261346010000_catraca_vinculo_manual_e_remocao.sql"
+    },
+    {
+      "versao": "20261350010000",
+      "nome": "data_nascimento",
+      "arquivo": "supabase/migrations/20261350010000_data_nascimento.sql"
+    },
+    {
+      "versao": "20261351010000",
+      "nome": "responsavel_legal",
+      "arquivo": "supabase/migrations/20261351010000_responsavel_legal.sql"
+    },
+    {
+      "versao": "20261352010000",
+      "nome": "trava_consentimento_menor",
+      "arquivo": "supabase/migrations/20261352010000_trava_consentimento_menor.sql"
+    },
+    {
+      "versao": "20261353010000",
+      "nome": "troca_de_plano_sem_apagar_digital",
+      "arquivo": "supabase/migrations/20261353010000_troca_de_plano_sem_apagar_digital.sql"
+    },
+    {
+      "versao": "20261354010000",
+      "nome": "politica_2026_10_06",
+      "arquivo": "supabase/migrations/20261354010000_politica_2026_10_06.sql"
+    },
+    {
+      "versao": "20261360010000",
+      "nome": "acesso_por_papel",
+      "arquivo": "supabase/migrations/20261360010000_acesso_por_papel.sql"
+    },
+    {
+      "versao": "20261361010000",
+      "nome": "consentimento_saude_do_titular",
+      "arquivo": "supabase/migrations/20261361010000_consentimento_saude_do_titular.sql"
+    },
+    {
+      "versao": "20261362010000",
+      "nome": "gestao_so_com_email_comprovado",
+      "arquivo": "supabase/migrations/20261362010000_gestao_so_com_email_comprovado.sql"
+    },
+    {
+      "versao": "20261363010000",
+      "nome": "duas_etapas_no_banco",
+      "arquivo": "supabase/migrations/20261363010000_duas_etapas_no_banco.sql"
+    },
+    {
+      "versao": "20261365010000",
+      "nome": "receita_e_nota_na_cobranca_que_nasce_paga",
+      "arquivo": "supabase/migrations/20261365010000_receita_e_nota_na_cobranca_que_nasce_paga.sql"
+    },
+    {
+      "versao": "20261366010000",
+      "nome": "taxa_implantacao_reserva",
+      "arquivo": "supabase/migrations/20261366010000_taxa_implantacao_reserva.sql"
+    },
+    {
+      "versao": "20261367010000",
+      "nome": "carteira_de_recebimento_auditada",
+      "arquivo": "supabase/migrations/20261367010000_carteira_de_recebimento_auditada.sql"
+    },
+    {
+      "versao": "20261368010000",
+      "nome": "cpf_so_digitos",
+      "arquivo": "supabase/migrations/20261368010000_cpf_so_digitos.sql"
+    },
+    {
+      "versao": "20261370010000",
+      "nome": "encerramento_conta_com_outro_vinculo",
+      "arquivo": "supabase/migrations/20261370010000_encerramento_conta_com_outro_vinculo.sql"
+    },
+    {
+      "versao": "20261371010000",
+      "nome": "encerramento_aviso_aos_alunos_e_prova_da_remocao",
+      "arquivo": "supabase/migrations/20261371010000_encerramento_aviso_aos_alunos_e_prova_da_remocao.sql"
+    },
+    {
+      "versao": "20261372010000",
+      "nome": "alerta_catracas_por_destinatario",
+      "arquivo": "supabase/migrations/20261372010000_alerta_catracas_por_destinatario.sql"
+    },
+    {
+      "versao": "20261373010000",
+      "nome": "checkin_parceiro_libera_catraca",
+      "arquivo": "supabase/migrations/20261373010000_checkin_parceiro_libera_catraca.sql"
+    },
+    {
+      "versao": "20261374010000",
+      "nome": "vigia_desfecho_e_rotina_do_mrr",
+      "arquivo": "supabase/migrations/20261374010000_vigia_desfecho_e_rotina_do_mrr.sql"
+    },
+    {
+      "versao": "20261375010000",
+      "nome": "aviso_asaas_minimo",
+      "arquivo": "supabase/migrations/20261375010000_aviso_asaas_minimo.sql"
+    },
+    {
+      "versao": "20261376010000",
+      "nome": "simulacao_sem_email",
+      "arquivo": "supabase/migrations/20261376010000_simulacao_sem_email.sql"
+    },
+    {
+      "versao": "20261377010000",
+      "nome": "saida_asaas_pendente",
+      "arquivo": "supabase/migrations/20261377010000_saida_asaas_pendente.sql"
+    },
+    {
+      "versao": "20261380010000",
+      "nome": "registros_de_acesso_marco_civil",
+      "arquivo": "supabase/migrations/20261380010000_registros_de_acesso_marco_civil.sql"
+    },
+    {
+      "versao": "20261381010000",
+      "nome": "preservacao_judicial_registros",
+      "arquivo": "supabase/migrations/20261381010000_preservacao_judicial_registros.sql"
+    },
+    {
+      "versao": "20261382010000",
+      "nome": "politica_2026_10_06_2",
+      "arquivo": "supabase/migrations/20261382010000_politica_2026_10_06_2.sql"
+    },
+    {
+      "versao": "20261383010000",
+      "nome": "termos_2026_10_06",
+      "arquivo": "supabase/migrations/20261383010000_termos_2026_10_06.sql"
+    },
+    {
+      "versao": "20261384010000",
+      "nome": "growth_ate_500_alunos",
+      "arquivo": "supabase/migrations/20261384010000_growth_ate_500_alunos.sql"
+    },
+    {
+      "versao": "20261385010000",
+      "nome": "contrato_2026_10_06",
+      "arquivo": "supabase/migrations/20261385010000_contrato_2026_10_06.sql"
+    },
+    {
+      "versao": "20261386010000",
+      "nome": "termos_2026_10_06_2",
+      "arquivo": "supabase/migrations/20261386010000_termos_2026_10_06_2.sql"
+    },
+    {
+      "versao": "20261387010000",
+      "nome": "contrato_2026_10_06_2",
+      "arquivo": "supabase/migrations/20261387010000_contrato_2026_10_06_2.sql"
+    },
+    {
+      "versao": "20261390010000",
+      "nome": "subcontas_baas_interruptor",
+      "arquivo": "supabase/migrations/20261390010000_subcontas_baas_interruptor.sql"
+    },
+    {
+      "versao": "20261391010000",
+      "nome": "cobranca_na_conta_da_academia",
+      "arquivo": "supabase/migrations/20261391010000_cobranca_na_conta_da_academia.sql"
+    },
+    {
+      "versao": "20261392010000",
+      "nome": "avaliacao_do_atendimento",
+      "arquivo": "supabase/migrations/20261392010000_avaliacao_do_atendimento.sql"
+    },
+    {
+      "versao": "20261393010000",
+      "nome": "tarefas_admin_arke_so_da_arkefit",
+      "arquivo": "supabase/migrations/20261393010000_tarefas_admin_arke_so_da_arkefit.sql"
+    },
+    {
+      "versao": "20261394010000",
+      "nome": "historico_do_aluno_pelo_rls",
+      "arquivo": "supabase/migrations/20261394010000_historico_do_aluno_pelo_rls.sql"
+    },
+    {
+      "versao": "20261395010000",
+      "nome": "equipe_so_com_email_comprovado",
+      "arquivo": "supabase/migrations/20261395010000_equipe_so_com_email_comprovado.sql"
+    },
+    {
+      "versao": "20261396010000",
+      "nome": "encerramento_anonimiza_no_asaas",
+      "arquivo": "supabase/migrations/20261396010000_encerramento_anonimiza_no_asaas.sql"
+    },
+    {
+      "versao": "20261397010000",
+      "nome": "troca_de_email_sem_email_na_auditoria",
+      "arquivo": "supabase/migrations/20261397010000_troca_de_email_sem_email_na_auditoria.sql"
+    },
+    {
+      "versao": "20261398010000",
+      "nome": "tarefas_de_saude_com_quem_atende",
+      "arquivo": "supabase/migrations/20261398010000_tarefas_de_saude_com_quem_atende.sql"
+    },
+    {
+      "versao": "20261399010000",
+      "nome": "caixa_de_mensagens_pelo_rls",
+      "arquivo": "supabase/migrations/20261399010000_caixa_de_mensagens_pelo_rls.sql"
+    },
+    {
+      "versao": "20261400010000",
+      "nome": "mensagem_lida_grava",
+      "arquivo": "supabase/migrations/20261400010000_mensagem_lida_grava.sql"
+    },
+    {
+      "versao": "20261401010000",
+      "nome": "troca_de_email_da_equipe_na_auditoria",
+      "arquivo": "supabase/migrations/20261401010000_troca_de_email_da_equipe_na_auditoria.sql"
+    },
+    {
+      "versao": "20261402010000",
+      "nome": "eliminacao_libera_o_ultimo_gestor",
+      "arquivo": "supabase/migrations/20261402010000_eliminacao_libera_o_ultimo_gestor.sql"
+    },
+    {
+      "versao": "20261403010000",
+      "nome": "matricula_publica_confirmada",
+      "arquivo": "supabase/migrations/20261403010000_matricula_publica_confirmada.sql"
+    },
+    {
+      "versao": "20261404010000",
+      "nome": "matricula_publica_senha_do_auth",
+      "arquivo": "supabase/migrations/20261404010000_matricula_publica_senha_do_auth.sql"
+    },
+    {
+      "versao": "20261405010000",
+      "nome": "acompanhamento_arke_sem_saude",
+      "arquivo": "supabase/migrations/20261405010000_acompanhamento_arke_sem_saude.sql"
+    },
+    {
+      "versao": "20261406010000",
+      "nome": "conversas_sem_exclusao_pela_api",
+      "arquivo": "supabase/migrations/20261406010000_conversas_sem_exclusao_pela_api.sql"
+    },
+    {
+      "versao": "20261407010000",
+      "nome": "troca_de_papel_na_auditoria",
+      "arquivo": "supabase/migrations/20261407010000_troca_de_papel_na_auditoria.sql"
+    },
+    {
+      "versao": "20261408010000",
+      "nome": "alunos_sem_exclusao_pela_api",
+      "arquivo": "supabase/migrations/20261408010000_alunos_sem_exclusao_pela_api.sql"
+    },
+    {
+      "versao": "20261409010000",
+      "nome": "sequencias_do_vigia_para_service_role",
+      "arquivo": "supabase/migrations/20261409010000_sequencias_do_vigia_para_service_role.sql"
+    },
+    {
+      "versao": "20261410010000",
+      "nome": "prova_do_consentimento",
+      "arquivo": "supabase/migrations/20261410010000_prova_do_consentimento.sql"
+    },
+    {
+      "versao": "20261420010000",
+      "nome": "recepcao_em_modo_essencial",
+      "arquivo": "supabase/migrations/20261420010000_recepcao_em_modo_essencial.sql"
+    },
+    {
+      "versao": "20261421010000",
+      "nome": "equipe_arkefit_por_convite",
+      "arquivo": "supabase/migrations/20261421010000_equipe_arkefit_por_convite.sql"
+    },
+    {
+      "versao": "20261422010000",
+      "nome": "niveis_arkefit_fundacao",
+      "arquivo": "supabase/migrations/20261422010000_niveis_arkefit_fundacao.sql"
+    },
+    {
+      "versao": "20261423010000",
+      "nome": "niveis_arkefit_mentor",
+      "arquivo": "supabase/migrations/20261423010000_niveis_arkefit_mentor.sql"
+    },
+    {
+      "versao": "20261424010000",
+      "nome": "niveis_arkefit_suporte",
+      "arquivo": "supabase/migrations/20261424010000_niveis_arkefit_suporte.sql"
+    },
+    {
+      "versao": "20261430010000",
+      "nome": "cadastro_equipe_arkefit",
+      "arquivo": "supabase/migrations/20261430010000_cadastro_equipe_arkefit.sql"
+    },
+    {
+      "versao": "20261431010000",
+      "nome": "renomear_equipe_com_niveis",
+      "arquivo": "supabase/migrations/20261431010000_renomear_equipe_com_niveis.sql"
+    },
+    {
+      "versao": "20261432010000",
+      "nome": "niveis_arkefit_comercial",
+      "arquivo": "supabase/migrations/20261432010000_niveis_arkefit_comercial.sql"
+    },
+    {
+      "versao": "20261433010000",
+      "nome": "niveis_arkefit_financeiro",
+      "arquivo": "supabase/migrations/20261433010000_niveis_arkefit_financeiro.sql"
+    },
+    {
+      "versao": "20261434010000",
+      "nome": "niveis_arkefit_limpeza",
+      "arquivo": "supabase/migrations/20261434010000_niveis_arkefit_limpeza.sql"
+    },
+    {
+      "versao": "20261435010000",
+      "nome": "preco_ia_api_anthropic",
+      "arquivo": "supabase/migrations/20261435010000_preco_ia_api_anthropic.sql"
+    },
+    {
+      "versao": "20261436010000",
+      "nome": "politica_2026_10_09",
+      "arquivo": "supabase/migrations/20261436010000_politica_2026_10_09.sql"
+    },
+    {
+      "versao": "20261438010000",
+      "nome": "gif_por_modelo_do_exercicio",
+      "arquivo": "supabase/migrations/20261438010000_gif_por_modelo_do_exercicio.sql"
+    },
+    {
+      "versao": "20261439010000",
+      "nome": "modelos_de_treino_com_vinculo_ao_acervo",
+      "arquivo": "supabase/migrations/20261439010000_modelos_de_treino_com_vinculo_ao_acervo.sql"
+    },
+    {
+      "versao": "20261440010000",
+      "nome": "publicar_treino_do_zero",
+      "arquivo": "supabase/migrations/20261440010000_publicar_treino_do_zero.sql"
+    },
+    {
+      "versao": "20261441010000",
+      "nome": "politica_2026_10_09_2",
+      "arquivo": "supabase/migrations/20261441010000_politica_2026_10_09_2.sql"
+    },
+    {
+      "versao": "20261442010000",
+      "nome": "sono_e_energia_no_fim_do_treino",
+      "arquivo": "supabase/migrations/20261442010000_sono_e_energia_no_fim_do_treino.sql"
+    },
+    {
+      "versao": "20261443010000",
+      "nome": "politica_2026_10_10",
+      "arquivo": "supabase/migrations/20261443010000_politica_2026_10_10.sql"
+    },
+    {
+      "versao": "20261444010000",
+      "nome": "contrato_2026_10_13",
+      "arquivo": "supabase/migrations/20261444010000_contrato_2026_10_13.sql"
+    },
+    {
+      "versao": "20261445010000",
+      "nome": "trilha_de_auditoria_para_o_asaas",
+      "arquivo": "supabase/migrations/20261445010000_trilha_de_auditoria_para_o_asaas.sql"
+    },
+    {
+      "versao": "20261446010000",
+      "nome": "pesquisa_de_mercado",
+      "arquivo": "supabase/migrations/20261446010000_pesquisa_de_mercado.sql"
+    },
+    {
+      "versao": "20261447010000",
+      "nome": "recuperacao_da_mensalidade",
+      "arquivo": "supabase/migrations/20261447010000_recuperacao_da_mensalidade.sql"
+    },
+    {
+      "versao": "20261448010000",
+      "nome": "tarefa_tipo_avaliacao_baixa",
+      "arquivo": "supabase/migrations/20261448010000_tarefa_tipo_avaliacao_baixa.sql"
+    },
+    {
+      "versao": "20261449010000",
+      "nome": "politica_2026_10_16",
+      "arquivo": "supabase/migrations/20261449010000_politica_2026_10_16.sql"
+    },
+    {
+      "versao": "20261450010000",
+      "nome": "pesquisa_de_satisfacao",
+      "arquivo": "supabase/migrations/20261450010000_pesquisa_de_satisfacao.sql"
+    },
+    {
+      "versao": "20261451010000",
+      "nome": "series_do_treino_para_o_mentor",
+      "arquivo": "supabase/migrations/20261451010000_series_do_treino_para_o_mentor.sql"
+    },
+    {
+      "versao": "20261452010000",
+      "nome": "dor_e_esforco_so_com_quem_atende_a_saude",
+      "arquivo": "supabase/migrations/20261452010000_dor_e_esforco_so_com_quem_atende_a_saude.sql"
+    },
+    {
+      "versao": "20261453010000",
+      "nome": "dor_e_esforco_pos_deploy",
+      "arquivo": "supabase/migrations/20261453010000_dor_e_esforco_pos_deploy.sql"
+    },
+    {
+      "versao": "20261454010000",
+      "nome": "avisos_de_retencao",
+      "arquivo": "supabase/migrations/20261454010000_avisos_de_retencao.sql"
+    },
+    {
+      "versao": "20261455010000",
+      "nome": "implantacao_350",
+      "arquivo": "supabase/migrations/20261455010000_implantacao_350.sql"
+    },
+    {
+      "versao": "20261456010000",
+      "nome": "avaliacao_fisica_pela_mentoria",
+      "arquivo": "supabase/migrations/20261456010000_avaliacao_fisica_pela_mentoria.sql"
+    },
+    {
+      "versao": "20261457010000",
+      "nome": "historico_do_aluno_com_ref",
+      "arquivo": "supabase/migrations/20261457010000_historico_do_aluno_com_ref.sql"
+    },
+    {
+      "versao": "20261458010000",
+      "nome": "loja",
+      "arquivo": "supabase/migrations/20261458010000_loja.sql"
+    },
+    {
+      "versao": "20261459010000",
+      "nome": "metodo_venda_direta",
+      "arquivo": "supabase/migrations/20261459010000_metodo_venda_direta.sql"
+    },
+    {
+      "versao": "20261460010000",
+      "nome": "observacao_do_treino_com_a_saude",
+      "arquivo": "supabase/migrations/20261460010000_observacao_do_treino_com_a_saude.sql"
+    },
+    {
+      "versao": "20261461010000",
+      "nome": "dor_pos_deploy",
+      "arquivo": "supabase/migrations/20261461010000_dor_pos_deploy.sql"
+    },
+    {
+      "versao": "20261462010000",
+      "nome": "visitante_avulso",
+      "arquivo": "supabase/migrations/20261462010000_visitante_avulso.sql"
+    },
+    {
+      "versao": "20261463010000",
+      "nome": "pontuacao_arke",
+      "arquivo": "supabase/migrations/20261463010000_pontuacao_arke.sql"
+    },
+    {
+      "versao": "20261464010000",
+      "nome": "engajamento_visao_master",
+      "arquivo": "supabase/migrations/20261464010000_engajamento_visao_master.sql"
+    },
+    {
+      "versao": "20261465010000",
+      "nome": "prime_eventos",
+      "arquivo": "supabase/migrations/20261465010000_prime_eventos.sql"
+    },
+    {
+      "versao": "20261466010000",
+      "nome": "professor_referencia",
+      "arquivo": "supabase/migrations/20261466010000_professor_referencia.sql"
+    },
+    {
+      "versao": "20261467010000",
+      "nome": "ronda_tabelas",
+      "arquivo": "supabase/migrations/20261467010000_ronda_tabelas.sql"
+    },
+    {
+      "versao": "20261468010000",
+      "nome": "ronda_geracao",
+      "arquivo": "supabase/migrations/20261468010000_ronda_geracao.sql"
+    },
+    {
+      "versao": "20261469010000",
+      "nome": "ronda_contato",
+      "arquivo": "supabase/migrations/20261469010000_ronda_contato.sql"
     }
   ],
   "fora_da_ordem": [
@@ -1510,6 +2005,10 @@
     {
       "arquivo": "supabase/migrations/20261335010000_engajamento_proporcional.sql",
       "motivo": "o texto difere do que rodou; vale supabase/historico/20261335010000_engajamento_proporcional.sql"
+    },
+    {
+      "arquivo": "supabase/migrations/20261347010000_gateway_versao_minima_190.sql",
+      "motivo": "não rodou com este nome: o conteúdo entrou no banco em outras migrations do histórico"
     }
   ]
 }

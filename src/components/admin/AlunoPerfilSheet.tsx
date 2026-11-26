@@ -29,6 +29,7 @@ import { CicloAssinatura } from "@/components/pagamento/CicloAssinatura";
 import { ResumoSentinela } from "@/components/sentinela/SentinelaAnamnese";
 import { useToast } from "@/hooks/use-toast";
 import { SituacaoAluno } from "@/components/admin/SituacaoAluno";
+import { ProfessorReferencia } from "@/components/admin/ProfessorReferencia";
 import { DocumentosMatriculaAluno } from "@/components/admin/DocumentosMatriculaAluno";
 import { PresencasAluno } from "@/components/admin/PresencasAluno";
 import { planoDoAluno, ROTULO_PLANO, temNutricaoNoPlano } from "@/lib/planoAluno";
@@ -139,7 +140,7 @@ export function AlunoPerfilSheet({
       const { data: aluno, error: alunoError } = await supabase
         .from("alunos")
         .select(
-          "id, user_id, organization_id, nivel_atacado, fase_jornada, metodo_arke_status, situacao_academia, situacao_academia_motivo, situacao_academia_retorno, objetivo, data_inicio, data_nascimento, peso_kg, altura_cm, observacoes, anonimizado_em, identificador_catraca, meta_agua_ml, meta_semanal_dias"
+          "id, user_id, organization_id, nivel_atacado, fase_jornada, metodo_arke_status, situacao_academia, situacao_academia_motivo, situacao_academia_retorno, objetivo, data_inicio, data_nascimento, peso_kg, altura_cm, observacoes, anonimizado_em, identificador_catraca, meta_agua_ml, meta_semanal_dias, professor_referencia_id"
         )
         .eq("id", alunoId!)
         .single();
@@ -410,6 +411,18 @@ export function AlunoPerfilSheet({
                   </p>
                 )}
             </SheetHeader>
+
+            {veDinheiro && organization?.tipo !== "profissional_autonomo" && !perfil.aluno.anonimizado_em && (
+              <div className="mt-4 space-y-1">
+                <p className="text-xs text-muted-foreground">Professor de referência</p>
+                <ProfessorReferencia
+                  organizationId={perfil.aluno.organization_id}
+                  alunoIds={[perfil.aluno.id]}
+                  valorAtual={perfil.aluno.professor_referencia_id}
+                  aoMudar={() => void recarregarPerfil()}
+                />
+              </div>
+            )}
 
             {doMetodo ? (
               <div className="mt-4 rounded-md border border-primary/40 bg-primary/5 p-3 text-xs space-y-1">

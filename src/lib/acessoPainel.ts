@@ -56,6 +56,8 @@ const GESTAO: Regra = ehGestao;
 const GESTAO_E_RECEPCAO: Regra = cuidaDoDinheiro;
 /** No painel do autônomo, vendas e comunicados são do dono; na academia, de toda a equipe (como o menu). */
 const VENDAS: Regra = (c) => !ehAutonomo(c) || ehGestao(c);
+// Ronda Diária: gestão e recepção (a academia inteira) e o professor (a dele).
+const RONDA: Regra = (c) => !ehAutonomo(c) && (cuidaDoDinheiro(c) || c.papel === "professor");
 const PRESCREVE_TREINO: Regra = (c) => podePrescrever("treino", c);
 const PRESCREVE_DIETA: Regra = (c) => podePrescrever("dieta", c);
 
@@ -67,6 +69,7 @@ export const ROTAS_DO_PAINEL: Record<string, Regra> = {
   "checkin-qr": EQUIPE,
   comunicados: VENDAS,
   funil: VENDAS,
+  ronda: RONDA,
   alunos: EQUIPE,
   "alunos/importar": GESTAO,
   financeiro: GESTAO,
