@@ -19,10 +19,29 @@ export const ARQUIVOS_POSE = {
 export type ResultadoMotor = { pessoas: Ponto[][]; mascara: Mascara | null };
 export type MotorPostural = { ler(imagem: ImageBitmap | HTMLCanvasElement): ResultadoMotor; fechar(): void };
 
-/** O navegador roda WebAssembly. Sem isso, a leitura não roda neste aparelho. */
+/**
+ * O menor módulo com uma instrução SIMD, o mesmo teste do wasm-feature-detect
+ * (`simd`). O WASM do MediaPipe é compilado com SIMD: sem ele, o modelo não
+ * carrega, e a tela dizia "conecte-se à internet" a quem tinha internet.
+ */
+const MODULO_SIMD = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
+
+/** O navegador roda WebAssembly com SIMD. Sem isso, a leitura não roda neste aparelho. */
 export function aparelhoSuportaLeitura(): boolean {
-  return typeof WebAssembly === "object" && typeof WebAssembly.instantiate === "function";
+  try {
+    return (
+      typeof WebAssembly === "object" &&
+      typeof WebAssembly.instantiate === "function" &&
+      typeof WebAssembly.validate === "function" &&
+      WebAssembly.validate(MODULO_SIMD)
+    );
+  } catch {
+    return false;
+  }
 }
+
+export const MENSAGEM_SEM_SUPORTE =
+  "Este aparelho não consegue fazer a leitura. Use outro aparelho (celular ou computador mais novo); a avaliação digitada continua funcionando.";
 
 /** Erro com a mensagem pronta para a tela. */
 export class ErroMotor extends Error {}
@@ -36,7 +55,7 @@ let carregando: Promise<MotorPostural> | null = null;
  */
 export function carregarMotor(): Promise<MotorPostural> {
   if (!aparelhoSuportaLeitura()) {
-    return Promise.reject(new ErroMotor("Este aparelho não consegue fazer a leitura. Use outro celular ou computador; a avaliação digitada continua funcionando."));
+    return Promise.reject(new ErroMotor(MENSAGEM_SEM_SUPORTE));
   }
   carregando ??= criar().catch((e) => {
     carregando = null;
