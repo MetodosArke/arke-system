@@ -30,6 +30,18 @@ describe("cabeçalhos de segurança", () => {
     }
   });
 
+  it("o script-src é exatamente este", () => {
+    // 'wasm-unsafe-eval' desde 25/11/2026: o MediaPipe da Leitura Postural roda
+    // em WebAssembly, e o navegador só compila WASM com ele. Não libera o eval
+    // de JavaScript (docs/SEGURANCA.md, seção 13).
+    const html = readFileSync(join(RAIZ, "index.html"), "utf8").replace(/\r\n/g, "\n");
+    const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+      (m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`,
+    );
+    const scriptSrc = csp.match(/script-src ([^;]+)/)?.[1].trim().split(/\s+/) ?? [];
+    expect(scriptSrc.sort()).toEqual(["'self'", ...hashes, "'wasm-unsafe-eval'", "https://challenges.cloudflare.com"].sort());
+  });
+
   it("a CSP fecha o que não usamos e manda os relatos ao Sentry", () => {
     for (const diretiva of ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'self'"]) {
       expect(csp).toContain(diretiva);
