@@ -106,6 +106,7 @@ Os controles de segurança da ArkeFit (METODOS ARKE LTDA) e os processos que os 
   - toda tabela tem `organization_id` e RLS ligado (`rlsSemRegra.guarda` cobra o RLS de toda tabela do `public`);
   - função `security definer` que recebe id de aluno ou de academia confere quem chama, e a leitura que junta tabelas para a tela segue o RLS de quem pede;
   - os arquivos ficam em pastas por academia e por aluno, com as regras do Storage (`bucketsBanco.guarda`).
+- **A página pública do Mapa ARKE** (`/#/mapa/<academia>`, desde 26/11/2026, ainda não publicada): o interessado responde dez perguntas, uma delas de saúde (dor), e vira lead da academia. Entra pela edge function `mapa-publico` (sem JWT), com captcha, campo-isca e freio por IP (só o hash, com pimenta) e por academia; a gravação é uma função do banco que só a service role chama, e confere de novo as perguntas e as opções. Menor de 18 anos é recusado ("responda na academia, com o seu responsável"). O aceite é o botão "Começar", com a prova (versão, hash do texto, navegador, hora) gravada pelo banco, sem IP. As respostas ficam em `mapa_respostas`, que só quem atende a saúde lê; a recepção vê a data e o caminho (`mapaSemSaude.guarda`).
 - **Minimização:** o Sentry e os logs não levam nome, e-mail, CPF nem saúde; a IA com dado de aluno roda no Brasil (`iaNoBrasil.guarda`); a saúde fica com quem atende; o dado do menor depende do aceite do responsável.
 
 ## 7. Monitoramento, logs e rastreabilidade
