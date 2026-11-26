@@ -1,0 +1,418 @@
+/**
+ * Leitura Postural ARKE (especificação de 25/11/2026): a regra pura.
+ *
+ * Entram os 33 pontos normalizados que o MediaPipe Pose Landmarker devolve
+ * para cada foto (x e y de 0 a 1, com a visibilidade de cada ponto) e o
+ * tamanho da imagem, para corrigir a proporção. Saem medidas em graus ou em
+ * porcentagem da altura do tronco, já classificadas pelas faixas da versão da
+ * regra. Só ângulos 2D no plano da foto: a profundidade do modelo não é
+ * métrica.
+ *
+ * Os lados são sempre os do aluno, tirados dos pontos anatômicos, e nunca da
+ * posição na imagem: na foto de frente o lado esquerdo do aluno aparece à
+ * direita, e nas costas, à esquerda.
+ *
+ * Resultado é triagem: o professor confere, e nenhum texto diz diagnóstico.
+ */
+
+/** A versão da regra gravada em cada leitura. Mudou uma faixa, muda a versão. */
+export const VERSAO_REGRA = "1";
+/** Abaixo disto, o ponto não serve para medir: a medida fica "não medida". */
+export const VISIBILIDADE_MINIMA = 0.7;
+/** Frente e costas medem as mesmas coisas; acima disto de diferença, "conferir". */
+export const DIVERGENCIA_MAXIMA = 3;
+
+export type Vista = "frente" | "costas" | "perfil_direito" | "perfil_esquerdo";
+export const VISTAS: readonly Vista[] = ["frente", "costas", "perfil_direito", "perfil_esquerdo"];
+export const ROTULO_VISTA: Record<Vista, string> = {
+  frente: "de frente",
+  costas: "de costas",
+  perfil_direito: "de perfil direito",
+  perfil_esquerdo: "de perfil esquerdo",
+};
+
+export type Ponto = { x: number; y: number; z?: number; visibility?: number };
+export type LeituraVista = { pontos: Ponto[]; largura: number; altura: number };
+export type Lado = "direito" | "esquerdo";
+export type Faixa = "leve" | "moderado" | "acentuado";
+
+export type TipoMedida =
+  | "desnivel_ombros"
+  | "desnivel_quadril"
+  | "inclinacao_cabeca"
+  | "desvio_tronco"
+  | "alinhamento_joelho"
+  | "cabeca_frente"
+  | "ombro_frente"
+  | "hiperextensao_joelho";
+
+export type ChaveMedida =
+  | "desnivel_ombros"
+  | "desnivel_quadril"
+  | "inclinacao_cabeca"
+  | "desvio_tronco"
+  | "joelho_direito"
+  | "joelho_esquerdo"
+  | "cabeca_frente_direito"
+  | "cabeca_frente_esquerdo"
+  | "ombro_frente_direito"
+  | "ombro_frente_esquerdo"
+  | "hiperextensao_joelho_direito"
+  | "hiperextensao_joelho_esquerdo";
+
+export const CHAVES_MEDIDA: readonly ChaveMedida[] = [
+  "desnivel_ombros",
+  "desnivel_quadril",
+  "inclinacao_cabeca",
+  "desvio_tronco",
+  "joelho_direito",
+  "joelho_esquerdo",
+  "cabeca_frente_direito",
+  "cabeca_frente_esquerdo",
+  "ombro_frente_direito",
+  "ombro_frente_esquerdo",
+  "hiperextensao_joelho_direito",
+  "hiperextensao_joelho_esquerdo",
+];
+
+export const TIPO_DA_CHAVE: Record<ChaveMedida, TipoMedida> = {
+  desnivel_ombros: "desnivel_ombros",
+  desnivel_quadril: "desnivel_quadril",
+  inclinacao_cabeca: "inclinacao_cabeca",
+  desvio_tronco: "desvio_tronco",
+  joelho_direito: "alinhamento_joelho",
+  joelho_esquerdo: "alinhamento_joelho",
+  cabeca_frente_direito: "cabeca_frente",
+  cabeca_frente_esquerdo: "cabeca_frente",
+  ombro_frente_direito: "ombro_frente",
+  ombro_frente_esquerdo: "ombro_frente",
+  hiperextensao_joelho_direito: "hiperextensao_joelho",
+  hiperextensao_joelho_esquerdo: "hiperextensao_joelho",
+};
+
+export type Unidade = "graus" | "pct_tronco";
+export const UNIDADE_DO_TIPO: Record<TipoMedida, Unidade> = {
+  desnivel_ombros: "graus",
+  desnivel_quadril: "graus",
+  inclinacao_cabeca: "graus",
+  desvio_tronco: "pct_tronco",
+  alinhamento_joelho: "graus",
+  cabeca_frente: "graus",
+  ombro_frente: "pct_tronco",
+  hiperextensao_joelho: "graus",
+};
+
+export type Medida = {
+  chave: ChaveMedida;
+  situacao: "medida" | "nao_medida" | "conferir";
+  /** O módulo, em graus ou % do tronco; nulo quando não medida. */
+  valor: number | null;
+  unidade: Unidade;
+  /** Nula: dentro do esperado, não medida ou conferir. */
+  faixa: Faixa | null;
+  /** O lado mais baixo, o lado para onde vai o desvio, ou o lado da vista. */
+  lado: Lado | null;
+  direcao?: "dentro" | "fora";
+  motivo?: string;
+  /** Frente e costas: o valor de cada uma, com sinal (positivo = lado esquerdo). */
+  porVista?: Partial<Record<Vista, number>>;
+};
+
+/**
+ * As faixas por versão da regra: o começo do leve, do moderado e do
+ * acentuado. Abaixo do leve, dentro do esperado. Valores iniciais da
+ * especificação, para a equipe técnica calibrar com os primeiros casos.
+ */
+export const FAIXAS: Record<string, Record<TipoMedida, readonly [number, number, number | null]>> = {
+  "1": {
+    desnivel_ombros: [2, 4, 7],
+    desnivel_quadril: [2, 4, 7],
+    inclinacao_cabeca: [3, 6, 10],
+    desvio_tronco: [3, 6, 10],
+    alinhamento_joelho: [5, 10, 15],
+    cabeca_frente: [15, 25, 35],
+    ombro_frente: [5, 10, 15],
+    hiperextensao_joelho: [5, 10, null],
+  },
+};
+
+export function classificar(tipo: TipoMedida, valor: number, versao: string = VERSAO_REGRA): Faixa | null {
+  const tabela = FAIXAS[versao];
+  if (!tabela) throw new Error(`Faixas da versão ${versao} da regra não existem.`);
+  const [leve, moderado, acentuado] = tabela[tipo];
+  if (valor < leve) return null;
+  if (valor < moderado) return "leve";
+  if (acentuado == null || valor < acentuado) return "moderado";
+  return "acentuado";
+}
+
+// ── Os pontos do BlazePose ──────────────────────────────────────────────────
+export const PONTO = {
+  nariz: 0,
+  olhoE: 2,
+  olhoD: 5,
+  orelhaE: 7,
+  orelhaD: 8,
+  bocaE: 9,
+  bocaD: 10,
+  ombroE: 11,
+  ombroD: 12,
+  cotoveloE: 13,
+  cotoveloD: 14,
+  punhoE: 15,
+  punhoD: 16,
+  quadrilE: 23,
+  quadrilD: 24,
+  joelhoE: 25,
+  joelhoD: 26,
+  tornozeloE: 27,
+  tornozeloD: 28,
+  calcanharE: 29,
+  calcanharD: 30,
+  peE: 31,
+  peD: 32,
+} as const;
+
+const NOME_PONTO: Record<number, string> = {
+  0: "o nariz",
+  2: "o olho esquerdo",
+  5: "o olho direito",
+  7: "a orelha esquerda",
+  8: "a orelha direita",
+  11: "o ombro esquerdo",
+  12: "o ombro direito",
+  13: "o cotovelo esquerdo",
+  14: "o cotovelo direito",
+  23: "o quadril esquerdo",
+  24: "o quadril direito",
+  25: "o joelho esquerdo",
+  26: "o joelho direito",
+  27: "o tornozelo esquerdo",
+  28: "o tornozelo direito",
+  29: "o calcanhar esquerdo",
+  30: "o calcanhar direito",
+};
+
+type Xy = { x: number; y: number };
+
+const px = (l: LeituraVista, i: number): Xy => ({ x: l.pontos[i].x * l.largura, y: l.pontos[i].y * l.altura });
+const visibilidade = (p: Ponto | undefined) => (p ? (p.visibility ?? 1) : 0);
+const graus = (rad: number) => (rad * 180) / Math.PI;
+const arred = (v: number) => Math.round(v * 10) / 10;
+const meio = (a: Xy, b: Xy): Xy => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
+/** O primeiro ponto pouco visível da lista, ou nulo. */
+function pontoInvisivel(l: LeituraVista, indices: number[]): number | null {
+  for (const i of indices) if (visibilidade(l.pontos[i]) < VISIBILIDADE_MINIMA) return i;
+  return null;
+}
+
+/** Ângulo da linha a–b com a horizontal, de 0 a 90. */
+function anguloComHorizontal(a: Xy, b: Xy): number {
+  return graus(Math.atan2(Math.abs(b.y - a.y), Math.abs(b.x - a.x)));
+}
+
+/** Ângulo no vértice v entre v→a e v→b, de 0 a 180. */
+function anguloNoVertice(a: Xy, v: Xy, b: Xy): number {
+  const ux = a.x - v.x;
+  const uy = a.y - v.y;
+  const wx = b.x - v.x;
+  const wy = b.y - v.y;
+  const cos = (ux * wx + uy * wy) / (Math.hypot(ux, uy) * Math.hypot(wx, wy));
+  return graus(Math.acos(Math.min(1, Math.max(-1, cos))));
+}
+
+/** O x da reta a–b na altura y (a reta é quase vertical: quadril–tornozelo). */
+function xNaAltura(a: Xy, b: Xy, y: number): number {
+  if (b.y === a.y) return a.x;
+  return a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y);
+}
+
+type Parcial = { ok: number; direcao?: "dentro" | "fora" } | { motivo: string };
+
+function motivoInvisivel(i: number, vista: Vista): string {
+  return `${NOME_PONTO[i] ?? "um ponto"} ficou pouco visível na foto ${ROTULO_VISTA[vista]}`;
+}
+
+function exigir(l: LeituraVista, vista: Vista, indices: number[]): { motivo: string } | null {
+  const i = pontoInvisivel(l, indices);
+  return i == null ? null : { motivo: motivoInvisivel(i, vista) };
+}
+
+// ── Frente e costas ─────────────────────────────────────────────────────────
+
+/** Desnível entre dois pontos pares, com sinal: positivo quando o esquerdo está mais baixo. */
+function desnivel(l: LeituraVista, vista: Vista, iE: number, iD: number): Parcial {
+  const falta = exigir(l, vista, [iE, iD]);
+  if (falta) return falta;
+  const e = px(l, iE);
+  const d = px(l, iD);
+  const valor = anguloComHorizontal(e, d);
+  return { ok: e.y > d.y ? valor : e.y < d.y ? -valor : 0 };
+}
+
+function inclinacaoCabeca(l: LeituraVista, vista: Vista): Parcial {
+  if (pontoInvisivel(l, [PONTO.orelhaE, PONTO.orelhaD]) == null) return desnivel(l, vista, PONTO.orelhaE, PONTO.orelhaD);
+  return desnivel(l, vista, PONTO.olhoE, PONTO.olhoD);
+}
+
+/** Meio dos ombros fora do meio do quadril, em % do tronco; positivo = para a esquerda do aluno. */
+function desvioTronco(l: LeituraVista, vista: Vista): Parcial {
+  const falta = exigir(l, vista, [PONTO.ombroE, PONTO.ombroD, PONTO.quadrilE, PONTO.quadrilD]);
+  if (falta) return falta;
+  const oE = px(l, PONTO.ombroE);
+  const oD = px(l, PONTO.ombroD);
+  const ombros = meio(oE, oD);
+  const quadril = meio(px(l, PONTO.quadrilE), px(l, PONTO.quadrilD));
+  const tronco = Math.abs(quadril.y - ombros.y);
+  if (tronco === 0) return { motivo: `o tronco não ficou claro na foto ${ROTULO_VISTA[vista]}` };
+  const dx = ombros.x - quadril.x;
+  const valor = (Math.abs(dx) / tronco) * 100;
+  // O lado esquerdo do aluno fica do lado do ombro esquerdo na imagem, na frente e nas costas.
+  const paraEsquerda = Math.sign(dx) === Math.sign(oE.x - oD.x);
+  return { ok: dx === 0 ? 0 : paraEsquerda ? valor : -valor };
+}
+
+/** Desvio do ângulo quadril–joelho–tornozelo em relação a 180°, para dentro ou para fora. */
+function alinhamentoJoelho(l: LeituraVista, lado: Lado): Parcial {
+  const [iQ, iJ, iT, iOutroQ] =
+    lado === "direito"
+      ? [PONTO.quadrilD, PONTO.joelhoD, PONTO.tornozeloD, PONTO.quadrilE]
+      : [PONTO.quadrilE, PONTO.joelhoE, PONTO.tornozeloE, PONTO.quadrilD];
+  const falta = exigir(l, "frente", [iQ, iJ, iT, iOutroQ]);
+  if (falta) return falta;
+  const q = px(l, iQ);
+  const j = px(l, iJ);
+  const t = px(l, iT);
+  const desvio = 180 - anguloNoVertice(q, j, t);
+  const medial = Math.sign(px(l, iOutroQ).x - q.x);
+  const fora = j.x - xNaAltura(q, t, j.y);
+  return { ok: desvio, direcao: fora * medial > 0 ? "dentro" : "fora" };
+}
+
+// ── Perfil ──────────────────────────────────────────────────────────────────
+
+const pontosDoPerfil = (lado: Lado) =>
+  lado === "direito"
+    ? { orelha: PONTO.orelhaD, ombro: PONTO.ombroD, quadril: PONTO.quadrilD, joelho: PONTO.joelhoD, tornozelo: PONTO.tornozeloD }
+    : { orelha: PONTO.orelhaE, ombro: PONTO.ombroE, quadril: PONTO.quadrilE, joelho: PONTO.joelhoE, tornozelo: PONTO.tornozeloE };
+
+/** Para onde o rosto aponta na imagem: +1 para a direita, -1 para a esquerda. */
+function frenteDoPerfil(l: LeituraVista, orelha: number): number {
+  return Math.sign(px(l, PONTO.nariz).x - px(l, orelha).x) || 1;
+}
+
+function cabecaFrente(l: LeituraVista, lado: Lado, vista: Vista): Parcial {
+  const p = pontosDoPerfil(lado);
+  const falta = exigir(l, vista, [PONTO.nariz, p.orelha, p.ombro]);
+  if (falta) return falta;
+  const orelha = px(l, p.orelha);
+  const ombro = px(l, p.ombro);
+  const frente = frenteDoPerfil(l, p.orelha);
+  const angulo = graus(Math.atan2(Math.abs(orelha.x - ombro.x), Math.abs(ombro.y - orelha.y)));
+  return { ok: (orelha.x - ombro.x) * frente > 0 ? angulo : 0 };
+}
+
+function ombroFrente(l: LeituraVista, lado: Lado, vista: Vista): Parcial {
+  const p = pontosDoPerfil(lado);
+  const falta = exigir(l, vista, [PONTO.nariz, p.orelha, p.ombro, p.quadril, p.tornozelo]);
+  if (falta) return falta;
+  const ombro = px(l, p.ombro);
+  const quadril = px(l, p.quadril);
+  const tornozelo = px(l, p.tornozelo);
+  const tronco = Math.abs(quadril.y - ombro.y);
+  if (tronco === 0) return { motivo: `o tronco não ficou claro na foto ${ROTULO_VISTA[vista]}` };
+  const aFrente = (ombro.x - xNaAltura(quadril, tornozelo, ombro.y)) * frenteDoPerfil(l, p.orelha);
+  return { ok: (Math.max(0, aFrente) / tronco) * 100 };
+}
+
+function hiperextensaoJoelho(l: LeituraVista, lado: Lado, vista: Vista): Parcial {
+  const p = pontosDoPerfil(lado);
+  const falta = exigir(l, vista, [PONTO.nariz, p.orelha, p.quadril, p.joelho, p.tornozelo]);
+  if (falta) return falta;
+  const q = px(l, p.quadril);
+  const j = px(l, p.joelho);
+  const t = px(l, p.tornozelo);
+  const desvio = 180 - anguloNoVertice(q, j, t);
+  const aFrente = (j.x - xNaAltura(q, t, j.y)) * frenteDoPerfil(l, p.orelha);
+  // Joelho atrás da linha quadril–tornozelo: estendido além de 180°. À frente, é só dobrado.
+  return { ok: aFrente < 0 ? desvio : 0 };
+}
+
+// ── A montagem ──────────────────────────────────────────────────────────────
+
+function semVista(vista: Vista): { motivo: string } {
+  return { motivo: `a foto ${ROTULO_VISTA[vista]} não foi tirada` };
+}
+
+function naoMedida(chave: ChaveMedida, motivo: string, lado: Lado | null = null): Medida {
+  return { chave, situacao: "nao_medida", valor: null, unidade: UNIDADE_DO_TIPO[TIPO_DA_CHAVE[chave]], faixa: null, lado, motivo };
+}
+
+function medida(chave: ChaveMedida, valor: number, lado: Lado | null, versao: string, extra: Partial<Medida> = {}): Medida {
+  const tipo = TIPO_DA_CHAVE[chave];
+  const v = arred(Math.abs(valor));
+  return { chave, situacao: "medida", valor: v, unidade: UNIDADE_DO_TIPO[tipo], faixa: classificar(tipo, v, versao), lado, ...extra };
+}
+
+const ladoDoSinal = (v: number): Lado | null => (v > 0 ? "esquerdo" : v < 0 ? "direito" : null);
+
+/** Frente e costas medem a mesma coisa: média quando concordam, "conferir" quando divergem. */
+function frenteECostas(
+  chave: ChaveMedida,
+  vistas: Partial<Record<Vista, LeituraVista>>,
+  medir: (l: LeituraVista, vista: Vista) => Parcial,
+  versao: string,
+): Medida {
+  const partes: [Vista, Parcial][] = (["frente", "costas"] as const).map((v) => [v, vistas[v] ? medir(vistas[v]!, v) : semVista(v)]);
+  const ok = partes.filter((p): p is [Vista, { ok: number }] => "ok" in p[1]);
+  if (ok.length === 0) return naoMedida(chave, (partes[0][1] as { motivo: string }).motivo);
+  const porVista = Object.fromEntries(ok.map(([v, p]) => [v, arred(p.ok)])) as Partial<Record<Vista, number>>;
+  if (ok.length === 2 && Math.abs(ok[0][1].ok - ok[1][1].ok) > DIVERGENCIA_MAXIMA) {
+    const unidade = UNIDADE_DO_TIPO[TIPO_DA_CHAVE[chave]] === "graus" ? "°" : "%";
+    const fmt = (v: number) => `${Math.round(Math.abs(v))}${unidade}`;
+    return {
+      chave,
+      situacao: "conferir",
+      valor: arred(Math.abs((ok[0][1].ok + ok[1][1].ok) / 2)),
+      unidade: UNIDADE_DO_TIPO[TIPO_DA_CHAVE[chave]],
+      faixa: null,
+      lado: null,
+      porVista,
+      motivo: `frente (${fmt(ok[0][1].ok)}) e costas (${fmt(ok[1][1].ok)}) divergem: confira as duas fotos`,
+    };
+  }
+  const media = ok.reduce((s, [, p]) => s + p.ok, 0) / ok.length;
+  return medida(chave, media, ladoDoSinal(media), versao, { porVista });
+}
+
+function deUmaVista(chave: ChaveMedida, vista: Vista, l: LeituraVista | undefined, medir: (l: LeituraVista) => Parcial, lado: Lado | null, versao: string): Medida {
+  const r = l ? medir(l) : semVista(vista);
+  if ("motivo" in r) return naoMedida(chave, r.motivo, lado);
+  return medida(chave, r.ok, lado, versao, r.direcao ? { direcao: r.direcao } : {});
+}
+
+/** Todas as medidas da leitura, na ordem de `CHAVES_MEDIDA`. */
+export function medirLeitura(vistas: Partial<Record<Vista, LeituraVista>>, versao: string = VERSAO_REGRA): Medida[] {
+  if (!FAIXAS[versao]) throw new Error(`Faixas da versão ${versao} da regra não existem.`);
+  const frente = vistas.frente;
+  const inclinacao = deUmaVista("inclinacao_cabeca", "frente", frente, (l) => inclinacaoCabeca(l, "frente"), null, versao);
+  if (inclinacao.situacao === "medida") {
+    const r = inclinacaoCabeca(frente!, "frente") as { ok: number };
+    inclinacao.lado = ladoDoSinal(r.ok);
+  }
+  return [
+    frenteECostas("desnivel_ombros", vistas, (l, v) => desnivel(l, v, PONTO.ombroE, PONTO.ombroD), versao),
+    frenteECostas("desnivel_quadril", vistas, (l, v) => desnivel(l, v, PONTO.quadrilE, PONTO.quadrilD), versao),
+    inclinacao,
+    frenteECostas("desvio_tronco", vistas, desvioTronco, versao),
+    deUmaVista("joelho_direito", "frente", frente, (l) => alinhamentoJoelho(l, "direito"), "direito", versao),
+    deUmaVista("joelho_esquerdo", "frente", frente, (l) => alinhamentoJoelho(l, "esquerdo"), "esquerdo", versao),
+    deUmaVista("cabeca_frente_direito", "perfil_direito", vistas.perfil_direito, (l) => cabecaFrente(l, "direito", "perfil_direito"), "direito", versao),
+    deUmaVista("cabeca_frente_esquerdo", "perfil_esquerdo", vistas.perfil_esquerdo, (l) => cabecaFrente(l, "esquerdo", "perfil_esquerdo"), "esquerdo", versao),
+    deUmaVista("ombro_frente_direito", "perfil_direito", vistas.perfil_direito, (l) => ombroFrente(l, "direito", "perfil_direito"), "direito", versao),
+    deUmaVista("ombro_frente_esquerdo", "perfil_esquerdo", vistas.perfil_esquerdo, (l) => ombroFrente(l, "esquerdo", "perfil_esquerdo"), "esquerdo", versao),
+    deUmaVista("hiperextensao_joelho_direito", "perfil_direito", vistas.perfil_direito, (l) => hiperextensaoJoelho(l, "direito", "perfil_direito"), "direito", versao),
+    deUmaVista("hiperextensao_joelho_esquerdo", "perfil_esquerdo", vistas.perfil_esquerdo, (l) => hiperextensaoJoelho(l, "esquerdo", "perfil_esquerdo"), "esquerdo", versao),
+  ];
+}

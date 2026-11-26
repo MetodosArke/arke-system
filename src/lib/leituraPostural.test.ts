@@ -1,0 +1,269 @@
+import { describe, expect, it } from "vitest";
+import { classificar, medirLeitura, type LeituraVista, type Medida, type Ponto } from "./leituraPostural";
+
+/**
+ * Esqueletos sintéticos em pixels, numa imagem de 1000 × 2000, convertidos
+ * para os pontos normalizados que o MediaPipe devolve. Na foto de frente, o
+ * lado esquerdo do aluno fica à direita da imagem; nas costas, à esquerda.
+ */
+const LARGURA = 1000;
+const ALTURA = 2000;
+type Px = { x: number; y: number; v?: number };
+
+function frentePx(): Record<number, Px> {
+  return {
+    0: { x: 500, y: 300 },
+    2: { x: 520, y: 280 },
+    5: { x: 480, y: 280 },
+    7: { x: 545, y: 300 },
+    8: { x: 455, y: 300 },
+    9: { x: 515, y: 340 },
+    10: { x: 485, y: 340 },
+    11: { x: 600, y: 450 },
+    12: { x: 400, y: 450 },
+    13: { x: 630, y: 700 },
+    14: { x: 370, y: 700 },
+    15: { x: 640, y: 920 },
+    16: { x: 360, y: 920 },
+    23: { x: 560, y: 1000 },
+    24: { x: 440, y: 1000 },
+    25: { x: 560, y: 1400 },
+    26: { x: 440, y: 1400 },
+    27: { x: 560, y: 1800 },
+    28: { x: 440, y: 1800 },
+    29: { x: 560, y: 1840 },
+    30: { x: 440, y: 1840 },
+    31: { x: 575, y: 1880 },
+    32: { x: 425, y: 1880 },
+  };
+}
+
+/** Perfil direito: o lado direito para a câmera, o rosto para a direita da imagem. */
+function perfilDireitoPx(cabecaGraus = 10): Record<number, Px> {
+  const rad = (cabecaGraus * Math.PI) / 180;
+  const orelha = { x: 500 + 160 * Math.sin(rad), y: 450 - 160 * Math.cos(rad) };
+  return {
+    0: { x: orelha.x + 60, y: orelha.y + 5 },
+    2: { x: orelha.x + 45, y: orelha.y - 15 },
+    5: { x: orelha.x + 45, y: orelha.y - 15 },
+    7: { x: orelha.x, y: orelha.y, v: 0.3 },
+    8: orelha,
+    9: { x: orelha.x + 50, y: orelha.y + 40 },
+    10: { x: orelha.x + 50, y: orelha.y + 40 },
+    11: { x: 505, y: 450, v: 0.4 },
+    12: { x: 500, y: 450 },
+    13: { x: 505, y: 700, v: 0.4 },
+    14: { x: 500, y: 700 },
+    15: { x: 505, y: 920, v: 0.4 },
+    16: { x: 500, y: 920 },
+    23: { x: 505, y: 1000, v: 0.4 },
+    24: { x: 500, y: 1000 },
+    25: { x: 505, y: 1400, v: 0.4 },
+    26: { x: 500, y: 1400 },
+    27: { x: 505, y: 1800, v: 0.4 },
+    28: { x: 500, y: 1800 },
+    29: { x: 485, y: 1840, v: 0.4 },
+    30: { x: 480, y: 1840 },
+    31: { x: 565, y: 1880, v: 0.4 },
+    32: { x: 560, y: 1880 },
+  };
+}
+
+/** O perfil esquerdo é o direito espelhado, com os lados trocados. */
+function perfilEsquerdoPx(cabecaGraus = 10): Record<number, Px> {
+  const d = perfilDireitoPx(cabecaGraus);
+  const trocar: Record<number, number> = { 2: 5, 5: 2, 7: 8, 8: 7, 9: 10, 10: 9, 11: 12, 12: 11, 13: 14, 14: 13, 15: 16, 16: 15, 23: 24, 24: 23, 25: 26, 26: 25, 27: 28, 28: 27, 29: 30, 30: 29, 31: 32, 32: 31 };
+  const e: Record<number, Px> = {};
+  for (const [k, p] of Object.entries(d)) e[trocar[Number(k)] ?? Number(k)] = { ...p, x: 1000 - p.x };
+  return e;
+}
+
+/** Costas: a frente espelhada (o lado esquerdo passa para a esquerda da imagem). */
+function espelhar(px: Record<number, Px>): Record<number, Px> {
+  const r: Record<number, Px> = {};
+  for (const [k, p] of Object.entries(px)) r[Number(k)] = { ...p, x: LARGURA - p.x };
+  return r;
+}
+
+function leitura(px: Record<number, Px>, largura = LARGURA, altura = ALTURA): LeituraVista {
+  const pontos: Ponto[] = Array.from({ length: 33 }, (_, i) => {
+    const p = px[i] ?? px[0];
+    return { x: p.x / largura, y: p.y / altura, z: 0, visibility: p.v ?? 0.99 };
+  });
+  return { pontos, largura, altura };
+}
+
+const tan = (graus: number) => Math.tan((graus * Math.PI) / 180);
+const achar = (medidas: Medida[], chave: Medida["chave"]) => medidas.find((m) => m.chave === chave)!;
+
+function ombroEsquerdoMaisBaixo(graus: number, px = frentePx()) {
+  px[11] = { ...px[11], y: 450 + 200 * tan(graus) };
+  return px;
+}
+
+const completa = () => ({
+  frente: leitura(frentePx()),
+  costas: leitura(espelhar(frentePx())),
+  perfil_direito: leitura(perfilDireitoPx()),
+  perfil_esquerdo: leitura(perfilEsquerdoPx()),
+});
+
+describe("classificar", () => {
+  it("usa as faixas iniciais, com a borda de baixo de cada faixa dentro dela", () => {
+    expect(classificar("desnivel_ombros", 1.99)).toBeNull();
+    expect(classificar("desnivel_ombros", 2)).toBe("leve");
+    expect(classificar("desnivel_ombros", 4)).toBe("moderado");
+    expect(classificar("desnivel_ombros", 7)).toBe("acentuado");
+    expect(classificar("cabeca_frente", 30)).toBe("moderado");
+    expect(classificar("alinhamento_joelho", 12)).toBe("moderado");
+    expect(classificar("hiperextensao_joelho", 10.5)).toBe("moderado");
+    expect(classificar("hiperextensao_joelho", 40)).toBe("moderado");
+    expect(classificar("desvio_tronco", 2.9)).toBeNull();
+  });
+
+  it("versão desconhecida da regra não classifica pela versão errada", () => {
+    expect(() => classificar("desnivel_ombros", 5, "99")).toThrow(/versão/);
+  });
+});
+
+describe("medirLeitura", () => {
+  it("postura reta: tudo medido, nada fora do esperado", () => {
+    const medidas = medirLeitura(completa());
+    expect(medidas).toHaveLength(12);
+    for (const m of medidas) {
+      expect(m.situacao, m.chave).toBe("medida");
+      expect(m.faixa, `${m.chave}: ${m.valor}`).toBeNull();
+    }
+  });
+
+  it("ombro esquerdo 5° mais baixo, na frente e nas costas: moderado, lado esquerdo", () => {
+    const medidas = medirLeitura({
+      ...completa(),
+      frente: leitura(ombroEsquerdoMaisBaixo(5)),
+      costas: leitura(espelhar(ombroEsquerdoMaisBaixo(5))),
+    });
+    const m = achar(medidas, "desnivel_ombros");
+    expect(m.situacao).toBe("medida");
+    expect(m.valor).toBeCloseTo(5, 1);
+    expect(m.faixa).toBe("moderado");
+    expect(m.lado).toBe("esquerdo");
+    expect(m.porVista).toEqual({ frente: expect.closeTo(5, 1), costas: expect.closeTo(5, 1) });
+  });
+
+  it("o ombro direito mais baixo sai como direito, mesmo só nas costas", () => {
+    const px = frentePx();
+    px[12] = { ...px[12], y: 450 + 200 * tan(3) };
+    const medidas = medirLeitura({ costas: leitura(espelhar(px)) });
+    const m = achar(medidas, "desnivel_ombros");
+    expect(m.lado).toBe("direito");
+    expect(m.faixa).toBe("leve");
+  });
+
+  it("joelho direito 12° para dentro: moderado, para dentro", () => {
+    const px = frentePx();
+    px[26] = { x: 440 + 400 * tan(6), y: 1400 };
+    const m = achar(medirLeitura({ ...completa(), frente: leitura(px) }), "joelho_direito");
+    expect(m.valor).toBeCloseTo(12, 1);
+    expect(m.faixa).toBe("moderado");
+    expect(m.direcao).toBe("dentro");
+    expect(m.lado).toBe("direito");
+  });
+
+  it("joelho esquerdo para fora", () => {
+    const px = frentePx();
+    px[25] = { x: 560 + 400 * tan(4), y: 1400 };
+    const m = achar(medirLeitura({ frente: leitura(px) }), "joelho_esquerdo");
+    expect(m.valor).toBeCloseTo(8, 1);
+    expect(m.faixa).toBe("leve");
+    expect(m.direcao).toBe("fora");
+  });
+
+  it("cabeça 30° à frente no perfil direito: moderado, lado direito", () => {
+    const m = achar(medirLeitura({ ...completa(), perfil_direito: leitura(perfilDireitoPx(30)) }), "cabeca_frente_direito");
+    expect(m.valor).toBeCloseTo(30, 1);
+    expect(m.faixa).toBe("moderado");
+    expect(m.lado).toBe("direito");
+  });
+
+  it("cabeça à frente também no perfil esquerdo, espelhado", () => {
+    const m = achar(medirLeitura({ perfil_esquerdo: leitura(perfilEsquerdoPx(20)) }), "cabeca_frente_esquerdo");
+    expect(m.valor).toBeCloseTo(20, 1);
+    expect(m.faixa).toBe("leve");
+  });
+
+  it("ombro à frente da linha quadril–tornozelo, em % do tronco", () => {
+    const px = perfilDireitoPx();
+    px[12] = { x: 500 + 0.12 * 550, y: 450 };
+    const m = achar(medirLeitura({ perfil_direito: leitura(px) }), "ombro_frente_direito");
+    expect(m.unidade).toBe("pct_tronco");
+    expect(m.valor).toBeCloseTo(12, 1);
+    expect(m.faixa).toBe("moderado");
+  });
+
+  it("joelho estendido demais (atrás da linha) conta; joelho dobrado para a frente, não", () => {
+    const atras = perfilDireitoPx();
+    atras[26] = { x: 500 - 400 * tan(4), y: 1400 };
+    expect(achar(medirLeitura({ perfil_direito: leitura(atras) }), "hiperextensao_joelho_direito").faixa).toBe("leve");
+    const frente = perfilDireitoPx();
+    frente[26] = { x: 500 + 400 * tan(8), y: 1400 };
+    const m = achar(medirLeitura({ perfil_direito: leitura(frente) }), "hiperextensao_joelho_direito");
+    expect(m.valor).toBe(0);
+    expect(m.faixa).toBeNull();
+  });
+
+  it("ponto pouco visível: a medida fica não medida, com o motivo, e nunca zero", () => {
+    const px = frentePx();
+    px[28] = { ...px[28], v: 0.5 };
+    const medidas = medirLeitura({ ...completa(), frente: leitura(px) });
+    const joelho = achar(medidas, "joelho_direito");
+    expect(joelho.situacao).toBe("nao_medida");
+    expect(joelho.valor).toBeNull();
+    expect(joelho.faixa).toBeNull();
+    expect(joelho.motivo).toBe("o tornozelo direito ficou pouco visível na foto de frente");
+    expect(achar(medidas, "desnivel_quadril").situacao).toBe("medida");
+  });
+
+  it("orelhas pouco visíveis: a inclinação da cabeça usa os olhos", () => {
+    const px = frentePx();
+    px[7] = { ...px[7], v: 0.2 };
+    px[8] = { ...px[8], v: 0.2 };
+    px[2] = { x: 520, y: 280 + 40 * tan(8) };
+    const m = achar(medirLeitura({ frente: leitura(px) }), "inclinacao_cabeca");
+    expect(m.situacao).toBe("medida");
+    expect(m.valor).toBeCloseTo(8, 1);
+    expect(m.lado).toBe("esquerdo");
+  });
+
+  it("frente e costas divergentes em mais de 3°: conferir, e não achado", () => {
+    const m = achar(
+      medirLeitura({ frente: leitura(ombroEsquerdoMaisBaixo(2)), costas: leitura(espelhar(ombroEsquerdoMaisBaixo(6))) }),
+      "desnivel_ombros",
+    );
+    expect(m.situacao).toBe("conferir");
+    expect(m.faixa).toBeNull();
+    expect(m.motivo).toMatch(/frente \(2°\) e costas \(6°\)/);
+  });
+
+  it("frente e costas próximas: a média", () => {
+    const m = achar(
+      medirLeitura({ frente: leitura(ombroEsquerdoMaisBaixo(3)), costas: leitura(espelhar(ombroEsquerdoMaisBaixo(5))) }),
+      "desnivel_ombros",
+    );
+    expect(m.situacao).toBe("medida");
+    expect(m.valor).toBeCloseTo(4, 1);
+    expect(m.faixa).toBe("moderado");
+  });
+
+  it("vista que falta: não medida, com o motivo", () => {
+    const medidas = medirLeitura({ frente: leitura(frentePx()) });
+    expect(achar(medidas, "cabeca_frente_direito")).toMatchObject({ situacao: "nao_medida", motivo: "a foto de perfil direito não foi tirada" });
+    expect(achar(medidas, "desnivel_ombros").situacao).toBe("medida");
+  });
+
+  it("corrige a proporção da imagem: o ângulo é o mesmo em qualquer formato", () => {
+    // Os pontos normalizados de uma imagem 3:4. Sem a correção, o ângulo sairia pela metade.
+    const px = ombroEsquerdoMaisBaixo(5);
+    const m = achar(medirLeitura({ frente: leitura(px, 1500, 2000) }), "desnivel_ombros");
+    expect(m.valor).toBeCloseTo(5, 1);
+  });
+});
