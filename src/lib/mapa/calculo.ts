@@ -82,7 +82,7 @@ export function calcularPilares(r: Respostas): Record<Pilar, number | null> {
           maximo[peso.pilar] += peso.pontos;
           break;
         case "contagem":
-          soma[peso.pilar] += peso.pontos[Math.min(m.length, peso.pontos.length - 1)];
+          soma[peso.pilar] += peso.pontos[Math.min(m.filter((o) => !peso.ignora?.includes(o)).length, peso.pontos.length - 1)];
           maximo[peso.pilar] += Math.max(...peso.pontos);
           break;
       }

@@ -663,9 +663,10 @@ export function AlunoPerfilSheet({
                 </Bloco>
               )}
 
-              {/* O Mapa ARKE: completo para quem atende a saúde; a recepção vê a data e o caminho. */}
+              {/* O Mapa ARKE: completo para quem atende a saúde; a recepção vê a data e o caminho.
+                  No Método as respostas são do mentor, como a anamnese. */}
               <Bloco titulo="Mapa ARKE" icon={Compass}>
-                <MapaDoAluno alunoId={perfil.aluno.id} organizationId={perfil.aluno.organization_id} veSaude={veSaude} />
+                <MapaDoAluno alunoId={perfil.aluno.id} organizationId={perfil.aluno.organization_id} veSaude={veSaude && !doMetodo} />
               </Bloco>
 
               <Bloco titulo="Documentos da Matrícula" icon={FileSignature}>

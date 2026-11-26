@@ -13,6 +13,25 @@ export function perguntaRespondida(p: Pergunta, r: Respostas): boolean {
   return Array.isArray(v) && v.length > 0;
 }
 
+/**
+ * Perguntas que só aparecem conforme outra: a 24 ("Onde?") some quando a 23
+ * ("Você sente alguma dor?") é "Não". Sem isso, quem não sente dor era obrigado
+ * a marcar uma região e gravava um dado de saúde falso.
+ */
+export function perguntaVisivel(p: Pergunta, r: Respostas): boolean {
+  if (p.n === 24) {
+    const dor = r["23"];
+    return !(Array.isArray(dor) && dor.length === 1 && dor[0] === 0);
+  }
+  return true;
+}
+
+/** As respostas sem as perguntas escondidas (o que vai ao banco). */
+export function semEscondidas(perguntas: Pergunta[], r: Respostas): Respostas {
+  const fora = perguntas.filter((p) => !perguntaVisivel(p, r)).map((p) => String(p.n));
+  return Object.fromEntries(Object.entries(r).filter(([k]) => !fora.includes(k)));
+}
+
 /** Marca ou desmarca uma opção, na ordem do clique (a primeira escolha da 4 dá o caminho). */
 export function marcar(p: Pergunta, atual: number[], opcao: number): number[] {
   if (!p.multipla) return [opcao];
@@ -54,7 +73,8 @@ export function QuestionarioMapa({
 }) {
   const [comecou, setComecou] = useState(false);
   const [respostas, setRespostas] = useState<Respostas>(iniciais);
-  const faltam = perguntas.filter((p) => !perguntaRespondida(p, respostas)).length;
+  const visiveis = perguntas.filter((p) => perguntaVisivel(p, respostas));
+  const faltam = visiveis.filter((p) => !perguntaRespondida(p, respostas)).length;
 
   if (!comecou) {
     return (
@@ -74,10 +94,10 @@ export function QuestionarioMapa({
       className="space-y-5"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!faltam) onEnviar(respostas);
+        if (!faltam) onEnviar(semEscondidas(perguntas, respostas));
       }}
     >
-      {perguntas.map((p) => {
+      {visiveis.map((p) => {
         const titulo = p.bloco !== blocoAnterior ? p.bloco : null;
         blocoAnterior = p.bloco;
         const marcadas = (respostas[String(p.n)] as number[] | undefined) ?? [];

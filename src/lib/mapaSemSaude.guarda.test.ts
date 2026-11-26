@@ -93,4 +93,17 @@ describe("Mapa ARKE: nenhuma resposta de saúde fora de mapa_respostas", () => {
     expect(codigo).toMatch(/rpc\("gravar_mapa_publico"/);
     expect(codigo).not.toMatch(/from\("(mapas|mapa_respostas|leads)"\)/);
   });
+
+  it("aluno do Método: a academia não lê as respostas nem as notas (são do mentor, como a anamnese)", () => {
+    const sql = todasMigrations();
+    for (const tabela of ["mapa_respostas", "mapa_check_rota"]) {
+      const re = new RegExp(String.raw`create policy leitura on public\.${tabela} for select to authenticated\s+using \(([\s\S]*?)\n  \);`);
+      const corpo = re.exec(sql)?.[1] ?? "";
+      expect(corpo, `a regra de leitura de ${tabela}`).not.toBe("");
+      const ramo = corpo.split(/\n    or /).find((r) => r.includes("atende_saude")) ?? "";
+      expect(ramo, `${tabela}: atende_saude sem excluir o Método`).toMatch(/not exists[\s\S]*aluno_no_metodo/);
+    }
+    const ficha = ler(RAIZ, "src", "components", "admin", "AlunoPerfilSheet.tsx");
+    expect(ficha).toMatch(/<MapaDoAluno[^>]*veSaude=\{veSaude && !doMetodo\}/);
+  });
 });

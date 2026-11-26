@@ -182,14 +182,17 @@ create policy leitura on public.mapas for select to authenticated
 create policy leitura on public.mapa_respostas for select to authenticated
   using (
     mapa_id in (select m.id from public.mapas m join public.alunos a on a.id = m.aluno_id where a.user_id = (select auth.uid()))
-    or public.atende_saude(organization_id)
+    -- Aluno do Método: as respostas são do mentor, como a anamnese; a academia não lê.
+    or (public.atende_saude(organization_id)
+        and not exists (select 1 from public.mapas m where m.id = mapa_id and m.aluno_id is not null and public.aluno_no_metodo(m.aluno_id)))
     or ((select public.equipe_metodo())
         and mapa_id in (select m.id from public.mapas m where m.aluno_id is not null and public.aluno_no_metodo(m.aluno_id)))
   );
 
 create policy leitura on public.mapa_check_rota for select to authenticated
   using (
-    public.atende_saude(organization_id)
+    (public.atende_saude(organization_id)
+        and not exists (select 1 from public.mapas m where m.id = mapa_id and m.aluno_id is not null and public.aluno_no_metodo(m.aluno_id)))
     or ((select public.equipe_metodo())
         and mapa_id in (select m.id from public.mapas m where m.aluno_id is not null and public.aluno_no_metodo(m.aluno_id)))
   );
@@ -375,7 +378,9 @@ begin
   if char_length(v_nome) < 2 then
     raise exception 'Informe o nome do visitante.' using errcode = 'P0001';
   end if;
-  if _faixa_idade = 0 then
+  -- A faixa vem da pergunta 1 respondida, conferida aqui (não só no aparelho).
+  if _faixa_idade is null or _faixa_idade = 0
+     or coalesce((_respostas -> '1' ->> 0)::int, -1) <> _faixa_idade then
     raise exception 'Menor de 18 anos responde com o responsável, na matrícula.' using errcode = 'P0001';
   end if;
   insert into public.leads (organization_id, nome, telefone, origem, etapa, criado_por)
@@ -452,7 +457,8 @@ declare
   v_mapa public.mapas;
 begin
   select * into v_mapa from public.mapas where id = _mapa_id for update;
-  if v_mapa.id is null or not public.is_org_staff(auth.uid(), v_mapa.organization_id) then
+  -- Ligar anexa respostas de saúde ao aluno: só quem atende a saúde (a recepção não).
+  if v_mapa.id is null or not public.atende_saude(v_mapa.organization_id) then
     raise exception 'Mapa não encontrado.' using errcode = 'P0001';
   end if;
   if not public.sessao_cumpre_duas_etapas() then
@@ -464,6 +470,8 @@ begin
   if not exists (select 1 from public.alunos a where a.id = _aluno_id and a.organization_id = v_mapa.organization_id and a.anonimizado_em is null) then
     raise exception 'O aluno é de outra academia.' using errcode = 'P0001';
   end if;
+  -- O menor sem o aceite do responsável (ou sem a data) não recebe respostas de saúde.
+  perform public.exigir_liberacao_consentimento(_aluno_id, 'saude');
   update public.mapas set aluno_id = _aluno_id where id = _mapa_id;
 end;
 $$;

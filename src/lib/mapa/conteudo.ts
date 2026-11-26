@@ -40,7 +40,7 @@ export type Peso =
   | { tipo: "opcao"; pilares: Pilar[]; pontos: number[] }
   | { tipo: "marca"; pilar: Pilar; cada: number; maximo: number; ignora?: number[] }
   | { tipo: "alguma"; pilar: Pilar; pontos: number; opcoes: number[] }
-  | { tipo: "contagem"; pilar: Pilar; pontos: number[] };
+  | { tipo: "contagem"; pilar: Pilar; pontos: number[]; ignora?: number[] };
 
 export type Pergunta = {
   n: number;
@@ -105,7 +105,7 @@ export const PERGUNTAS: readonly Pergunta[] = [
   { n: 35, bloco: B7, versao: "C", saude: false, texto: "Onde você se sente melhor treinando?", opcoes: ["Musculação", "Funcional", "Aulas coletivas", "Cardio", "Ao ar livre", "Ainda não sei"], pesos: [] },
   { n: 36, bloco: B7, versao: "C", saude: false, texto: "Como você prefere treinar?", opcoes: ["Sozinho(a), no meu ritmo", "Com companhia", "Com o professor por perto", "Em grupo"], pesos: [] },
   { n: 37, bloco: B8, versao: "E", saude: false, texto: "Numa palavra, o que te move?", opcoes: ["Saúde", "Família", "Autoestima", "Desempenho", "Liberdade", "Longevidade"], pesos: [{ tipo: "opcao", pilares: ["vinculos"], pontos: [0, 0, 0, 0, 0, 0] }] },
-  { n: 38, bloco: B8, versao: "C", saude: false, multipla: true, texto: "O que te faz bem fora daqui? Escolha quantas quiser.", opcoes: ["Família", "Amigos", "Música", "Leitura, filmes e séries", "Natureza", "Fé", "Cozinhar", "Viajar", "Animais"], pesos: [{ tipo: "contagem", pilar: "vinculos", pontos: [3, 1, 0] }] },
+  { n: 38, bloco: B8, versao: "C", saude: false, multipla: true, texto: "O que te faz bem fora daqui? Escolha quantas quiser.", opcoes: ["Família", "Amigos", "Música", "Leitura, filmes e séries", "Natureza", "Fé", "Cozinhar", "Viajar", "Animais", "Nada disso agora"], pesos: [{ tipo: "contagem", pilar: "vinculos", pontos: [3, 1, 0], ignora: [9] }] },
   { n: 39, bloco: B8, versao: "C", saude: false, multipla: true, texto: "Que música te anima a treinar? Escolha quantas quiser.", opcoes: ["Sertanejo", "Pop", "Rock", "Eletrônica", "Funk", "MPB", "Gospel", "Pagode ou samba", "Rap"], pesos: [] },
   { n: 40, bloco: B8, versao: "C", saude: false, multipla: true, texto: "Tem bichinho em casa?", opcoes: ["Cachorro", "Gato", "Pássaro", "Outro", "Não tenho"], pesos: [] },
 ];

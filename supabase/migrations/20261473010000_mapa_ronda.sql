@@ -414,7 +414,7 @@ begin
     if _conversa_em is not null then
       insert into public.ronda_contatos (organization_id, aluno_id, item_id, canal, resultado, agendado_para, comentario, criado_por)
       values (item.organization_id, item.aluno_id, item.id, coalesce(_canal, 'pessoal'), 'agendado', _conversa_em,
-              'Conversa de ajuste do plano (Check de Rota de ' || v_marco || ' dias)', auth.uid());
+              'Conversa de acompanhamento combinada', auth.uid());
     end if;
   end if;
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useMenorDeIdade } from "@/components/responsavel/useMenorDeIdade";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -202,7 +203,15 @@ export default function AlunoDashboard() {
   const mensagemNova = naoLidas ? canalDaMensagemNova(naoLidas) : undefined;
   // O Mapa ARKE: ausente enquanto a consulta não respondeu (ou falhou), como a mensagem nova.
   const { data: mapas } = useMapasDoAluno(alunoId);
-  const mapa = mapas ? mapaPendente(mapas[0] ? dataBrasilia(new Date(mapas[0].respondido_em)) : null, HOJE) : undefined;
+  // O banco recusa o Mapa do menor sem o aceite do responsável e do aluno sem a
+  // data de nascimento (exigir_liberacao_consentimento 'saude'): sem a
+  // liberação, o Mapa não vira a Próxima Ação, para não prender o aluno numa
+  // ação que ele não consegue fazer.
+  const liberacaoSaude = useMenorDeIdade(alunoId).liberacao("saude");
+  const mapa =
+    mapas && liberacaoSaude === "livre"
+      ? mapaPendente(mapas[0] ? dataBrasilia(new Date(mapas[0].respondido_em)) : null, HOJE)
+      : undefined;
 
   // A mensalidade da academia vencida e em aberto, a mais antiga: vira a
   // Próxima Ação com o botão da fatura. É para onde o aviso no celular do D+1

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { PERGUNTAS } from "@/lib/mapa/conteudo";
-import { QuestionarioMapa, marcar } from "./QuestionarioMapa";
+import { QuestionarioMapa, marcar, perguntaVisivel, semEscondidas } from "./QuestionarioMapa";
 import { ResultadoMapa } from "./ResultadoMapa";
 
 const p = (n: number) => PERGUNTAS.find((q) => q.n === n)!;
@@ -25,6 +25,16 @@ describe("o questionário do Mapa", () => {
     expect(marcar(p(4), [3, 0], 1)).toEqual([3, 0]);
     expect(marcar(p(4), [3, 0], 3)).toEqual([0]);
     expect(marcar(p(23), [1], 2)).toEqual([2]);
+  });
+
+  it("a 24 (onde dói) some quando a 23 é Não, e não vai ao banco", () => {
+    const p24 = PERGUNTAS.find((p) => p.n === 24)!;
+    const p23 = PERGUNTAS.find((p) => p.n === 23)!;
+    expect(perguntaVisivel(p24, { "23": [0] })).toBe(false);
+    expect(perguntaVisivel(p24, { "23": [2] })).toBe(true);
+    expect(perguntaVisivel(p24, {})).toBe(true);
+    expect(semEscondidas([p23, p24], { "23": [0], "24": [1] })).toEqual({ "23": [0] });
+    expect(semEscondidas([p23, p24], { "23": [1], "24": [1] })).toEqual({ "23": [1], "24": [1] });
   });
 });
 

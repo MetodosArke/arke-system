@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { todasAsLinhas } from "@/lib/paginar";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -103,16 +104,19 @@ export function useMapasDosLeads(organizationId: string | undefined) {
     queryKey: ["mapas-dos-leads", organizationId],
     enabled: !!organizationId,
     queryFn: async (): Promise<Map<string, MapaLinha>> => {
-      const { data, error } = await supabase
-        .from("mapas")
-        .select(COLUNAS_MAPA)
-        .eq("organization_id", organizationId!)
-        .not("lead_id", "is", null)
-        .order("respondido_em", { ascending: false })
-        .limit(1000);
-      if (error) throw error;
+      // Todas as linhas: acima de mil, a API corta sem avisar e o selo sumia.
+      const data = await todasAsLinhas<MapaLinha>((de, ate) =>
+        supabase
+          .from("mapas")
+          .select(COLUNAS_MAPA)
+          .eq("organization_id", organizationId!)
+          .not("lead_id", "is", null)
+          .order("respondido_em", { ascending: false })
+          .order("id")
+          .range(de, ate) as unknown as PromiseLike<{ data: MapaLinha[] | null; error: { message: string } | null }>
+      );
       const porLead = new Map<string, MapaLinha>();
-      for (const m of (data ?? []) as MapaLinha[]) if (m.lead_id && !porLead.has(m.lead_id)) porLead.set(m.lead_id, m);
+      for (const m of data) if (m.lead_id && !porLead.has(m.lead_id)) porLead.set(m.lead_id, m);
       return porLead;
     },
   });
