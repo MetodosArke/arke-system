@@ -96,7 +96,7 @@ export function MapaDoAluno({ alunoId, organizationId, veSaude }: { alunoId: str
   const resumo = (
     <p className="text-sm">
       Mapa feito em {formatarDataBR(ultimo.respondido_em)}
-      {ultimo.caminho ? ` · Caminho: ${ultimo.caminho}` : ""}
+      {ultimo.caminho && !veSaude ? ` · Caminho: ${ultimo.caminho}` : ""}
     </p>
   );
   if (!veSaude) return resumo;
