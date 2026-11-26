@@ -52,6 +52,7 @@ describe("os pilares", () => {
 
   it("cada pilar tem conta", () => {
     expect(calcularPilares(r({ 23: [3] })).dor).toBe(100);
+    expect(calcularPilares(r({ 23: [2] })).dor).toBe(75); // moderada: 3 de 4
     expect(calcularPilares(r({ 19: [1] })).mente).toBe(25);
     expect(calcularPilares(r({ 28: [2] })).alimentacao).toBe(75);
     expect(calcularPilares(r({ 33: [0], 12: [3] })).movimento).toBe(67); // 4/6
