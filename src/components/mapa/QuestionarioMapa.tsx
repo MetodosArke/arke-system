@@ -1,0 +1,132 @@
+import { useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import type { Pergunta } from "@/lib/mapa/conteudo";
+import type { Respostas } from "@/lib/mapa/calculo";
+import { linhaDoAceite } from "@/lib/consentimentoMapa";
+
+/** A pergunta respondida: a 32 (texto livre) é opcional; as outras pedem ao menos uma marca. */
+export function perguntaRespondida(p: Pergunta, r: Respostas): boolean {
+  if (p.livre) return true;
+  const v = r[String(p.n)];
+  return Array.isArray(v) && v.length > 0;
+}
+
+/** Marca ou desmarca uma opção, na ordem do clique (a primeira escolha da 4 dá o caminho). */
+export function marcar(p: Pergunta, atual: number[], opcao: number): number[] {
+  if (!p.multipla) return [opcao];
+  if (atual.includes(opcao)) return atual.filter((o) => o !== opcao);
+  if (p.maximo && atual.length >= p.maximo) return atual;
+  return [...atual, opcao];
+}
+
+/**
+ * O questionário do Mapa ARKE: a primeira tela é o aceite pelo botão
+ * "Começar" (a linha logo acima do botão; sem tela nem caixa de aceite, decisão
+ * de 25/11/2026), e depois as perguntas. Serve ao app do aluno, ao balcão e ao
+ * link público; quem usa decide o que fazer com as respostas.
+ */
+export function QuestionarioMapa({
+  perguntas,
+  academia,
+  iniciais = {},
+  antesDeComecar,
+  podeComecar = true,
+  enviando,
+  erro,
+  rotuloEnviar = "Enviar o Mapa",
+  onEnviar,
+  depoisDasPerguntas,
+}: {
+  perguntas: Pergunta[];
+  academia: string;
+  iniciais?: Respostas;
+  /** Campos da primeira tela (nome e telefone, no link e no balcão). */
+  antesDeComecar?: ReactNode;
+  podeComecar?: boolean;
+  enviando: boolean;
+  erro?: string | null;
+  rotuloEnviar?: string;
+  onEnviar: (respostas: Respostas) => void;
+  /** O captcha, no link. */
+  depoisDasPerguntas?: ReactNode;
+}) {
+  const [comecou, setComecou] = useState(false);
+  const [respostas, setRespostas] = useState<Respostas>(iniciais);
+  const faltam = perguntas.filter((p) => !perguntaRespondida(p, respostas)).length;
+
+  if (!comecou) {
+    return (
+      <div className="space-y-4">
+        {antesDeComecar}
+        <p className="text-xs text-muted-foreground">{linhaDoAceite(academia)}</p>
+        <Button className="w-full" disabled={!podeComecar} onClick={() => setComecou(true)}>
+          Começar
+        </Button>
+      </div>
+    );
+  }
+
+  let blocoAnterior = "";
+  return (
+    <form
+      className="space-y-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!faltam) onEnviar(respostas);
+      }}
+    >
+      {perguntas.map((p) => {
+        const titulo = p.bloco !== blocoAnterior ? p.bloco : null;
+        blocoAnterior = p.bloco;
+        const marcadas = (respostas[String(p.n)] as number[] | undefined) ?? [];
+        return (
+          <fieldset key={p.n} className="space-y-2">
+            {titulo && <p className="text-xs font-semibold uppercase tracking-wide text-primary">{titulo}</p>}
+            <legend className="text-sm font-medium text-foreground">{p.texto}</legend>
+            {p.livre ? (
+              <Textarea
+                aria-label={p.texto}
+                maxLength={300}
+                value={typeof respostas[String(p.n)] === "string" ? (respostas[String(p.n)] as string) : ""}
+                onChange={(e) => setRespostas((r) => ({ ...r, [String(p.n)]: e.target.value }))}
+                placeholder="Opcional"
+              />
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {p.opcoes.map((o, i) => {
+                  const ativa = marcadas.includes(i);
+                  return (
+                    <button
+                      key={o}
+                      type="button"
+                      role={p.multipla ? "checkbox" : "radio"}
+                      aria-checked={ativa}
+                      onClick={() => setRespostas((r) => ({ ...r, [String(p.n)]: marcar(p, marcadas, i) }))}
+                      className={cn(
+                        "rounded-full border px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        ativa ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground",
+                      )}
+                    >
+                      {o}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </fieldset>
+        );
+      })}
+      {depoisDasPerguntas}
+      {erro && (
+        <p role="alert" className="text-sm text-destructive">
+          {erro}
+        </p>
+      )}
+      <Button type="submit" className="w-full" disabled={enviando || faltam > 0}>
+        {enviando ? "Enviando..." : faltam ? `Faltam ${faltam} pergunta(s)` : rotuloEnviar}
+      </Button>
+    </form>
+  );
+}
