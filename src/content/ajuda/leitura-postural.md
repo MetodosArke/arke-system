@@ -48,6 +48,8 @@ Depois de salva, a leitura não se edita. Para corrigir, faça uma leitura nova.
 
 As fotos ficam guardadas só quando o **aluno autoriza**, pelo app dele, em **Perfil → Privacidade → Guardar as fotos da minha avaliação postural**. Com a autorização, a revisão mostra a opção **Guardar as fotos**. Antes de sair do aparelho, a foto é reduzida e o rosto é pixelado. Se o aluno retirar a autorização, as fotos são apagadas e as medidas ficam.
 
+Se alguma foto não subir (a internet caiu no meio do envio), a leitura já fica salva e aparece **Reenviar as que falharam**: use antes de fechar, enquanto as fotos ainda estão no aparelho. Durante o envio, a janela da avaliação não fecha. Se o aparelho não consegue fazer a leitura, a tela pede para usar outro aparelho; a avaliação digitada continua funcionando. Aluno menor de idade sem a liberação do responsável, ou sem data de nascimento, ouve o aviso antes da primeira foto.
+
 Aluno menor de idade não guarda fotos nesta versão. A leitura dele depende do aceite do responsável para os dados de saúde, como o resto da avaliação.
 
 ## A comparação
