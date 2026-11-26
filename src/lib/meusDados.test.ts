@@ -101,6 +101,8 @@ describe("baixar os meus dados", () => {
       "mensagens_mentor",
       "aluno_consentimento_ia",
       "aluno_consentimento_biometrico",
+      "leituras_posturais",
+      "aluno_consentimento_fotos_postural",
       "aceites_documentos",
       "aluno_assinaturas_contrato",
       "responsavel_aceites",
