@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -12,6 +12,7 @@ import {
   type Lado,
   type Medida,
 } from "./leituraPostural";
+import { ARQUIVOS_POSE } from "./motorPostural";
 
 /**
  * Leitura Postural (25/11/2026): a foto é lida no aparelho, pelo MediaPipe
@@ -112,5 +113,44 @@ describe("a saída do aluno apaga as fotos da avaliação postural", () => {
     ["encerramento-organizacao", /BUCKETS_DA_ORGANIZACAO = \[[^\]]*"avaliacao-postural"/],
   ])("%s", (funcao, padrao) => {
     expect(readFileSync(join(RAIZ, "supabase", "functions", funcao, "index.ts"), "utf8")).toMatch(padrao);
+  });
+});
+
+describe("a biblioteca só na tela da leitura", () => {
+  const codigo = (dir: string): { arquivo: string; texto: string }[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+      const caminho = join(dir, d.name);
+      if (d.isDirectory()) return codigo(caminho);
+      return /\.(ts|tsx)$/.test(d.name) && !/\.test\.tsx?$/.test(d.name) ? [{ arquivo: caminho, texto: readFileSync(caminho, "utf8") }] : [];
+    });
+  const src = codigo(join(RAIZ, "src"));
+
+  it("nenhum arquivo importa o MediaPipe de forma estática (só import type e import())", () => {
+    const estaticos = src
+      .filter(({ texto }) => /^\s*(import|export)\s+(?!type\b)[^;]*?from\s+["']@mediapipe\/tasks-vision["']/m.test(texto))
+      .map(({ arquivo }) => arquivo.slice(RAIZ.length + 1).replace(/\\/g, "/"));
+    expect(estaticos).toEqual([]);
+    const dinamicos = src.filter(({ texto }) => /import\(\s*["']@mediapipe\/tasks-vision["']\s*\)/.test(texto));
+    expect(dinamicos.map(({ arquivo }) => arquivo.replace(/\\/g, "/").split("/src/")[1])).toEqual(["lib/motorPostural.ts"]);
+  });
+
+  it("o detector detecta", () => {
+    const re = /^\s*(import|export)\s+(?!type\b)[^;]*?from\s+["']@mediapipe\/tasks-vision["']/m;
+    expect('import { PoseLandmarker } from "@mediapipe/tasks-vision";').toMatch(re);
+    expect('import type { PoseLandmarker } from "@mediapipe/tasks-vision";').not.toMatch(re);
+  });
+
+  it("o motor carrega o modelo e o WASM do nosso domínio, nunca de CDN", () => {
+    const motor = readFileSync(join(RAIZ, "src", "lib", "motorPostural.ts"), "utf8");
+    expect(motor).not.toMatch(/https?:\/\//);
+    for (const caminho of Object.values(ARQUIVOS_POSE)) {
+      expect(caminho).toMatch(/^\/modelos\/pose\//);
+      expect(existsSync(join(RAIZ, "public", caminho)), caminho).toBe(true);
+    }
+    expect(ARQUIVOS_POSE.wasmLoaderPath).toContain(`tasks-vision-${versaoInstalada}/`);
+  });
+
+  it("a biblioteca está na lista do que nunca entra no pacote inicial", () => {
+    expect(readFileSync(join(RAIZ, "src", "lib", "pacoteInicial.guarda.test.ts"), "utf8")).toMatch(/NUNCA_NO_INICIAL = \[[^\]]*"@mediapipe\/tasks-vision"/);
   });
 });
