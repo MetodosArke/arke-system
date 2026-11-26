@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConsentimentoSentinela } from "@/components/sentinela/SentinelaAnamnese";
 import { ConsentimentoSaude } from "@/components/privacidade/ConsentimentoSaude";
 import { ConsentimentoBiometria } from "@/components/catraca/ConsentimentoBiometria";
+import { ConsentimentoFotosPostural } from "@/components/privacidade/ConsentimentoFotosPostural";
 import { AutorizacaoResponsavel } from "@/components/responsavel/AutorizacaoResponsavel";
 import { FotoRostoCatraca } from "@/components/catraca/FotoRostoCatraca";
 import { BaixarMeusDados } from "@/components/aluno/BaixarMeusDados";
@@ -170,6 +171,7 @@ export default function AlunoPerfil() {
             <ConsentimentoSentinela alunoId={alunoId} organizationId={organization.id} noMetodo={metodoArkeAtivo} />
             <ConsentimentoBiometria alunoId={alunoId} organizationId={organization.id} />
             <FotoRostoCatraca alunoId={alunoId} />
+            <ConsentimentoFotosPostural alunoId={alunoId} />
             <BaixarMeusDados />
             <p className="text-xs text-muted-foreground">
               Como a academia e o ARKE tratam os seus dados:{" "}
