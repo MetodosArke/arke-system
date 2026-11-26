@@ -93,6 +93,7 @@ const TAREFA_TIPO_LABEL: Record<string, string> = {
   engajamento_baixo: "Engajamento baixo",
   atestado: "Atestado médico",
   avaliacao_baixa: "Avaliação baixa do aluno",
+  ajuste_plano: "Ajustar o plano (Check de Rota)",
 };
 
 // Painel lateral com o perfil completo do aluno — aberto clicando no nome

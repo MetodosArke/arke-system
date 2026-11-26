@@ -36,4 +36,5 @@ export const TIPO_LABEL: Record<Tipo, string> = {
   instrucao_presencial: "Acolhimento presencial pedido pelo Mentor",
   equipamento: "Apagar aluno da catraca (LGPD)",
   avaliacao_baixa: "Avaliação baixa do aluno",
+  ajuste_plano: "Ajustar o plano (Check de Rota)",
 };
