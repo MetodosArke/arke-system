@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -19,6 +19,11 @@ import type { Tables } from "@/integrations/supabase/types";
 import { calcularPontosTotais, calcularStatusMetas, type MetaDirecao, type StatusMeta } from "@/lib/evolucaoPontos";
 import { formatarDataBR } from "@/lib/dataBrasilia";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
+import { paginaPreguicosa } from "@/lib/carregamentoPreguicoso";
+
+// A Leitura Postural (25/11/2026) só baixa quando a aba abre; a captura, com o
+// MediaPipe, só quando a pessoa começa uma leitura.
+const LeituraPosturalAba = paginaPreguicosa(() => import("@/components/admin/postural/LeituraPosturalAba"));
 
 type Avaliacao = Tables<"avaliacoes_fisicas">;
 type MetricaCustomizada = Tables<"metricas_customizadas">;
@@ -429,6 +434,7 @@ export function AvaliacaoFisicaDialog({ open, onOpenChange, alunoId, alunoNome, 
           <TabsList>
             <TabsTrigger value="nova">Nova avaliação</TabsTrigger>
             <TabsTrigger value="historico">Histórico ({historico.length})</TabsTrigger>
+            <TabsTrigger value="postural">Leitura postural</TabsTrigger>
           </TabsList>
 
           <TabsContent value="nova" className="space-y-4 pt-2">
@@ -637,6 +643,20 @@ export function AvaliacaoFisicaDialog({ open, onOpenChange, alunoId, alunoNome, 
                 </div>
               );
             })}
+          </TabsContent>
+
+          <TabsContent value="postural" className="pt-2">
+            {alunoId && organization && (
+              <Suspense
+                fallback={
+                  <p className="py-4 text-center text-sm text-muted-foreground" role="status">
+                    Carregando...
+                  </p>
+                }
+              >
+                <LeituraPosturalAba alunoId={alunoId} organizationId={organization.id} />
+              </Suspense>
+            )}
           </TabsContent>
         </Tabs>
       </DialogContent>

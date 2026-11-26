@@ -1,0 +1,288 @@
+import { Suspense, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Camera, TrendingDown, TrendingUp, Minus } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ErroAoCarregar } from "@/components/ErroAoCarregar";
+import { DesenhoPostural } from "@/components/postural/DesenhoPostural";
+import { useFotosPosturais } from "@/components/postural/useFotosPosturais";
+import { formatarDataBR, hojeBrasilia } from "@/lib/dataBrasilia";
+import { paginaPreguicosa } from "@/lib/carregamentoPreguicoso";
+import {
+  COLUNAS_LEITURA_GRAVADA,
+  RODAPE_LEITURA,
+  ROTULO_MEDIDA,
+  ROTULO_VISTA,
+  VISTAS,
+  compararLeituras,
+  deLinha,
+  type Comparacao,
+  type LeituraGravada,
+} from "@/lib/leituraPostural";
+import { VERSAO_CONSENTIMENTO_FOTOS_POSTURAL } from "@/lib/consentimentoFotosPostural";
+
+// A captura traz o motor (e, por ele, o MediaPipe): só baixa quando a pessoa abre.
+const CapturaPostural = paginaPreguicosa(() => import("./CapturaPostural"));
+
+const ICONE: Record<Comparacao["situacao"], typeof Minus> = {
+  igual: Minus,
+  melhorou: TrendingDown,
+  piorou: TrendingUp,
+};
+const COR: Record<Comparacao["situacao"], string> = {
+  igual: "text-muted-foreground",
+  melhorou: "text-success",
+  piorou: "text-warning",
+};
+
+export function LeituraGravadaEquipe({
+  leitura,
+  anterior,
+}: {
+  leitura: LeituraGravada;
+  anterior: LeituraGravada | null;
+}) {
+  const { data: fotos = {} } = useFotosPosturais(leitura);
+  const comparacao = anterior
+    ? compararLeituras(anterior.medidas, leitura.medidas).filter(
+        (c) => c.relevante,
+      )
+    : [];
+  const paraConferir = leitura.medidas.filter((m) => m.situacao !== "medida");
+  return (
+    <div className="space-y-3 rounded-lg border p-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold">
+          {formatarDataBR(leitura.feita_em)}
+        </span>
+        <span className="text-[11px] text-muted-foreground">
+          Regra v{leitura.versao_regra}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {VISTAS.filter((v) => leitura.pontos[v]).map((v) => (
+          <DesenhoPostural
+            key={v}
+            leitura={leitura.pontos[v]!}
+            imagem={fotos[v] ?? null}
+            rotulo={`Leitura ${ROTULO_VISTA[v]}${fotos[v] ? ", com a foto" : ", só os pontos"}`}
+          />
+        ))}
+      </div>
+      <div className="space-y-1">
+        <p className="text-xs font-semibold text-muted-foreground">Achados</p>
+        {leitura.achados.length === 0 && (
+          <p className="text-sm">Nenhuma medida fora do esperado.</p>
+        )}
+        {leitura.achados.map((a) => (
+          <p key={a.chave} className="text-sm">
+            {a.textoEquipe}
+          </p>
+        ))}
+      </div>
+      {paraConferir.length > 0 && (
+        <div className="space-y-0.5">
+          <p className="text-xs font-semibold text-muted-foreground">
+            Para conferir
+          </p>
+          {paraConferir.map((m) => (
+            <p key={m.chave} className="text-xs text-muted-foreground">
+              {ROTULO_MEDIDA[m.chave]}: {m.motivo}
+            </p>
+          ))}
+        </div>
+      )}
+      {leitura.descartados.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Descartados pelo professor:{" "}
+          {leitura.descartados
+            .map((d) => `${d.textoEquipe}${d.motivo ? ` (${d.motivo})` : ""}`)
+            .join("; ")}
+        </p>
+      )}
+      {leitura.observacao && <p className="text-xs">{leitura.observacao}</p>}
+      {comparacao.length > 0 && (
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-muted-foreground">
+            Comparação com {formatarDataBR(anterior!.feita_em)}
+          </p>
+          {comparacao.map((c) => {
+            const Icone = ICONE[c.situacao];
+            return (
+              <p
+                key={c.chave}
+                className={`flex items-start gap-1.5 text-xs ${COR[c.situacao]}`}
+              >
+                <Icone className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />{" "}
+                {c.textoEquipe}
+              </p>
+            );
+          })}
+        </div>
+      )}
+      <p className="text-[11px] text-muted-foreground">{RODAPE_LEITURA}</p>
+    </div>
+  );
+}
+
+/**
+ * A Leitura Postural na avaliação física: o histórico, a última leitura com
+ * a comparação (inclusive o que piorou, para a conversa) e a captura nova.
+ * Lança quem lança avaliação física; com o Método, o mentor, pela mentoria.
+ */
+export default function LeituraPosturalAba({
+  alunoId,
+  organizationId,
+}: {
+  alunoId: string;
+  organizationId: string;
+}) {
+  const queryClient = useQueryClient();
+  const [capturando, setCapturando] = useState(false);
+
+  const {
+    data: leituras = [],
+    isLoading,
+    error,
+    refetch,
+    isFetching,
+  } = useQuery({
+    queryKey: ["leituras-posturais", alunoId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("leituras_posturais")
+        .select(COLUNAS_LEITURA_GRAVADA)
+        .eq("aluno_id", alunoId)
+        .order("feita_em", { ascending: false })
+        .limit(20);
+      if (error) throw error;
+      return (data ?? []).map(deLinha);
+    },
+  });
+
+  // A avaliação física de hoje (a leitura aponta para ela) e a altura mais recente (a escala da silhueta).
+  const { data: avaliacoes = [] } = useQuery({
+    queryKey: ["avaliacoes-fisicas-postural", alunoId],
+    enabled: capturando,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("avaliacoes_fisicas")
+        .select("id, data_avaliacao, altura_cm")
+        .eq("aluno_id", alunoId)
+        .order("data_avaliacao", { ascending: false })
+        .limit(10);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const { data: fotosAutorizadas = false } = useQuery({
+    queryKey: ["consentimento-fotos-postural-equipe", alunoId],
+    enabled: capturando,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("aluno_consentimento_fotos_postural")
+        .select("id")
+        .eq("aluno_id", alunoId)
+        .eq("versao_texto", VERSAO_CONSENTIMENTO_FOTOS_POSTURAL)
+        .is("revogado_em", null)
+        .limit(1);
+      if (error) throw error;
+      return (data ?? []).length > 0;
+    },
+  });
+
+  if (capturando) {
+    const hoje = hojeBrasilia();
+    return (
+      <Suspense
+        fallback={
+          <p
+            className="py-4 text-center text-sm text-muted-foreground"
+            role="status"
+          >
+            Abrindo a captura...
+          </p>
+        }
+      >
+        <CapturaPostural
+          alunoId={alunoId}
+          organizationId={organizationId}
+          avaliacaoId={
+            avaliacoes.find((a) => a.data_avaliacao === hoje)?.id ?? null
+          }
+          alturaCm={
+            avaliacoes.find((a) => a.altura_cm != null)?.altura_cm ?? null
+          }
+          fotosAutorizadas={fotosAutorizadas}
+          onCancelar={() => setCapturando(false)}
+          onConcluir={() => {
+            setCapturando(false);
+            void queryClient.invalidateQueries({
+              queryKey: ["leituras-posturais", alunoId],
+            });
+          }}
+        />
+      </Suspense>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">
+          Quatro fotos do aluno, lidas neste aparelho: os achados de postura com
+          o ângulo de cada um. É triagem: você confere antes de salvar.
+        </p>
+        <Button
+          size="sm"
+          className="shrink-0"
+          onClick={() => setCapturando(true)}
+        >
+          <Camera className="mr-1.5 h-4 w-4" aria-hidden="true" /> Nova leitura
+        </Button>
+      </div>
+      {isLoading && (
+        <p
+          className="py-4 text-center text-sm text-muted-foreground"
+          role="status"
+        >
+          Carregando...
+        </p>
+      )}
+      {error && leituras.length === 0 && (
+        <ErroAoCarregar
+          oQue="as leituras posturais"
+          onTentarDeNovo={() => void refetch()}
+          tentando={isFetching}
+        />
+      )}
+      {!isLoading && !error && leituras.length === 0 && (
+        <p className="py-4 text-center text-sm text-muted-foreground">
+          Nenhuma leitura postural ainda.
+        </p>
+      )}
+      {leituras[0] && (
+        <LeituraGravadaEquipe
+          leitura={leituras[0]}
+          anterior={leituras[1] ?? null}
+        />
+      )}
+      {leituras.length > 1 && (
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-muted-foreground">
+            Leituras anteriores
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {leituras.slice(1).map((l) => (
+              <Badge key={l.id} variant="outline" className="text-[11px]">
+                {formatarDataBR(l.feita_em)} · {l.achados.length} achado(s)
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

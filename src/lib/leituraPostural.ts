@@ -751,3 +751,45 @@ export function medirSilhueta(vista: Vista, l: LeituraVista, mascara: Mascara, a
   }
   return { alturaPx, pxPorCm: pxPorCm ? Math.round(pxPorCm * 1000) / 1000 : null, locais };
 }
+
+// ── A leitura gravada ───────────────────────────────────────────────────────
+
+/** A linha de `leituras_posturais`, com os campos jsonb já tipados. */
+export type LeituraGravada = {
+  id: string;
+  organization_id: string;
+  aluno_id: string;
+  feita_em: string;
+  versao_regra: string;
+  medidas: Medida[];
+  achados: Achado[];
+  descartados: (Achado & { motivo?: string | null })[];
+  pontos: Partial<Record<Vista, LeituraVista>>;
+  observacao: string | null;
+  fotos_guardadas: boolean;
+};
+
+export const COLUNAS_LEITURA_GRAVADA =
+  "id, organization_id, aluno_id, feita_em, versao_regra, medidas, achados, descartados, pontos, observacao, fotos_guardadas";
+
+type LinhaLeitura = Omit<LeituraGravada, "medidas" | "achados" | "descartados" | "pontos"> & {
+  medidas: unknown;
+  achados: unknown;
+  descartados: unknown;
+  pontos: unknown;
+};
+
+export function deLinha(linha: LinhaLeitura): LeituraGravada {
+  const medidas = (linha.medidas as { lista?: Medida[] } | null)?.lista;
+  return {
+    ...linha,
+    medidas: Array.isArray(medidas) ? medidas : [],
+    achados: Array.isArray(linha.achados) ? (linha.achados as Achado[]) : [],
+    descartados: Array.isArray(linha.descartados) ? (linha.descartados as LeituraGravada["descartados"]) : [],
+    pontos: (linha.pontos ?? {}) as LeituraGravada["pontos"],
+  };
+}
+
+/** O caminho da foto de uma vista no bucket `avaliacao-postural`. */
+export const caminhoDaFoto = (l: Pick<LeituraGravada, "organization_id" | "aluno_id" | "id">, vista: Vista) =>
+  `${l.organization_id}/${l.aluno_id}/${l.id}/${vista}.jpg`;
