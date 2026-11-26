@@ -14,6 +14,8 @@ No alto da tela ficam os gráficos dos seus **hábitos nas últimas 8 semanas**,
 
 Semana sem registro fica em branco: o gráfico mostra só o que você registrou, nunca uma estimativa.
 
+Quando o seu professor faz a **leitura postural** (quatro fotos tiradas na academia), ela aparece aqui: o desenho dos pontos do seu corpo, o que vale cuidar na sua postura e, a partir da segunda leitura, o que melhorou. É uma triagem conferida pelo professor, e não substitui avaliação médica ou fisioterapêutica. As fotos só ficam guardadas se você autorizar, em **Perfil → Privacidade**, e o rosto sai pixelado. Retirou a autorização, as fotos são apagadas e as medidas ficam.
+
 A sua evolução é **só sua**. Ninguém vê o seu peso ou as suas medidas numa lista ao lado dos outros alunos: no ARKE não existe ranking de corpo.
 
 ## Jornada

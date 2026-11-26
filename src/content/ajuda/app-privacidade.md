@@ -31,7 +31,7 @@ Se você tem menos de 18 anos, o seu responsável legal autoriza antes. Veja [Me
 
 ## O registro de cada autorização
 
-Cada autorização sua (dados de saúde, inteligência artificial, digital e rosto, documentos aceitos e contrato) fica registrada com a data e a hora do sistema, a versão do texto que você leu, um código que identifica esse texto exato e o navegador ou aparelho de onde ela veio. É o que prova que foi você quem autorizou, e o quê. O endereço de internet (IP) não entra nesse registro. Retirar uma autorização também fica registrado, com a data e a hora.
+Cada autorização sua (dados de saúde, inteligência artificial, digital e rosto, fotos da avaliação postural, documentos aceitos e contrato) fica registrada com a data e a hora do sistema, a versão do texto que você leu, um código que identifica esse texto exato e o navegador ou aparelho de onde ela veio. É o que prova que foi você quem autorizou, e o quê. O endereço de internet (IP) não entra nesse registro. Retirar uma autorização também fica registrado, com a data e a hora.
 
 ## Sem o Método
 
@@ -39,7 +39,7 @@ No plano Free, nenhum dado seu passa por inteligência artificial.
 
 ## Baixar os seus dados
 
-Em **Perfil → Privacidade**, o botão **Baixar os meus dados** gera um arquivo com o que é seu: cadastro, anamnese, avaliações físicas, treinos e o que você registrou deles, dietas e a adesão, presenças, mensagens com a equipe e com o mentor, autorizações (inteligência artificial, digital, documentos aceitos, contrato e o aceite do responsável) e pagamentos. Vale para todas as academias em que você tem matrícula.
+Em **Perfil → Privacidade**, o botão **Baixar os meus dados** gera um arquivo com o que é seu: cadastro, anamnese, avaliações físicas e leituras posturais, treinos e o que você registrou deles, dietas e a adesão, presenças, mensagens com a equipe e com o mentor, autorizações (inteligência artificial, digital, fotos da avaliação postural, documentos aceitos, contrato e o aceite do responsável) e pagamentos. Vale para todas as academias em que você tem matrícula.
 
 O arquivo sai no formato JSON, que outro serviço consegue ler, e traz o que você pode ver pelo app. O que a academia guarda e não aparece para você (como cada passagem na catraca) pode ser pedido na recepção.
 

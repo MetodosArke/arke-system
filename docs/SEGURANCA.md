@@ -233,6 +233,14 @@ A ArkeFit conta esses prazos sem a dobra do agente de pequeno porte (art. 6º, �
 | **Icon Prime** (Prime) | A prospecção de academias: a base (CNPJ, nome, telefone e cidade da academia), as ligações e o WhatsApp da ArkeFit com quem aceitou, pela conexão oficial da Meta. Nenhum dado de aluno | Os servidores do Prime | Contrato com a Icon Prime; a chave só vê a empresa `arkefit`. Desde 25/11/2026 o Prime abre embutido na Visão Master (`atendimento.arkefit.com.br`), com link de entrada de 2 minutos e uso único, e é o único iframe de fora liberado no app além do captcha e do YouTube |
 | **Google** (Fonts, YouTube), **BrasilAPI**, **Have I Been Pwned** | Fontes e vídeos (o IP do navegador); CEP e CNPJ; o prefixo do hash da senha | — | Sem contrato; a Política de Privacidade os cita |
 
+**Componentes abertos embutidos no app**
+
+Bibliotecas que rodam no aparelho de quem usa, sem contrato e sem receber dado: não são suboperadores. Entram aqui quando processam dado pessoal no aparelho.
+
+| Componente | Licença | O que faz | Por que não é suboperador |
+|---|---|---|---|
+| **MediaPipe Pose Landmarker** (`@mediapipe/tasks-vision`, Google), com o modelo completo (BlazePose GHUM) | Apache 2.0, o código e o modelo | Lê os pontos do corpo nas fotos da Leitura Postural, no navegador | O modelo e o WASM vêm do nosso domínio (`public/modelos/pose/`), nada vem de CDN, e a foto não sai do aparelho para a leitura. A contagem de uso que o pacote tenta mandar ao Google (o nome da tarefa e tempos, sem foto nem ponto) é bloqueada pelo `connect-src` (`leituraPostural.guarda`) |
+
 **Procedimento**
 
 - **Antes de contratar:** o que o provedor vai tratar e onde; o DPA e as cláusulas-padrão da ANPD (Resolução CD/ANPD nº 19/2024), quando o dado sai do país; os relatórios de segurança dele (SOC 2, ISO 27001); se oferece duas etapas e controle de acesso. Os sócios decidem.
@@ -269,7 +277,7 @@ A ArkeFit conta esses prazos sem a dobra do agente de pequeno porte (art. 6º, �
 ## 13. Desenvolvimento seguro
 
 - **Segurança desde o desenho.** As regras vigentes do [CLAUDE.md](../CLAUDE.md) valem para toda entrega: multitenancy primeiro, RLS desde o primeiro script, uma regra por tabela e operação, função `security definer` que confere quem chama, nenhum dado inventado em produção. Cada armadilha que já custou caro tem uma trava (`src/lib/*.guarda.test.ts`) que lê o código e as migrations e falha se ela voltar; cada trava é provada com um defeito plantado de propósito.
-- **Codificação segura**, com trava: o erro das funções sem dado pessoal e sem a mensagem crua do banco ou do Auth (`logsSemDadoPessoal.guarda`, `respostaSemErroInterno.guarda`); sorteio sem `Math.random()` (`aleatorio.guarda`); prazo em toda chamada externa (`prazoChamadas.guarda`, `prazoIA.guarda`); freio nas funções que chamam o Asaas e a IA (`freio.guarda`); idempotência nos e-mails (`emailIdempotente.guarda`); cabeçalhos de segurança e política de conteúdo (`cabecalhos.guarda`).
+- **Codificação segura**, com trava: o erro das funções sem dado pessoal e sem a mensagem crua do banco ou do Auth (`logsSemDadoPessoal.guarda`, `respostaSemErroInterno.guarda`); sorteio sem `Math.random()` (`aleatorio.guarda`); prazo em toda chamada externa (`prazoChamadas.guarda`, `prazoIA.guarda`); freio nas funções que chamam o Asaas e a IA (`freio.guarda`); idempotência nos e-mails (`emailIdempotente.guarda`); cabeçalhos de segurança e política de conteúdo (`cabecalhos.guarda`, que confere o `script-src` exato). Desde 25/11/2026 o `script-src` tem `'wasm-unsafe-eval'`: o MediaPipe da Leitura Postural roda em WebAssembly, e o navegador só compila WASM com essa permissão. Ela libera a compilação de WASM, e não o `eval` de JavaScript; o WASM vem só do nosso domínio (`'self'`), com a versão no caminho.
 - **Versionamento:** git, PR por entrega, migrations numeradas com o retrato do que rodou, documentos legais com versão e hash (`documentosLegais.test.ts`).
 - **Separação de ambientes:** seção 5.
 - **Revisão:** cada PR passa pelo CI (tipos, lint, `deno check`, auditoria das dependências, testes e travas) e só vai para a `main` com os três trabalhos verdes. A entrega se prova em camadas antes do registro: o banco em transação desfeita, a corrente real pelas funções publicadas, a tela no computador e no celular, e um defeito plantado. Mudança de regra de acesso, de dinheiro ou de dado pessoal passa pela decisão dos sócios antes de ser feita.

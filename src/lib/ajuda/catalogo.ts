@@ -143,6 +143,13 @@ export const ARTIGOS: ArtigoAjuda[] = [
     publicos: ["gestor", "professor", "nutricionista", "autonomo"],
   },
   {
+    slug: "leitura-postural",
+    titulo: "Leitura postural por foto",
+    resumo: "Quatro fotos lidas no aparelho: os achados de postura com o ângulo, a revisão, as fotos só com a autorização do aluno e a comparação.",
+    secao: "Treino e dieta",
+    publicos: ["gestor", "professor", "nutricionista", "autonomo"],
+  },
+  {
     slug: "documentos-da-matricula",
     titulo: "Contrato de matrícula, PAR-Q e atestado",
     resumo: "O contrato que o aluno assina no app, o questionário de saúde e a conferência do atestado.",

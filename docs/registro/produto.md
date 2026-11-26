@@ -887,3 +887,43 @@ O Jean pediu para acompanhar pela Visão Master o engajamento e a Pontuação AR
   - as duas funções foram recusadas ao aluno (42501).
 - **O defeito plantado:** com o ranking marcado como da área carteira, `acessosArkefit.guarda` falhou ("não confere a área carteira"); desfeito.
 - **Os testes:** `npx tsc --noEmit -p tsconfig.app.json` sem erro; as 75 guardas, com 492 testes, passando; os testes da Visão Master e da Central, 150 passando. Na rodada completa, que levou 41 minutos com a máquina carregada, 5 testes de tela esgotaram o tempo; a Auditoria, que estava entre eles, passou sozinha.
+
+## Leitura Postural ARKE: triagem de postura por foto (25/11/2026)
+
+A segunda peça da primeira etapa da nossa versão do EcoMQV, depois do Mapeamento ARKE. Especificação em `docs/superpowers/specs/2026-11-25-leitura-postural-design.md`; plano em `docs/superpowers/plans/2026-11-25-leitura-postural.md`. Feito no branch `leitura-postural`, sem nada aplicado em produção.
+
+- **A leitura roda no aparelho.** O MediaPipe Pose Landmarker 1.2.2 (Apache 2.0, o modelo completo em float16, versão 1) é carregado por `import()` só quando a captura começa (`motorPostural.ts`), com o modelo e o WASM servidos de `public/modelos/pose/`, a versão no caminho e cache de 1 ano. O `script-src` ganhou `'wasm-unsafe-eval'`, que o navegador exige para compilar WASM. O SHA-256 do modelo baixado de `storage.googleapis.com/mediapipe-models` é `5134a3aa…11b1`.
+- **A regra pura** (`src/lib/leituraPostural.ts`, versão `"1"`): doze medidas das quatro fotos, em graus ou em % do tronco, com a correção de proporção da imagem e os lados sempre pelos pontos anatômicos (de frente o lado esquerdo do aluno aparece à direita da imagem, e de costas, à esquerda). Ponto com visibilidade abaixo de 0,7 deixa a medida "não medida", com o motivo; frente e costas que divergem mais de 3 saem como "conferir". Os textos da equipe e do aluno são modelos, sem IA; a comparação conta até 2 como igual. A checagem de cada foto (uma pessoa, a cabeça e os pés no quadro, a vista certa, os pontos visíveis) e as medidas da silhueta da fase 1b (larguras e profundidades em px e cm, só para calibrar) também estão lá.
+- **O banco** (`20261470010000_leitura_postural.sql`, pronta, **não aplicada**): `leituras_posturais` com a leitura e a inclusão de `avaliacoes_fisicas`, sem alteração nem exclusão pela API, e o gatilho que carimba quem e quando, recusa o menor sem a liberação de saúde e as fotos sem autorização; o propósito `fotos_postural` (versão `2026-11-25`, com a linha do hash), gravado só por `consentir_fotos_postural` e `revogar_fotos_postural`; o bucket privado `avaliacao-postural`; e a saída do aluno.
+- **As telas:** a aba **Leitura postural** na avaliação física (o protocolo, as quatro fotos, a revisão com os pontos desenhados e o descarte com motivo, a gravação, a comparação com o que piorou para a equipe); o cartão em **Evolução** (os achados na linguagem do aluno, só o que melhorou e o que ficou igual, o rodapé de triagem); a autorização das fotos em **Perfil → Privacidade**; e o arquivo "Baixar os meus dados", que leva as leituras e a autorização.
+
+**Desvios e decisões do plano, com o porquê:**
+- **O modelo tem 9,4 MB**, e não 6 MB: é o tamanho do `pose_landmarker_full.task` publicado. Somado ao WASM de 14,6 MB, são cerca de 23 MB na primeira leitura, uma vez por aparelho, e a tela avisa.
+- **A 1.2.2 não tem mais o WASM sem SIMD**: vai só `vision_wasm_internal.{js,wasm}`.
+- **O pacote manda ao Google, de minuto em minuto, uma contagem de uso** (`odml.pa.googleapis.com`: o nome da tarefa e tempos, sem foto nem ponto). O `connect-src` não libera o Google, então a chamada é recusada pelo navegador; a guarda trava. Pode gerar um relato de CSP no Sentry por sessão de leitura.
+- **Rosto pixelado, e não borrado:** o `filter: blur` do canvas não existe no Safari de todos os iPhones; reduzir a região e ampliar sem suavizar funciona em todo navegador.
+- **O menor não guarda fotos nesta versão:** a autorização chama `exigir_liberacao_consentimento(aluno, 'fotos_postural')`, e o fluxo do responsável ainda não tem esse propósito. A leitura em si exige a liberação de `saude`. Quando o propósito entrar no fluxo do responsável, a trava já está no lugar.
+- **"Pelo termo na hora" ficou para depois:** o aluno autoriza pelo app dele, que ele tem na mão na avaliação. O termo impresso pede o anexo assinado, como o da digital.
+- **Retirar a autorização:** o banco retira, desmarca as fotos e devolve os caminhos; o app do aluno apaga os arquivos. A equipe só vê foto com a autorização vigente, então um arquivo que fique por falha de rede não aparece para ninguém além do aluno, e a saída apaga a pasta.
+- **Quem fez a leitura** é carimbado pelo gatilho, que roda antes da regra de inclusão: gravar "em nome de outro" grava quem gravou.
+- **Divergência frente × costas em %:** o limite de 3 vale nas duas unidades.
+- **O aluno do Método:** a leitura segue a regra da avaliação física (o mentor lê e lança, a academia continua lendo e lançando), pela mesma `equipe_metodo()` com as duas etapas.
+- **Os tipos novos em `types.ts`** foram escritos à mão no formato do gerado; regenerar depois de aplicar a migration.
+
+**Conferido:**
+- **O banco, em transação desfeita** (a migration inteira e os cenários num só pedido, terminando em `raise exception`; a conferência depois mostrou que nem a tabela, nem as funções, nem o bucket ficaram), na Ponto Alto:
+  - o professor gravou, e o `feita_em` mandado pelo cliente (2020) virou a hora do banco;
+  - fotos sem autorização: recusado (P0001);
+  - a recepção leu 0 e não gravou (42501); o aluno leu a dele (1), e outro aluno, 0;
+  - a gestora não editou nem apagou (42501 nos dois);
+  - o mentor, com as duas etapas, gravou e leu a do aluno do Método (1) e não a de aluno fora do Método (0); sem as duas etapas, leu 0;
+  - o aluno com 12 anos sem o aceite do responsável: a leitura recusada (P0001) e a autorização das fotos também;
+  - o professor autorizando pelo aluno e o insert direto na autorização: recusados (42501); o aluno autorizou, com a versão `2026-11-25` e o hash `6c5e0caf…` carimbados pelo banco;
+  - com a autorização, o professor pôde enviar a foto da leitura dele; caminho torto e outro aluno no caminho, não; a gestora viu a foto e não pôde enviar; a recepção não viu nem apagou;
+  - retirar devolveu os 4 caminhos, desmarcou as fotos, e a gestora deixou de ver; o aluno continuou vendo e apagando as dele;
+  - `anonimizar_dados_do_aluno` apagou as leituras e retirou a autorização; a função de gatilho e `consentir_fotos_postural` não são alcançáveis por `authenticated` e `anon`, respectivamente.
+  - As três `alter policy` de `storage.objects` não rodaram na transação (o usuário do `execute_sql` não é dono da tabela do Storage); o texto delas é o vigente de `20261430010000` com o bucket novo, e `bucketsBanco.guarda` confere o roteiro de reconstrução contra elas.
+- **Os defeitos plantados:** a faixa moderada do desnível dos ombros trocada de 4 para 5 derrubou 2 testes da regra; a palavra "problema" num texto do aluno derrubou a guarda do texto; desfeitos.
+- **Os testes:** `npx vitest run`: 240 arquivos, 1.973 testes passando (na primeira rodada, 6 falharam: o mapa da Visão Master sem as três chamadas novas da avaliação, o link do artigo fora do formato `ajuda:`, o detector de `cadastroEquipeArkefit.guarda` que esperava a regra de exclusão do Storage terminando no bucket da equipe, e três esgotamentos de tempo da máquina carregada, que passaram sozinhos; corrigidos). `npm run check`: sem erro (tipos, lint com 164 avisos e nenhum erro, `deno check` das funções e a auditoria das dependências de produção sem aviso alto nem crítico).
+
+**O que falta, nesta ordem, com a autorização do responsável:** aplicar a migration; regenerar `types.ts`; publicar `excluir-aluno`, `anonimizar-aluno`, `encerramento-organizacao` e `assistente-academia`; o deploy; e a prova de tela na Ponto Alto, no celular, com fotos reais de uma pessoa da equipe, cada vista tirada duas vezes para medir a repetição (meta: ±2°). Para o Jean: as faixas iniciais, mais medidas na fase 1 (pés e rotação do tronco) e os textos do aluno.
