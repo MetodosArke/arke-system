@@ -80,3 +80,16 @@ export const ROTEIRO_INDICACAO =
 export const RELACOES = ["familia", "trabalho", "amigo", "outro"] as const;
 export type Relacao = (typeof RELACOES)[number];
 export const ROTULO_RELACAO: Record<Relacao, string> = { familia: "Família", trabalho: "Trabalho", amigo: "Amigo", outro: "Outro" };
+
+/**
+ * O que a home do aluno pede sobre o Mapa: sem nenhum, "fazer"; com o último
+ * de 90 dias ou mais, "refazer" (o Check de Rota de 90 dias convida a
+ * comparar); senão, nada. `respondidoEm` é a data de Brasília do último Mapa.
+ */
+export function mapaPendente(respondidoEm: string | null, hoje: string): "fazer" | "refazer" | null {
+  if (!respondidoEm) return "fazer";
+  const [a, m, d] = respondidoEm.split("-").map(Number);
+  const [ha, hm, hd] = hoje.split("-").map(Number);
+  const dias = Math.round((Date.UTC(ha, hm - 1, hd) - Date.UTC(a, m - 1, d)) / 86_400_000);
+  return dias >= 90 ? "refazer" : null;
+}

@@ -30,6 +30,8 @@ import { PesquisaSatisfacao } from "@/components/aluno/PesquisaSatisfacao";
 import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
 import { CHAVE_CHECKIN_PENDENTE } from "@/lib/checkin";
 import { canalDaMensagemNova, definirProximaAcao } from "@/lib/proximaAcao";
+import { mapaPendente } from "@/lib/mapa/checkRota";
+import { useMapasDoAluno } from "@/components/mapa/consultasMapa";
 import { useMensagensNaoLidasAluno } from "@/hooks/useMensagensNaoLidasAluno";
 import { atalhoDeConversa, destinoDoEvento, TITULO_DO_EVENTO, type DestinoNoApp } from "@/lib/eventoAcompanhamento";
 import type { Enums } from "@/integrations/supabase/types";
@@ -198,6 +200,9 @@ export default function AlunoDashboard() {
   // Ação (proximaAcao.ts). A mesma consulta acende o sinal do menu.
   const { data: naoLidas } = useMensagensNaoLidasAluno();
   const mensagemNova = naoLidas ? canalDaMensagemNova(naoLidas) : undefined;
+  // O Mapa ARKE: ausente enquanto a consulta não respondeu (ou falhou), como a mensagem nova.
+  const { data: mapas } = useMapasDoAluno(alunoId);
+  const mapa = mapas ? mapaPendente(mapas[0] ? dataBrasilia(new Date(mapas[0].respondido_em)) : null, HOJE) : undefined;
 
   // A mensalidade da academia vencida e em aberto, a mais antiga: vira a
   // Próxima Ação com o botão da fatura. É para onde o aviso no celular do D+1
@@ -318,6 +323,7 @@ export default function AlunoDashboard() {
     tituloTreino: treinoAtivo?.titulo,
     mensagemNova,
     mensalidadeEmAberto,
+    mapa,
   });
 
   const irParaProximaAcao = () => {

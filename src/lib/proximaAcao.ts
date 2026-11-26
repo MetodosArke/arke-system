@@ -20,6 +20,7 @@ export type ChaveAcao =
   | "carregando"
   | "mensalidade_em_aberto"
   | "mensagem_nova"
+  | "mapa"
   | "aguardando_ficha"
   | "treinar_hoje"
   | "check_in"
@@ -67,6 +68,11 @@ export type EstadoAluno = {
    * null. Ausente enquanto a consulta não respondeu, como a mensagem nova.
    */
   mensalidadeEmAberto?: { vencimento: string; faturaUrl: string | null } | null;
+  /**
+   * O Mapa ARKE (25/11/2026): "fazer" sem nenhum, "refazer" aos 90 dias, ou
+   * null. Ausente enquanto a consulta não respondeu, como a mensagem nova.
+   */
+  mapa?: "fazer" | "refazer" | null;
 };
 
 export type CanalMensagemNova = "mentor" | "treino" | "dieta";
@@ -144,6 +150,27 @@ export function definirProximaAcao(estado: EstadoAluno): ProximaAcao {
   // dieta). Aberta a conversa, ela fica lida e a home volta ao treino.
   if (estado.mensagemNova) {
     return { chave: "mensagem_nova", ...MENSAGEM_NOVA[estado.mensagemNova] };
+  }
+
+  // O Mapa ARKE: uma vez na entrada (e de novo aos 90 dias), para a equipe
+  // montar o acompanhamento. Convite, sem cobrança.
+  if (estado.mapa === "fazer") {
+    return {
+      chave: "mapa",
+      titulo: "Faça o seu Mapa ARKE",
+      descricao: "Algumas perguntas para a equipe montar o seu acompanhamento. Leva de 3 a 15 minutos.",
+      acao: "Começar",
+      destino: "/app/mapa",
+    };
+  }
+  if (estado.mapa === "refazer") {
+    return {
+      chave: "mapa",
+      titulo: "Refaça o seu Mapa ARKE",
+      descricao: "Fechamos 90 dias. Refaça o Mapa para comparar com o primeiro e ajustar o caminho.",
+      acao: "Refazer",
+      destino: "/app/mapa",
+    };
   }
 
   // A academia ainda não publicou a prescrição. O aluno não tem o que fazer, e

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { desfechoDaMedia, itensDaNota, marcosDoMapa, mediaDasNotas, roteiroCheckRota } from "./checkRota";
+import { desfechoDaMedia, itensDaNota, mapaPendente, marcosDoMapa, mediaDasNotas, roteiroCheckRota } from "./checkRota";
 
 describe("Check de Rota", () => {
   it("os marcos", () => {
@@ -33,5 +33,11 @@ describe("Check de Rota", () => {
     expect(mediaDasNotas({ a: 6, b: 7 })).toBe(6.5);
     expect(mediaDasNotas({})).toBeNull();
     expect([0, 6, 6.9, 7, 8, 8.9, 9, 10].map(desfechoDaMedia)).toEqual(["ajuste", "ajuste", "ajuste", "segue", "segue", "segue", "indicacao", "indicacao"]);
+  });
+
+  it("a home pede fazer o Mapa, ou refazer aos 90 dias", () => {
+    expect(mapaPendente(null, "2026-11-26")).toBe("fazer");
+    expect(mapaPendente("2026-08-29", "2026-11-26")).toBeNull(); // 89 dias
+    expect(mapaPendente("2026-08-28", "2026-11-26")).toBe("refazer");
   });
 });

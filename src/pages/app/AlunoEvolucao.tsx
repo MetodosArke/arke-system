@@ -11,6 +11,7 @@ import { calcularStatusMetas, type StatusMeta } from "@/lib/evolucaoPontos";
 import PontuacaoEngajamento from "@/components/aluno/PontuacaoEngajamento";
 import EvolucaoHabitos from "@/components/aluno/EvolucaoHabitos";
 import LeituraPosturalAluno from "@/components/aluno/LeituraPosturalAluno";
+import SeuMapa from "@/components/aluno/SeuMapa";
 import type { Tables } from "@/integrations/supabase/types";
 import { decimal } from "@/lib/numeros";
 import { formatarDataBR } from "@/lib/dataBrasilia";
@@ -172,6 +173,7 @@ export default function AlunoEvolucao() {
 
       <EvolucaoHabitos />
 
+      {alunoId && <SeuMapa alunoId={alunoId} />}
       {alunoId && <LeituraPosturalAluno alunoId={alunoId} />}
 
       <h2 className="text-sm font-semibold text-muted-foreground pt-2">Avaliação física</h2>
