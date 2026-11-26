@@ -28,6 +28,9 @@ verify_jwt = false
 [functions.lead-site]
 verify_jwt = false
 
+[functions.mapa-publico]
+verify_jwt = false
+
 # Pesquisa de mercado do site (/pesquisa): quem responde não tem conta. Freio
 # por IP (hash) e no total, Turnstile e campo-isca.
 [functions.pesquisa-mercado]
