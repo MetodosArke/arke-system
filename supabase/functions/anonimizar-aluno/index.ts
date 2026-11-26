@@ -196,7 +196,12 @@ servir("anonimizar-aluno", async (req: Request) => {
     // foi dada, guardada pelo prazo legal, como diz a Política de Privacidade.
     // As fotos do feed e a foto de perfil ficam em bucket público: a URL é o
     // único rastro delas.
-    const privados = await apagarArquivosDoAluno(adminClient, aluno.organization_id, aluno.id, ["atestados", "chat-videos"]);
+    const privados = await apagarArquivosDoAluno(adminClient, aluno.organization_id, aluno.id, [
+      "atestados",
+      "chat-videos",
+      // As fotos da avaliação postural (20261470010000): a leitura saiu no banco.
+      "avaliacao-postural",
+    ]);
     const publicos = await apagarArquivosPorUrl(adminClient, [
       ...(resultado.imagens_feed ?? []),
       ...(resultado.avatar_url ? [resultado.avatar_url] : []),

@@ -102,3 +102,15 @@ describe("o texto do aluno", () => {
     expect("Diagnóstico").toMatch(PROIBIDAS);
   });
 });
+
+describe("a saída do aluno apaga as fotos da avaliação postural", () => {
+  // A linha sai pelo banco (anonimizar_dados_do_aluno e a cascata da
+  // exclusão); o arquivo, pela edge function. Linha e arquivo são o mesmo dado.
+  it.each([
+    ["excluir-aluno", /apagarArquivosDoAluno\([\s\S]*?\[[^\]]*"avaliacao-postural"[^\]]*\]/],
+    ["anonimizar-aluno", /apagarArquivosDoAluno\([\s\S]*?\[[^\]]*"avaliacao-postural"[^\]]*\]/],
+    ["encerramento-organizacao", /BUCKETS_DA_ORGANIZACAO = \[[^\]]*"avaliacao-postural"/],
+  ])("%s", (funcao, padrao) => {
+    expect(readFileSync(join(RAIZ, "supabase", "functions", funcao, "index.ts"), "utf8")).toMatch(padrao);
+  });
+});
