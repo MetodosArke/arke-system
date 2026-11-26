@@ -1,6 +1,6 @@
 A **Leitura postural** usa quatro fotos do aluno, tiradas no celular, para apontar os achados de postura com o ângulo de cada um. A foto é lida no próprio aparelho e não vai para nenhum serviço de fora. É **triagem**: você confere tudo antes de salvar, e nada vira diagnóstico.
 
-Abra a [avaliação física](/admin/alunos) do aluno e escolha a aba **Leitura postural**. Lança quem já lança avaliação física. No aluno do Método ARKE, o mentor da ArkeFit também lança, pela mentoria, e a academia continua lançando e vendo. A recepção não vê, porque é dado de saúde.
+Em [Alunos & Prescrições](/admin/alunos), abra a ficha do aluno e toque em **Nova avaliação e leitura postural**. No computador, o ícone de régua na linha do aluno também abre. Depois, escolha a aba **Leitura postural**. Lança quem já lança avaliação física. No aluno do Método ARKE, o mentor da ArkeFit também lança, pela mentoria, e a academia continua lançando e vendo. A recepção não vê, porque é dado de saúde.
 
 ## O protocolo das fotos
 

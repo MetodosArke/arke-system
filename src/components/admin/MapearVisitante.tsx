@@ -129,7 +129,7 @@ export function MapaDoLead({ mapa, veSaude }: { mapa: MapaLinha; veSaude: boolea
     <div className="space-y-2">
       <p className="text-sm">
         Mapa feito em {formatarDataBR(mapa.respondido_em)}
-        {mapa.caminho ? ` · Caminho: ${mapa.caminho}` : ""}
+        {mapa.caminho && !veSaude ? ` · Caminho: ${mapa.caminho}` : ""}
       </p>
       {veSaude && respostas.isLoading && (
         <p className="text-sm text-muted-foreground" role="status">

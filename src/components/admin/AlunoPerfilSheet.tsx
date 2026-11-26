@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AvaliacaoFisicaDialog } from "@/components/admin/AvaliacaoFisicaDialog";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -124,6 +125,7 @@ export function AlunoPerfilSheet({
   const veSaude = atendeSaude(contextoPapel);
   const veDinheiro = cuidaDoDinheiro(contextoPapel);
   const [impressaoAberta, setImpressaoAberta] = useState(false);
+  const [avaliacaoAberta, setAvaliacaoAberta] = useState(false);
   const [chatAberto, setChatAberto] = useState<"treino" | "nutri" | null>(null);
   const [matriculaAberta, setMatriculaAberta] = useState(false);
   const [planoEscolhido, setPlanoEscolhido] = useState("");
@@ -513,8 +515,12 @@ export function AlunoPerfilSheet({
               </Bloco>
 
               {/* Saúde (avaliação, anamnese, dieta, resumo da IA): não é da recepção. */}
-              {veSaude && perfil.avaliacao && (
-                <Bloco titulo="Última Avaliação Física" icon={Ruler}>
+              {/* A avaliação física e a Leitura Postural abrem daqui: no celular, a coluna de
+                  ações da lista de alunos fica fora da tela (teste de 26/11/2026). */}
+              {veSaude && (
+                <Bloco titulo={perfil.avaliacao ? "Última Avaliação Física" : "Avaliação Física"} icon={Ruler}>
+                  {!perfil.avaliacao && <p className="text-sm text-muted-foreground">Nenhuma avaliação registrada.</p>}
+                  {perfil.avaliacao && (<>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-sm">
                     {perfil.avaliacao.peso_kg != null && <span>Peso: {perfil.avaliacao.peso_kg} kg</span>}
                     {perfil.avaliacao.altura_cm != null && <span>Altura: {perfil.avaliacao.altura_cm} cm</span>}
@@ -526,6 +532,16 @@ export function AlunoPerfilSheet({
                   <p className="text-xs text-muted-foreground">
                     Registrada em {formatarData(perfil.avaliacao.data_avaliacao)}
                   </p>
+                  </>)}
+                  <Button variant="outline" size="sm" className="w-full" onClick={() => setAvaliacaoAberta(true)} disabled={!!perfil.aluno.anonimizado_em}>
+                    <Ruler className="mr-2 h-4 w-4" aria-hidden /> Nova avaliação e leitura postural
+                  </Button>
+                  <AvaliacaoFisicaDialog
+                    open={avaliacaoAberta}
+                    onOpenChange={setAvaliacaoAberta}
+                    alunoId={perfil.aluno.id}
+                    alunoNome={perfil.profile?.full_name ?? "Aluno"}
+                  />
                 </Bloco>
               )}
 

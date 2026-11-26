@@ -981,3 +981,9 @@ Também entraram:
 - **Depois de aplicar, também em transação desfeita:** a nota baixa no Check de Rota (média 4) deu `ajuste` e abriu a `ajuste_plano` da academia para o professor de referência.
 - **O link no ar:** o `mapa-publico` responde e valida (pedido incompleto recusado, campo-isca respondendo `ok`). A gravação pelo link fica para a prova de tela, porque o captcha exige uma pessoa.
 - **Verificação:** `npm run check` sem erro (o `deno check` passou nas 64 funções e a auditoria não achou vulnerabilidades).
+
+**O teste em produção (26/11/2026)** encontrou dois ajustes:
+- **A avaliação física e a Leitura Postural não abriam no celular.** Só abriam pelo ícone de régua na última coluna da lista de alunos, que no celular fica fora da tela. A ficha do aluno ganhou o botão **Nova avaliação e leitura postural**, visível para quem atende saúde mesmo sem avaliação anterior. O artigo da Central diz o novo caminho.
+- **O caminho do Mapa aparecia duas vezes** (no cabeçalho e no resultado). O cabeçalho passa a mostrar o caminho só para quem não vê o resultado, que é a recepção.
+
+Conferido: o link público gravou o lead em produção, com o selo "Mapeado" e a origem; tipos e lint sem erro; os testes dos componentes da equipe passaram (os dois que estouraram o prazo passaram sozinhos).
