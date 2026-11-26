@@ -28,10 +28,12 @@ const doRepositorio = bucketsDoRepositorio(RAIZ);
 
 /**
  * O retrato de produção lido em 06/10/2026: nome e se é público. Bucket novo
- * de migration entra aqui junto (`equipe-arkefit-documentos`, 20261430010000).
+ * de migration entra aqui junto (`equipe-arkefit-documentos`, 20261430010000;
+ * `avaliacao-postural`, 20261470010000).
  */
 const PRODUCAO: Record<string, boolean> = {
   atestados: false,
+  "avaliacao-postural": false,
   avatars: true,
   "chat-videos": false,
   dietas: false,

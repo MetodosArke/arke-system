@@ -661,6 +661,67 @@ export type Database = {
           },
         ]
       }
+      aluno_consentimento_fotos_postural: {
+        Row: {
+          aceito_em: string
+          aluno_id: string
+          created_at: string
+          id: string
+          organization_id: string
+          revogado_em: string | null
+          revogado_por: string | null
+          texto_sha256: string | null
+          user_agent: string | null
+          versao_texto: string
+        }
+        Insert: {
+          aceito_em?: string
+          aluno_id: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          revogado_em?: string | null
+          revogado_por?: string | null
+          texto_sha256?: string | null
+          user_agent?: string | null
+          versao_texto: string
+        }
+        Update: {
+          aceito_em?: string
+          aluno_id?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          revogado_em?: string | null
+          revogado_por?: string | null
+          texto_sha256?: string | null
+          user_agent?: string | null
+          versao_texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aluno_consentimento_fotos_postural_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aluno_consentimento_fotos_postural_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "aluno_consentimento_fotos_postural_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       aluno_consentimento_ia: {
         Row: {
           aceito_em: string
@@ -4461,6 +4522,86 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads_comerciais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leituras_posturais: {
+        Row: {
+          achados: Json
+          aluno_id: string
+          avaliacao_id: string | null
+          descartados: Json
+          feita_em: string
+          feita_por: string
+          fotos_guardadas: boolean
+          id: string
+          medidas: Json
+          observacao: string | null
+          organization_id: string
+          pontos: Json
+          silhueta: Json | null
+          versao_regra: string
+        }
+        Insert: {
+          achados?: Json
+          aluno_id: string
+          avaliacao_id?: string | null
+          descartados?: Json
+          feita_em?: string
+          feita_por: string
+          fotos_guardadas?: boolean
+          id?: string
+          medidas: Json
+          observacao?: string | null
+          organization_id: string
+          pontos: Json
+          silhueta?: Json | null
+          versao_regra: string
+        }
+        Update: {
+          achados?: Json
+          aluno_id?: string
+          avaliacao_id?: string | null
+          descartados?: Json
+          feita_em?: string
+          feita_por?: string
+          fotos_guardadas?: boolean
+          id?: string
+          medidas?: Json
+          observacao?: string | null
+          organization_id?: string
+          pontos?: Json
+          silhueta?: Json | null
+          versao_regra?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leituras_posturais_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leituras_posturais_avaliacao_id_fkey"
+            columns: ["avaliacao_id"]
+            isOneToOne: false
+            referencedRelation: "avaliacoes_fisicas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leituras_posturais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "leituras_posturais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -8642,6 +8783,10 @@ export type Database = {
         Args: { _aluno_id: string; _janela?: number; _referencia: string }
         Returns: boolean
       }
+      aluno_autorizou_fotos_postural: {
+        Args: { _aluno_id: string }
+        Returns: boolean
+      }
       aluno_barrado_na_catraca: { Args: { _aluno_id: string }; Returns: string }
       aluno_ciclo_estourado: {
         Args: { _aluno_id: string; _dias?: number; _minimo_pct?: number }
@@ -9064,6 +9209,7 @@ export type Database = {
         Returns: number
       }
       consentir_biometria: { Args: { _aluno_id: string }; Returns: string }
+      consentir_fotos_postural: { Args: { _aluno_id: string }; Returns: string }
       consultar_pedido_responsavel: {
         Args: { _token_hash: string }
         Returns: Json
@@ -10493,6 +10639,8 @@ export type Database = {
         Args: { _caminho: string }
         Returns: boolean
       }
+      pode_apagar_foto_postural: { Args: { _caminho: string }; Returns: boolean }
+      pode_gravar_foto_postural: { Args: { _caminho: string }; Returns: boolean }
       pode_gravar_midia_exercicio: {
         Args: { _pasta: string }
         Returns: boolean
@@ -10511,6 +10659,7 @@ export type Database = {
         Args: { _caminho: string }
         Returns: boolean
       }
+      pode_ver_foto_postural: { Args: { _caminho: string }; Returns: boolean }
       pode_ver_item_ronda: {
         Args: { _organization_id: string; _responsavel_id: string }
         Returns: boolean
@@ -10805,6 +10954,7 @@ export type Database = {
         Args: { _aluno_id: string }
         Returns: undefined
       }
+      revogar_fotos_postural: { Args: { _aluno_id: string }; Returns: string[] }
       rodar_ronda_diaria: { Args: never; Returns: undefined }
       rotinas_para_alertar: {
         Args: never
@@ -10934,6 +11084,7 @@ export type Database = {
         Returns: undefined
       }
       versao_consentimento_biometrico: { Args: never; Returns: string }
+      versao_consentimento_fotos_postural: { Args: never; Returns: string }
       versao_consentimento_ia: { Args: never; Returns: string }
       versao_consentimento_rosto: { Args: never; Returns: string }
       versao_consentimento_saude: { Args: never; Returns: string }
