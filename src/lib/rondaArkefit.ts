@@ -125,3 +125,29 @@ export function combinarNumeros(linhas: LinhaNumeros[], filtro: { frente?: strin
     diasAteGanho: ganhos ? soma("soma_dias_ate_ganho") / ganhos : null,
   };
 }
+
+// ── Roteiro e cache ────────────────────────────────────────────────────────
+
+/** O roteiro com o nome, o primeiro nome e o nome do negócio (a academia do lead, ou o nome da organização). */
+export function montarRoteiro(texto: string, campos: { nome: string; negocio?: string | null }): string {
+  const nome = campos.nome.trim();
+  const primeiro = nome.split(/\s+/)[0] ?? "";
+  return texto.split("{primeiro_nome}").join(primeiro).split("{nome_negocio}").join(campos.negocio?.trim() || nome).split("{nome}").join(nome);
+}
+
+/** O roteiro da fase para a frente: o da frente vence o geral (frente nula). */
+export function escolherRoteiro(roteiros: { fase: string; frente: string | null; texto: string }[], fase: string, frente: string | null): string {
+  const daFase = roteiros.filter((r) => r.fase === fase);
+  return (daFase.find((r) => frente && r.frente === frente) ?? daFase.find((r) => r.frente === null))?.texto ?? "";
+}
+
+/**
+ * As consultas do CRM da Visão Master têm chaves que começam por "crm-" (uma
+ * chave por consulta), mais o quadro do Pipeline; depois de gravar um contato,
+ * todas recarregam.
+ */
+export function invalidarCrm(queryClient: { invalidateQueries: (f: { predicate: (q: { queryKey: readonly unknown[] }) => boolean }) => unknown }) {
+  void queryClient.invalidateQueries({
+    predicate: (q) => String(q.queryKey[0]).startsWith("crm-") || q.queryKey[0] === "leads-comerciais",
+  });
+}

@@ -91,3 +91,25 @@ describe("os números do período", () => {
     expect(n.diasAteGanho).toBe(3);
   });
 });
+
+describe("o roteiro", () => {
+  it("troca o primeiro nome, o nome e o negócio", async () => {
+    const { montarRoteiro } = await import("./rondaArkefit");
+    expect(montarRoteiro("Oi, {primeiro_nome}! {nome} da {nome_negocio}.", { nome: " Maria Souza ", negocio: "Box Forte" })).toBe(
+      "Oi, Maria! Maria Souza da Box Forte.",
+    );
+    expect(montarRoteiro("da {nome_negocio}", { nome: "Ana" })).toBe("da Ana");
+  });
+
+  it("o roteiro da frente vence o geral", async () => {
+    const { escolherRoteiro } = await import("./rondaArkefit");
+    const r = [
+      { fase: "lead_novo", frente: null, texto: "geral" },
+      { fase: "lead_novo", frente: "academia", texto: "academia" },
+    ];
+    expect(escolherRoteiro(r, "lead_novo", "academia")).toBe("academia");
+    expect(escolherRoteiro(r, "lead_novo", "pessoa_fisica")).toBe("geral");
+    expect(escolherRoteiro(r, "lead_novo", null)).toBe("geral");
+    expect(escolherRoteiro(r, "retorno", null)).toBe("");
+  });
+});

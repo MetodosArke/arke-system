@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import SuperAdminComercial from "./SuperAdminComercial";
 
@@ -13,7 +13,11 @@ import SuperAdminComercial from "./SuperAdminComercial";
 const tabelas = vi.fn();
 const rpc = vi.fn();
 const DADOS: Record<string, unknown[]> = {
-  leads_comerciais: [{ id: "l1", academia: "Academia do WhatsApp", origem: "whatsapp", status: "novo", status_desde: "2026-10-08T10:00:00Z" }],
+  leads_comerciais: [
+    { id: "l1", frente: "academia", academia: "Academia do WhatsApp", nome: null, origem: "whatsapp", status: "novo", status_desde: "2026-10-08T10:00:00Z" },
+    { id: "l2", frente: "pessoa_fisica", academia: null, nome: "Maria Pessoa", origem: "indicacao", status: "qualificacao", status_desde: "2026-10-08T10:00:00Z" },
+    { id: "l3", frente: "profissional", academia: null, nome: "João Personal", origem: "telefone", status: "novo", status_desde: "2026-10-08T10:00:00Z" },
+  ],
   plataforma_config: [{ chave: "agente_comercial_ativo", valor: 1 }],
   plataforma_textos: [],
 };
@@ -25,7 +29,10 @@ const consulta = (tabela: string) => {
 };
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: (...args: unknown[]) => rpc(...args),
+    rpc: (...args: unknown[]) => {
+      rpc(...args);
+      return Promise.resolve({ data: [], error: null });
+    },
     from: (tabela: string) => {
       tabelas(tabela);
       return consulta(tabela);
@@ -40,10 +47,11 @@ vi.mock("@/hooks/useAcessoArkefit", async () => {
 });
 
 vi.mock("@/components/superadmin/RespostaAutomatica", () => ({ RespostaAutomatica: () => <p>painel-da-leticia</p> }));
+vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn() }));
 vi.mock("@/components/superadmin/comercial/QuadroPipeline", () => ({
-  QuadroPipeline: ({ leads, cfg }: { leads: { academia: string }[]; cfg: { ativo: boolean } }) => (
+  QuadroPipeline: ({ leads, cfg }: { leads: { academia: string | null; nome: string | null }[]; cfg: { ativo: boolean } }) => (
     <div>
-      <p>quadro: {leads.map((l) => l.academia).join(", ")}</p>
+      <p>quadro: {leads.map((l) => l.academia ?? l.nome).join(", ")}</p>
       <p>letícia {cfg.ativo ? "ligada" : "desligada"}</p>
     </div>
   ),
@@ -63,6 +71,17 @@ const renderizar = () => {
 };
 
 describe("o Pipeline por nível", () => {
+  it("as abas filtram por frente", async () => {
+    renderizar();
+    expect(await screen.findByText("quadro: Academia do WhatsApp, Maria Pessoa, João Personal")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Pessoa física/ }));
+    expect(screen.getByText("quadro: Maria Pessoa")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Profissionais/ }));
+    expect(screen.getByText("quadro: João Personal")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Academias/ }));
+    expect(screen.getByText("quadro: Academia do WhatsApp")).toBeInTheDocument();
+  });
+
   beforeEach(() => {
     tabelas.mockReset();
     rpc.mockReset();
@@ -72,17 +91,18 @@ describe("o Pipeline por nível", () => {
   it("o Comercial trabalha o quadro e lê os interruptores da Letícia, sem o painel de ligar e desligar", async () => {
     acesso.atual = { socio: false, niveis: ["comercial"] };
     renderizar();
-    expect(await screen.findByText("quadro: Academia do WhatsApp")).toBeInTheDocument();
+    expect(await screen.findByText("quadro: Academia do WhatsApp, Maria Pessoa, João Personal")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("letícia ligada")).toBeInTheDocument());
     expect(screen.queryByText("painel-da-leticia")).not.toBeInTheDocument();
     expect(screen.getByText("vender-o-metodo")).toBeInTheDocument();
-    expect(tabelas.mock.calls.map((c) => c[0]).sort()).toEqual(["leads_comerciais", "plataforma_config", "plataforma_textos"]);
-    expect(rpc).not.toHaveBeenCalled();
+    expect([...new Set(tabelas.mock.calls.map((c) => c[0]))].sort()).toEqual(["leads_comerciais", "plataforma_config", "plataforma_textos"]);
+    // Só as leituras do CRM (os responsáveis e o último contato); nada da Letícia.
+    expect([...new Set(rpc.mock.calls.map((c) => c[0]))].sort()).toEqual(["responsaveis_comerciais", "ultimos_contatos_leads"]);
   });
 
   it("o Sócio vê o painel da Letícia", async () => {
     renderizar();
     expect(await screen.findByText("painel-da-leticia")).toBeInTheDocument();
-    expect(await screen.findByText("quadro: Academia do WhatsApp")).toBeInTheDocument();
+    expect(await screen.findByText("quadro: Academia do WhatsApp, Maria Pessoa, João Personal")).toBeInTheDocument();
   });
 });

@@ -29,7 +29,11 @@ alter table public.leads_comerciais
     check (tipo_negocio is null or (frente = 'academia' and tipo_negocio in ('academia', 'box', 'studio', 'outro'))),
   add constraint leads_comerciais_registro_profissional_check
     check (registro_profissional is null or (frente = 'profissional' and char_length(registro_profissional) between 2 and 30)),
-  add constraint leads_comerciais_valor_mensal_check check (valor_mensal is null or valor_mensal >= 0);
+  add constraint leads_comerciais_valor_mensal_check check (valor_mensal is null or valor_mensal >= 0),
+  -- O que a Letícia lê fica como está: o contato do site e o que ela já
+  -- acionou são sempre da frente academia (o e-mail dela usa o nome da academia).
+  add constraint leads_comerciais_leticia_na_academia_check
+    check ((origem <> 'site' and agente_acionado_em is null) or frente = 'academia');
 
 comment on column public.leads_comerciais.frente is 'academia (B2B), pessoa_fisica (o Método direto, B2C) ou profissional (personal autônomo).';
 comment on column public.leads_comerciais.apresentacao_em is 'A apresentação agendada: serve à temperatura e à Ronda da ArkeFit.';

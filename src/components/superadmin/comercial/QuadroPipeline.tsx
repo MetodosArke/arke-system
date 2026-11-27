@@ -16,7 +16,7 @@ import {
 } from "@dnd-kit/core";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ETAPAS, type ConfigLeticia } from "@/lib/crmComercial";
+import { ETAPAS, tituloDoLead, type ConfigLeticia } from "@/lib/crmComercial";
 import { CartaoLead, type AcoesCartao } from "./CartaoLead";
 import type { LeadComercial } from "./tipos";
 
@@ -102,7 +102,10 @@ export function QuadroPipeline({
   );
 
   const titulo = (id: unknown) => ETAPAS.find((e) => e.id === id)?.titulo ?? "fora de uma etapa";
-  const nomeDe = (id: unknown) => leads.find((l) => l.id === id)?.academia ?? "o cartão";
+  const nomeDe = (id: unknown) => {
+    const l = leads.find((x) => x.id === id);
+    return l ? tituloDoLead(l) : "o cartão";
+  };
 
   const inicio = (e: DragStartEvent) => setArrastando((e.active.data.current?.lead as LeadComercial) ?? null);
   const fim = (e: DragEndEvent) => {
