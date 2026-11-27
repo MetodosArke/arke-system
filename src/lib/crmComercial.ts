@@ -9,10 +9,13 @@
  * mensagem antes do clique.
  */
 
+import { lerReais } from "./numeros";
+
 export const ETAPAS = [
   { id: "novo", titulo: "Novos" },
   { id: "qualificacao", titulo: "Em qualificação" },
-  { id: "demonstracao", titulo: "Demo agendada" },
+  // "Apresentação agendada" nas três frentes (CRM da Visão Master, 27/11/2026); o id continua.
+  { id: "demonstracao", titulo: "Apresentação agendada" },
   { id: "negociacao", titulo: "Negociação" },
   { id: "ganho", titulo: "Ganho" },
   { id: "perdido", titulo: "Perdido" },
@@ -20,6 +23,31 @@ export const ETAPAS = [
 export type Etapa = (typeof ETAPAS)[number]["id"];
 
 export const ETAPAS_ABERTAS: readonly Etapa[] = ["novo", "qualificacao", "demonstracao", "negociacao"];
+
+/**
+ * As três frentes de venda (CRM da Visão Master, 27/11/2026): academias (B2B),
+ * pessoa física (o Método direto, B2C) e profissionais autônomos. O banco tem
+ * o mesmo `check` em `leads_comerciais.frente` (20261474010000).
+ */
+export const FRENTES = [
+  { id: "academia", rotulo: "Academias", singular: "Academia" },
+  { id: "pessoa_fisica", rotulo: "Pessoa física", singular: "Pessoa física" },
+  { id: "profissional", rotulo: "Profissionais", singular: "Profissional" },
+] as const;
+export type Frente = (typeof FRENTES)[number]["id"];
+export const rotuloFrente = (f: string) => FRENTES.find((x) => x.id === f)?.singular ?? f;
+
+/** Só na frente academia. */
+export const TIPOS_NEGOCIO = [
+  { id: "academia", rotulo: "Academia" },
+  { id: "box", rotulo: "Box" },
+  { id: "studio", rotulo: "Studio" },
+  { id: "outro", rotulo: "Outro" },
+] as const;
+
+/** O título do lead: a academia na frente academia; nas outras, o nome da pessoa. */
+export const tituloDoLead = (l: { frente?: string | null; academia: string | null; nome: string | null }) =>
+  (l.frente ?? "academia") === "academia" ? (l.academia ?? l.nome ?? "Sem nome") : (l.nome ?? l.academia ?? "Sem nome");
 
 /**
  * Os canais. A cor de cada um foi conferida pelo validador de paleta (contraste,
@@ -80,6 +108,13 @@ export const MOTIVOS_PERDA = [
 
 // ── Cadastro à mão ─────────────────────────────────────────────────────────
 export type FormularioLead = {
+  frente: string;
+  tipo_negocio: string;
+  registro_profissional: string;
+  responsavel_id: string;
+  /** datetime-local do aparelho, ou vazio. */
+  apresentacao_em: string;
+  valor_mensal: string;
   academia: string;
   nome: string;
   telefone: string;
@@ -96,6 +131,12 @@ export type FormularioLead = {
 };
 
 export const FORMULARIO_VAZIO: FormularioLead = {
+  frente: "academia",
+  tipo_negocio: "",
+  registro_profissional: "",
+  responsavel_id: "",
+  apresentacao_em: "",
+  valor_mensal: "",
   academia: "",
   nome: "",
   telefone: "",
@@ -121,7 +162,13 @@ export function normalizarTelefone(valor: string): string {
 const limpo = (v: string, max: number) => v.replace(/\s+/g, " ").trim().slice(0, max);
 
 export type DadosLead = {
-  academia: string;
+  frente: Frente;
+  tipo_negocio: string | null;
+  registro_profissional: string | null;
+  responsavel_id: string | null;
+  apresentacao_em: string | null;
+  valor_mensal: number | null;
+  academia: string | null;
   nome: string | null;
   telefone: string | null;
   email: string | null;
@@ -152,9 +199,19 @@ export function validarLead(
   const uf = limpo(f.uf, 2).toUpperCase();
   const origem = origemFixa ?? f.origem;
   const detalhe = limpo(f.origem_detalhe, 200);
+  const frente = (FRENTES.some((x) => x.id === f.frente) ? f.frente : "") as Frente | "";
+  const registro = limpo(f.registro_profissional, 30);
+  const valor = f.valor_mensal.trim() ? lerReais(f.valor_mensal) : null;
+  const apresentacao = f.apresentacao_em ? new Date(f.apresentacao_em) : null;
 
-  if (academia.length < 2) return { ok: false, erro: "Informe o nome da academia." };
+  if (!frente) return { ok: false, erro: "Escolha a frente: academia, pessoa física ou profissional." };
+  if (frente === "academia" && academia.length < 2) return { ok: false, erro: "Informe o nome da academia." };
+  if (frente !== "academia" && nome.length < 2) return { ok: false, erro: "Informe o nome da pessoa." };
   if (nome && nome.length < 2) return { ok: false, erro: "O nome do contato precisa de pelo menos duas letras." };
+  if (frente === "academia" && f.tipo_negocio && !TIPOS_NEGOCIO.some((t) => t.id === f.tipo_negocio)) return { ok: false, erro: "Escolha o tipo do negócio." };
+  if (frente === "profissional" && registro && registro.length < 2) return { ok: false, erro: "Confira o registro profissional (CREF)." };
+  if (valor !== null && !(Number.isFinite(valor) && valor >= 0)) return { ok: false, erro: "Confira o valor mensal." };
+  if (apresentacao && Number.isNaN(apresentacao.getTime())) return { ok: false, erro: "Confira a data da apresentação." };
   if (!telefone && !email) return { ok: false, erro: "Informe o WhatsApp ou o e-mail: sem um dos dois não há como falar com a academia." };
   if (telefone && (telefone.length < 10 || telefone.length > 11)) return { ok: false, erro: "Informe o telefone com DDD." };
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, erro: "Confira o e-mail." };
@@ -167,7 +224,15 @@ export function validarLead(
   return {
     ok: true,
     dados: {
-      academia,
+      frente,
+      // Cada campo só na frente dele: o banco recusa o resto (20261474010000).
+      tipo_negocio: frente === "academia" ? f.tipo_negocio || null : null,
+      registro_profissional: frente === "profissional" ? registro || null : null,
+      responsavel_id: f.responsavel_id || null,
+      // datetime-local vem na hora do aparelho; o Date o converte para o instante certo.
+      apresentacao_em: apresentacao ? apresentacao.toISOString() : null,
+      valor_mensal: valor === null ? null : Math.round(valor * 100) / 100,
+      academia: frente === "academia" ? academia : academia || null,
       nome: nome || null,
       telefone: telefone || null,
       email: email || null,
@@ -185,7 +250,7 @@ export function validarLead(
 }
 
 // ── Duplicado ──────────────────────────────────────────────────────────────
-type Contato = { id: string; academia: string; telefone: string | null; email: string | null; status: string };
+type Contato = { id: string; academia: string | null; telefone: string | null; email: string | null; status: string };
 
 /**
  * O mesmo contato já está no quadro? Compara o e-mail e os últimos 10 dígitos
@@ -266,7 +331,7 @@ export function tempoNaEtapa(statusDesde: string, agora: number = Date.now()): s
 
 /** Busca sem acento em academia, nome, cidade, e-mail e telefone. */
 export function combinaBusca(
-  lead: { academia: string; nome: string | null; cidade: string | null; email: string | null; telefone: string | null },
+  lead: { academia: string | null; nome: string | null; cidade: string | null; email: string | null; telefone: string | null },
   termo: string,
 ): boolean {
   const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

@@ -39,7 +39,8 @@ import type { LeadComercial } from "./tipos";
 export type ModoFormulario = { modo: "novo" } | { modo: "editar"; lead: LeadComercial } | null;
 
 const doLead = (l: LeadComercial): Formulario => ({
-  academia: l.academia,
+  ...FORMULARIO_VAZIO,
+  academia: l.academia ?? "",
   nome: l.nome ?? "",
   telefone: l.telefone ?? "",
   email: l.email ?? "",

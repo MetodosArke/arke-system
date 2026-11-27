@@ -29,6 +29,32 @@ describe("validarLead", () => {
     });
   });
 
+  it("nasce na frente academia; a academia é obrigatória só nela", () => {
+    expect(FORMULARIO_VAZIO.frente).toBe("academia");
+    const pf = { ...FORMULARIO_VAZIO, frente: "pessoa_fisica", nome: "Maria Souza", telefone: "11988887777" };
+    expect(validarLead(pf)).toEqual({ ok: true, dados: expect.objectContaining({ frente: "pessoa_fisica", academia: null, nome: "Maria Souza" }) });
+    expect(validarLead({ ...pf, nome: "" })).toMatchObject({ ok: false, erro: expect.stringContaining("nome da pessoa") });
+    expect(validarLead({ ...base, frente: "academia", academia: "" })).toMatchObject({ ok: false });
+    expect(validarLead({ ...base, frente: "outra" })).toMatchObject({ ok: false, erro: expect.stringContaining("frente") });
+  });
+
+  it("o tipo do negócio só na academia, o CREF só no profissional", () => {
+    const academia = validarLead({ ...base, tipo_negocio: "box", registro_profissional: "123456-G/SP" });
+    expect(academia).toEqual({ ok: true, dados: expect.objectContaining({ tipo_negocio: "box", registro_profissional: null }) });
+    const prof = validarLead({ ...base, frente: "profissional", academia: "", nome: "João Personal", tipo_negocio: "box", registro_profissional: " 123456-G/SP " });
+    expect(prof).toEqual({ ok: true, dados: expect.objectContaining({ tipo_negocio: null, registro_profissional: "123456-G/SP", academia: null }) });
+    expect(validarLead({ ...base, tipo_negocio: "loja" })).toMatchObject({ ok: false });
+  });
+
+  it("o responsável, a apresentação e o valor mensal", () => {
+    const r = validarLead({ ...base, responsavel_id: "u1", apresentacao_em: "2026-12-01T10:00", valor_mensal: "1.299,90" });
+    expect(r.ok && r.dados.responsavel_id).toBe("u1");
+    expect(r.ok && r.dados.valor_mensal).toBe(1299.9);
+    expect(r.ok && r.dados.apresentacao_em).toBe(new Date("2026-12-01T10:00").toISOString());
+    expect(validarLead({ ...base }).ok && validarLead({ ...base })).toMatchObject({ dados: { responsavel_id: null, apresentacao_em: null, valor_mensal: null } });
+    expect(validarLead({ ...base, valor_mensal: "abc" })).toMatchObject({ ok: false, erro: expect.stringContaining("valor") });
+  });
+
   it("exige a academia e um jeito de falar com ela", () => {
     expect(validarLead({ ...base, academia: "" })).toMatchObject({ ok: false, erro: expect.stringContaining("academia") });
     expect(validarLead({ ...base, telefone: "", email: "" })).toMatchObject({ ok: false, erro: expect.stringContaining("WhatsApp ou o e-mail") });
