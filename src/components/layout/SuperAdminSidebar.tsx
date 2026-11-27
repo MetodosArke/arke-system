@@ -1,6 +1,6 @@
 import { BotaoMeuCadastro } from "@/components/superadmin/CadastroEquipeArkefit";
 import { useState } from "react";
-import { ChevronLeft, CircleHelp, ClipboardList, Cpu, Dumbbell, Headset, Kanban, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageCircle, Radar, Rocket, ScrollText, Settings, Shield, Sparkles, Trophy, UserCog, UsersRound, Webhook } from "lucide-react";
+import { ChevronLeft, CircleHelp, ClipboardList, Cpu, Dumbbell, Headset, Kanban, LayoutDashboard, ListChecks, LifeBuoy, LogOut, Menu, MessageCircle, Radar, Rocket, ScrollText, Settings, Shield, Sparkles, Trophy, UserCog, UsersRound, Webhook } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -24,6 +24,7 @@ export const SECOES_SUPERADMIN: { label: string; items: MenuItem[] }[] = [
       { icon: MessageCircle, label: "Mentoria", path: "/superadmin/mentoria" },
       { icon: UsersRound, label: "Equipe ArkeFit", path: "/superadmin/equipe" },
       { icon: Kanban, label: "Pipeline comercial", path: "/superadmin/comercial" },
+      { icon: ListChecks, label: "Ronda da ArkeFit", path: "/superadmin/ronda" },
       { icon: ClipboardList, label: "Pesquisa de mercado", path: "/superadmin/pesquisa" },
       { icon: Headset, label: "Atendimento", path: "/superadmin/atendimento" },
       { icon: Rocket, label: "Implantação", path: "/superadmin/implantacao" },
