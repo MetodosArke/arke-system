@@ -545,10 +545,18 @@ export const ARTIGOS: ArtigoAjuda[] = [
   {
     slug: "vm-comercial",
     titulo: "Pipeline comercial",
-    resumo: "O CRM da ArkeFit: contatos do site e dos outros canais, as etapas, o cadastro à mão, a Letícia e a pesquisa de mercado.",
+    resumo: "O CRM da ArkeFit em três frentes (academias, pessoa física e profissionais): as etapas, a temperatura, o responsável, o registro de contatos, a Letícia e a pesquisa de mercado.",
     secao: "Visão Master",
     publicos: ["arkefit"],
     rotas: ["/superadmin/comercial", "/superadmin/pesquisa"],
+  },
+  {
+    slug: "vm-ronda",
+    titulo: "Ronda da ArkeFit",
+    resumo: "A lista do dia da equipe ArkeFit em kanban: vendas, clientes e retornos, com o registro de cada contato, os roteiros e os números do período.",
+    secao: "Visão Master",
+    publicos: ["arkefit"],
+    rotas: ["/superadmin/ronda"],
   },
   {
     slug: "vm-atendimento",

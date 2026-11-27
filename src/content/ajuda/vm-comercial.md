@@ -1,29 +1,50 @@
 O [Pipeline comercial](/superadmin/comercial) é o CRM da ArkeFit. Tem os pedidos de demonstração da página de vendas, que chegam sozinhos, e os contatos que a equipe anota: quem chamou no WhatsApp, quem ligou, quem foi indicado e quem foi achado em prospecção.
 
+## As três frentes
+
+Cada lead é de uma frente, e as abas no alto separam o quadro: **Todas**, **Academias**, **Pessoa física** e **Profissionais**.
+
+- **Academias**: academias, box, studios e similares. O nome da academia é obrigatório, e dá para dizer o tipo do negócio.
+- **Pessoa física**: quem quer o Método ARKE direto, sem academia. O nome da pessoa é obrigatório.
+- **Profissionais**: personal trainers autônomos. O nome é obrigatório, e o registro profissional (CREF) é opcional.
+
+Os números do alto e o quadro seguem a aba aberta, e o lead novo nasce na frente da aba.
+
 ## O quadro
 
-Cada academia é um cartão, numa de seis etapas:
+Cada lead é um cartão, numa de seis etapas:
 
 - **Novos**: ainda sem conversa com a equipe;
 - **Em qualificação**: a equipe está entendendo se faz sentido;
-- **Demo agendada**: a demonstração está marcada;
+- **Apresentação agendada**: a apresentação está marcada;
 - **Negociação**: proposta na mesa;
-- **Ganho**: fechou. Crie a organização em **Visão Geral → Nova organização**;
+- **Ganho**: fechou. O que acontece depende da frente:
+  - **academia**: crie a organização em **Visão Geral → Nova organização**;
+  - **pessoa física**: abre a venda do Método direto, com o nome e o telefone do lead já preenchidos. Confira, complete o CPF e o valor, e venda;
+  - **profissional**: abre o cadastro de profissional autônomo, em **Profissionais**, já preenchido;
 - **Perdido**: não fechou. O quadro pede o motivo, porque é o motivo que ensina.
 
 Para mudar a etapa, **arraste o cartão** de uma coluna para outra. No celular, segure o dedo no cartão por um instante e arraste. O botão de setas no pé do cartão (**Mover para**) faz o mesmo por um menu, e é o caminho mais fácil no celular e pelo teclado.
 
 Ganhos e perdidos ficam no quadro por 90 dias depois do fechamento.
 
-No alto, quatro números: contatos em aberto, novos esperando o primeiro contato, demos agendadas e ganhos nos últimos 30 dias, com a taxa de conversão dos fechamentos dos últimos 90 dias. A busca procura academia, nome, cidade, e-mail e telefone. Os botões de canal filtram o quadro.
+No alto, quatro números: leads em aberto, novos esperando o primeiro contato, apresentações agendadas e ganhos nos últimos 30 dias, com a taxa de conversão dos fechamentos dos últimos 90 dias. A busca procura academia, nome, cidade, e-mail e telefone. Os filtros de responsável, de temperatura e de canal filtram o quadro.
+
+## A temperatura
+
+Cada lead aberto tem uma temperatura, de 0 a 100: **quente** (70 ou mais), **morna** (40 a 69) ou **fria** (abaixo de 40). Ela sobe com a etapa (a negociação vale mais que um lead novo), com o contato recente, com a apresentação agendada ou feita e com a indicação. Ela cai quando o lead fica muitos dias sem contato ou parado na mesma etapa. Ganho e perdido não têm temperatura. Passe o mouse sobre a etiqueta para ver os pontos.
+
+## O responsável
+
+Cada lead tem um responsável da equipe ArkeFit. O lead anotado à mão nasce com quem o criou; o do site, sem responsável, até alguém assumir na ficha. O responsável recebe na [Ronda da ArkeFit](ajuda:vm-ronda) os itens dos leads dele.
 
 ## O cartão
 
-Mostra a academia, o nome e a cidade de quem falou, o **canal** (Site, WhatsApp, Telefone, Indicação ou Prospecção), o interesse principal e há quanto tempo o cartão está na etapa. Os ícones abrem o WhatsApp e o e-mail. Tocar no nome da academia, ou no lápis, abre a ficha completa.
+Mostra o nome (a academia, na frente academia; a pessoa, nas outras), a frente, a temperatura, o responsável, a cidade, o **canal** (Site, WhatsApp, Telefone, Indicação ou Prospecção), o interesse principal e há quanto tempo o cartão está na etapa. Os ícones abrem o WhatsApp e o e-mail. Tocar no nome da academia, ou no lápis, abre a ficha completa.
 
 ## Adicionar um lead
 
-**Adicionar lead** abre a ficha em branco. O obrigatório é o nome da academia e um jeito de falar com ela: WhatsApp ou e-mail. Escolha por onde a academia chegou:
+**Adicionar lead** abre a ficha em branco. Escolha primeiro a frente: a ficha pede os campos dela. O obrigatório é o nome (da academia, na frente academia; da pessoa, nas outras) e um jeito de falar: WhatsApp ou e-mail. Escolha por onde o lead chegou:
 
 - **WhatsApp** e **Telefone**: a própria academia procurou a ArkeFit;
 - **Indicação**: anote quem indicou. Isso fica só no quadro;
@@ -40,13 +61,27 @@ Dois campos de texto, com usos diferentes:
 
 No contato do site, o que a academia escreveu no formulário aparece como ela escreveu e não se edita. Para acrescentar algo, use as observações.
 
+Na ficha também ficam o **responsável**, a **apresentação agendada** (data e hora) e o **valor mensal fechado**, que entra na receita nova dos números da Ronda.
+
 **Excluir** tira o contato do quadro de vez. Para quem só não fechou, prefira mover para Perdido.
+
+## Registrar um contato
+
+Na ficha de um lead aberto, **Registrar contato** guarda o canal (ligação, WhatsApp, e-mail, pessoalmente ou reunião), o resultado e um comentário:
+
+- **Só registro**: a conversa aconteceu;
+- **Objeção**: escreva qual foi. As objeções ficam juntas embaixo do histórico;
+- **Agendar retorno**: escolha a data. O retorno aparece na Ronda de quem agendou, no dia marcado (se for hoje, na hora);
+- **Apresentação marcada**: escolha a data. O lead passa para **Apresentação agendada** (na negociação, só a data muda).
+
+O histórico de contatos fica na ficha, do mais novo ao mais antigo, e não se edita nem se apaga.
 
 ## Letícia, a resposta automática
 
 O painel **Letícia, a resposta automática**, acima do quadro, mostra numa linha se ela está ligada e abre para configurar. Ligada, ela manda o convite para a demonstração com um dos fundadores, com o link da agenda cadastrado no painel. Sem resposta, manda até dois lembretes, no 2º e no 5º dia, só em dia útil, das 9h às 19h.
 
 - **Site**: ela responde sozinha, em minutos, de dia ou de noite.
+- **Só academias.** Lead de pessoa física ou de profissional não aciona a Letícia, nem pelo botão: ela escreve para academias.
 - **WhatsApp, telefone, indicação e prospecção**: só quando alguém aciona. Use o botão **Acionar Letícia** no cartão. A primeira mensagem sai no próximo horário útil. O botão aparece no cartão em Novos que tem e-mail. Se ela não puder ser acionada, o cartão diz por quê.
 - **Ela só fala com contatos em Novos.** Mover o cartão para qualquer outra etapa é a equipe assumindo o contato, e ela para. Para também quando a pessoa clica em "não quero mais receber", que vai no fim de todo e-mail, ou quando o endereço não existe.
 - **O e-mail nunca fala de preço, plano ou desconto.** O texto é um modelo da ArkeFit. A inteligência artificial, que processa em São Paulo, escreve só uma ou duas frases sobre o que a academia contou, no site, no WhatsApp ou por telefone. Essas frases passam por uma checagem que recusa número, valor, plano e promessa. Em indicação e prospecção, ninguém da academia contou nada, e o e-mail sai só com o texto fixo.
