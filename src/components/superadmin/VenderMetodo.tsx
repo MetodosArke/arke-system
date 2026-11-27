@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { HeartHandshake } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,9 +39,23 @@ const VAZIA: Venda = { organizacao: "", nome: "", email: "", cpf: "", nascimento
  * cadastrado (convite para criar a senha). Depois vem a assinatura, pela mesma
  * função da academia (`asaas-create-subscription`).
  */
-export function VenderMetodo() {
+export function VenderMetodo({
+  inicial,
+}: {
+  /**
+   * A venda que nasce de um lead ganho de pessoa física (CRM da Visão Master,
+   * 27/11/2026): nome, telefone e e-mail preenchidos; `direto` escolhe a
+   * organização do Método direto quando a lista chega.
+   */
+  inicial?: { nome?: string; telefone?: string; email?: string; direto?: boolean };
+} = {}) {
   const { toast } = useToast();
-  const [venda, setVenda] = useState<Venda>(VAZIA);
+  const [venda, setVenda] = useState<Venda>(() => ({
+    ...VAZIA,
+    nome: inicial?.nome ?? "",
+    telefone: inicial?.telefone ?? "",
+    email: inicial?.email ?? "",
+  }));
   const campo = (k: keyof Venda) => (e: React.ChangeEvent<HTMLInputElement>) => setVenda((v) => ({ ...v, [k]: e.target.value }));
 
   const organizacoes = useQuery({
@@ -53,6 +67,11 @@ export function VenderMetodo() {
     },
   });
   const escolhida = (organizacoes.data ?? []).find((o) => o.id === venda.organizacao);
+  const querDireto = !!inicial?.direto;
+  const direta = (organizacoes.data ?? []).find((o) => o.metodo_direto)?.id;
+  useEffect(() => {
+    if (querDireto && direta) setVenda((v) => (v.organizacao ? v : { ...v, organizacao: direta }));
+  }, [querDireto, direta]);
 
   const vender = useMutation({
     mutationFn: async (v: Venda) => {
