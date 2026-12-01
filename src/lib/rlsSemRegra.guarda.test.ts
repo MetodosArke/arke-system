@@ -32,6 +32,8 @@ const SEM_REGRA: Record<string, string> = {
   ia_chamadas: "o uso da IA, sem texto; a edge function grava e a Visão Master lê por get_superadmin_uso_ia() (20261333)",
   ia_precos: "a tabela de preços da IA; lida por get_superadmin_uso_ia() (20261333)",
   links_ativacao: "o link curto de ativação; só as edge functions gerar-link-ativacao e ativar-cadastro, com a service role (20261009)",
+  mapa_leitura_tokens:
+    "o hash do token de uso único da autoleitura postural do Mapa público; só a service role, por emitir_token_leitura_do_mapa e gravar_leitura_postural_do_mapa (20261490)",
   matricula_publica_tentativas: "o limite de tentativas da matrícula pública; só a edge function, pelas funções do limite (20261127)",
   organizacao_encerramento_avisos: "a reserva do aviso a cada aluno no encerramento; só a service role (20261371)",
   organizacao_numeracao_catraca: "o contador do número do aluno nos equipamentos; só proximo_identificador_catraca (20261314)",
