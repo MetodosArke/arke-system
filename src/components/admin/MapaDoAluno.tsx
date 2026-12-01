@@ -1,3 +1,4 @@
+import type { ChamadaDoRelatorio } from "@/lib/mapa/relatorio";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { ResultadoMapa } from "@/components/mapa/ResultadoMapa";
 import { useMapasDoAluno, useRespostasDoMapa } from "@/components/mapa/consultasMapa";
@@ -17,10 +18,16 @@ export function MapaDoAluno({
   alunoId,
   veSaude,
   nome,
+  academia,
+  chamada,
 }: {
   alunoId: string;
   veSaude: boolean;
   nome?: string;
+  /** O cabeçalho do relatório para o aluno; sem, sai "ArkeFit" (a mentoria). */
+  academia?: string;
+  /** O fecho do relatório com o Método (sem, quem já está no Método). */
+  chamada?: ChamadaDoRelatorio;
 }) {
   const mapas = useMapasDoAluno(alunoId);
   const ultimo = mapas.data?.[0] ?? null;
@@ -65,6 +72,10 @@ export function MapaDoAluno({
           respostas={respostas.data}
           nome={nome}
           respondidoEm={ultimo.respondido_em}
+          tamanho={ultimo.tamanho}
+          academia={academia}
+          alvoLeitura={{ aluno_id: alunoId }}
+          chamada={chamada}
           indiceAnterior={respostasAnteriores.data ? calcularMapa(respostasAnteriores.data).indice : null}
         />
       )}

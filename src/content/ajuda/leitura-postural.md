@@ -52,6 +52,21 @@ Se alguma foto não subir (a internet caiu no meio do envio), a leitura já fica
 
 Aluno menor de idade não guarda fotos nesta versão. A leitura dele depende do aceite do responsável para os dados de saúde, como o resto da avaliação.
 
+## A Leitura Postural do visitante, no balcão
+
+Quem atende a saúde também pode fazer a leitura de um **visitante**, depois do Mapa ARKE dele. No [Funil](/admin/funil), em **Mapear visitante**, assim que o Mapa é gravado a tela pergunta se quer fazer a Leitura Postural agora. Depois, ela também abre pelo Mapa do interessado no Funil, no botão **Fazer a Leitura Postural**.
+
+- **O aceite é o botão.** Logo acima de **Começar as fotos** aparece a frase: "Ao começar, você concorda que a academia leia a sua postura por foto neste aparelho e guarde só os pontos do corpo e as medidas, sem nenhuma foto, para montar o seu acompanhamento e entrar em contato." Passe o aparelho ao visitante: é ele quem toca. O sistema guarda a prova do clique: quando, a versão do texto e o aparelho.
+- **Do visitante, nenhuma foto fica**, nem com autorização. Ficam só os pontos, as medidas e os achados.
+- **Precisa do Mapa antes.** É o Mapa que confere a idade: menor de 18 anos não faz o Mapa no balcão, e por isso também não faz a leitura.
+- A recepção não faz nem vê a leitura do visitante. Se o interessado for apagado do Funil, a leitura dele vai junto.
+
+A leitura entra no **Relatório do Mapa (PDF)** do Mapa do interessado (veja o artigo [Mapa ARKE](ajuda:painel-mapa-arke)).
+
+## No relatório do Mapa
+
+O **Relatório do Mapa (PDF)** leva a última Leitura Postural da pessoa: o desenho dos pontos e das linhas do corpo, os achados na linguagem do aluno e o aviso "Triagem feita por foto, conferida pelo seu professor. Não substitui avaliação médica ou fisioterapêutica." **Nenhuma foto real entra no relatório**, nem a do aluno que autorizou guardar as fotos.
+
 ## A comparação
 
 A partir da segunda leitura, a aba compara a última com a anterior, medida por medida:

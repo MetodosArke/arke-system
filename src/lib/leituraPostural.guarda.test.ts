@@ -165,3 +165,30 @@ describe("Leitura Postural: o botão de tirar a foto no teclado", () => {
     expect(campo, "o campo vem antes do rótulo (o peer só alcança o irmão seguinte)").toBeLessThan(rotulo);
   });
 });
+
+describe("o relatório para a pessoa leva só o desenho, nunca a foto", () => {
+  // Decisão de 02/12/2026: no relatório do Mapa (o PDF que vai ao lead e ao
+  // aluno), a postura aparece só como os pontos e as linhas redesenhados dos
+  // `pontos`. Nenhuma foto real entra, nem a do aluno que autorizou guardar.
+  const RELATORIO = join(RAIZ, "src", "components", "mapa", "RelatorioDoMapa.tsx");
+  const codigo = readFileSync(RELATORIO, "utf8");
+
+  it("não lê o bucket das fotos nem a marca de que elas existem", () => {
+    expect(codigo).not.toMatch(/avaliacao-postural|\.storage\b|useFotosPosturais|caminhoDaFoto|fotos_guardadas|signedUrl/i);
+  });
+
+  it("o desenho da postura sai sem imagem por baixo", () => {
+    const desenhos = codigo.match(/<DesenhoPostural\b[^>]*>/g) ?? [];
+    expect(desenhos.length, "o relatório desenha a postura").toBeGreaterThan(0);
+    for (const d of desenhos) expect(d).not.toMatch(/\bimagem\s*=/);
+  });
+
+  it("só importa componentes que também não tocam nas fotos", () => {
+    const locais = [...codigo.matchAll(/from "@\/components\/([^"]+)"/g)].map((m) => m[1]);
+    for (const l of locais) {
+      const caminho = ["tsx", "ts"].map((ext) => join(RAIZ, "src", "components", `${l}.${ext}`)).find((c) => existsSync(c));
+      if (!caminho) continue;
+      expect(readFileSync(caminho, "utf8"), l).not.toMatch(/avaliacao-postural|\.storage\b|useFotosPosturais/);
+    }
+  });
+});

@@ -14,7 +14,7 @@ Os números do alto e o quadro seguem a aba aberta, e o lead novo nasce na frent
 
 Na aba **Pessoa física**, o botão **Copiar link do Mapa** copia o endereço público do Mapa ARKE do Método online (`app.arkefit.com.br/#/mapa/arkefit-metodo-online`). Acrescente `?origem=instagram` (ou outro nome) no fim para saber de onde veio cada pessoa. Quem responde (nome, telefone e as 10 perguntas da versão Essencial, com o aceite pelo botão **Começar**) entra aqui como lead novo da frente pessoa física, com o canal **Mapa ARKE** e a origem no detalhe, e entra na próxima Ronda da ArkeFit como lead novo.
 
-Na ficha do lead, o bloco **Mapa ARKE** mostra o resultado completo, a Roda do Equilíbrio e o botão **Exportar guia (PDF)**, como na ficha do aluno. As respostas têm dados de saúde: só a área Comercial as vê, e o guia é para uso interno. O canal Mapa ARKE não se escolhe à mão, nem se troca.
+Na ficha do lead, o bloco **Mapa ARKE** mostra o resultado completo, a Roda do Equilíbrio e o botão **Relatório do Mapa (PDF)**, como na ficha do aluno. O relatório é o documento que vai para a pessoa, com o nome da ArkeFit no cabeçalho, o que trabalhar em cada prioridade, o fecho que apresenta o Método ARKE direto e, no fim, as respostas da própria pessoa; sem os perfis e os pontos para conversar. As respostas têm dados de saúde: na plataforma, só a área Comercial as vê. O canal Mapa ARKE não se escolhe à mão, nem se troca.
 
 ## O quadro
 
