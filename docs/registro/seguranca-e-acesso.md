@@ -1452,3 +1452,21 @@ Dois passos de "Antes do 1º cliente", feitos pelo responsável: o Vercel Pro (o
 **Para decidir:** como repor a varredura de segredos (um passo de varredura no próprio CI, sem custo, ou um plano pago do GitHub) e se a proteção da branch volta com o GitHub Pro.
 
 **Conferido:** a API do GitHub responde `PRIVATE`; depois da troca, o CI de um PR do Dependabot passou e o deploy de prévia da Vercel disparou o E2E (pulado, como em toda prévia).
+
+## Teste de invasão: o isolamento entre academias e a varredura semanal (02/12/2026)
+
+O formulário de segurança do Asaas (item 7, gestão de vulnerabilidades) pergunta se fazemos testes de invasão periódicos. Até aqui havia a auditoria das dependências a cada PR, os avisos do Supabase e a revisão de prontidão semestral, mas nenhum teste que atacasse o sistema publicado. O responsável pediu que isso existisse antes da resposta.
+
+**O que entrou:**
+- **Teste de invasão do isolamento entre academias** (`scripts/seguranca/isolamento.mjs`). Ataca pela API pública, com a chave que vai no navegador: sem login, tenta ler cada tabela e visão; com uma conta de cada papel da academia de demonstração (gestão, recepção, professor, nutrição, aluno), tenta ler as linhas de outras academias em cada tabela com `organization_id`, o aluno tenta ler as de outros alunos e a recepção as tabelas de saúde. A escrita (alterar e apagar as linhas de outras academias em cada tabela) roda com a sessão de cada conta numa transação sempre desfeita. Os controles provam que o teste enxerga: cada conta lê a própria academia, e a gestão altera a dela.
+- **Varredura semanal com o OWASP ZAP** (`.github/workflows/varredura-seguranca.yml`), no modo baseline, contra o app e o site publicados, toda segunda às 06:00 de Brasília, quando a própria varredura muda e à mão. Não envia formulário nem grava dado. Os avisos aceitos ficam em `.github/zap-regras.tsv`, cada um com o motivo; o que for novo reprova a execução.
+
+**Por quê o baseline e não a varredura ativa do ZAP:** a ativa envia formulários e tenta injeção contra produção, que tem dado real e o Asaas por trás. O ataque ativo que importa aqui, o de uma academia chegar aos dados de outra, é o do teste de isolamento, que escreve só em transação desfeita.
+
+**O que a primeira execução achou:**
+- Isolamento: nenhum acesso indevido. A única leitura sem login é `documentos_legais`, de propósito (a versão e o hash dos Termos e da Política são públicos, 20261211), e está na lista do script com o motivo.
+- ZAP: nenhum achado alto, 60 regras passaram e 10 avisos, todos baixos ou alarmes falsos: o HSTS existe e falta só nas respostas 304 da Vercel; o `img-src https:` da política de conteúdo; e oito informativos (cache, comentários das bibliotecas, base64 do pacote, cabeçalhos de isolamento que o app não usa, `Access-Control-Allow-Origin: *` nos arquivos públicos).
+
+**Defeito no caminho:** a primeira rodada do script disse "nenhum acesso indevido" com zero tabelas, porque o `types.ts` tem `graphql_public` antes de `public` e quebras de linha CRLF. Por isso os controles: um teste que não enxerga agora para com erro, em vez de passar.
+
+**Conferido:** 158 tabelas e 1 visão; 5 contas e o acesso sem login; 662 tentativas de leitura com login, 1.190 de escrita e 159 sem login, com 0 acesso indevido. Defeito plantado (a academia da conta tratada como outra): 151 achados, saída com erro. ZAP no app e no site: FAIL 0, WARN 10 triados, PASS 60.

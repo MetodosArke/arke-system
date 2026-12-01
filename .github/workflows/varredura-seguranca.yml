@@ -1,0 +1,47 @@
+name: Varredura de segurança
+
+# Teste de invasão automatizado (DAST) contra o app e o site publicados, com o
+# OWASP ZAP no modo baseline: navega pelas páginas e procura falhas conhecidas
+# (cabeçalhos de segurança, cookies, vazamento de informação, configuração),
+# sem enviar formulário nem gravar dado. Ver docs/SEGURANCA.md, seção 9.
+#
+# Roda toda segunda-feira às 06:00 de Brasília, quando a varredura muda e à mão.
+# O relatório fica nos artefatos da execução por 90 dias. Achado alto reprova
+# a execução e chega pelo e-mail do GitHub, para a triagem do responsável
+# técnico no prazo da seção 9.
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+  # E quando a própria varredura muda, para provar a mudança no PR.
+  pull_request:
+    paths:
+      - .github/workflows/varredura-seguranca.yml
+      - .github/zap-regras.tsv
+
+permissions:
+  contents: read
+
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        alvo:
+          - { nome: app, url: "https://app.arkefit.com.br" }
+          - { nome: site, url: "https://www.arkefit.com.br" }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: OWASP ZAP baseline
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: ${{ matrix.alvo.url }}
+          rules_file_name: .github/zap-regras.tsv
+          allow_issue_writing: false
+          fail_action: true
+          artifact_name: zap-${{ matrix.alvo.nome }}
+          cmd_options: "-a -j"
