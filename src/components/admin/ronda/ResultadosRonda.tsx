@@ -141,7 +141,7 @@ export function ResultadosRonda({ organizationId }: { organizationId: string }) 
               <XAxis dataKey="rotulo" tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} interval="preserveStartEnd" />
               <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
               <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} formatter={(v) => [v, "Contatos"]} />
-              <Line type="monotone" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} isAnimationActive={false} />
+              <Line type="linear" dataKey="total" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
         </Grafico>
@@ -191,13 +191,13 @@ export function ResultadosRonda({ organizationId }: { organizationId: string }) 
           titulo={motivos[0] ? `Por que não fecharam: ${motivos[0].rotulo} lidera (${motivos[0].valor})` : "Por que os interessados não fecharam?"}
           resumo={motivos.map((m) => `${m.rotulo}: ${m.valor}`).join("; ") || "Nenhuma perda no período"}
         >
-          {motivos.length ? <BarrasDeitadas cor="hsl(var(--destructive))" dados={motivos} /> : <Vazio texto="Nenhum interessado perdido no período." />}
+          {motivos.length ? <BarrasDeitadas cor="hsl(var(--muted-foreground))" dados={motivos} /> : <Vazio texto="Nenhum interessado perdido no período." />}
         </Grafico>
         <Grafico
           titulo={objecoes[0] ? `A objeção mais ouvida: ${objecoes[0].rotulo} (${objecoes[0].valor})` : "Quais objeções a equipe mais ouve?"}
           resumo={objecoes.map((o) => `${o.rotulo}: ${o.valor}`).join("; ") || "Nenhuma objeção no período"}
         >
-          {objecoes.length ? <BarrasDeitadas cor="hsl(var(--warning))" dados={objecoes} /> : <Vazio texto="Nenhuma objeção registrada no período." />}
+          {objecoes.length ? <BarrasDeitadas cor="hsl(var(--muted-foreground))" dados={objecoes} /> : <Vazio texto="Nenhuma objeção registrada no período." />}
         </Grafico>
       </div>
 
@@ -205,7 +205,7 @@ export function ResultadosRonda({ organizationId }: { organizationId: string }) 
         titulo={melhorOrigem ? `A origem que mais converte: ${comMaiuscula(melhorOrigem.origem)} (${porcento(Number(melhorOrigem.matriculados), Number(melhorOrigem.total))}% viraram alunos)` : "De onde vêm os interessados, e quais viram alunos?"}
         resumo={origens.map((o) => `${o.rotulo}: ${o.detalhe}`).join("; ") || "Nenhum interessado no período"}
       >
-        {origens.length ? <BarrasDeitadas cor="hsl(var(--chart-4))" dados={origens} /> : <Vazio texto="Nenhum interessado entrou no período." />}
+        {origens.length ? <BarrasDeitadas cor="hsl(var(--primary))" dados={origens} /> : <Vazio texto="Nenhum interessado entrou no período." />}
         <p className="text-[11px] text-muted-foreground">Os interessados que entraram no período, por origem, e quantos deles já são alunos.</p>
       </Grafico>
     </div>

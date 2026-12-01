@@ -19,7 +19,7 @@ import { ScriptsRonda } from "@/components/admin/ronda/ScriptsRonda";
 import { KanbanRonda } from "@/components/admin/ronda/KanbanRonda";
 import { NumerosHoje } from "@/components/admin/ronda/NumerosHoje";
 import { ResultadosRonda } from "@/components/admin/ronda/ResultadosRonda";
-import { lerComEtapaDesde, useNumerosRonda, useScriptsRonda, useUltimosContatosDosLeads } from "@/components/admin/ronda/consultas";
+import { useNumerosRonda, useScriptsRonda, useUltimosContatosDosLeads } from "@/components/admin/ronda/consultas";
 import { useProfessoresDaAcademia } from "@/components/admin/ProfessorReferencia";
 
 export type ItemRonda = {
@@ -104,13 +104,8 @@ export default function AdminRonda() {
       const alunos = new Map(
         (await porLotes(alunoIds, (lote) => supabase.rpc("dados_contato_alunos_ronda", { _aluno_ids: lote }))).map((r) => [r.aluno_id, r]),
       );
-      const leads = await lerComEtapaDesde(
-        async (comEtapaDesde): Promise<LeadDaRonda[]> =>
-          comEtapaDesde
-            ? porLotes(leadIds, (lote) =>
-                supabase.from("leads").select("id, nome, telefone, email, etapa, origem, aula_experimental_em, etapa_desde, updated_at").in("id", lote),
-              )
-            : porLotes(leadIds, (lote) => supabase.from("leads").select("id, nome, telefone, email, etapa, origem, aula_experimental_em, updated_at").in("id", lote)),
+      const leads: LeadDaRonda[] = await porLotes(leadIds, (lote) =>
+        supabase.from("leads").select("id, nome, telefone, email, etapa, origem, aula_experimental_em, etapa_desde, updated_at").in("id", lote),
       );
       return { linhas, alunos, leads: new Map(leads.map((l) => [l.id, l])) };
     },

@@ -9,21 +9,6 @@ import type { NumerosRondaAcademia } from "@/lib/rondaDiaria";
  * por "ronda-", para `invalidarRonda` recarregar tudo depois de um contato.
  */
 
-/**
- * `leads.etapa_desde` nasce na migration 20261484010000. Até ela subir, a
- * leitura com a coluna falha, e a tela lê sem ela (os dias na etapa contam do
- * `updated_at`, que é de onde a migration preenche os atuais).
- * ponytail: tirar o caminho sem a coluna depois que a migration estiver no ar.
- */
-export async function lerComEtapaDesde<T>(ler: (comEtapaDesde: boolean) => Promise<T>): Promise<T> {
-  try {
-    return await ler(true);
-  } catch (e) {
-    if (e instanceof Error && e.message.includes("etapa_desde")) return ler(false);
-    throw e;
-  }
-}
-
 /** O último contato registrado de cada interessado da academia, para a temperatura. */
 export function useUltimosContatosDosLeads(organizationId: string | null) {
   return useQuery({

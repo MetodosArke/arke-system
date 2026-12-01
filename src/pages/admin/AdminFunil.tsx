@@ -17,7 +17,7 @@ import { atendeSaude } from "@/lib/acessoPainel";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { TagTemperatura } from "@/components/superadmin/comercial/TagTemperatura";
-import { lerComEtapaDesde, useNumerosRonda, useUltimosContatosDosLeads } from "@/components/admin/ronda/consultas";
+import { useNumerosRonda, useUltimosContatosDosLeads } from "@/components/admin/ronda/consultas";
 import { decimal } from "@/lib/numeros";
 import { todasAsLinhas } from "@/lib/paginar";
 import { comMaiuscula, invalidarRonda, porcento } from "@/lib/rondaDiaria";
@@ -96,29 +96,16 @@ export default function AdminFunil() {
     queryKey: chave,
     queryFn: async (): Promise<Lead[]> => {
       const orgId = organization!.id;
-      const linhas = await lerComEtapaDesde(
-        async (comEtapaDesde): Promise<(Omit<Lead, "etapa" | "etapa_desde"> & { etapa: string; etapa_desde?: string })[]> =>
-          comEtapaDesde
-            ? todasAsLinhas((de, ate) =>
-                supabase
-                  .from("leads")
-                  .select("id, nome, telefone, origem, etapa, etapa_desde, aula_experimental_em, observacao, motivo_perda, updated_at")
-                  .eq("organization_id", orgId)
-                  .order("updated_at", { ascending: false })
-                  .order("id")
-                  .range(de, ate),
-              )
-            : todasAsLinhas((de, ate) =>
-                supabase
-                  .from("leads")
-                  .select("id, nome, telefone, origem, etapa, aula_experimental_em, observacao, motivo_perda, updated_at")
-                  .eq("organization_id", orgId)
-                  .order("updated_at", { ascending: false })
-                  .order("id")
-                  .range(de, ate),
-              ),
+      const linhas = await todasAsLinhas((de, ate) =>
+        supabase
+          .from("leads")
+          .select("id, nome, telefone, origem, etapa, etapa_desde, aula_experimental_em, observacao, motivo_perda, updated_at")
+          .eq("organization_id", orgId)
+          .order("updated_at", { ascending: false })
+          .order("id")
+          .range(de, ate),
       );
-      return linhas.map((l) => ({ ...l, etapa: l.etapa as Etapa, etapa_desde: l.etapa_desde ?? l.updated_at }));
+      return linhas.map((l) => ({ ...l, etapa: l.etapa as Etapa, etapa_desde: l.etapa_desde }));
     },
     enabled: !!organization?.id,
   });
