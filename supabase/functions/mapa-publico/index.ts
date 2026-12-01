@@ -1,8 +1,9 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { verificarCaptcha } from "../_shared/captcha.ts";
 import { dentroDoFreio, MENSAGEM_FREIO } from "../_shared/freio.ts";
 import { resumoDoErro } from "../_shared/resumoDoErro.ts";
 import { servir } from "../_shared/servir.ts";
+import { validarLeituraDoMapa } from "./leitura.ts";
 import { validarMapaPublico } from "./validar.ts";
 
 // O link público do Mapa ARKE (`/#/mapa/<slug>?origem=...`, especificação de
@@ -12,6 +13,13 @@ import { validarMapaPublico } from "./validar.ts";
 // existe e um campo-isca. A gravação é uma função só no banco
 // (`gravar_mapa_publico`, só a service role): o lead, o Mapa, as respostas e
 // a prova do aceite pelo botão "Começar", na mesma transação.
+//
+// A autoleitura postural (01/12/2026): depois de gravar o Mapa, a função pede
+// ao banco um token de uso único (30 minutos) e o devolve ao navegador. A
+// leitura volta com `acao: "leitura"` e o token, nunca com id de lead: o banco
+// liga a leitura ao lead daquele Mapa (`gravar_leitura_postural_do_mapa`).
+// Só pontos, achados e silhueta; as medidas e os achados gravados são
+// recalculados aqui, dos pontos, pela regra pura (`leitura.ts`).
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -47,6 +55,8 @@ servir("mapa-publico", async (req: Request) => {
   // Campo-isca: responde como se tivesse dado certo, para o robô não aprender.
   if (typeof corpo.website === "string" && corpo.website.trim()) return jsonResponse({ ok: true });
 
+  if (corpo.acao === "leitura") return await gravarLeitura(req, admin, serviceRoleKey, corpo);
+
   const validacao = validarMapaPublico(corpo);
   if (!validacao.ok) return jsonResponse({ error: validacao.erro, menor: validacao.menor ?? false }, 400);
   const pedido = validacao.pedido;
@@ -67,7 +77,7 @@ servir("mapa-publico", async (req: Request) => {
   const userAgent = (req.headers.get("user-agent") ?? "").slice(0, 300) || null;
   // O dia de avaliações (Módulo Parceiro, 01/12/2026): o lead nasce com a
   // parceira e o dia, e o aceite é a linha do dia (com a parceira).
-  const { error } = pedido.dia
+  const { data: gravado, error } = pedido.dia
     ? await admin.rpc("gravar_mapa_publico_do_dia", {
         _codigo: pedido.dia,
         _nome: pedido.nome,
@@ -96,5 +106,50 @@ servir("mapa-publico", async (req: Request) => {
     console.error("mapa-publico: falha ao gravar", resumoDoErro(error));
     return jsonResponse({ error: "Não foi possível enviar agora. Tente de novo em instantes." }, 500);
   }
-  return jsonResponse({ ok: true });
+  // O token da autoleitura. Se falhar, o Mapa já está gravado: a pessoa vê a
+  // prévia sem o convite da leitura.
+  const mapaId = (gravado as { mapa_id?: string } | null)?.mapa_id;
+  let leituraToken: string | null = null;
+  if (mapaId) {
+    const { data: token, error: erroToken } = await admin.rpc("emitir_token_leitura_do_mapa", { _mapa_id: mapaId });
+    if (erroToken) console.error("mapa-publico: falha ao emitir o token da leitura", resumoDoErro(erroToken));
+    else leituraToken = typeof token === "string" ? token : null;
+  }
+  return jsonResponse({ ok: true, leitura_token: leituraToken });
 });
+
+async function gravarLeitura(req: Request, admin: SupabaseClient, pimenta: string, corpo: Record<string, unknown>): Promise<Response> {
+  const validacao = validarLeituraDoMapa(corpo);
+  if (!validacao.ok) return jsonResponse({ error: validacao.erro }, 400);
+  const pedido = validacao.pedido;
+
+  const ip = ipDoCliente(req);
+  const regras = [{ chave: `mapa-publico:leitura:token:${pedido.token.slice(0, 16)}`, limite: 5, janelaSeg: 3_600 }];
+  if (ip) regras.unshift({ chave: `mapa-publico:leitura:ip:${await hashDoIp(ip, pimenta)}`, limite: 5, janelaSeg: 3_600 });
+  if (!(await dentroDoFreio(admin, regras))) return jsonResponse({ error: MENSAGEM_FREIO }, 429);
+
+  const segredoCaptcha = Deno.env.get("TURNSTILE_SECRET_KEY");
+  if (segredoCaptcha) {
+    const captcha = await verificarCaptcha(typeof corpo.captcha_token === "string" ? corpo.captcha_token : undefined, ip, segredoCaptcha);
+    if (captcha === "recusado") {
+      return jsonResponse({ error: "Não conseguimos confirmar a verificação de segurança. Tente de novo." }, 400);
+    }
+  }
+
+  const { error } = await admin.rpc("gravar_leitura_postural_do_mapa", {
+    _token: pedido.token,
+    _versao_regra: pedido.versao_regra,
+    _medidas: pedido.medidas,
+    _achados: pedido.achados,
+    _pontos: pedido.pontos,
+    _silhueta: pedido.silhueta,
+    _user_agent: (req.headers.get("user-agent") ?? "").slice(0, 300) || null,
+  });
+  if (error) {
+    if (error.code === "P0002") return jsonResponse({ error: error.message }, 410);
+    if (error.code === "P0001") return jsonResponse({ error: error.message }, 400);
+    console.error("mapa-publico: falha ao gravar a leitura", resumoDoErro(error));
+    return jsonResponse({ error: "Não foi possível enviar a leitura agora. Tente de novo em instantes." }, 500);
+  }
+  return jsonResponse({ ok: true });
+}

@@ -788,12 +788,25 @@ export function medirSilhueta(vista: Vista, l: LeituraVista, mascara: Mascara, a
 
 // ── A leitura gravada ───────────────────────────────────────────────────────
 
+/** Os pontos guardados: só x, y e a visibilidade, arredondados (a profundidade do modelo não é métrica). */
+export const pontosParaGuardar = (l: LeituraVista): LeituraVista => ({
+  largura: l.largura,
+  altura: l.altura,
+  pontos: l.pontos.map((p) => ({
+    x: Math.round(p.x * 10000) / 10000,
+    y: Math.round(p.y * 10000) / 10000,
+    visibility: Math.round((p.visibility ?? 1) * 1000) / 1000,
+  })),
+});
+
 /** A linha de `leituras_posturais`, com os campos jsonb já tipados. */
 export type LeituraGravada = {
   id: string;
   organization_id: string;
   aluno_id: string;
   feita_em: string;
+  /** Nulo: a própria pessoa fez, pelo link do Mapa (autoleitura, 01/12/2026). */
+  feita_por?: string | null;
   versao_regra: string;
   medidas: Medida[];
   achados: Achado[];
@@ -804,7 +817,7 @@ export type LeituraGravada = {
 };
 
 export const COLUNAS_LEITURA_GRAVADA =
-  "id, organization_id, aluno_id, feita_em, versao_regra, medidas, achados, descartados, pontos, observacao, fotos_guardadas";
+  "id, organization_id, aluno_id, feita_em, feita_por, versao_regra, medidas, achados, descartados, pontos, observacao, fotos_guardadas";
 
 type LinhaLeitura = Omit<LeituraGravada, "medidas" | "achados" | "descartados" | "pontos"> & {
   medidas: unknown;
