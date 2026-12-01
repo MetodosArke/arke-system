@@ -88,6 +88,7 @@ function tabelasComAluno(): Set<string> {
  * entra aqui (com o motivo) ou na função `anonimizar_dados_do_aluno`.
  */
 const FICAM: Record<string, string> = {
+  comissoes_parceira: "registro financeiro da comissão paga à parceira (Módulo Parceiro); não leva nome nem saúde, só o id do aluno, que já fica anonimizado",
   aluno_assinaturas: "registro financeiro do Método, guardado pelo prazo legal",
   aluno_matriculas_academia: "registro financeiro do plano da academia",
   mensalidades: "registro financeiro",

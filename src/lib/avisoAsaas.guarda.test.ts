@@ -36,6 +36,8 @@ const reducao = ultimaDefinicao("minimizar_aviso_asaas");
 const guardaNoAviso = new Set([...reducao.matchAll(/'(\w+)',\s*_payload\s*->/g)].map((m) => m[1]));
 // A cobrança é montada à parte, a partir de `p` (o `payment` do aviso).
 if (/'payment',\s*case when jsonb_typeof\(p\) = 'object'/.test(reducao)) guardaNoAviso.add("payment");
+// Os objetos montados à parte direto do aviso (a transferência do repasse da parceira).
+for (const m of reducao.matchAll(/'(\w+)',\s*case when jsonb_typeof\(_payload -> '(\w+)'\) = 'object'/g)) if (m[1] === m[2]) guardaNoAviso.add(m[1]);
 const guardaNaCobranca = new Set([...reducao.matchAll(/'(\w+)',\s*p\s*->/g)].map((m) => m[1]));
 
 describe("aviso do Asaas no mínimo", () => {

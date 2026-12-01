@@ -3,7 +3,7 @@
   "gerado_em": "2026-12-01",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261488010000",
+  "ultima_versao": "20261489010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1969,6 +1969,11 @@
       "versao": "20261488010000",
       "nome": "postural_lead_comercial_e_calibracao",
       "arquivo": "supabase/migrations/20261488010000_postural_lead_comercial_e_calibracao.sql"
+    },
+    {
+      "versao": "20261489010000",
+      "nome": "parceiro_aviso_e_duas_etapas",
+      "arquivo": "supabase/migrations/20261489010000_parceiro_aviso_e_duas_etapas.sql"
     }
   ],
   "fora_da_ordem": [

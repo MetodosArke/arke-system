@@ -33,6 +33,12 @@ export type SituacaoNoModoEssencial = "continua" | "pausada";
  * equipe...) estão aqui só para a tabela ser completa.
  */
 export const NO_MODO_ESSENCIAL: Record<string, SituacaoNoModoEssencial> = {
+  // O painel da academia parceira (Módulo Parceiro): ela não tem cobrança B2B e
+  // não entra no modo essencial; se entrasse, nada dela é atendimento de balcão.
+  indicados: "pausada",
+  ganhos: "pausada",
+  "dias-avaliacao": "pausada",
+  vitrine: "pausada",
   // A fila dela: a cobrança e o atestado do aluno.
   "": "continua",
   // A porta de entrada (e o "Voltar ao início"): quem entrou hoje e os atalhos do balcão.
