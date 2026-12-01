@@ -1,0 +1,13 @@
+# Alarmes falsos do gitleaks no histórico (02/12/2026), por impressão digital. Motivo de cada um em docs/registro/seguranca-e-acesso.md.
+# monitoramento.guarda.test.ts: JWT inventado ({"sub":"abc"}) do teste do Sentry.
+# asaas-sandbox-conta-academia.mjs: token fraco de propósito, no teste que confere a recusa do webhook.
+# litenet3: chave fixa e pública do firmware da Toletus, que não autentica ninguém.
+# senhaVazada.test.ts: SHA-1 da palavra "password", do teste de senha vazada.
+9a8b13ab5d305fcc14fb14f330deccd23649614f:src/lib/monitoramento.guarda.test.ts:jwt:35
+0608dc728f305cb9ad43c8c794bafa06972c4a59:src/lib/monitoramento.guarda.test.ts:jwt:35
+76380abcb54164daf0fa8bcd75db6f4bbf5fd30a:scripts/asaas-sandbox-conta-academia.mjs:generic-api-key:88
+8c6ab7e751c0812e1898ea061f3cd49392110c21:scripts/asaas-sandbox-conta-academia.mjs:generic-api-key:88
+06e1f29755f59a5bd1aeb125c63c39b98bcc4e90:packages/gateway/src/conectores/toletus/litenet3/protocolo.ts:generic-api-key:38
+06e1f29755f59a5bd1aeb125c63c39b98bcc4e90:packages/gateway/tests/conectorLiteNet3.test.ts:generic-api-key:191
+6be0b9c02d8a3ca756ded54ebba963d12bbf7cfe:src/lib/senhaVazada.test.ts:generic-api-key:10
+6be0b9c02d8a3ca756ded54ebba963d12bbf7cfe:src/lib/senhaVazada.test.ts:generic-api-key:12

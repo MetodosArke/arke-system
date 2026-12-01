@@ -10,6 +10,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Varredura de segredos no histórico inteiro, desde 02/12/2026. Repõe a
+      # do GitHub, que o plano gratuito tirou quando o repositório ficou
+      # privado (24/11/2026). O gitleaks roda pela imagem oficial, com a versão
+      # fixa, e mostra o achado já mascarado (--redact). Alarme falso conhecido
+      # vai para .gitleaksignore, com o motivo no registro.
+      - name: Varredura de segredos (gitleaks)
+        run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo --entrypoint sh
+          ghcr.io/gitleaks/gitleaks:v8.21.2
+          -c 'git config --global --add safe.directory /repo && gitleaks git /repo --config /repo/.gitleaks.toml --gitleaks-ignore-path /repo/.gitleaksignore --redact --no-banner --verbose'
 
       - uses: actions/setup-node@v4
         with:

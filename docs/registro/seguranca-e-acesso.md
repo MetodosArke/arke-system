@@ -1470,3 +1470,18 @@ O formulário de segurança do Asaas (item 7, gestão de vulnerabilidades) pergu
 **Defeito no caminho:** a primeira rodada do script disse "nenhum acesso indevido" com zero tabelas, porque o `types.ts` tem `graphql_public` antes de `public` e quebras de linha CRLF. Por isso os controles: um teste que não enxerga agora para com erro, em vez de passar.
 
 **Conferido:** 158 tabelas e 1 visão; 5 contas e o acesso sem login; 662 tentativas de leitura com login, 1.190 de escrita e 159 sem login, com 0 acesso indevido. Defeito plantado (a academia da conta tratada como outra): 151 achados, saída com erro. ZAP no app e no site: FAIL 0, WARN 10 triados, PASS 60.
+
+## A varredura de segredos volta, pelo CI (02/12/2026)
+
+Quando o repositório ficou privado (24/11/2026), o plano gratuito do GitHub tirou a varredura de segredos com bloqueio no envio, e a substituição ficou em decisão. O responsável escolheu repor agora, sem custo: o gitleaks roda no job `check` do CI, pela imagem oficial com a versão fixa, e confere o histórico inteiro a cada PR e a cada envio à `main`. O achado aparece mascarado no log (`--redact`). Continuam os três jobs.
+
+**A primeira varredura, no histórico inteiro, que já foi público:** 1.004 commits e 14 achados, todos alarmes falsos. Nenhum segredo vazou:
+- `vercel.json` (6): o hash `sha256-…` do script embutido, na política de conteúdo. Vai como regra em `.gitleaks.toml`, porque o hash muda quando o script muda.
+- `monitoramento.guarda.test.ts` (2): um JWT inventado (`{"sub":"abc"}`), do teste que prova que o Sentry limpa dado pessoal.
+- `asaas-sandbox-conta-academia.mjs` (2): um token fraco de propósito, no teste que confere que o webhook recusa token fraco.
+- LiteNet3 (2): a chave fixa do firmware da Toletus, pública, que não autentica ninguém (quem a placa é decide o serial).
+- `senhaVazada.test.ts` (2): o SHA-1 da palavra "password", do teste de senha vazada.
+
+Os oito últimos vão por impressão digital em `.gitleaksignore`: são linhas de commits antigos, e um segredo novo no mesmo arquivo ainda é acusado.
+
+**Conferido:** a primeira execução reprovou com os 14 achados; com as exceções, o job passa (ver o PR).

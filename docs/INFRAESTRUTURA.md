@@ -101,7 +101,7 @@ Ficam em Supabase → Project Settings → Edge Functions → Secrets. O Supabas
 
 ## GitHub
 
-- **Repositório:** `MetodosArke/arke-system`, **privado desde 24/11/2026**, com a branch principal `main`. É de uma conta pessoal, no plano gratuito: no privado, o Actions tem 2.000 minutos por mês, e o GitHub não aplica a proteção da branch nem faz a varredura de segredos (os dois só no público ou num plano pago).
+- **Repositório:** `MetodosArke/arke-system`, **privado desde 24/11/2026**, com a branch principal `main`. É de uma conta pessoal, no plano gratuito: no privado, o Actions tem 2.000 minutos por mês, e o GitHub não aplica a proteção da branch nem faz a varredura de segredos (os dois só no público ou num plano pago). A varredura de segredos foi reposta no CI com o gitleaks em 02/12/2026.
 - **Testes a cada mudança** (`.github/workflows/ci.yml`): verificação do app, do Gateway das catracas e da ponte Topdata (num Windows).
 - **Teste depois de cada publicação** (`.github/workflows/e2e.yml`): abre o app no ar e percorre a jornada do aluno.
 - **Segredos do Actions:** `E2E_EMAIL` e `E2E_SENHA`, da conta de aluno de teste permanente. Não excluir essa conta.
