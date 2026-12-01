@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart } from "recharts";
-import { FileDown, Printer } from "lucide-react";
+import { FileDown, FileText, Printer } from "lucide-react";
 import { PERGUNTAS, PILARES, ROTULO_PILAR, TEXTO_PERFIL } from "@/lib/mapa/conteudo";
-import { ROTULO_FAIXA, calcularMapa, type Faixa, type Respostas, type ResultadoMapa as Resultado } from "@/lib/mapa/calculo";
-import { NOME_GRAFICO_MAPA, ROTULO_CURTO_PILAR, respostasPorBloco } from "@/lib/mapa/guia";
+import { ROTULO_FAIXA, calcularMapa, type Faixa, type Respostas } from "@/lib/mapa/calculo";
+import { respostasPorBloco } from "@/lib/mapa/guia";
+import { GraficoPilares } from "@/components/mapa/GraficoPilares";
+import { RelatorioDoMapa, type AlvoDaLeitura } from "@/components/mapa/RelatorioDoMapa";
 import { formatarDataBR } from "@/lib/dataBrasilia";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -21,32 +22,6 @@ const opcoesDe = (n: number, r: Respostas) => {
   const p = PERGUNTAS.find((q) => q.n === n)!;
   return Array.isArray(v) ? v.map((i) => p.opcoes[i]).filter(Boolean) : [];
 };
-
-/**
- * O gráfico de círculo dos 8 Pilares. O pilar mede atenção (quanto maior,
- * mais pede cuidado); o gráfico mostra o contrário, o equilíbrio (100 menos o
- * valor), para a borda ser o "em dia". Tamanho fixo: sai igual na impressão.
- */
-function GraficoPilares({ m }: { m: Resultado }) {
-  const dados = PILARES.map((p) => ({
-    pilar: ROTULO_CURTO_PILAR[p],
-    equilibrio: m.pilares[p].valor == null ? 0 : 100 - m.pilares[p].valor!,
-  }));
-  return (
-    <figure className="space-y-1">
-      <figcaption className="text-sm font-semibold">{NOME_GRAFICO_MAPA}</figcaption>
-      <div role="img" aria-label={`${NOME_GRAFICO_MAPA}: ${dados.map((d) => `${d.pilar} ${d.equilibrio}`).join(", ")}`}>
-        <RadarChart width={320} height={260} data={dados} outerRadius={90} className="mx-auto max-w-full">
-          <PolarGrid stroke="hsl(var(--border))" />
-          <PolarAngleAxis dataKey="pilar" tick={{ fontSize: 11, fill: "hsl(var(--foreground))" }} />
-          <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-          <Radar dataKey="equilibrio" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.3} isAnimationActive={false} />
-        </RadarChart>
-      </div>
-      <p className="text-xs text-muted-foreground">Quanto mais perto da borda, mais em dia o pilar. Pilar sem resposta fica no centro.</p>
-    </figure>
-  );
-}
 
 /** O resultado inteiro: o mesmo na ficha e no guia impresso. */
 function CorpoDoResultado({ respostas, indiceAnterior }: { respostas: Respostas; indiceAnterior?: number | null }) {
@@ -183,26 +158,55 @@ function GuiaDoMapa({
  * O resultado do Mapa para a equipe que atende a saúde: o Índice de
  * Equilíbrio, o gráfico e os 8 Pilares com a faixa, as prioridades, os perfis
  * com o texto, os pontos para conversar, o caminho, a Primeira Conquista e os
- * assuntos (38 a 40), com o botão do guia. Calculado na leitura, pela regra pura.
+ * assuntos (38 a 40), com o botão do guia (interno) e o do relatório para a
+ * própria pessoa (sem as respostas, os perfis nem os pontos para conversar).
+ * Calculado na leitura, pela regra pura.
  */
 export function ResultadoMapa({
   respostas,
   indiceAnterior,
   nome,
   respondidoEm,
+  tamanho,
+  academia = "ArkeFit",
+  alvoLeitura,
 }: {
   respostas: Respostas;
   indiceAnterior?: number | null;
   nome?: string;
   respondidoEm?: string;
+  /** O tamanho do Mapa: o Essencial sai no relatório só com o Índice e as prioridades. */
+  tamanho?: string;
+  /** O nome no cabeçalho do relatório: a academia, ou a ArkeFit (lead comercial e mentoria). */
+  academia?: string;
+  /** De quem buscar a última Leitura Postural para o relatório (sem, o relatório sai sem postura). */
+  alvoLeitura?: AlvoDaLeitura;
 }) {
   const [guiaAberto, setGuiaAberto] = useState(false);
+  const [relatorioAberto, setRelatorioAberto] = useState(false);
   return (
     <div className="space-y-3">
       <CorpoDoResultado respostas={respostas} indiceAnterior={indiceAnterior} />
-      <Button variant="outline" size="sm" onClick={() => setGuiaAberto(true)}>
-        <FileDown className="mr-1.5 h-4 w-4" /> Exportar guia (PDF)
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" onClick={() => setGuiaAberto(true)}>
+          <FileDown className="mr-1.5 h-4 w-4" aria-hidden="true" /> Exportar guia (PDF)
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => setRelatorioAberto(true)}>
+          <FileText className="mr-1.5 h-4 w-4" aria-hidden="true" /> Relatório para o aluno (PDF)
+        </Button>
+      </div>
+      {relatorioAberto && (
+        <RelatorioDoMapa
+          respostas={respostas}
+          tamanho={tamanho}
+          academia={academia}
+          nome={nome}
+          respondidoEm={respondidoEm}
+          alvoLeitura={alvoLeitura}
+          open={relatorioAberto}
+          onOpenChange={setRelatorioAberto}
+        />
+      )}
       {guiaAberto && (
         <GuiaDoMapa
           respostas={respostas}

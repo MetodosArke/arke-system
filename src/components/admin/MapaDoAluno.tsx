@@ -17,10 +17,13 @@ export function MapaDoAluno({
   alunoId,
   veSaude,
   nome,
+  academia,
 }: {
   alunoId: string;
   veSaude: boolean;
   nome?: string;
+  /** O cabeçalho do relatório para o aluno; sem, sai "ArkeFit" (a mentoria). */
+  academia?: string;
 }) {
   const mapas = useMapasDoAluno(alunoId);
   const ultimo = mapas.data?.[0] ?? null;
@@ -65,6 +68,9 @@ export function MapaDoAluno({
           respostas={respostas.data}
           nome={nome}
           respondidoEm={ultimo.respondido_em}
+          tamanho={ultimo.tamanho}
+          academia={academia}
+          alvoLeitura={{ aluno_id: alunoId }}
           indiceAnterior={respostasAnteriores.data ? calcularMapa(respostasAnteriores.data).indice : null}
         />
       )}
