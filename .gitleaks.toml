@@ -5,6 +5,8 @@ useDefault = true
 
 [allowlist]
 description = "Exceções conhecidas"
+# Confere a linha inteira: o gitleaks captura só o pedaço que parece chave, sem o "sha256-".
+regexTarget = "line"
 regexes = [
   # O hash sha256 do script embutido, na política de conteúdo (CSP) do vercel.json: é público por desenho.
   '''sha256-[A-Za-z0-9+/=]{40,}''',
