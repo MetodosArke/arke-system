@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 import type { Pergunta } from "@/lib/mapa/conteudo";
 import type { Respostas } from "@/lib/mapa/calculo";
 import { linhaDoAceite } from "@/lib/consentimentoMapa";
+import { useRascunho } from "@/hooks/useRascunho";
+import { descreverQuandoSalvou } from "@/lib/rascunho";
 
 /** A pergunta respondida: a 32 (texto livre) é opcional; as outras pedem ao menos uma marca. */
 export function perguntaRespondida(p: Pergunta, r: Respostas): boolean {
@@ -45,6 +47,11 @@ export function marcar(p: Pergunta, atual: number[], opcao: number): number[] {
  * "Começar" (a linha logo acima do botão; sem tela nem caixa de aceite, decisão
  * de 25/11/2026), e depois as perguntas. Serve ao app do aluno, ao balcão e ao
  * link público; quem usa decide o que fazer com as respostas.
+ *
+ * Com `chaveRascunho` (o app do aluno), as respostas ficam num rascunho da
+ * sessão (`useRascunho`, sessionStorage) enquanto ele responde. O rascunho nunca
+ * volta sozinho: depois do "Começar" (o aceite de novo), a tela pergunta se ele
+ * quer continuar de onde parou. Enviar descarta o rascunho.
  */
 export function QuestionarioMapa({
   perguntas,
@@ -57,6 +64,7 @@ export function QuestionarioMapa({
   rotuloEnviar = "Enviar o Mapa",
   onEnviar,
   depoisDasPerguntas,
+  chaveRascunho = null,
 }: {
   perguntas: Pergunta[];
   academia: string;
@@ -70,9 +78,12 @@ export function QuestionarioMapa({
   onEnviar: (respostas: Respostas) => void;
   /** O captcha, no link. */
   depoisDasPerguntas?: ReactNode;
+  /** Guarda as respostas num rascunho da sessão (o app do aluno). */
+  chaveRascunho?: string | null;
 }) {
   const [comecou, setComecou] = useState(false);
   const [respostas, setRespostas] = useState<Respostas>(iniciais);
+  const rascunho = useRascunho<Respostas>(chaveRascunho, respostas, { ativo: comecou });
   const visiveis = perguntas.filter((p) => perguntaVisivel(p, respostas));
   const faltam = visiveis.filter((p) => !perguntaRespondida(p, respostas)).length;
 
@@ -94,9 +105,33 @@ export function QuestionarioMapa({
       className="space-y-5"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!faltam) onEnviar(semEscondidas(perguntas, respostas));
+        if (faltam) return;
+        rascunho.descartar();
+        onEnviar(semEscondidas(perguntas, respostas));
       }}
     >
+      {rascunho.rascunhoDisponivel && (
+        <div className="flex flex-col gap-3 rounded-md border border-primary/40 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm">
+            Você começou a responder antes ({descreverQuandoSalvou(rascunho.rascunhoDisponivel.salvoEm)}). Quer continuar de onde parou?
+          </p>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setRespostas({ ...iniciais, ...rascunho.rascunhoDisponivel!.dados });
+                rascunho.descartar();
+              }}
+            >
+              Continuar
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={rascunho.descartar}>
+              Começar do zero
+            </Button>
+          </div>
+        </div>
+      )}
       {visiveis.map((p) => {
         const titulo = p.bloco !== blocoAnterior ? p.bloco : null;
         blocoAnterior = p.bloco;
