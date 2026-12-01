@@ -1279,3 +1279,13 @@ Decisões do responsável de 02/12/2026. O "Exportar guia (PDF)" continua igual:
 - **Os defeitos plantados:** `imagem={null}` no desenho do relatório derrubou `leituraPostural.guarda` (1 de 18); desfeito.
 - **O check:** `npm run check` sem erro (142 avisos de lint, os de antes; 64 funções sem erro de tipo no Deno; 0 vulnerabilidades).
 - **Os testes:** 22 arquivos, 158 testes (`RelatorioDoMapa` e `consentimentoPosturalLead`, novos; `QuestionarioMapa`, `consentimentoMapa`, `mapaSemSaude`, `leituraPostural.guarda`, `leituraPostural`, `consentimentoSaude`, `saidaDoAluno`, `migrations`, `historicoBanco`, `estadoVazio`, `acessibilidade`, `pacoteInicial`, `colunasConsultas`, `chavesDeCache`, `rlsSemRegra`, `provaDoConsentimento`, `mapa/guia`, `LeituraPosturalAba`, `LeituraPosturalAluno` e os da Central). Com a máquina carregada, `provaDoConsentimento` passou do prazo de 5 s uma vez e passou sozinho.
+
+### Um relatório só, com o caminho para o Método (02/12/2026, no mesmo PR)
+
+O responsável decidiu que o Mapa tem um PDF só, completo, para ser a isca: o relatório mostra tudo o que a pessoa tem e o que precisa trabalhar, e para alcançar os objetivos ela entra no Método ARKE ("o gostinho de quero mais").
+
+- **Saiu o guia interno em PDF** (`GuiaDoMapa`). O que era só da equipe (os perfis de atendimento e os pontos para conversar) continua na tela, no resultado, e nunca no PDF. O botão virou **Relatório do Mapa (PDF)**.
+- **Cada prioridade ganhou o que trabalhar** (`O_QUE_TRABALHAR`, em `src/lib/mapa/relatorio.ts`): uma frase simples por pilar, sem promessa de resultado (o teste barra "garanto", prazo e quilos). Primeira versão, para o Jean revisar.
+- **O fecho "Como chegar lá"** (`fechoDoRelatorio`): no lead comercial, o Método ARKE direto; na academia, o Método só se ela o vende de verdade (`metodo_ofertas_academia`, as mesmas condições da cobrança), porque anunciar o Método a quem não pode comprá-lo mandaria a pessoa atrás de algo que não existe. A academia que não vende convida a montar o acompanhamento com a equipe. O aluno que já está no Método (a ficha da Visão Master) não recebe convite. Sem preço: o Método fica fora do site até ter preço fixo.
+
+**Conferido:** os testes do relatório (5) e do fecho (2) passam, inclusive a academia sem oferta, em que o fecho não cita o Método.

@@ -250,6 +250,7 @@ export function MapaDoLead({
           tamanho={mapa.tamanho}
           academia={academia}
           alvoLeitura={mapa.lead_id ? { lead_id: mapa.lead_id } : undefined}
+          chamada={{ tipo: "academia", organizationId }}
         />
       )}
       {veSaude && mapa.lead_id && (

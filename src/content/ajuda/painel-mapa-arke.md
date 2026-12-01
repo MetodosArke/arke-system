@@ -28,17 +28,22 @@ Na ficha do aluno, o bloco **Mapa ARKE** mostra o **Índice de Equilíbrio** (de
 
 Os 8 Pilares também aparecem num gráfico de círculo, a **Roda do Equilíbrio**: quanto mais perto da borda, mais em dia o pilar; o pilar sem resposta fica no centro.
 
-## O guia de atendimento
+## O relatório do Mapa
 
-O botão **Exportar guia (PDF)**, abaixo do resultado, abre o guia completo para a equipe atender a pessoa: a Roda do Equilíbrio, os pilares com a faixa, as prioridades, o perfil com o jeito de atender, os pontos para conversar, a Primeira Conquista e todas as respostas, organizadas pelo bloco do questionário. Toque em **Imprimir ou salvar em PDF** e escolha a impressora ou "Salvar como PDF". O guia é montado no próprio aparelho, sem passar por outro serviço. Ele tem dados de saúde: é para uso interno da equipe, e não se manda por mensagem. O botão aparece só para quem vê o resultado, na ficha do aluno e no Mapa do interessado no Funil.
+Abaixo do resultado, o botão **Relatório do Mapa (PDF)** abre o documento que vai para a própria pessoa: para o interessado, é o resultado do Mapa que ele leva para casa, e a porta para o acompanhamento; para o aluno, a entrega do Mapa dele. Toque em **Imprimir ou salvar em PDF** e escolha a impressora ou "Salvar como PDF". O relatório é montado no próprio aparelho, sem passar por outro serviço. O botão aparece só para quem vê o resultado, na ficha do aluno e no Mapa do interessado no Funil.
 
-## O relatório para o aluno
+O relatório traz, em linguagem simples:
+- o nome da academia e o da pessoa;
+- o **Índice de Equilíbrio** e a **Roda do Equilíbrio**;
+- as **3 prioridades**, cada uma com o que trabalhar;
+- a **Primeira Conquista** e o **caminho**;
+- a **postura**, se a pessoa tem uma Leitura Postural: o desenho dos pontos do corpo, sem nenhuma foto, os achados e o aviso de que é uma triagem feita por foto;
+- o fecho **Como chegar lá**: se a academia vende o Método ARKE, ele apresenta o Método e convida a pessoa a falar com a equipe; se não vende, convida a montar o acompanhamento com a equipe. O aluno que já está no Método não recebe o convite;
+- no fim, **as respostas da própria pessoa**, por bloco.
 
-Ao lado do guia, o botão **Relatório para o aluno (PDF)** abre o documento que vai para a própria pessoa: para o interessado, é o resultado do Mapa que ele leva para casa; para o aluno, a entrega do Mapa dele. Toque em **Imprimir ou salvar em PDF**, como no guia. Ele também é montado no próprio aparelho.
+O Mapa curto (Essencial) sai só com o Índice e as prioridades: com poucas perguntas, as faixas por pilar ficariam extremas.
 
-O relatório traz o nome da academia e o da pessoa, o **Índice de Equilíbrio**, a **Roda do Equilíbrio**, as **3 prioridades**, a **Primeira Conquista** e o **caminho**, em linguagem simples. Se a pessoa tem uma Leitura Postural, entra também a postura: o desenho dos pontos do corpo, sem nenhuma foto, os achados na linguagem do aluno e o aviso de que é uma triagem feita por foto.
-
-No fim, o relatório traz **as respostas da própria pessoa**, por bloco: o Mapa é dela, e ela leva tudo. O relatório **não leva** os perfis de atendimento nem os pontos para conversar: isso é leitura da equipe, e fica no guia.
+O relatório **não leva** os perfis de atendimento nem os pontos para conversar: são leitura da equipe, e ficam só na tela.
 
 No Mapa curto (Essencial, o do balcão e do link), o relatório mostra só o Índice e as prioridades: com 10 perguntas, a faixa de cada pilar sai exagerada para um gráfico. O rodapé diz que é uma triagem e não um diagnóstico, que não substitui avaliação médica e que não promete resultado.
 

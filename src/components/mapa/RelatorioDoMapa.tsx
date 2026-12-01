@@ -11,6 +11,7 @@ import { calcularMapa, type Respostas } from "@/lib/mapa/calculo";
 import { RODAPE_LEITURA, ROTULO_VISTA, VISTAS, type Achado, type LeituraVista, type Vista } from "@/lib/leituraPostural";
 import { formatarDataBR } from "@/lib/dataBrasilia";
 import { respostasPorBloco } from "@/lib/mapa/guia";
+import { O_QUE_TRABALHAR, fechoDoRelatorio, type ChamadaDoRelatorio } from "@/lib/mapa/relatorio";
 
 /** De quem é a Leitura Postural do relatório: do aluno ou do lead do balcão. */
 export type AlvoDaLeitura = { aluno_id: string } | { lead_id: string };
@@ -49,6 +50,20 @@ function useUltimaLeitura(alvo: AlvoDaLeitura | undefined) {
   });
 }
 
+/** A academia vende o Método? As mesmas condições da cobrança (`metodo_ofertas_academia`). */
+function useAcademiaVendeMetodo(chamada: ChamadaDoRelatorio | undefined) {
+  const organizationId = chamada?.tipo === "academia" ? chamada.organizationId : "";
+  return useQuery({
+    queryKey: ["relatorio-mapa-ofertas-metodo", organizationId],
+    enabled: !!organizationId,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("metodo_ofertas_academia", { _organization_id: organizationId });
+      if (error) throw error;
+      return (data ?? []).length > 0;
+    },
+  });
+}
+
 /** O rodapé: triagem, não diagnóstico; resultado não é promessa. */
 export const RODAPE_RELATORIO =
   "Este relatório é uma triagem feita a partir das suas respostas, e não um diagnóstico. Não substitui avaliação médica. Ele mostra como você está hoje e não promete resultado: o que muda daqui em diante depende do acompanhamento.";
@@ -81,8 +96,10 @@ function SecaoPostura({ leitura }: { leitura: LeituraDoRelatorio }) {
 }
 
 /**
- * O relatório do Mapa para a própria pessoa (decisão de 02/12/2026): a isca
- * de venda para o lead e a entrega para o aluno. Leva o Índice de Equilíbrio,
+ * O relatório do Mapa para a própria pessoa (decisão de 02/12/2026): o único
+ * PDF do Mapa, completo, a isca de venda para o lead e a entrega para o aluno.
+ * Mostra onde a pessoa está e o que trabalhar, e fecha com o caminho para chegar
+ * lá (o Método ARKE, quando quem oferece o vende). Leva o Índice de Equilíbrio,
  * a Roda, as 3 prioridades, a Primeira Conquista e o caminho, e a postura
  * quando houver Leitura Postural, e no fim as respostas da própria pessoa, por
  * bloco (decisão de 02/12/2026: o relatório é dela e fica completo). Nunca os
@@ -98,6 +115,7 @@ export function RelatorioDoMapa({
   nome,
   respondidoEm,
   alvoLeitura,
+  chamada,
   open,
   onOpenChange,
 }: {
@@ -107,6 +125,8 @@ export function RelatorioDoMapa({
   nome?: string;
   respondidoEm?: string;
   alvoLeitura?: AlvoDaLeitura;
+  /** O fecho com o caminho: sem, o relatório sai sem convite (quem já está no Método). */
+  chamada?: ChamadaDoRelatorio;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -115,6 +135,8 @@ export function RelatorioDoMapa({
   const conquista = m.conquista != null ? PERGUNTAS.find((q) => q.n === 6)!.opcoes[m.conquista] : null;
   const leitura = useUltimaLeitura(alvoLeitura);
   const blocos = respostasPorBloco(respostas);
+  const vende = useAcademiaVendeMetodo(chamada);
+  const fecho = chamada && !(chamada.tipo === "academia" && vende.isLoading) ? fechoDoRelatorio(chamada, academia, vende.data === true) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -144,9 +166,11 @@ export function RelatorioDoMapa({
             {m.prioridades.length === 0 ? (
               <p className="text-sm">Nenhum pilar pede atenção agora. O foco é manter o que já está em dia.</p>
             ) : (
-              <ol className="list-decimal space-y-1 pl-5 text-sm">
+              <ol className="list-decimal space-y-2 pl-5 text-sm">
                 {m.prioridades.map((p) => (
-                  <li key={p}>{ROTULO_PILAR[p]}</li>
+                  <li key={p}>
+                    <span className="font-semibold">{ROTULO_PILAR[p]}.</span> {O_QUE_TRABALHAR[p]}
+                  </li>
                 ))}
               </ol>
             )}
@@ -177,6 +201,21 @@ export function RelatorioDoMapa({
             </p>
           )}
           {leitura.data && <SecaoPostura leitura={leitura.data} />}
+
+          {fecho && (
+            <section className="space-y-2 rounded-lg border-2 border-primary p-4" style={{ breakInside: "avoid" }}>
+              <h2 className="text-base font-bold">{fecho.titulo}</h2>
+              <p className="text-sm">{fecho.texto}</p>
+              {fecho.itens.length > 0 && (
+                <ul className="list-disc space-y-1 pl-5 text-sm">
+                  {fecho.itens.map((i) => (
+                    <li key={i}>{i}</li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-sm font-semibold text-primary">{fecho.convite}</p>
+            </section>
+          )}
 
           {blocos.length > 0 && (
             <section className="space-y-3">

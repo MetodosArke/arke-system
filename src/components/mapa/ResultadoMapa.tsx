@@ -1,13 +1,11 @@
 import { useState } from "react";
-import { FileDown, FileText, Printer } from "lucide-react";
+import { FileText } from "lucide-react";
 import { PERGUNTAS, PILARES, ROTULO_PILAR, TEXTO_PERFIL } from "@/lib/mapa/conteudo";
 import { ROTULO_FAIXA, calcularMapa, type Faixa, type Respostas } from "@/lib/mapa/calculo";
-import { respostasPorBloco } from "@/lib/mapa/guia";
 import { GraficoPilares } from "@/components/mapa/GraficoPilares";
 import { RelatorioDoMapa, type AlvoDaLeitura } from "@/components/mapa/RelatorioDoMapa";
-import { formatarDataBR } from "@/lib/dataBrasilia";
+import type { ChamadaDoRelatorio } from "@/lib/mapa/relatorio";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 const COR_FAIXA: Record<Faixa, string> = {
@@ -94,72 +92,11 @@ function CorpoDoResultado({ respostas, indiceAnterior }: { respostas: Respostas;
 }
 
 /**
- * O guia de atendimento: o resultado inteiro mais as respostas por bloco, para
- * imprimir ou salvar em PDF pelo navegador (`window.print()`, a mesma área
- * imprimível do treino e da Central). Gerado no aparelho; nada sai para
- * serviço externo.
- */
-function GuiaDoMapa({
-  respostas,
-  indiceAnterior,
-  nome,
-  respondidoEm,
-  open,
-  onOpenChange,
-}: {
-  respostas: Respostas;
-  indiceAnterior?: number | null;
-  nome?: string;
-  respondidoEm?: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const blocos = respostasPorBloco(respostas);
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
-        <DialogHeader className="no-print">
-          <DialogTitle>Guia de atendimento{nome ? ` — ${nome}` : ""}</DialogTitle>
-        </DialogHeader>
-        <div className="print-area print-area--documento space-y-5">
-          <div className="border-b pb-2">
-            <p className="text-xs text-muted-foreground">ArkeFit · Mapa ARKE · uso interno da equipe (contém dados de saúde)</p>
-            <p className="text-lg font-bold">Guia de atendimento{nome ? `: ${nome}` : ""}</p>
-            {respondidoEm && <p className="text-xs text-muted-foreground">Mapa feito em {formatarDataBR(respondidoEm)}</p>}
-          </div>
-          <CorpoDoResultado respostas={respostas} indiceAnterior={indiceAnterior} />
-          {blocos.length > 0 && (
-            <div className="space-y-3">
-              <p className="text-sm font-semibold">As respostas, por bloco</p>
-              {blocos.map((b) => (
-                <div key={b.bloco} className="space-y-1" style={{ breakInside: "avoid" }}>
-                  <p className="text-xs font-bold uppercase tracking-wide">{b.bloco}</p>
-                  {b.itens.map((i) => (
-                    <p key={i.n} className="text-xs">
-                      <span className="text-muted-foreground">{i.texto}</span> {i.resposta}
-                    </p>
-                  ))}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        <DialogFooter className="no-print">
-          <Button onClick={() => window.print()}>
-            <Printer className="mr-1.5 h-4 w-4" /> Imprimir ou salvar em PDF
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/**
  * O resultado do Mapa para a equipe que atende a saúde: o Índice de
  * Equilíbrio, o gráfico e os 8 Pilares com a faixa, as prioridades, os perfis
  * com o texto, os pontos para conversar, o caminho, a Primeira Conquista e os
- * assuntos (38 a 40), com o botão do guia (interno) e o do relatório para a
- * própria pessoa (sem as respostas, os perfis nem os pontos para conversar).
+ * assuntos (38 a 40), com o botão do relatório para a própria pessoa (o único
+ * PDF do Mapa; os perfis e os pontos para conversar ficam só aqui, na tela).
  * Calculado na leitura, pela regra pura.
  */
 export function ResultadoMapa({
@@ -170,6 +107,7 @@ export function ResultadoMapa({
   tamanho,
   academia = "ArkeFit",
   alvoLeitura,
+  chamada,
 }: {
   respostas: Respostas;
   indiceAnterior?: number | null;
@@ -181,20 +119,16 @@ export function ResultadoMapa({
   academia?: string;
   /** De quem buscar a última Leitura Postural para o relatório (sem, o relatório sai sem postura). */
   alvoLeitura?: AlvoDaLeitura;
+  /** O fecho do relatório: o Método pela academia, o direto da ArkeFit, ou nenhum (quem já está no Método). */
+  chamada?: ChamadaDoRelatorio;
 }) {
-  const [guiaAberto, setGuiaAberto] = useState(false);
   const [relatorioAberto, setRelatorioAberto] = useState(false);
   return (
     <div className="space-y-3">
       <CorpoDoResultado respostas={respostas} indiceAnterior={indiceAnterior} />
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" onClick={() => setGuiaAberto(true)}>
-          <FileDown className="mr-1.5 h-4 w-4" aria-hidden="true" /> Exportar guia (PDF)
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => setRelatorioAberto(true)}>
-          <FileText className="mr-1.5 h-4 w-4" aria-hidden="true" /> Relatório para o aluno (PDF)
-        </Button>
-      </div>
+      <Button variant="outline" size="sm" onClick={() => setRelatorioAberto(true)}>
+        <FileText className="mr-1.5 h-4 w-4" aria-hidden="true" /> Relatório do Mapa (PDF)
+      </Button>
       {relatorioAberto && (
         <RelatorioDoMapa
           respostas={respostas}
@@ -203,18 +137,9 @@ export function ResultadoMapa({
           nome={nome}
           respondidoEm={respondidoEm}
           alvoLeitura={alvoLeitura}
+          chamada={chamada}
           open={relatorioAberto}
           onOpenChange={setRelatorioAberto}
-        />
-      )}
-      {guiaAberto && (
-        <GuiaDoMapa
-          respostas={respostas}
-          indiceAnterior={indiceAnterior}
-          nome={nome}
-          respondidoEm={respondidoEm}
-          open={guiaAberto}
-          onOpenChange={setGuiaAberto}
         />
       )}
     </div>

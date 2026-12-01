@@ -61,11 +61,11 @@ Quem atende a saúde também pode fazer a leitura de um **visitante**, depois do
 - **Precisa do Mapa antes.** É o Mapa que confere a idade: menor de 18 anos não faz o Mapa no balcão, e por isso também não faz a leitura.
 - A recepção não faz nem vê a leitura do visitante. Se o interessado for apagado do Funil, a leitura dele vai junto.
 
-A leitura entra no **Relatório para o aluno (PDF)** do Mapa do interessado (veja o artigo [Mapa ARKE](ajuda:painel-mapa-arke)).
+A leitura entra no **Relatório do Mapa (PDF)** do Mapa do interessado (veja o artigo [Mapa ARKE](ajuda:painel-mapa-arke)).
 
 ## No relatório do Mapa
 
-O **Relatório para o aluno (PDF)** do Mapa ARKE leva a última Leitura Postural da pessoa: o desenho dos pontos e das linhas do corpo, os achados na linguagem do aluno e o aviso "Triagem feita por foto, conferida pelo seu professor. Não substitui avaliação médica ou fisioterapêutica." **Nenhuma foto real entra no relatório**, nem a do aluno que autorizou guardar as fotos.
+O **Relatório do Mapa (PDF)** leva a última Leitura Postural da pessoa: o desenho dos pontos e das linhas do corpo, os achados na linguagem do aluno e o aviso "Triagem feita por foto, conferida pelo seu professor. Não substitui avaliação médica ou fisioterapêutica." **Nenhuma foto real entra no relatório**, nem a do aluno que autorizou guardar as fotos.
 
 ## A comparação
 
