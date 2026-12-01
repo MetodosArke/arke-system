@@ -591,7 +591,7 @@ export default function AdminImportarAlunos() {
   const totalErro = resultados?.filter((r) => r.status === "erro").length ?? 0;
 
   return (
-    <div className="space-y-4 max-w-3xl mx-auto">
+    <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Button aria-label="Voltar para os alunos" variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate("/admin/alunos")}>
           <ArrowLeft className="h-4 w-4" />

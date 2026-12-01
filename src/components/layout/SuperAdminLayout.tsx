@@ -15,9 +15,8 @@ import { SECOES_SUPERADMIN, SuperAdminSidebarDesktop, SuperAdminSidebarMobile } 
 import { PortaoDaRotaVisaoMaster } from "@/components/acesso/PortaoVisaoMaster";
 import { nomeDoAcessoDaPessoa, podeArea } from "@/lib/acessosArkefit";
 
-// Telas que usam a largura toda. O quadro do Pipeline tem seis colunas e,
-// preso à coluna central das outras telas, mostrava três e meia.
-const TELAS_LARGAS = ["/superadmin/comercial", "/superadmin/atendimento"];
+// Todas as telas usam a largura toda (30/11/2026): no notebook e em telas
+// horizontais, a coluna central deixava margens grandes dos dois lados.
 
 /** O nome da tela aberta, para o cabeçalho. A Central de Ajuda tem subpáginas. */
 function tituloDaTela(pathname: string): string {
@@ -75,7 +74,7 @@ function SuperAdminLayoutInner() {
             divergência da reconciliação com o Asaas, do financeiro. A faixa
             consulta só o que cada um abre. */}
         {(podeArea(acessoArkefit, "operacao") || podeArea(acessoArkefit, "financeiro")) && <AvisoRotinas />}
-        <main className={cn("mx-auto w-full flex-1 min-w-0 p-3 sm:p-4 md:p-6", TELAS_LARGAS.includes(location.pathname) ? "max-w-none" : "max-w-6xl")}>
+        <main className="w-full flex-1 min-w-0 p-3 sm:p-4 md:p-6">
           <FronteiraDaTela>
             <Suspense fallback={<CarregandoPagina />}>
               <PortaoDaRotaVisaoMaster>

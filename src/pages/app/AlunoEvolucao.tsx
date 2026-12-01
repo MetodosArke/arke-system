@@ -135,7 +135,7 @@ export default function AlunoEvolucao() {
   const metricasComDados = METRICAS_BASE.filter((m) => avaliacoes.some((a) => a[m.key] != null));
 
   return (
-    <div className="space-y-4 max-w-2xl lg:max-w-4xl mx-auto">
+    <div className="space-y-4 max-w-2xl lg:max-w-6xl mx-auto">
       <div className="flex items-center gap-2">
         <Activity className="h-5 w-5 text-primary" />
         <h1 className="text-xl font-bold">Minha Evolução</h1>

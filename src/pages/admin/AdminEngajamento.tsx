@@ -9,7 +9,7 @@ import { FeedSocial } from "@/components/feed/FeedSocial";
 // (engajamento do aluno), só reagrupado em abas.
 export default function AdminEngajamento() {
   return (
-    <div className="space-y-4 max-w-3xl mx-auto">
+    <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Sparkles className="h-5 w-5 text-primary" />
         <h1 className="text-xl font-bold">Engajamento</h1>

@@ -114,7 +114,7 @@ export default function SuperAdminProfissionais() {
     telefoneValido(form.telefone);
 
   return (
-    <div className="space-y-4 max-w-5xl mx-auto">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <UserCog className="h-5 w-5 text-primary" />

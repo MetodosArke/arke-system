@@ -403,7 +403,7 @@ export default function AdminOrganizacao() {
   });
 
   return (
-    <div className="space-y-4 max-w-4xl mx-auto">
+    <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Building2 className="h-5 w-5 text-primary" />
         <h1 className="text-xl font-bold">{organization?.nome ?? "Organização"}</h1>
