@@ -15,6 +15,8 @@ import { mapaPendente } from "@/lib/mapa/checkRota";
 import { idadeEm } from "@/lib/menorDeIdade";
 import { dataBrasilia, hojeBrasilia } from "@/lib/dataBrasilia";
 import { mensagemDoBanco } from "@/lib/erroDoBanco";
+import { useMensalidadesConfirmadas } from "@/components/app/consultasMensalidade";
+import { voltaPedeMapaNovo } from "@/lib/cicloPago";
 
 const TAMANHOS: Tamanho[] = ["essencial", "padrao", "completo"];
 
@@ -47,7 +49,12 @@ export default function AlunoMapa() {
   });
   const mapas = useMapasDoAluno(alunoId);
   const ultimo = mapas.data?.[0] ?? null;
-  const pendente = mapas.data ? mapaPendente(ultimo ? dataBrasilia(new Date(ultimo.respondido_em)) : null, hoje) : undefined;
+  const confirmadas = useMensalidadesConfirmadas(alunoId);
+  const respondidoEm = ultimo ? dataBrasilia(new Date(ultimo.respondido_em)) : null;
+  const pendente =
+    mapas.data && confirmadas.data
+      ? mapaPendente(respondidoEm, hoje, { voltaPedeMapaNovo: voltaPedeMapaNovo(confirmadas.data, respondidoEm) })
+      : undefined;
   const tamanho: Tamanho = metodoArkeAtivo ? "completo" : (contexto.data?.tamanho ?? "padrao");
   // Completar: o último Mapa é recente e menor que o tamanho de agora.
   const completar = !!ultimo && pendente === null && TAMANHOS.indexOf(ultimo.tamanho as Tamanho) < TAMANHOS.indexOf(tamanho);
@@ -86,14 +93,14 @@ export default function AlunoMapa() {
     },
   });
 
-  if (contexto.isLoading || mapas.isLoading || (completar && anteriores.isLoading)) {
+  if (contexto.isLoading || mapas.isLoading || confirmadas.isLoading || (completar && anteriores.isLoading)) {
     return (
       <p className="p-6 text-center text-sm text-muted-foreground" role="status">
         Carregando...
       </p>
     );
   }
-  if (contexto.error || mapas.error || anteriores.error) {
+  if (contexto.error || mapas.error || confirmadas.error || anteriores.error) {
     return (
       <div className="p-4">
         <ErroAoCarregar
@@ -101,6 +108,7 @@ export default function AlunoMapa() {
           onTentarDeNovo={() => {
             void contexto.refetch();
             void mapas.refetch();
+            void confirmadas.refetch();
           }}
         />
       </div>
@@ -112,7 +120,7 @@ export default function AlunoMapa() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <Compass className="h-5 w-5 text-primary" aria-hidden="true" /> {pendente === "refazer" ? "Refaça o seu Mapa ARKE" : "Mapa ARKE"}
+            <Compass className="h-5 w-5 text-primary" aria-hidden="true" /> {pendente === "refazer" || pendente === "voltar" ? "Refaça o seu Mapa ARKE" : "Mapa ARKE"}
           </CardTitle>
           <p className="text-sm text-muted-foreground">
             {completar

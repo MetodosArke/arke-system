@@ -31,3 +31,46 @@ export async function enviarAnamnese<Linha>(linha: Linha, gravador: GravadorAnam
   if (error) throw error;
   return data && data.length > 0 ? "completada" : "ja_existia";
 }
+
+/**
+ * Para onde o portão do acolhimento do Método leva o aluno.
+ *
+ * - `seguir`: o app abre (sem Método, acolhimento feito, perfil simulado,
+ *   consentimento de saúde retirado, ou mensalidade vencida em aberto);
+ * - `esperar`: ainda não se sabe se há mensalidade em aberto;
+ * - `acolhimento`: a tela cheia do acolhimento;
+ * - `consentimento`: a anamnese antiga sem o termo vigente.
+ *
+ * A mensalidade vencida vem antes de qualquer questionário (decisão de
+ * 01/12/2026): com ela em aberto, o portão deixa passar e a home mostra a
+ * cobrança como Próxima Ação. Pago, o acolhimento volta a ser pedido.
+ *
+ * `anamneseCompleta` é `=== false`, e não `!`: a anamnese com leitura falha é
+ * desconhecida (null), e mandar esse aluno de volta ao acolhimento era o
+ * caminho para ele reenviar e sobrescrever a anamnese que já existia.
+ */
+export type DestinoAcolhimento = "seguir" | "esperar" | "acolhimento" | "consentimento";
+
+export function destinoDoAcolhimento(e: {
+  simulado: boolean;
+  consentimentoSaudeRetirado: boolean;
+  rolesLoaded: boolean;
+  alunoId: string | null;
+  metodoArkeAtivo: boolean;
+  anamneseCompleta: boolean | null;
+  consentimentoLgpdAceito: boolean | null;
+  /** `undefined` enquanto a consulta não respondeu. */
+  mensalidadeEmAberto: boolean | undefined;
+}): DestinoAcolhimento {
+  if (e.simulado || e.consentimentoSaudeRetirado) return "seguir";
+  if (!e.rolesLoaded || !e.alunoId || !e.metodoArkeAtivo) return "seguir";
+  const destino: DestinoAcolhimento | null =
+    e.anamneseCompleta === false
+      ? "acolhimento"
+      : e.anamneseCompleta === true && e.consentimentoLgpdAceito === false
+        ? "consentimento"
+        : null;
+  if (!destino) return "seguir";
+  if (e.mensalidadeEmAberto === undefined) return "esperar";
+  return e.mensalidadeEmAberto ? "seguir" : destino;
+}

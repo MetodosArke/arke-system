@@ -16,6 +16,8 @@
  *   pendência para ter o que mostrar.
  */
 
+import type { PendenciaMapa } from "./mapa/checkRota";
+
 export type ChaveAcao =
   | "carregando"
   | "mensalidade_em_aberto"
@@ -69,10 +71,12 @@ export type EstadoAluno = {
    */
   mensalidadeEmAberto?: { vencimento: string; faturaUrl: string | null } | null;
   /**
-   * O Mapa ARKE (25/11/2026): "fazer" sem nenhum, "refazer" aos 90 dias, ou
-   * null. Ausente enquanto a consulta não respondeu, como a mensagem nova.
+   * O Mapa ARKE (25/11/2026): "fazer" sem nenhum, "refazer" aos 90 dias,
+   * "voltar" para quem voltou a pagar depois de 3 meses ou mais sem ciclo
+   * pago (01/12/2026), ou null. Ausente enquanto a consulta não respondeu,
+   * como a mensagem nova.
    */
-  mapa?: "fazer" | "refazer" | null;
+  mapa?: PendenciaMapa | null;
 };
 
 export type CanalMensagemNova = "mentor" | "treino" | "dieta";
@@ -169,6 +173,15 @@ export function definirProximaAcao(estado: EstadoAluno): ProximaAcao {
       titulo: "Refaça o seu Mapa ARKE",
       descricao: "Fechamos 90 dias. Refaça o Mapa para comparar com o primeiro e ajustar o caminho.",
       acao: "Refazer",
+      destino: "/app/mapa",
+    };
+  }
+  if (estado.mapa === "voltar") {
+    return {
+      chave: "mapa",
+      titulo: "Que bom ter você de volta",
+      descricao: "Faz 3 meses ou mais desde o fim do seu último ciclo pago. Refaça o seu Mapa ARKE para a equipe ajustar o acompanhamento ao seu momento de hoje.",
+      acao: "Refazer o Mapa",
       destino: "/app/mapa",
     };
   }

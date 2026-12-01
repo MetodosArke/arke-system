@@ -74,7 +74,7 @@ export function diasEntre(de: string, ate: string): number {
 const MESES = { mensal: 1, trimestral: 3, semestral: 6, anual: 12 } as const;
 
 /** Soma meses a uma data pura; no dia que não existe, cai no último dia do mês. */
-function somarMeses(d: string, meses: number): string {
+export function somarMeses(d: string, meses: number): string {
   const [a, m, dia] = d.split("-").map(Number);
   const alvo = new Date(Date.UTC(a, m - 1 + meses, 1));
   const ultimo = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate();

@@ -33,6 +33,8 @@ import { CHAVE_CHECKIN_PENDENTE } from "@/lib/checkin";
 import { canalDaMensagemNova, definirProximaAcao } from "@/lib/proximaAcao";
 import { mapaPendente } from "@/lib/mapa/checkRota";
 import { useMapasDoAluno } from "@/components/mapa/consultasMapa";
+import { useMensalidadeEmAberto, useMensalidadesConfirmadas } from "@/components/app/consultasMensalidade";
+import { voltaPedeMapaNovo } from "@/lib/cicloPago";
 import { useMensagensNaoLidasAluno } from "@/hooks/useMensagensNaoLidasAluno";
 import { atalhoDeConversa, destinoDoEvento, TITULO_DO_EVENTO, type DestinoNoApp } from "@/lib/eventoAcompanhamento";
 import type { Enums } from "@/integrations/supabase/types";
@@ -208,32 +210,20 @@ export default function AlunoDashboard() {
   // liberação, o Mapa não vira a Próxima Ação, para não prender o aluno numa
   // ação que ele não consegue fazer.
   const liberacaoSaude = useMenorDeIdade(alunoId).liberacao("saude");
+  // Quem volta a pagar depois de 3 meses ou mais sem ciclo pago refaz o Mapa;
+  // com menos, segue com o que tinha (src/lib/cicloPago.ts, 01/12/2026).
+  const { data: confirmadas } = useMensalidadesConfirmadas(alunoId);
+  const respondidoEm = mapas?.[0] ? dataBrasilia(new Date(mapas[0].respondido_em)) : null;
   const mapa =
-    mapas && liberacaoSaude === "livre"
-      ? mapaPendente(mapas[0] ? dataBrasilia(new Date(mapas[0].respondido_em)) : null, HOJE)
+    mapas && confirmadas && liberacaoSaude === "livre"
+      ? mapaPendente(respondidoEm, HOJE, { voltaPedeMapaNovo: voltaPedeMapaNovo(confirmadas, respondidoEm) })
       : undefined;
 
   // A mensalidade da academia vencida e em aberto, a mais antiga: vira a
   // Próxima Ação com o botão da fatura. É para onde o aviso no celular do D+1
   // e do D+3 leva (aviso-cobranca-atrasada). Mesma dívida do bloqueio: só
   // pendente ou atrasado, vencida antes de hoje.
-  const { data: mensalidadeEmAberto } = useQuery({
-    queryKey: ["aluno-mensalidade-em-aberto", alunoId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("mensalidades")
-        .select("vencimento, invoice_url")
-        .eq("aluno_id", alunoId!)
-        .in("status", ["pendente", "atrasado"])
-        .lt("vencimento", HOJE)
-        .order("vencimento", { ascending: true })
-        .limit(1)
-        .maybeSingle();
-      if (error) throw error;
-      return data ? { vencimento: data.vencimento, faturaUrl: data.invoice_url } : null;
-    },
-    enabled: !!alunoId,
-  });
+  const { data: mensalidadeEmAberto } = useMensalidadeEmAberto(alunoId);
 
   const { data: checkins = [], isLoading: carregandoCheckins } = useQuery({
     queryKey: ["aluno-checkins-semana", alunoId],

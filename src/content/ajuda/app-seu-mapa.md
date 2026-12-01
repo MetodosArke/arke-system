@@ -6,7 +6,7 @@ Quando você ainda não tem Mapa, a tela inicial mostra **Faça o seu Mapa ARKE*
 
 Ao começar, você concorda que a academia use as suas respostas, incluindo as de saúde, para montar o seu acompanhamento e entrar em contato. Essa frase aparece logo acima do botão, e o sistema guarda quando você tocou nele.
 
-A faixa de idade sai da sua data de nascimento, sem perguntar. Se você já respondeu algumas perguntas antes de se matricular, aparecem só as que faltam.
+A faixa de idade sai da sua data de nascimento, sem perguntar. Se você já tem um Mapa recente menor (por exemplo, quando entra no Método ARKE), aparecem só as perguntas que faltam. O Mapa que você respondeu antes de se matricular, pelo link ou na academia, fica com a equipe de vendas: depois da matrícula, você faz o seu pelo app.
 
 ## Seu Mapa
 
@@ -19,3 +19,12 @@ Você e quem acompanha a sua saúde na academia (o professor, a nutricionista e 
 ## Daqui a 90 dias
 
 Aos 30, 60 e 90 dias, o seu professor conversa com você sobre como está sendo seguir o plano. Aos 90 dias, a tela inicial convida a **refazer o Mapa**, para comparar com o primeiro.
+
+## Se você ficou um tempo sem pagar
+
+Se a mensalidade venceu, a tela inicial mostra primeiro a cobrança, antes de qualquer questionário. Quando você volta a pagar:
+
+- se passaram **3 meses ou mais** desde o fim do seu último período pago, a tela inicial pede para **refazer o Mapa**, para a equipe ajustar o acompanhamento ao seu momento de hoje;
+- com menos de 3 meses, você volta direto, com o Mapa que já tinha.
+
+O fim do período pago é o vencimento da última mensalidade paga mais a duração do plano (um mês no mensal, três no trimestral, e assim por diante).

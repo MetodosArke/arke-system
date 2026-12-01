@@ -40,4 +40,11 @@ describe("Check de Rota", () => {
     expect(mapaPendente("2026-08-29", "2026-11-26")).toBeNull(); // 89 dias
     expect(mapaPendente("2026-08-28", "2026-11-26")).toBe("refazer");
   });
+
+  it("quem volta a pagar depois de 3 meses ou mais refaz o Mapa, mesmo recente", () => {
+    expect(mapaPendente("2026-11-01", "2026-11-26", { voltaPedeMapaNovo: true })).toBe("voltar");
+    expect(mapaPendente("2026-11-01", "2026-11-26", { voltaPedeMapaNovo: false })).toBeNull();
+    // Sem Mapa, é "fazer", com ou sem volta.
+    expect(mapaPendente(null, "2026-11-26", { voltaPedeMapaNovo: true })).toBe("fazer");
+  });
 });
