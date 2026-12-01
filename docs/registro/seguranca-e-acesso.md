@@ -1453,7 +1453,7 @@ Dois passos de "Antes do 1º cliente", feitos pelo responsável: o Vercel Pro (o
 
 **Conferido:** a API do GitHub responde `PRIVATE`; depois da troca, o CI de um PR do Dependabot passou e o deploy de prévia da Vercel disparou o E2E (pulado, como em toda prévia).
 
-## Teste de invasão: o isolamento entre academias e a varredura semanal (02/12/2026)
+## Teste de invasão: o isolamento entre academias e a varredura semanal (01/12/2026)
 
 O formulário de segurança do Asaas (item 7, gestão de vulnerabilidades) pergunta se fazemos testes de invasão periódicos. Até aqui havia a auditoria das dependências a cada PR, os avisos do Supabase e a revisão de prontidão semestral, mas nenhum teste que atacasse o sistema publicado. O responsável pediu que isso existisse antes da resposta.
 
@@ -1471,7 +1471,7 @@ O formulário de segurança do Asaas (item 7, gestão de vulnerabilidades) pergu
 
 **Conferido:** 158 tabelas e 1 visão; 5 contas e o acesso sem login; 662 tentativas de leitura com login, 1.190 de escrita e 159 sem login, com 0 acesso indevido. Defeito plantado (a academia da conta tratada como outra): 151 achados, saída com erro. ZAP no app e no site: FAIL 0, WARN 10 triados, PASS 60.
 
-## A varredura de segredos volta, pelo CI (02/12/2026)
+## A varredura de segredos volta, pelo CI (01/12/2026)
 
 Quando o repositório ficou privado (24/11/2026), o plano gratuito do GitHub tirou a varredura de segredos com bloqueio no envio, e a substituição ficou em decisão. O responsável escolheu repor agora, sem custo: o gitleaks roda no job `check` do CI, pela imagem oficial com a versão fixa, e confere o histórico inteiro a cada PR e a cada envio à `main`. O achado aparece mascarado no log (`--redact`). Continuam os três jobs.
 
@@ -1485,3 +1485,20 @@ Quando o repositório ficou privado (24/11/2026), o plano gratuito do GitHub tir
 Os oito últimos vão por impressão digital em `.gitleaksignore`: são linhas de commits antigos, e um segredo novo no mesmo arquivo ainda é acusado.
 
 **Conferido:** a primeira execução reprovou com os 14 achados; com as exceções, o job passa (ver o PR).
+
+## O backup local, até o Supabase Pro (01/12/2026)
+
+O formulário de segurança do Asaas (item 9) pergunta por backup com frequência definida, e o plano gratuito do Supabase não faz backup nenhum: não havia cópia dos dados de produção. O responsável decidiu contratar o Pro em breve e, até lá, fazer backup local.
+
+**Como ficou:** `scripts/backup/backup-local.mjs` copia os dados de cada tabela do esquema public, os usuários do login (`auth.users`, `auth.identities`) e os arquivos de cada bucket. A estrutura não entra: ela se reconstrói do repositório.
+- **Por onde sai:** os dados pela API de gerenciamento, com o mesmo token das migrations; os arquivos pela chave de serviço, achada no arquivo de chaves pelo papel e pelo projeto do JWT. Não precisou de credencial nova, nem da senha do banco.
+- **Cifra:** AES-256-GCM, com a chave derivada por scrypt de uma frase gerada para isso e guardada só no arquivo de chaves do responsável (`ARKE_BACKUP_SENHA`). Sem a frase, a cópia não abre.
+- **Onde e quando:** na pasta de backups do computador do responsável, no Brasil, todo dia às 12:30 pelo Agendador de Tarefas do Windows, rodando assim que o computador liga se ele estiver desligado no horário. Guarda as 30 mais novas. Depois de cada cópia, o modo `verificar` abre a cópia, confere o manifesto e grava no log.
+
+**Defeito no caminho:** a primeira rodada parou no primeiro arquivo, com "signature verification failed": o arquivo de chaves tem também a chave de serviço do projeto antigo, de antes da mudança para São Paulo, e o script pegou a primeira que achou. Agora ele exige a do projeto atual.
+
+**O que não cobre:** a cópia não é um retrato do mesmo instante (as tabelas são lidas uma a uma), e o computador é um ponto só. O backup do Pro e o ensaio de restauração resolvem os dois; a cópia na AWS em São Paulo continua desenhada na seção 12 do `SEGURANCA.md`.
+
+**Conferido:** a primeira cópia, com 158 tabelas, 15.436 linhas, 204 usuários e 177 arquivos, ficou com 33,4 MB, e o `verificar` abriu e conferiu tudo. A tarefa agendada rodou sozinha, escondida (`conhost --headless`, depois que a primeira versão abria uma janela de prompt que, fechada, interrompia a cópia), e uma falha 502 passageira da API mostrou duas correções: novas tentativas com espera e a gravação num provisório, que só troca a cópia boa do dia no fim.
+
+**Datas:** as entregas deste dia tinham saído datadas de 02/12/2026 no registro e nos documentos, e o dia era 01/12/2026; foram corrigidas aqui. A versão `2026-12-02` do aceite da Leitura Postural do visitante fica como está, porque é o rótulo da versão já gravada no banco com o hash do texto.

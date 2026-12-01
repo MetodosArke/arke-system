@@ -1,4 +1,4 @@
-# Alarmes falsos do gitleaks no histórico (02/12/2026), por impressão digital. Motivo de cada um em docs/registro/seguranca-e-acesso.md.
+# Alarmes falsos do gitleaks no histórico (01/12/2026), por impressão digital. Motivo de cada um em docs/registro/seguranca-e-acesso.md.
 # monitoramento.guarda.test.ts: JWT inventado ({"sub":"abc"}) do teste do Sentry.
 # asaas-sandbox-conta-academia.mjs: token fraco de propósito, no teste que confere a recusa do webhook.
 # litenet3: chave fixa e pública do firmware da Toletus, que não autentica ninguém.

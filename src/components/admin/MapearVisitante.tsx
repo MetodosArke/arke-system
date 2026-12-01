@@ -22,7 +22,7 @@ import { paginaPreguicosa } from "@/lib/carregamentoPreguicoso";
 const CapturaPostural = paginaPreguicosa(() => import("@/components/admin/postural/CapturaPostural"));
 
 /**
- * A Leitura Postural do visitante (02/12/2026): a mesma captura da avaliação
+ * A Leitura Postural do visitante (01/12/2026): a mesma captura da avaliação
  * física, no lead, sem foto guardada. O visitante aceita pelo botão "Começar
  * as fotos"; o banco carimba o aceite e recusa o lead sem Mapa de adulto.
  */

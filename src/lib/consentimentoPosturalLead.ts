@@ -1,6 +1,6 @@
 /**
  * O aceite da Leitura Postural do visitante, no balcão (decisão do
- * responsável em 02/12/2026): o mesmo padrão do aceite do Mapa. Sem tela nem
+ * responsável em 01/12/2026): o mesmo padrão do aceite do Mapa. Sem tela nem
  * caixa; o visitante toca em "Começar as fotos", e esta linha aparece logo
  * acima do botão. O banco carimba a prova na própria linha de
  * `leituras_posturais` (quando, a versão, o hash deste texto e o navegador),

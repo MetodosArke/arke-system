@@ -1227,9 +1227,9 @@ As cinco pendências que a seção acima deixou ("Fica de fora, para decidir"), 
 
 Conferido: a migration `20261482010000` rodou numa transação desfeita, com a corrente como um aluno Free adulto sem anamnese (sessão `authenticated` com as duas etapas): antes do Mapa, a retirada recusada com P0001; `responder_mapa` Essencial deixou 1 resposta; a retirada deixou 0 respostas, 1 linha de anamnese revogada e com aceite nulo; a segunda retirada recusada com P0001; responder de novo zerou a retirada; a terceira retirada, pelo caminho da anamnese, deixou 0 respostas e revogado. O banco de produção continuou como estava. Defeito plantado: trocar a lista de colunas do `insert` da retirada fez `consentimentoSaude.guarda` falhar (1 de 10). `npm run check`: 0 erros (142 avisos de lint, os de antes), 64 funções sem erro de tipo no Deno, 0 vulnerabilidades. Testes: 15 arquivos, 150 testes (`mapaSemSaude`, `consentimentoSaude`, `saidaDoAluno`, `migrations`, `historicoBanco`, `menorDeIdade`, `perfilSimulado`, `textosConsentimento`, `mapa/calculo`, `rascunho`, `estadoVazio`, `acessibilidade`, `linksDoApp`, `emailIdempotente` e os da Central); duas guardas passaram do prazo de 5 s com o `check` rodando junto e passaram sozinhas (10 de 10).
 
-## Mapa ARKE: o relatório para a pessoa e a Leitura Postural do visitante (02/12/2026)
+## Mapa ARKE: o relatório para a pessoa e a Leitura Postural do visitante (01/12/2026)
 
-Decisões do responsável de 02/12/2026. O "Exportar guia (PDF)" continua igual: é o guia interno da equipe, com as respostas de saúde. A entrega nova é o documento para a própria pessoa: a isca de venda para o lead e a entrega para o aluno. Um commit por parte.
+Decisões do responsável de 01/12/2026. O "Exportar guia (PDF)" continua igual: é o guia interno da equipe, com as respostas de saúde. A entrega nova é o documento para a própria pessoa: a isca de venda para o lead e a entrega para o aluno. Um commit por parte.
 
 ### 1. Relatório para o aluno (PDF)
 
@@ -1280,7 +1280,7 @@ Decisões do responsável de 02/12/2026. O "Exportar guia (PDF)" continua igual:
 - **O check:** `npm run check` sem erro (142 avisos de lint, os de antes; 64 funções sem erro de tipo no Deno; 0 vulnerabilidades).
 - **Os testes:** 22 arquivos, 158 testes (`RelatorioDoMapa` e `consentimentoPosturalLead`, novos; `QuestionarioMapa`, `consentimentoMapa`, `mapaSemSaude`, `leituraPostural.guarda`, `leituraPostural`, `consentimentoSaude`, `saidaDoAluno`, `migrations`, `historicoBanco`, `estadoVazio`, `acessibilidade`, `pacoteInicial`, `colunasConsultas`, `chavesDeCache`, `rlsSemRegra`, `provaDoConsentimento`, `mapa/guia`, `LeituraPosturalAba`, `LeituraPosturalAluno` e os da Central). Com a máquina carregada, `provaDoConsentimento` passou do prazo de 5 s uma vez e passou sozinho.
 
-### Um relatório só, com o caminho para o Método (02/12/2026, no mesmo PR)
+### Um relatório só, com o caminho para o Método (01/12/2026, no mesmo PR)
 
 O responsável decidiu que o Mapa tem um PDF só, completo, para ser a isca: o relatório mostra tudo o que a pessoa tem e o que precisa trabalhar, e para alcançar os objetivos ela entra no Método ARKE ("o gostinho de quero mais").
 

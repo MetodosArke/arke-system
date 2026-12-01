@@ -48,7 +48,7 @@ Os upgrades pagos (Supabase, Vercel e Resend) vêm antes do primeiro cliente pag
 - **Cofre (Vault):**
   - quatro tokens que as rotinas usam para chamar as funções: `alerta_rotinas_token`, `briefing_semanal_token`, `lembrete_onboarding_token` e `reconciliacao_asaas_token`;
   - quando existirem, também moram aqui a chave da subconta Asaas de cada academia e as credenciais de Wellhub e TotalPass.
-- **Backup:** o plano gratuito não tem. Vem com o Pro, e o ensaio de restauração está em [RESTAURACAO_BACKUP.md](RESTAURACAO_BACKUP.md).
+- **Backup:** o plano gratuito não tem. Até o Pro, o backup local diário e cifrado (`scripts/backup/backup-local.mjs`, desde 01/12/2026; ver [SEGURANCA.md](SEGURANCA.md), seção 12). Com o Pro vem o backup do Supabase, e o ensaio de restauração está em [RESTAURACAO_BACKUP.md](RESTAURACAO_BACKUP.md).
 
 ### Segredos das funções do servidor
 
@@ -101,7 +101,7 @@ Ficam em Supabase → Project Settings → Edge Functions → Secrets. O Supabas
 
 ## GitHub
 
-- **Repositório:** `MetodosArke/arke-system`, **privado desde 24/11/2026**, com a branch principal `main`. É de uma conta pessoal, no plano gratuito: no privado, o Actions tem 2.000 minutos por mês, e o GitHub não aplica a proteção da branch nem faz a varredura de segredos (os dois só no público ou num plano pago). A varredura de segredos foi reposta no CI com o gitleaks em 02/12/2026.
+- **Repositório:** `MetodosArke/arke-system`, **privado desde 24/11/2026**, com a branch principal `main`. É de uma conta pessoal, no plano gratuito: no privado, o Actions tem 2.000 minutos por mês, e o GitHub não aplica a proteção da branch nem faz a varredura de segredos (os dois só no público ou num plano pago). A varredura de segredos foi reposta no CI com o gitleaks em 01/12/2026.
 - **Testes a cada mudança** (`.github/workflows/ci.yml`): verificação do app, do Gateway das catracas e da ponte Topdata (num Windows).
 - **Teste depois de cada publicação** (`.github/workflows/e2e.yml`): abre o app no ar e percorre a jornada do aluno.
 - **Segredos do Actions:** `E2E_EMAIL` e `E2E_SENHA`, da conta de aluno de teste permanente. Não excluir essa conta.

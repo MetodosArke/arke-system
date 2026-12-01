@@ -1,4 +1,4 @@
-# Configuração do gitleaks (varredura de segredos do CI, desde 02/12/2026).
+# Configuração do gitleaks (varredura de segredos do CI, desde 01/12/2026).
 # Parte das regras padrão e só acrescenta exceções, cada uma com o motivo.
 [extend]
 useDefault = true

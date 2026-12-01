@@ -96,13 +96,13 @@ function SecaoPostura({ leitura }: { leitura: LeituraDoRelatorio }) {
 }
 
 /**
- * O relatório do Mapa para a própria pessoa (decisão de 02/12/2026): o único
+ * O relatório do Mapa para a própria pessoa (decisão de 01/12/2026): o único
  * PDF do Mapa, completo, a isca de venda para o lead e a entrega para o aluno.
  * Mostra onde a pessoa está e o que trabalhar, e fecha com o caminho para chegar
  * lá (o Método ARKE, quando quem oferece o vende). Leva o Índice de Equilíbrio,
  * a Roda, as 3 prioridades, a Primeira Conquista e o caminho, e a postura
  * quando houver Leitura Postural, e no fim as respostas da própria pessoa, por
- * bloco (decisão de 02/12/2026: o relatório é dela e fica completo). Nunca os
+ * bloco (decisão de 01/12/2026: o relatório é dela e fica completo). Nunca os
  * perfis de atendimento nem os pontos para conversar, que são da equipe. No Mapa curto
  * (Essencial), só o Índice e as prioridades: com poucas perguntas, as faixas
  * por pilar saem extremas. Impresso pelo navegador (`window.print()`), sem

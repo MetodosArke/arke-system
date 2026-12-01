@@ -214,7 +214,7 @@
   }
   /* O mesmo prefixo da regra de cima: só `.print-area` perdia na
      especificidade para `body:has(.print-area) *`, e a folha saía em branco
-     (achado na prova do relatório do Mapa, 02/12/2026). */
+     (achado na prova do relatório do Mapa, 01/12/2026). */
   body:has(.print-area) .print-area,
   body:has(.print-area) .print-area * {
     visibility: visible;
