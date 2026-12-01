@@ -129,7 +129,7 @@ Lista fechada de `fase`. "Geral" = `responsavel_id` nulo.
 
 ## A tela
 
-- **Menu da academia:** **Ronda Diária** logo abaixo de **Atendimento (Fila)**. A fila continua com todos os tipos de tarefa; as tarefas de cobrança, inércia e engajamento baixo aparecem também na Ronda, e são as mesmas linhas. Retenção continua como relatório. (Corrigido em 25/11/2026: a fila que a academia trabalha é o Atendimento, e não a Retenção.)
+- **Menu da academia:** **Ronda Diária** logo abaixo de **Atendimento (Fila)**. (Superado em 01/12/2026: fica logo depois do **Funil de Vendas**.) A fila continua com todos os tipos de tarefa; as tarefas de cobrança, inércia e engajamento baixo aparecem também na Ronda, e são as mesmas linhas. Retenção continua como relatório. (Corrigido em 25/11/2026: a fila que a academia trabalha é o Atendimento, e não a Retenção.)
 - **Gestor e recepção** abrem na Ronda geral, com filtro por professor. **Professor** abre na dele.
 - **Três colunas** (no celular, uma por vez, com voltar):
   1. **Fases:** os quatro grupos com "feitos / total" e visto na fase fechada; no alto, o Objetivo do dia com a porcentagem e o seletor de data (dias anteriores só leitura).

@@ -1,4 +1,4 @@
-A [Ronda Diária](/admin/ronda) é a lista de **com quem falar hoje**: interessados, renovações, mensalidades em aberto, faltosos, alunos em risco, pós-venda, aniversários e os retornos que você marcou. Ela nasce toda madrugada e fica no mesmo lugar o dia inteiro. No menu, ela fica logo abaixo de **Atendimento (Fila)**.
+A [Ronda Diária](/admin/ronda) é a lista de **com quem falar hoje**: interessados, renovações, mensalidades em aberto, faltosos, alunos em risco, pós-venda, aniversários e os retornos que você marcou. Ela nasce toda madrugada e fica no mesmo lugar o dia inteiro. No menu, ela fica logo depois do **Funil de Vendas**.
 
 ## Os números de hoje
 
