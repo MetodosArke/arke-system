@@ -20,7 +20,7 @@ export function MapaDoLeadComercial({ leadId, nome }: { leadId: string; nome?: s
   return (
     <div className="space-y-2">
       <p className="text-sm">Mapa feito em {formatarDataBR(mapa.data.respondido_em)}</p>
-      {respostas.data && <ResultadoMapa respostas={respostas.data} nome={nome} respondidoEm={mapa.data.respondido_em} tamanho={mapa.data.tamanho} chamada={{ tipo: "direto" }} />}
+      {respostas.data && <ResultadoMapa respostas={respostas.data} nome={nome} respondidoEm={mapa.data.respondido_em} tamanho={mapa.data.tamanho} alvoLeitura={{ lead_comercial_id: leadId }} chamada={{ tipo: "direto" }} />}
     </div>
   );
 }
