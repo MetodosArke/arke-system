@@ -65,7 +65,7 @@ A leitura entra no **Relatório do Mapa (PDF)** do Mapa do interessado (veja o a
 
 ## No relatório do Mapa
 
-O **Relatório do Mapa (PDF)** leva a última Leitura Postural da pessoa: o desenho dos pontos e das linhas do corpo, os achados na linguagem do aluno e o aviso "Triagem feita por foto, conferida pelo seu professor. Não substitui avaliação médica ou fisioterapêutica." **Nenhuma foto real entra no relatório**, nem a do aluno que autorizou guardar as fotos.
+O **Relatório do Mapa (PDF)** leva a última Leitura Postural da pessoa, numa página própria ("Registramos só os pontos do corpo, sem guardar fotos."): o desenho dos pontos e das linhas do corpo, os achados na linguagem do aluno e o aviso "Triagem feita por foto, conferida pelo seu professor. Não substitui avaliação médica ou fisioterapêutica." **Nenhuma foto real entra no relatório**, nem a do aluno que autorizou guardar as fotos.
 
 ## A comparação
 

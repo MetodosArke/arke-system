@@ -32,20 +32,18 @@ Os 8 Pilares também aparecem num gráfico de círculo, a **Roda do Equilíbrio*
 
 Abaixo do resultado, o botão **Relatório do Mapa (PDF)** abre o documento que vai para a própria pessoa: para o interessado, é o resultado do Mapa que ele leva para casa, e a porta para o acompanhamento; para o aluno, a entrega do Mapa dele. Toque em **Imprimir ou salvar em PDF** e escolha a impressora ou "Salvar como PDF". O relatório é montado no próprio aparelho, sem passar por outro serviço. O botão aparece só para quem vê o resultado, na ficha do aluno e no Mapa do interessado no Funil.
 
-O relatório traz, em linguagem simples:
-- o nome da academia e o da pessoa;
-- o **Índice de Equilíbrio** e a **Roda do Equilíbrio**;
-- as **3 prioridades**, cada uma com o que trabalhar;
-- a **Primeira Conquista** e o **caminho**;
-- a **postura**, se a pessoa tem uma Leitura Postural: o desenho dos pontos do corpo, sem nenhuma foto, os achados e o aviso de que é uma triagem feita por foto;
-- o fecho **Como chegar lá**: se a academia vende o Método ARKE, ele apresenta o Método e convida a pessoa a falar com a equipe; se não vende, convida a montar o acompanhamento com a equipe. O aluno que já está no Método não recebe o convite;
-- no fim, **as respostas da própria pessoa**, por bloco.
+O relatório tem uma ideia por página quando impresso em A4 (de 5 a 7 páginas no Completo, menos no Essencial), e todas as páginas levam no rodapé a data de emissão, a versão do cálculo e o aviso de que é uma triagem:
+- **a capa**, escura com o dourado da marca: "Mapa ARKE", o nome da pessoa e da academia, a data em que o Mapa foi respondido, o **Índice de Equilíbrio** com a linha que o explica (a média dos 8 pilares da rotina, hábitos e não um exame de saúde; os pilares sem resposta não entram; a versão do cálculo), o **objetivo** (o caminho), a **Primeira Conquista** e uma frase que mostra que a equipe entendeu a rotina da pessoa, sem nome de perfil;
+- **a Roda do Equilíbrio**, com a legenda, e **as 3 prioridades**, cada uma com o porquê (o equilíbrio do pilar, de 0 a 100, e por que ele importa) e o primeiro passo seguro;
+- **as medidas**, só para o aluno com avaliação física: o peso e a cintura da última avaliação, com a data, e a diferença desde a anterior quando há duas. Sem avaliação, a página não aparece; nada é estimado. O interessado não tem avaliação, então não vê essa parte;
+- **a postura**, se a pessoa tem uma Leitura Postural: o desenho dos pontos do corpo, sem nenhuma foto ("Registramos só os pontos do corpo, sem guardar fotos."), os achados e o aviso de que é uma triagem feita por foto;
+- **o plano de evolução de 30, 60 e 90 dias**: metas de processo nas conversas do Check de Rota (a primeira aos 21 dias quando a pessoa parou várias vezes sem ver resultado), sem prometer perda de peso nem correção postural;
+- **o convite para a sessão estratégica**: se a academia vende o Método ARKE, ele cita o Método; se não vende, o acompanhamento com a equipe; no lead comercial, o Método direto da ArkeFit. O aluno que já está no Método não recebe o convite;
+- no fim, como anexo, **as respostas da própria pessoa**, por bloco.
 
-O Mapa curto (Essencial) sai só com o Índice e as prioridades: com poucas perguntas, as faixas por pilar ficariam extremas.
+O Mapa curto (Essencial, o do balcão e do link) sai sem a Roda e sem o número de cada pilar: com 10 perguntas, a faixa de cada pilar sai exagerada. Ele tem a capa, as prioridades, a postura, o plano e o convite.
 
-O relatório **não leva** os perfis de atendimento nem os pontos para conversar: são leitura da equipe, e ficam só na tela.
-
-No Mapa curto (Essencial, o do balcão e do link), o relatório mostra só o Índice e as prioridades: com 10 perguntas, a faixa de cada pilar sai exagerada para um gráfico. O rodapé diz que é uma triagem e não um diagnóstico, que não substitui avaliação médica e que não promete resultado.
+O relatório **não leva** os perfis de atendimento nem os pontos para conversar: são leitura da equipe, e ficam só na tela. O rodapé final diz que é uma triagem e não um diagnóstico, que não substitui avaliação médica e que não promete resultado.
 
 Os perfis são **Recomeço**, **Rotina Intensa**, **Cuidado Especial**, **Equilíbrio**, **Alta Performance** e **Vitalidade**.
 

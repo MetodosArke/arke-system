@@ -238,6 +238,9 @@ const PARES_DE_TEXTO: [string, string[]][] = [
   ["secondary-foreground", ["secondary"]],
   ["card-foreground", ["card"]],
   ["popover-foreground", ["popover"]],
+  ["capa-foreground", ["capa"]],
+  ["capa-suave", ["capa"]],
+  ["capa-destaque", ["capa"]],
 ];
 
 /**

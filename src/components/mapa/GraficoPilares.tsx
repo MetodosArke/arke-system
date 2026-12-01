@@ -29,8 +29,8 @@ export function GraficoPilares({ m }: { m: Resultado }) {
   return (
     <figure className="space-y-1">
       <figcaption className="text-sm font-semibold">{NOME_GRAFICO_MAPA}</figcaption>
-      <div role="img" aria-label={`${NOME_GRAFICO_MAPA}: ${dados.map((d) => `${d.pilar} ${d.equilibrio ?? SEM_RESPOSTA}`).join(", ")}`}>
-        <RadarChart width={340} height={270} data={dados} outerRadius={90} className="mx-auto max-w-full">
+      <div className="[&_svg]:h-auto [&_svg]:max-w-full" role="img" aria-label={`${NOME_GRAFICO_MAPA}: ${dados.map((d) => `${d.pilar} ${d.equilibrio ?? SEM_RESPOSTA}`).join(", ")}`}>
+        <RadarChart width={400} height={280} data={dados} outerRadius={90} className="mx-auto max-w-full">
           <PolarGrid stroke="hsl(var(--border))" />
           <PolarAngleAxis dataKey="pilar" tick={(p: PropsDoRotulo) => <Rotulo {...p} />} />
           <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />

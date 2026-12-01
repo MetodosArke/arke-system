@@ -28,6 +28,13 @@ export default {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
         },
+        // A capa do Relatório do Mapa (escura nos dois temas).
+        capa: {
+          DEFAULT: "hsl(var(--capa))",
+          foreground: "hsl(var(--capa-foreground))",
+          suave: "hsl(var(--capa-suave))",
+          destaque: "hsl(var(--capa-destaque))",
+        },
         // O dourado da marca como está, para o logotipo (que não é texto).
         marca: "hsl(var(--primary))",
         secondary: {
