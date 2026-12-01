@@ -3,7 +3,7 @@
   "gerado_em": "2026-12-01",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261484010000",
+  "ultima_versao": "20261488010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1954,6 +1954,21 @@
       "versao": "20261484010000",
       "nome": "ronda_numeros_e_etapa_do_lead",
       "arquivo": "supabase/migrations/20261484010000_ronda_numeros_e_etapa_do_lead.sql"
+    },
+    {
+      "versao": "20261486010000",
+      "nome": "modulo_parceiro",
+      "arquivo": "supabase/migrations/20261486010000_modulo_parceiro.sql"
+    },
+    {
+      "versao": "20261487010000",
+      "nome": "repasse_parceira",
+      "arquivo": "supabase/migrations/20261487010000_repasse_parceira.sql"
+    },
+    {
+      "versao": "20261488010000",
+      "nome": "postural_lead_comercial_e_calibracao",
+      "arquivo": "supabase/migrations/20261488010000_postural_lead_comercial_e_calibracao.sql"
     }
   ],
   "fora_da_ordem": [

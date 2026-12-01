@@ -431,12 +431,15 @@ export type Database = {
           cartao_bandeira: string | null
           cartao_final: string | null
           cartao_recusado_em: string | null
+          comissao_parceira_percentual: number | null
           created_at: string
           fatura_pendente_url: string | null
           forma_pagamento: string
+          forma_recebimento_parceira: string | null
           id: string
           nivel_atacado: Database["public"]["Enums"]["nivel_atacado"]
           organization_id: string
+          parceira_id: string | null
           pausada_em: string | null
           pausada_por: string | null
           proxima_cobranca: string | null
@@ -446,9 +449,6 @@ export type Database = {
           updated_at: string
           valor_cobrado: number
           valor_repasse_arke: number | null
-          parceira_id: string | null
-          comissao_parceira_percentual: number | null
-          forma_recebimento_parceira: string | null
         }
         ComputedFields: never
         Insert: {
@@ -462,12 +462,15 @@ export type Database = {
           cartao_bandeira?: string | null
           cartao_final?: string | null
           cartao_recusado_em?: string | null
+          comissao_parceira_percentual?: number | null
           created_at?: string
           fatura_pendente_url?: string | null
           forma_pagamento?: string
+          forma_recebimento_parceira?: string | null
           id?: string
           nivel_atacado: Database["public"]["Enums"]["nivel_atacado"]
           organization_id: string
+          parceira_id?: string | null
           pausada_em?: string | null
           pausada_por?: string | null
           proxima_cobranca?: string | null
@@ -477,9 +480,6 @@ export type Database = {
           updated_at?: string
           valor_cobrado: number
           valor_repasse_arke?: number | null
-          parceira_id?: string | null
-          comissao_parceira_percentual?: number | null
-          forma_recebimento_parceira?: string | null
         }
         Update: {
           aluno_id?: string
@@ -492,12 +492,15 @@ export type Database = {
           cartao_bandeira?: string | null
           cartao_final?: string | null
           cartao_recusado_em?: string | null
+          comissao_parceira_percentual?: number | null
           created_at?: string
           fatura_pendente_url?: string | null
           forma_pagamento?: string
+          forma_recebimento_parceira?: string | null
           id?: string
           nivel_atacado?: Database["public"]["Enums"]["nivel_atacado"]
           organization_id?: string
+          parceira_id?: string | null
           pausada_em?: string | null
           pausada_por?: string | null
           proxima_cobranca?: string | null
@@ -507,9 +510,6 @@ export type Database = {
           updated_at?: string
           valor_cobrado?: number
           valor_repasse_arke?: number | null
-          parceira_id?: string | null
-          comissao_parceira_percentual?: number | null
-          forma_recebimento_parceira?: string | null
         }
         Relationships: [
           {
@@ -529,6 +529,20 @@ export type Database = {
           {
             foreignKeyName: "aluno_assinaturas_organization_id_fkey"
             columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aluno_assinaturas_parceira_id_fkey"
+            columns: ["parceira_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "aluno_assinaturas_parceira_id_fkey"
+            columns: ["parceira_id"]
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
@@ -1336,6 +1350,7 @@ export type Database = {
           objetivo: string | null
           observacoes: string | null
           organization_id: string
+          parceira_id: string | null
           peso_kg: number | null
           primeiro_acesso_em: string | null
           professor_referencia_id: string | null
@@ -1349,7 +1364,6 @@ export type Database = {
           ultima_atividade_em: string | null
           updated_at: string
           user_id: string
-          parceira_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1373,6 +1387,7 @@ export type Database = {
           objetivo?: string | null
           observacoes?: string | null
           organization_id: string
+          parceira_id?: string | null
           peso_kg?: number | null
           primeiro_acesso_em?: string | null
           professor_referencia_id?: string | null
@@ -1386,7 +1401,6 @@ export type Database = {
           ultima_atividade_em?: string | null
           updated_at?: string
           user_id: string
-          parceira_id?: string | null
         }
         Update: {
           altura_cm?: number | null
@@ -1409,6 +1423,7 @@ export type Database = {
           objetivo?: string | null
           observacoes?: string | null
           organization_id?: string
+          parceira_id?: string | null
           peso_kg?: number | null
           primeiro_acesso_em?: string | null
           professor_referencia_id?: string | null
@@ -1422,7 +1437,6 @@ export type Database = {
           ultima_atividade_em?: string | null
           updated_at?: string
           user_id?: string
-          parceira_id?: string | null
         }
         Relationships: [
           {
@@ -1435,6 +1449,20 @@ export type Database = {
           {
             foreignKeyName: "alunos_organization_id_fkey"
             columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alunos_parceira_id_fkey"
+            columns: ["parceira_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "alunos_parceira_id_fkey"
+            columns: ["parceira_id"]
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
@@ -2460,6 +2488,114 @@ export type Database = {
           },
         ]
       }
+      comissoes_parceira: {
+        Row: {
+          aluno_assinatura_id: string | null
+          aluno_id: string | null
+          asaas_payment_id: string | null
+          created_at: string
+          data_pagamento: string
+          estornada_em: string | null
+          estorno_repasse_id: string | null
+          forma: string
+          id: string
+          organization_id: string
+          pagamento_id: string | null
+          percentual: number
+          repasse_id: string | null
+          status: string
+          valor: number
+          valor_mensalidade: number
+        }
+        ComputedFields: never
+        Insert: {
+          aluno_assinatura_id?: string | null
+          aluno_id?: string | null
+          asaas_payment_id?: string | null
+          created_at?: string
+          data_pagamento: string
+          estornada_em?: string | null
+          estorno_repasse_id?: string | null
+          forma: string
+          id?: string
+          organization_id: string
+          pagamento_id?: string | null
+          percentual: number
+          repasse_id?: string | null
+          status?: string
+          valor: number
+          valor_mensalidade: number
+        }
+        Update: {
+          aluno_assinatura_id?: string | null
+          aluno_id?: string | null
+          asaas_payment_id?: string | null
+          created_at?: string
+          data_pagamento?: string
+          estornada_em?: string | null
+          estorno_repasse_id?: string | null
+          forma?: string
+          id?: string
+          organization_id?: string
+          pagamento_id?: string | null
+          percentual?: number
+          repasse_id?: string | null
+          status?: string
+          valor?: number
+          valor_mensalidade?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comissoes_parceira_aluno_assinatura_id_fkey"
+            columns: ["aluno_assinatura_id"]
+            isOneToOne: false
+            referencedRelation: "aluno_assinaturas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_parceira_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_parceira_estorno_repasse_id_fkey"
+            columns: ["estorno_repasse_id"]
+            isOneToOne: false
+            referencedRelation: "repasses_parceira"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_parceira_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "comissoes_parceira_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_parceira_pagamento_id_fkey"
+            columns: ["pagamento_id"]
+            isOneToOne: true
+            referencedRelation: "pagamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissoes_parceira_repasse_id_fkey"
+            columns: ["repasse_id"]
+            isOneToOne: false
+            referencedRelation: "repasses_parceira"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       competicao_participantes: {
         Row: {
           aluno_id: string
@@ -2675,86 +2811,6 @@ export type Database = {
           },
         ]
       }
-      comissoes_parceira: {
-        Row: {
-          aluno_assinatura_id: string | null
-          aluno_id: string | null
-          asaas_payment_id: string | null
-          created_at: string
-          data_pagamento: string
-          estornada_em: string | null
-          estorno_repasse_id: string | null
-          forma: string
-          id: string
-          organization_id: string
-          pagamento_id: string | null
-          percentual: number
-          repasse_id: string | null
-          status: string
-          valor: number
-          valor_mensalidade: number
-        }
-        ComputedFields: never
-        Insert: {
-          aluno_assinatura_id?: string | null
-          aluno_id?: string | null
-          asaas_payment_id?: string | null
-          created_at?: string
-          data_pagamento: string
-          estornada_em?: string | null
-          estorno_repasse_id?: string | null
-          forma: string
-          id?: string
-          organization_id: string
-          pagamento_id?: string | null
-          percentual: number
-          repasse_id?: string | null
-          status?: string
-          valor: number
-          valor_mensalidade: number
-        }
-        Update: {
-          aluno_assinatura_id?: string | null
-          aluno_id?: string | null
-          asaas_payment_id?: string | null
-          created_at?: string
-          data_pagamento?: string
-          estornada_em?: string | null
-          estorno_repasse_id?: string | null
-          forma?: string
-          id?: string
-          organization_id?: string
-          pagamento_id?: string | null
-          percentual?: number
-          repasse_id?: string | null
-          status?: string
-          valor?: number
-          valor_mensalidade?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "comissoes_parceira_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "comissoes_parceira_pagamento_id_fkey"
-            columns: ["pagamento_id"]
-            isOneToOne: false
-            referencedRelation: "pagamentos"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "comissoes_parceira_repasse_id_fkey"
-            columns: ["repasse_id"]
-            isOneToOne: false
-            referencedRelation: "repasses_parceira"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       comunicados: {
         Row: {
           criado_em: string
@@ -2893,6 +2949,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "leituras_posturais"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conferencias_posturais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "conferencias_posturais_organization_id_fkey"
@@ -3221,6 +3284,55 @@ export type Database = {
           },
         ]
       }
+      dias_de_avaliacao: {
+        Row: {
+          codigo: string
+          conduzido_por: string | null
+          created_at: string
+          criado_por: string | null
+          data: string
+          id: string
+          local: string | null
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo?: string
+          conduzido_por?: string | null
+          created_at?: string
+          criado_por?: string | null
+          data: string
+          id?: string
+          local?: string | null
+          organization_id: string
+        }
+        Update: {
+          codigo?: string
+          conduzido_por?: string | null
+          created_at?: string
+          criado_por?: string | null
+          data?: string
+          id?: string
+          local?: string | null
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dias_de_avaliacao_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "dias_de_avaliacao_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dieta_adesao: {
         Row: {
           adesao_percentual: number
@@ -3304,48 +3416,6 @@ export type Database = {
           },
           {
             foreignKeyName: "dieta_adesao_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      dias_de_avaliacao: {
-        Row: {
-          codigo: string
-          conduzido_por: string | null
-          created_at: string
-          criado_por: string | null
-          data: string
-          id: string
-          local: string | null
-          organization_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          codigo?: string
-          conduzido_por?: string | null
-          created_at?: string
-          criado_por?: string | null
-          data: string
-          id?: string
-          local?: string | null
-          organization_id: string
-        }
-        Update: {
-          codigo?: string
-          conduzido_por?: string | null
-          created_at?: string
-          criado_por?: string | null
-          data?: string
-          id?: string
-          local?: string | null
-          organization_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "dias_de_avaliacao_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -4754,6 +4824,7 @@ export type Database = {
           agente_acionado_por: string | null
           agente_parou_em: string | null
           agente_parou_motivo: string | null
+          aluno_id: string | null
           alunos_faixa: string | null
           apresentacao_em: string | null
           atualizado_em: string | null
@@ -4761,6 +4832,7 @@ export type Database = {
           cidade: string | null
           created_at: string
           criado_por: string | null
+          dia_avaliacao_id: string | null
           email: string | null
           email_enviado_em: string | null
           frente: string
@@ -4773,6 +4845,7 @@ export type Database = {
           observacoes_vendedor: string | null
           origem: string
           origem_detalhe: string | null
+          parceira_id: string | null
           registro_profissional: string | null
           responsavel_id: string | null
           sistema_atual: string | null
@@ -4783,9 +4856,6 @@ export type Database = {
           token_parar: string
           uf: string | null
           valor_mensal: number | null
-          parceira_id: string | null
-          dia_avaliacao_id: string | null
-          aluno_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -4794,6 +4864,7 @@ export type Database = {
           agente_acionado_por?: string | null
           agente_parou_em?: string | null
           agente_parou_motivo?: string | null
+          aluno_id?: string | null
           alunos_faixa?: string | null
           apresentacao_em?: string | null
           atualizado_em?: string | null
@@ -4801,6 +4872,7 @@ export type Database = {
           cidade?: string | null
           created_at?: string
           criado_por?: string | null
+          dia_avaliacao_id?: string | null
           email?: string | null
           email_enviado_em?: string | null
           frente?: string
@@ -4813,6 +4885,7 @@ export type Database = {
           observacoes_vendedor?: string | null
           origem?: string
           origem_detalhe?: string | null
+          parceira_id?: string | null
           registro_profissional?: string | null
           responsavel_id?: string | null
           sistema_atual?: string | null
@@ -4823,9 +4896,6 @@ export type Database = {
           token_parar?: string
           uf?: string | null
           valor_mensal?: number | null
-          parceira_id?: string | null
-          dia_avaliacao_id?: string | null
-          aluno_id?: string | null
         }
         Update: {
           academia?: string | null
@@ -4833,6 +4903,7 @@ export type Database = {
           agente_acionado_por?: string | null
           agente_parou_em?: string | null
           agente_parou_motivo?: string | null
+          aluno_id?: string | null
           alunos_faixa?: string | null
           apresentacao_em?: string | null
           atualizado_em?: string | null
@@ -4840,6 +4911,7 @@ export type Database = {
           cidade?: string | null
           created_at?: string
           criado_por?: string | null
+          dia_avaliacao_id?: string | null
           email?: string | null
           email_enviado_em?: string | null
           frente?: string
@@ -4852,6 +4924,7 @@ export type Database = {
           observacoes_vendedor?: string | null
           origem?: string
           origem_detalhe?: string | null
+          parceira_id?: string | null
           registro_profissional?: string | null
           responsavel_id?: string | null
           sistema_atual?: string | null
@@ -4862,11 +4935,37 @@ export type Database = {
           token_parar?: string
           uf?: string | null
           valor_mensal?: number | null
-          parceira_id?: string | null
-          dia_avaliacao_id?: string | null
-          aluno_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "leads_comerciais_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_comerciais_dia_avaliacao_id_fkey"
+            columns: ["dia_avaliacao_id"]
+            isOneToOne: false
+            referencedRelation: "dias_de_avaliacao"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_comerciais_parceira_id_fkey"
+            columns: ["parceira_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "leads_comerciais_parceira_id_fkey"
+            columns: ["parceira_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       leads_comerciais_mensagens: {
         Row: {
@@ -4933,6 +5032,7 @@ export type Database = {
           feita_por: string
           fotos_guardadas: boolean
           id: string
+          lead_comercial_id: string | null
           lead_id: string | null
           medidas: NonNullable<Json>
           observacao: string | null
@@ -4940,7 +5040,6 @@ export type Database = {
           pontos: NonNullable<Json>
           silhueta: Json | null
           versao_regra: string
-          lead_comercial_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -4956,6 +5055,7 @@ export type Database = {
           feita_por: string
           fotos_guardadas?: boolean
           id?: string
+          lead_comercial_id?: string | null
           lead_id?: string | null
           medidas: NonNullable<Json>
           observacao?: string | null
@@ -4963,7 +5063,6 @@ export type Database = {
           pontos: NonNullable<Json>
           silhueta?: Json | null
           versao_regra: string
-          lead_comercial_id?: string | null
         }
         Update: {
           aceite_em?: string | null
@@ -4978,6 +5077,7 @@ export type Database = {
           feita_por?: string
           fotos_guardadas?: boolean
           id?: string
+          lead_comercial_id?: string | null
           lead_id?: string | null
           medidas?: NonNullable<Json>
           observacao?: string | null
@@ -4985,7 +5085,6 @@ export type Database = {
           pontos?: NonNullable<Json>
           silhueta?: Json | null
           versao_regra?: string
-          lead_comercial_id?: string | null
         }
         Relationships: [
           {
@@ -5000,6 +5099,13 @@ export type Database = {
             columns: ["avaliacao_id"]
             isOneToOne: false
             referencedRelation: "avaliacoes_fisicas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leituras_posturais_lead_comercial_id_fkey"
+            columns: ["lead_comercial_id"]
+            isOneToOne: false
+            referencedRelation: "leads_comerciais"
             referencedColumns: ["id"]
           },
           {
@@ -6671,9 +6777,12 @@ export type Database = {
           asaas_wallet_id: string | null
           bairro: string | null
           cep: string | null
+          chave_pix_parceira: string | null
+          chave_pix_tipo_parceira: string | null
           cidade: string | null
           cnpj_cpf: string | null
           cobranca_conta_academia: boolean
+          comissao_parceira_percentual: number | null
           complemento: string | null
           cor_marca: string | null
           created_at: string
@@ -6684,6 +6793,7 @@ export type Database = {
             | null
           faturamento_mensal: number | null
           ficticia: boolean
+          forma_recebimento_parceira: string | null
           icone_app_192_url: string | null
           icone_app_512_url: string | null
           id: string
@@ -6698,6 +6808,7 @@ export type Database = {
           onboarding_completed: boolean
           onboarding_concluido_em: string | null
           onboarding_equipe_dispensada: boolean
+          parceira: boolean
           plano_b2b: Database["public"]["Enums"]["plano_b2b"]
           razao_social: string | null
           repasse_tipo: string
@@ -6712,11 +6823,6 @@ export type Database = {
           uf: string | null
           updated_at: string
           valor_mensal_b2b: number | null
-          parceira: boolean
-          comissao_parceira_percentual: number | null
-          forma_recebimento_parceira: string | null
-          chave_pix_parceira: string | null
-          chave_pix_tipo_parceira: string | null
         }
         ComputedFields: never
         Insert: {
@@ -6729,9 +6835,12 @@ export type Database = {
           asaas_wallet_id?: string | null
           bairro?: string | null
           cep?: string | null
+          chave_pix_parceira?: string | null
+          chave_pix_tipo_parceira?: string | null
           cidade?: string | null
           cnpj_cpf?: string | null
           cobranca_conta_academia?: boolean
+          comissao_parceira_percentual?: number | null
           complemento?: string | null
           cor_marca?: string | null
           created_at?: string
@@ -6742,6 +6851,7 @@ export type Database = {
             | null
           faturamento_mensal?: number | null
           ficticia?: boolean
+          forma_recebimento_parceira?: string | null
           icone_app_192_url?: string | null
           icone_app_512_url?: string | null
           id?: string
@@ -6756,6 +6866,7 @@ export type Database = {
           onboarding_completed?: boolean
           onboarding_concluido_em?: string | null
           onboarding_equipe_dispensada?: boolean
+          parceira?: boolean
           plano_b2b?: Database["public"]["Enums"]["plano_b2b"]
           razao_social?: string | null
           repasse_tipo?: string
@@ -6770,11 +6881,6 @@ export type Database = {
           uf?: string | null
           updated_at?: string
           valor_mensal_b2b?: number | null
-          parceira?: boolean
-          comissao_parceira_percentual?: number | null
-          forma_recebimento_parceira?: string | null
-          chave_pix_parceira?: string | null
-          chave_pix_tipo_parceira?: string | null
         }
         Update: {
           asaas_conta_id?: string | null
@@ -6786,9 +6892,12 @@ export type Database = {
           asaas_wallet_id?: string | null
           bairro?: string | null
           cep?: string | null
+          chave_pix_parceira?: string | null
+          chave_pix_tipo_parceira?: string | null
           cidade?: string | null
           cnpj_cpf?: string | null
           cobranca_conta_academia?: boolean
+          comissao_parceira_percentual?: number | null
           complemento?: string | null
           cor_marca?: string | null
           created_at?: string
@@ -6799,6 +6908,7 @@ export type Database = {
             | null
           faturamento_mensal?: number | null
           ficticia?: boolean
+          forma_recebimento_parceira?: string | null
           icone_app_192_url?: string | null
           icone_app_512_url?: string | null
           id?: string
@@ -6813,6 +6923,7 @@ export type Database = {
           onboarding_completed?: boolean
           onboarding_concluido_em?: string | null
           onboarding_equipe_dispensada?: boolean
+          parceira?: boolean
           plano_b2b?: Database["public"]["Enums"]["plano_b2b"]
           razao_social?: string | null
           repasse_tipo?: string
@@ -6827,11 +6938,6 @@ export type Database = {
           uf?: string | null
           updated_at?: string
           valor_mensal_b2b?: number | null
-          parceira?: boolean
-          comissao_parceira_percentual?: number | null
-          forma_recebimento_parceira?: string | null
-          chave_pix_parceira?: string | null
-          chave_pix_tipo_parceira?: string | null
         }
         Relationships: []
       }
@@ -7895,6 +8001,20 @@ export type Database = {
           valor?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "repasses_parceira_compensado_por_fkey"
+            columns: ["compensado_por"]
+            isOneToOne: false
+            referencedRelation: "repasses_parceira"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "repasses_parceira_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
           {
             foreignKeyName: "repasses_parceira_organization_id_fkey"
             columns: ["organization_id"]
@@ -9889,6 +10009,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      atualizar_repasse_por_transferencia: {
+        Args: { _evento: string; _motivo?: string; _transfer_id: string }
+        Returns: string
+      }
       avaliar_atendimento: {
         Args: { _chamado_id: string; _comentario?: string; _nota: number }
         Returns: undefined
@@ -9976,8 +10100,16 @@ export type Database = {
         }[]
       }
       calibracao_leitor_postural: {
-        Args: never
-        Returns: { chave: string; versao_regra: string; leituras: number; conferidas: number; concordo: number; concordancia: number | null; comentarios: string[] }[]
+        Args: Record<PropertyKey, never>
+        Returns: {
+          chave: string
+          comentarios: string[]
+          concordancia: number
+          concordo: number
+          conferidas: number
+          leituras: number
+          versao_regra: string
+        }[]
       }
       campos_cadastro_equipe_do_socio: {
         Args: Record<PropertyKey, never>
@@ -10262,7 +10394,7 @@ export type Database = {
         Returns: Json
       }
       definir_comissao_parceira: {
-        Args: { _organization_id: string; _percentual: number | null }
+        Args: { _organization_id: string; _percentual: number }
         Returns: undefined
       }
       definir_mensalidade_b2b: {
@@ -10296,7 +10428,12 @@ export type Database = {
         Returns: number
       }
       definir_recebimento_parceira: {
-        Args: { _chave_pix?: string | null; _forma: string; _organization_id: string; _tipo_chave?: string | null }
+        Args: {
+          _chave_pix?: string
+          _forma: string
+          _organization_id: string
+          _tipo_chave?: string
+        }
         Returns: undefined
       }
       definir_repasse_organizacao: {
@@ -10318,12 +10455,17 @@ export type Database = {
         Returns: boolean
       }
       dia_repasse_parceira: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: number
       }
       dias_da_parceira: {
         Args: { _organization_id: string }
-        Returns: { id: string; data: string; local: string | null; avaliados: number }[]
+        Returns: {
+          avaliados: number
+          data: string
+          id: string
+          local: string
+        }[]
       }
       documento_legal_vigente: {
         Args: { _tipo: Database["public"]["Enums"]["tipo_documento_legal"] }
@@ -10552,7 +10694,20 @@ export type Database = {
       }
       ganhos_da_parceira: {
         Args: { _organization_id: string }
-        Returns: { id: string; indicado: string; data_pagamento: string; valor_mensalidade: number | null; percentual: number | null; valor: number; status: string; forma: string; situacao: string; previsto_em: string | null; pago_em: string | null; motivo: string | null }[]
+        Returns: {
+          data_pagamento: string
+          forma: string
+          id: string
+          indicado: string
+          motivo: string
+          pago_em: string
+          percentual: number
+          previsto_em: string
+          situacao: string
+          status: string
+          valor: number
+          valor_mensalidade: number
+        }[]
       }
       gerar_comissao_se_configurada: {
         Args: {
@@ -10592,6 +10747,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      gerar_repasses_parceira: { Args: { _hoje?: string }; Returns: number }
       gerar_ronda_arkefit: { Args: { _data?: string }; Returns: number }
       gerar_ronda_do_dia: { Args: { _data?: string }; Returns: number }
       gerar_tarefas_acolhimento_elite: {
@@ -11291,6 +11447,19 @@ export type Database = {
         }
         Returns: Json
       }
+      gravar_mapa_publico_do_dia: {
+        Args: {
+          _caminho: string
+          _codigo: string
+          _faixa_idade: number
+          _nome: string
+          _primeira_conquista: number
+          _respostas: Json
+          _telefone: string
+          _user_agent: string
+        }
+        Returns: Json
+      }
       guardar_chave_subconta_asaas: {
         Args: { _chave: string; _organization_id: string }
         Returns: undefined
@@ -11356,11 +11525,19 @@ export type Database = {
           tipo: string
         }[]
       }
-      informar_data_nascimento: { Args: { _data: string }; Returns: number }
       indicados_da_parceira: {
         Args: { _organization_id: string }
-        Returns: { lead_id: string; nome: string | null; data_avaliacao: string; dia_avaliacao_id: string | null; etapa: string; aderiu_em: string | null; ganho_acumulado: number }[]
+        Returns: {
+          aderiu_em: string
+          data_avaliacao: string
+          dia_avaliacao_id: string
+          etapa: string
+          ganho_acumulado: number
+          lead_id: string
+          nome: string
+        }[]
       }
+      informar_data_nascimento: { Args: { _data: string }; Returns: number }
       iniciar_trial_metodo_arke: {
         Args: {
           _aluno_id: string
@@ -11377,12 +11554,15 @@ export type Database = {
           cartao_bandeira: string | null
           cartao_final: string | null
           cartao_recusado_em: string | null
+          comissao_parceira_percentual: number | null
           created_at: string
           fatura_pendente_url: string | null
           forma_pagamento: string
+          forma_recebimento_parceira: string | null
           id: string
           nivel_atacado: Database["public"]["Enums"]["nivel_atacado"]
           organization_id: string
+          parceira_id: string | null
           pausada_em: string | null
           pausada_por: string | null
           proxima_cobranca: string | null
@@ -11447,6 +11627,7 @@ export type Database = {
           feita_por: string
           fotos_guardadas: boolean
           id: string
+          lead_comercial_id: string | null
           lead_id: string | null
           medidas: NonNullable<Json>
           observacao: string | null
@@ -11606,7 +11787,10 @@ export type Database = {
       }
       obter_dia_avaliacao_publico: {
         Args: { _codigo: string }
-        Returns: { parceira: string; data: string }[]
+        Returns: {
+          data: string
+          parceira: string
+        }[]
       }
       obter_dias_previstos_semana: {
         Args: { _aluno_id: string; _meta_padrao: number }
@@ -11758,11 +11942,26 @@ export type Database = {
         Returns: boolean
       }
       parar_agente_comercial: { Args: { _token: string }; Returns: undefined }
-      perguntas_do_mapa: { Args: { _tamanho: string }; Returns: number[] }
       parceiras_da_arkefit: {
-        Args: never
-        Returns: { id: string; nome: string; slug: string; status: string; forma_recebimento: string | null; tem_carteira: boolean; chave_pix_final: string | null; comissao_definida: boolean; comissao_percentual: number | null; dias: number; indicados: number; aderiram: number; ganhos_total: number | null }[]
+        Args: Record<PropertyKey, never>
+        Returns: {
+          aderiram: number
+          chave_pix_final: string
+          comissao_definida: boolean
+          comissao_percentual: number
+          dias: number
+          forma_recebimento: string
+          ganhos_total: number
+          id: string
+          indicados: number
+          nome: string
+          slug: string
+          status: string
+          tem_carteira: boolean
+        }[]
       }
+      parceria_ativa: { Args: { _organization_id: string }; Returns: boolean }
+      perguntas_do_mapa: { Args: { _tamanho: string }; Returns: number[] }
       pesquisa_satisfacao_do_aluno: {
         Args: { _aluno_id: string }
         Returns: {
@@ -12048,6 +12247,15 @@ export type Database = {
         Args: { _ip_hash: string }
         Returns: number
       }
+      registrar_transferencia_repasse: {
+        Args: {
+          _falha: string
+          _referencia: string
+          _repasse_id: string
+          _transfer_id: string
+        }
+        Returns: undefined
+      }
       registrar_venda_loja: {
         Args: {
           _aluno_id?: string
@@ -12084,8 +12292,24 @@ export type Database = {
         Returns: number
       }
       repasses_para_conferencia: {
-        Args: never
-        Returns: { id: string; organization_id: string; parceira: string; periodo: string; valor: number; saldo_anterior: number; status: string; motivo_segurado: string | null; falha_motivo: string | null; tentativas: number; chave_pix: string | null; chave_pix_tipo: string | null; autorizado_em: string | null; pago_em: string | null; itens: Json }[]
+        Args: Record<PropertyKey, never>
+        Returns: {
+          autorizado_em: string
+          chave_pix: string
+          chave_pix_tipo: string
+          falha_motivo: string
+          id: string
+          itens: Json
+          motivo_segurado: string
+          organization_id: string
+          pago_em: string
+          parceira: string
+          periodo: string
+          saldo_anterior: number
+          status: string
+          tentativas: number
+          valor: number
+        }[]
       }
       reprocessar_nota_fiscal: {
         Args: { _nota_id: string }
@@ -12137,6 +12361,10 @@ export type Database = {
           situacao: string
           taxa_id: string
         }[]
+      }
+      reservar_transferencia_repasse: {
+        Args: { _ator: string; _repasse_id: string; _valor_conferido: number }
+        Returns: Json
       }
       responder_mapa: {
         Args: {
@@ -12326,6 +12554,10 @@ export type Database = {
         }[]
       }
       valor_mensal_b2b: { Args: { _organization_id: string }; Returns: number }
+      valor_recontado_repasse: {
+        Args: { _repasse_id: string }
+        Returns: number
+      }
       varrer_avanco_fases: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -12347,7 +12579,7 @@ export type Database = {
       }
       versao_aceite_mapa: { Args: Record<PropertyKey, never>; Returns: string }
       versao_aceite_mapa_dia: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: string
       }
       versao_aceite_postural_lead: {
