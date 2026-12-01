@@ -67,6 +67,12 @@ const AceiteResponsavel = paginaPreguicosa(() => import("@/pages/public/AceiteRe
 const DocumentoLegal = paginaPreguicosa(() => import("@/pages/public/DocumentoLegal"));
 const AlunoCheckin = paginaPreguicosa(() => import("@/pages/app/AlunoCheckin"));
 const AdminCheckinQr = paginaPreguicosa(() => import("@/pages/admin/AdminCheckinQr"));
+const ParceiraIndicados = paginaPreguicosa(() => import("@/pages/admin/ParceiraIndicados"));
+const ParceiraGanhos = paginaPreguicosa(() => import("@/pages/admin/ParceiraGanhos"));
+const ParceiraDias = paginaPreguicosa(() => import("@/pages/admin/ParceiraDias"));
+const ParceiraVitrine = paginaPreguicosa(() => import("@/pages/admin/ParceiraVitrine"));
+const SuperAdminParceiras = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminParceiras"));
+const SuperAdminCalibracao = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminCalibracao"));
 const AdminComunicados = paginaPreguicosa(() => import("@/pages/admin/AdminComunicados"));
 const AdminFunil = paginaPreguicosa(() => import("@/pages/admin/AdminFunil"));
 const AlunoDashboard = paginaPreguicosa(() => import("@/pages/app/AlunoDashboard"));
@@ -390,6 +396,11 @@ const App = () => (
                 <Route path="mensagens" element={<AdminMensagens />} />
                 <Route path="ajuda" element={<CentralAjuda />} />
                 <Route path="ajuda/:slug" element={<CentralAjuda />} />
+                {/* Módulo Parceiro: o painel da academia parceira (src/lib/acessoPainel.ts, ROTAS_DA_PARCEIRA) */}
+                <Route path="indicados" element={<ParceiraIndicados />} />
+                <Route path="ganhos" element={<ParceiraGanhos />} />
+                <Route path="dias-avaliacao" element={<ParceiraDias />} />
+                <Route path="vitrine" element={<ParceiraVitrine />} />
               </Route>
 
               {/* Visão Master ArkeFit: o Sócio (superadmin) e a equipe com nível, sempre com as duas etapas (src/lib/acessosArkefit.ts) */}
@@ -422,6 +433,8 @@ const App = () => (
                 {/* Endereço antigo, dos e-mails de aviso enviados antes do Pipeline comercial. */}
                 <Route path="contatos" element={<Navigate to="/superadmin/comercial" replace />} />
                 <Route path="equipe" element={<SuperAdminEquipe />} />
+                <Route path="parceiras" element={<SuperAdminParceiras />} />
+                <Route path="calibracao" element={<SuperAdminCalibracao />} />
                 <Route path="ajuda" element={<CentralAjuda />} />
                 <Route path="ajuda/:slug" element={<CentralAjuda />} />
               </Route>

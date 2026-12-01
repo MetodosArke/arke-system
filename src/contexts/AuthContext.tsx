@@ -35,6 +35,8 @@ interface Organization {
   status: Enums<"org_status">;
   /** Alunos no app e cobranças: onboarding concluído, ou trial (homologação). Decisão D5. */
   liberada: boolean;
+  /** Academia parceira (Módulo Parceiro): o painel mostra só os indicados, os ganhos e a vitrine. */
+  parceira: boolean;
   /** A marca da academia no app do aluno (logo, cor e ícones do app instalado). */
   logoUrl: string | null;
   corMarca: string | null;
@@ -233,7 +235,7 @@ async function lerAcesso(userId: string): Promise<LeituraAcesso> {
       supabase.from("equipe_arkefit").select("niveis, ativo").eq("user_id", userId).maybeSingle(),
       supabase
         .from("organization_members")
-        .select("role, organization_id, created_at, organizations ( id, nome, slug, tipo, especialidade_profissional, onboarding_completed, status, logo_url, cor_marca, icone_app_192_url, icone_app_512_url )")
+        .select("role, organization_id, created_at, organizations ( id, nome, slug, tipo, especialidade_profissional, onboarding_completed, status, logo_url, cor_marca, icone_app_192_url, icone_app_512_url, parceira )")
         .eq("user_id", userId)
         .eq("status", "active"),
     ]);
@@ -272,6 +274,7 @@ async function lerAcesso(userId: string): Promise<LeituraAcesso> {
     cor_marca: string | null;
     icone_app_192_url: string | null;
     icone_app_512_url: string | null;
+    parceira: boolean | null;
   } | null;
 
   leitura.organizationRole = membership.role;
@@ -289,6 +292,7 @@ async function lerAcesso(userId: string): Promise<LeituraAcesso> {
         corMarca: org.cor_marca,
         icone192: org.icone_app_192_url,
         icone512: org.icone_app_512_url,
+        parceira: org.parceira === true,
       }
     : null;
   if (membership.role === "aluno") leitura.aluno = await lerAluno(userId, membership.organization_id);

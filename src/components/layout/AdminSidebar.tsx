@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogOut, ChevronLeft, Menu, CircleHelp } from "lucide-react";
+import { LogOut, ChevronLeft, Menu, CircleHelp, Lock } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useCaixaMensagens } from "@/hooks/useCaixaMensagens";
 import { MarcaArkeFit } from "@/components/marca/MarcaArkeFit";
 import { podePrescrever } from "@/lib/prescricaoPermitida";
-import { buildSections, buildSectionsProfissionalAutonomo } from "@/lib/menuPainel";
+import { buildSections, buildSectionsParceira, buildSectionsProfissionalAutonomo } from "@/lib/menuPainel";
 import { cuidaDoDinheiro, ROTAS_DO_PAINEL } from "@/lib/acessoPainel";
 import { menuNoModoEssencial } from "@/lib/modoEssencial";
 import { useModoEssencial } from "@/contexts/ModoEssencialContext";
@@ -39,7 +39,9 @@ function SidebarNav({
   };
   const podePrescreverTreino = podePrescrever("treino", contextoPrescricao);
   const podePrescreverDieta = podePrescrever("dieta", contextoPrescricao);
-  const menuCompleto = ehProfissionalAutonomo
+  const menuCompleto = organization?.parceira
+    ? buildSectionsParceira()
+    : ehProfissionalAutonomo
     ? buildSectionsProfissionalAutonomo({ podePrescreverTreino, podePrescreverDieta, ehDono: organizationRole === "gestor" })
     : buildSections({
         ehStudio,
@@ -93,7 +95,7 @@ function SidebarNav({
               </p>
             )}
             {section.items.map((item) => {
-              const isActive = location.pathname === item.path;
+              const isActive = !item.bloqueado && location.pathname === item.path;
               return (
                 <button
                   key={item.path}
@@ -113,6 +115,9 @@ function SidebarNav({
                     )}
                   </span>
                   {!collapsed && <span className="flex-1 text-left">{item.label}</span>}
+                  {item.bloqueado && (
+                    <Lock className="h-3.5 w-3.5 shrink-0" aria-label="Disponível no plano ArkeFit" />
+                  )}
                   {!collapsed && item.path === "/admin/mensagens" && naoLidas > 0 && (
                     <span
                       className="rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold px-1.5 min-w-[1.25rem] text-center"

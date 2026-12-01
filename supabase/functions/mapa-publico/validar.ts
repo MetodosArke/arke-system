@@ -11,6 +11,8 @@ export type PedidoMapaPublico = {
   nome: string;
   telefone: string;
   origem: string | null;
+  /** O código do dia de avaliações numa academia parceira (`?dia=`), ou nulo. */
+  dia: string | null;
   respostas: Record<string, number[]>;
   faixa: number;
   caminho: string | null;
@@ -28,6 +30,8 @@ export function validarMapaPublico(
   const nome = texto(corpo.nome, 120);
   const telefone = String(corpo.telefone ?? "").replace(/\D/g, "");
   const origem = texto(corpo.origem, 60) || null;
+  const dia = texto(corpo.dia, 16).toLowerCase() || null;
+  if (dia && !/^[a-z0-9]{6,16}$/.test(dia)) return { ok: false, erro: "Link do dia de avaliações inválido." };
   if (!/^[a-z0-9-]{2,60}$/.test(slug)) return { ok: false, erro: "Link inválido." };
   if (nome.length < 2) return { ok: false, erro: "Informe o seu nome." };
   if (telefone.length < 10 || telefone.length > 13) return { ok: false, erro: "Informe o telefone com DDD." };
@@ -59,6 +63,7 @@ export function validarMapaPublico(
       nome,
       telefone,
       origem,
+      dia,
       respostas,
       faixa,
       caminho: CAMINHO_DA_BUSCA[busca] ?? null,

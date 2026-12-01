@@ -17,6 +17,7 @@ const FUNCOES = join(__dirname, "..", "..", "supabase", "functions");
 const GASTA_FORA = /ambienteAsaas\(|conversarComIA\(|consultarAssistente\(|consultarVigia\(/;
 
 const SEM_FREIO: Record<string, string> = {
+  "parceira-repasse-transferir": "só o Sócio verificado, um repasse por parceira e mês, idempotente pela referência do repasse",
   "agente-comercial": "rotina agendada, com token",
   "agente-implantacao": "rotina agendada, com token",
   "nfse-emitir": "rotina agendada, com token",

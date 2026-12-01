@@ -22,6 +22,7 @@ Os controles de segurança da ArkeFit (METODOS ARKE LTDA) e os processos que os 
 - **Menor privilégio por papel, no banco.** Cada tabela tem `organization_id` e RLS, com uma regra por tabela e operação. Na academia, gestão, professor, nutricionista e recepção veem cada um o seu recorte: o dinheiro só para quem cobra (`cuida_do_dinheiro()`), a saúde só para quem atende (`atende_saude()`, `tarefa_de_saude()`). O que o aluno informa no fim do treino (esforço, sensação, dor, sono, energia) e a progressão suspensa por dor moram fora das tabelas que a recepção lê. Travas: `acessoPainel.guarda`, `tarefasPorDono.guarda`, `caixaDeMensagens.guarda`, `historicoDoAluno.guarda`, `saudeDoFimDoTreino.guarda`.
 - **A equipe da ArkeFit por nível.** Sócio, Suporte, Mentor, Comercial e Financeiro, em `equipe_arkefit.niveis`. O banco responde por área (`acesso_arkefit('<área>')`), e o nível nunca grava `user_roles`: só o Sócio tem o papel de administração. Ninguém escreve em `user_roles` pela API, e o último sócio não pode ser removido por caminho nenhum (`trg_user_roles_sempre_um_socio`). Travas: `acessosArkefit.guarda`, `equipeArkefit.guarda`.
   - O CRM da Visão Master (27/11/2026): o Pipeline e a Ronda da ArkeFit são da área Comercial; o Suporte vê na Ronda só a pós-implantação e as academias em risco, e o Financeiro só as mensalidades B2B em aberto (regra de leitura de `ronda_arkefit_itens`). O contato grava só por `registrar_contato_comercial`, que confere a área, as duas etapas e o item. O aluno do Método direto entra só com nome, telefone e motivo neutro (`rondaArkefitSemSaude.guarda`).
+- **A academia parceira (Módulo Parceiro, 01/12/2026).** É uma organização com `parceira = true`, e o responsável entra como gestor dela. O painel abre só Indicados, Ganhos, Dias de avaliação e a vitrine (`ROTAS_DA_PARCEIRA`, em `acessoPainel.ts`). Tudo o que ela vê sai de funções `security definer` que conferem a gestão daquela parceira (`gestao_da_parceira`) e devolvem só nome, datas, etapa e valores; ela não lê `leads_comerciais`, `mapas`, `mapa_respostas`, `leituras_posturais` nem as tabelas das comissões e dos repasses, que não têm regra para a API (`parceiraSemSaude.guarda`). A comissão, a forma de recebimento e a chave PIX só mudam pelas funções do Sócio, com auditoria (só os 4 últimos caracteres da chave); nem o Sócio grava por update direto (`proteger_colunas_organizacao`).
 - **Verificação em duas etapas.**
   - Toda conta da ArkeFit: o papel só vale com a sessão verificada (`has_role` no banco, `verificada(claims)` nas funções; `verificacao.guarda`).
   - Gestão da academia: exigida para exportar todos os dados, avisar o encerramento, trocar o e-mail de login de alguém e trocar a carteira de recebimento; opcional na entrada. Quem ligou passa pela regra restritiva "duas etapas" em toda tabela com dado de aluno (`duasEtapasNoBanco.guarda`).
@@ -54,6 +55,16 @@ Os controles de segurança da ArkeFit (METODOS ARKE LTDA) e os processos que os 
 - **Em cada conta de provedor**, a revisão confere também a verificação em duas etapas ligada e pelo menos duas pessoas administradoras, para ninguém ficar trancado para fora.
 - **Saída de alguém:** no mesmo dia, "Tirar o acesso" no app, remover a pessoa de cada provedor da tabela, trocar os segredos que ela conhecia e registrar.
 - **Registro:** uma seção "Revisão de acessos, <data>" em [`registro/seguranca-e-acesso.md`](registro/seguranca-e-acesso.md), com os sistemas revistos, o número de contas em cada um e o que mudou, sem nome nem e-mail. A lista nominal fica com os sócios, fora do repositório.
+
+**A saída de dinheiro do repasse da parceira (01/12/2026)**
+
+A parceira sem conta no Asaas recebe a comissão por um repasse mensal por PIX, da conta da ArkeFit no Asaas. Os controles:
+
+- a rotina do banco (`gerar_repasses_parceira`, dia 10) só cria o repasse em conferência; nunca transfere;
+- a transferência sai só pela edge function `parceira-repasse-transferir`, chamada pelo Sócio com as duas etapas (`verificada` e a área `socio` no banco), depois de a tela mostrar de novo o valor e o destino;
+- antes de falar com o Asaas, o banco reserva o repasse (`reservar_transferencia_repasse`, só a service role): confere de novo o Sócio, reconta o valor contra as comissões e contra o que a tela mostrou, trava a chave de destino, passa a `transferindo` e grava na auditoria quem autorizou, o valor e o destino. Uma reserva por vez: o segundo pedido é recusado, e a referência da transferência é única (`repasse:<id>:<tentativa>`);
+- o aviso do Asaas (`TRANSFER_DONE`, `TRANSFER_FAILED`) marca pago ou falhou, com a trava de ambiente; falhou volta à conferência;
+- `repasseParceira.guarda` trava as quatro regras.
 
 ## 4. Proteção de chaves de API e credenciais
 

@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes } from "react";
-import { ArrowRightLeft, Bot, Mail, MessageCircle, Pencil } from "lucide-react";
+import { ArrowRightLeft, Bot, Mail, MessageCircle, Pencil, ScanLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ETAPAS, leticiaCuidando, motivoSemAcionar, rotuloFrente, rotuloInteresse, tempoNaEtapa, tituloDoLead, type ConfigLeticia } from "@/lib/crmComercial";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,8 @@ export type AcoesCartao = {
   onMover: (lead: LeadComercial, etapa: string) => void;
   onAcionar: (lead: LeadComercial) => void;
   acionando: string | null;
+  /** A Leitura Postural do avaliado (pessoa física que fez o Mapa: o link ou o dia de avaliações). */
+  onLeituraPostural?: (lead: LeadComercial) => void;
 };
 
 const linkWhatsapp = (telefone: string) => {
@@ -171,6 +173,11 @@ export const CartaoLead = forwardRef<HTMLElement, Props>(function CartaoLead(
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+          {acoes.onLeituraPostural && lead.frente === "pessoa_fisica" && (lead.origem === "mapa" || lead.origem === "parceira") && (
+            <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Leitura postural de ${titulo}`} onClick={() => acoes.onLeituraPostural?.(lead)}>
+              <ScanLine className="h-3.5 w-3.5" />
+            </Button>
+          )}
           <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Editar ${titulo}`} onClick={() => acoes.onEditar(lead)}>
             <Pencil className="h-3.5 w-3.5" />
           </Button>

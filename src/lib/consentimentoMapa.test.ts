@@ -2,7 +2,16 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LINHA_ACEITE_MAPA, VERSAO_ACEITE_MAPA, linhaDoAceite, textoCanonicoMapa } from "./consentimentoMapa";
+import {
+  LINHA_ACEITE_MAPA,
+  LINHA_ACEITE_MAPA_DIA,
+  VERSAO_ACEITE_MAPA,
+  VERSAO_ACEITE_MAPA_DIA,
+  linhaDoAceite,
+  linhaDoAceiteDoDia,
+  textoCanonicoMapa,
+  textoCanonicoMapaDia,
+} from "./consentimentoMapa";
 
 /**
  * O aceite do Mapa ARKE pelo botão "Começar" (25/11/2026) segue a prova do
@@ -42,5 +51,23 @@ describe("o aceite do Mapa ARKE", () => {
     expect(linhaDoAceite("Ponto Alto")).toBe(
       "Ao começar, você concorda que a Ponto Alto use as suas respostas, incluindo as de saúde, para montar o seu acompanhamento e entrar em contato.",
     );
+  });
+
+  // O dia de avaliações numa academia parceira (20261486010000): versão própria.
+  it("o aceite do dia: a versão do banco e o hash da linha com a parceira", () => {
+    const def = ultimaDefinicao("versao_aceite_mapa_dia");
+    expect(/\$\$\s*select '([^']+)'::text\s*\$\$/.exec(def)?.[1]).toBe(VERSAO_ACEITE_MAPA_DIA);
+    const tabela = ultimaDefinicao("hash_texto_consentimento");
+    const linha = new RegExp(String.raw`when 'mapa@${VERSAO_ACEITE_MAPA_DIA.replace(/\./g, "\\.")}' then '([0-9a-f]{64})'`).exec(tabela);
+    expect(linha, "texto novo pede a linha nova").not.toBeNull();
+    expect(linha![1]).toBe(createHash("sha256").update(textoCanonicoMapaDia(), "utf8").digest("hex"));
+    expect(tabela).toContain(`'mapa@${VERSAO_ACEITE_MAPA}'`);
+  });
+
+  it("a linha do dia diz que a parceira vê o nome e a adesão, e nada de saúde", () => {
+    expect(LINHA_ACEITE_MAPA_DIA.startsWith(LINHA_ACEITE_MAPA)).toBe(true);
+    const linha = linhaDoAceiteDoDia("ArkeFit", "Academia Bairro");
+    expect(linha).toMatch(/A Academia Bairro, onde você está sendo avaliado, verá só o seu nome/);
+    expect(linha).toMatch(/se você aderiu ao Método ARKE; as respostas e a postura ficam só com a ArkeFit\.$/);
   });
 });

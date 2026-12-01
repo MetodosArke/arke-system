@@ -21,6 +21,8 @@ import { COLUNAS_LEAD, type LeadComercial } from "@/components/superadmin/comerc
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { Button } from "@/components/ui/button";
 import { VenderMetodo } from "@/components/superadmin/VenderMetodo";
+import { QrDoLink } from "@/components/superadmin/QrDoLink";
+import { LeituraPosturalDoLead } from "@/components/superadmin/comercial/LeituraPosturalDoLead";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -67,6 +69,7 @@ export default function SuperAdminComercial() {
   const [formulario, setFormulario] = useState<ModoFormulario>(null);
   const [perdendo, setPerdendo] = useState<LeadComercial | null>(null);
   const [vendendo, setVendendo] = useState<LeadComercial | null>(null);
+  const [lendoPostura, setLendoPostura] = useState<LeadComercial | null>(null);
 
   const { data: leads = [], isLoading, error, refetch, isFetching } = useQuery({
     queryKey: CHAVE,
@@ -244,6 +247,9 @@ export default function SuperAdminComercial() {
               <Link2 className="mr-1.5 h-4 w-4" aria-hidden /> Copiar link do Mapa
             </Button>
           )}
+          {frente === "pessoa_fisica" && (
+            <QrDoLink link={linkDoMapaMetodo(window.location.origin)} titulo="Mapa ARKE · Método online" />
+          )}
           <Button onClick={() => setFormulario({ modo: "novo" })}>
             <Plus className="mr-1.5 h-4 w-4" aria-hidden /> Adicionar lead
           </Button>
@@ -361,6 +367,7 @@ export default function SuperAdminComercial() {
             onEditar: (lead) => setFormulario({ modo: "editar", lead }),
             onMover,
             onAcionar: (lead) => acionar.mutate(lead),
+            onLeituraPostural: (lead) => setLendoPostura(lead),
             acionando: acionar.isPending ? (acionar.variables?.id ?? null) : null,
           }}
           vazioNovos={
@@ -400,11 +407,13 @@ export default function SuperAdminComercial() {
           {vendendo && (
             <VenderMetodo
               key={vendendo.id}
-              inicial={{ nome: vendendo.nome ?? "", telefone: vendendo.telefone ?? "", email: vendendo.email ?? "", direto: true }}
+              inicial={{ nome: vendendo.nome ?? "", telefone: vendendo.telefone ?? "", email: vendendo.email ?? "", direto: true, leadComercialId: vendendo.id }}
             />
           )}
         </DialogContent>
       </Dialog>
+      {/* A Leitura Postural do avaliado (o dia de avaliações, Módulo Parceiro): sem foto, depois do Mapa. */}
+      <LeituraPosturalDoLead lead={lendoPostura} onFechar={() => setLendoPostura(null)} />
     </div>
   );
 }

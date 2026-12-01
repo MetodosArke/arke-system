@@ -47,7 +47,7 @@ export function VenderMetodo({
    * 27/11/2026): nome, telefone e e-mail preenchidos; `direto` escolhe a
    * organização do Método direto quando a lista chega.
    */
-  inicial?: { nome?: string; telefone?: string; email?: string; direto?: boolean };
+  inicial?: { nome?: string; telefone?: string; email?: string; direto?: boolean; leadComercialId?: string };
 } = {}) {
   const { toast } = useToast();
   const [venda, setVenda] = useState<Venda>(() => ({
@@ -82,7 +82,13 @@ export function VenderMetodo({
       if (problemaCpf) throw new Error(problemaCpf);
 
       const aderir = () =>
-        supabase.rpc("aderir_metodo_pela_arkefit", { _organization_id: v.organizacao, _cpf: v.cpf, _nivel: v.nivel });
+        supabase.rpc("aderir_metodo_pela_arkefit", {
+          _organization_id: v.organizacao,
+          _cpf: v.cpf,
+          _nivel: v.nivel,
+          // O lead ganho liga o aluno à academia parceira que indicou (Módulo Parceiro).
+          ...(inicial?.leadComercialId ? { _lead_comercial_id: inicial.leadComercialId } : {}),
+        });
       let { data: alunoId, error } = await aderir();
       let cadastrado = false;
       // Quem ainda não está na academia (ou é aluno direto novo) é cadastrado antes.

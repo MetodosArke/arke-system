@@ -184,7 +184,11 @@ servir("asaas-webhook", async (req: Request) => {
       : undefined;
   // Asaas não garante um id de evento estável em todos os planos; usamos
   // event+payment.id como chave de idempotência quando não houver um id próprio.
-  const asaasEventId = payload.id ? String(payload.id) : `${tipoEvento}:${asaasPaymentId ?? "sem-payment"}`;
+  // O aviso de transferência (o repasse da parceira, Módulo Parceiro) não tem
+  // payment: a chave de idempotência usa o id da transferência.
+  const transferencia = (payload.transfer ?? null) as Record<string, unknown> | null;
+  const transferId = transferencia?.id ? String(transferencia.id) : null;
+  const asaasEventId = payload.id ? String(payload.id) : `${tipoEvento}:${asaasPaymentId ?? transferId ?? "sem-payment"}`;
 
   // 1) Log de auditoria primeiro (sempre grava, mesmo que o processamento falhe depois)
   const { data: eventoExistente } = await admin
@@ -304,8 +308,42 @@ servir("asaas-webhook", async (req: Request) => {
     return { status: [...ids].map((id) => status.get(id) ?? null), organizacoes: [...ids], tocaB2b, tocaMetodo, contas };
   };
 
+  // O repasse da parceira (Módulo Parceiro, 01/12/2026): a transferência PIX
+  // sai da conta da ArkeFit, então o aviso vale só sem `?org=`. A trava de
+  // ambiente é a da parceira do repasse (em trial, o sandbox), e vem antes de
+  // gravar. Quem marca pago ou falhou é o banco, só a partir de `transferindo`.
+  const tratarTransferencia = async () => {
+    if (orgDoToken || !transferId) {
+      await concluir("transferencia_fora_da_conta_arkefit");
+      return jsonResponse({ ok: true, ignorado: "transferência fora da conta da ArkeFit" });
+    }
+    const { data: repasse } = await exigir(admin.from("repasses_parceira").select("id, organization_id").eq("asaas_transfer_id", transferId).maybeSingle());
+    const { data: orgRepasse } = repasse
+      ? await exigir(admin.from("organizations").select("status").eq("id", repasse.organization_id).maybeSingle())
+      : { data: null };
+    const ambienteTransferencia = ambienteDoAviso(origemEvento, repasse ? [orgRepasse ? String(orgRepasse.status) : null] : []);
+    if (!ambienteTransferencia.ok) {
+      await concluir(ambienteTransferencia.resultado);
+      return jsonResponse({ ok: true, ignorado: "ambiente incompatível" });
+    }
+    if (!repasse) {
+      await concluir("sem_correspondencia");
+      return jsonResponse({ ok: true, resultado: "sem_correspondencia" });
+    }
+    const motivo = transferencia?.failReason ? String(transferencia.failReason).slice(0, 300) : null;
+    const { data: desfecho } = await exigir(admin.rpc("atualizar_repasse_por_transferencia", {
+      _transfer_id: transferId,
+      _evento: tipoEvento,
+      _motivo: motivo,
+    }));
+    await concluir(String(desfecho));
+    return jsonResponse({ ok: true, resultado: desfecho });
+  };
+
   try {
     // Sem payment.id não há o que casar; o evento fica registrado só como log.
+    // O aviso de transferência tem o caminho dele (o repasse da parceira).
+    if (tipoEvento.startsWith("TRANSFER_")) return await tratarTransferencia();
     let resultado = "sem_payment_id";
 
     const alcance = await alcanceDoAviso();

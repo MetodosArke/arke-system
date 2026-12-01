@@ -14,7 +14,10 @@ import { podePrescrever, type ContextoPrescricao } from "@/lib/prescricaoPermiti
  * `cuida_do_dinheiro()` (gestão e recepção) e `atende_saude()` (gestão,
  * professor e nutricionista). A tela só não oferece o que o banco recusaria.
  */
-export type ContextoPainel = ContextoPrescricao;
+export type ContextoPainel = ContextoPrescricao & {
+  /** Academia parceira (Módulo Parceiro, 01/12/2026): abre só as rotas dela. */
+  parceira?: boolean;
+};
 
 const ehAutonomo = (c: ContextoPainel) => c.tipoOrganizacao === "profissional_autonomo";
 
@@ -61,6 +64,15 @@ const RONDA: Regra = (c) => !ehAutonomo(c) && (cuidaDoDinheiro(c) || c.papel ===
 const PRESCREVE_TREINO: Regra = (c) => podePrescrever("treino", c);
 const PRESCREVE_DIETA: Regra = (c) => podePrescrever("dieta", c);
 
+/** A gestão da academia parceira: os indicados, os ganhos e os dias (só o comercial, pelas funções dela). */
+const PARCEIRA: Regra = (c) => !!c.parceira && ehGestao(c);
+
+/**
+ * As rotas que a academia parceira abre. O resto do painel aparece no menu com
+ * cadeado e leva à vitrine (`/admin/vitrine`); pela rota, também não abre.
+ */
+export const ROTAS_DA_PARCEIRA: ReadonlySet<string> = new Set(["indicados", "ganhos", "dias-avaliacao", "vitrine", "perfil", "ajuda", "ajuda/:slug"]);
+
 /** As rotas filhas de /admin, como estão no App.tsx, e quem abre cada uma. */
 export const ROTAS_DO_PAINEL: Record<string, Regra> = {
   "": EQUIPE, // Atendimento (fila)
@@ -90,6 +102,11 @@ export const ROTAS_DO_PAINEL: Record<string, Regra> = {
   mensagens: EQUIPE,
   ajuda: EQUIPE,
   "ajuda/:slug": EQUIPE,
+  // Módulo Parceiro: só na academia parceira (ROTAS_DA_PARCEIRA).
+  indicados: PARCEIRA,
+  ganhos: PARCEIRA,
+  "dias-avaliacao": PARCEIRA,
+  vitrine: (c) => !!c.parceira,
 };
 
 /** A rota da tabela que atende o endereço (`/admin/ajuda/x` → `ajuda/:slug`), ou null. */
@@ -107,5 +124,6 @@ export function rotaDoPainel(caminho: string): string | null {
 /** O endereço abre para este papel? Rota fora da tabela não abre. */
 export function podeAbrirNoPainel(caminho: string, c: ContextoPainel): boolean {
   const rota = rotaDoPainel(caminho);
+  if (rota !== null && c.parceira && !ROTAS_DA_PARCEIRA.has(rota)) return false;
   return rota !== null && ROTAS_DO_PAINEL[rota](c);
 }

@@ -65,6 +65,7 @@ export function QuestionarioMapa({
   onEnviar,
   depoisDasPerguntas,
   chaveRascunho = null,
+  linhaAceite,
 }: {
   perguntas: Pergunta[];
   academia: string;
@@ -80,6 +81,8 @@ export function QuestionarioMapa({
   depoisDasPerguntas?: ReactNode;
   /** Guarda as respostas num rascunho da sessão (o app do aluno). */
   chaveRascunho?: string | null;
+  /** A linha do aceite no lugar da de sempre (o dia de avaliações numa academia parceira). */
+  linhaAceite?: string;
 }) {
   const [comecou, setComecou] = useState(false);
   const [respostas, setRespostas] = useState<Respostas>(iniciais);
@@ -91,7 +94,7 @@ export function QuestionarioMapa({
     return (
       <div className="space-y-4">
         {antesDeComecar}
-        <p className="text-xs text-muted-foreground">{linhaDoAceite(academia)}</p>
+        <p className="text-xs text-muted-foreground">{linhaAceite ?? linhaDoAceite(academia)}</p>
         <Button className="w-full" disabled={!podeComecar} onClick={() => setComecou(true)}>
           Começar
         </Button>

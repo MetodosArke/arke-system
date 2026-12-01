@@ -64,20 +64,34 @@ servir("mapa-publico", async (req: Request) => {
     }
   }
 
-  const { error } = await admin.rpc("gravar_mapa_publico", {
-    _slug: pedido.slug,
-    _nome: pedido.nome,
-    _telefone: pedido.telefone,
-    _origem: pedido.origem,
-    _respostas: pedido.respostas,
-    _caminho: pedido.caminho,
-    _primeira_conquista: pedido.conquista,
-    _faixa_idade: pedido.faixa,
-    _primeiro_check: 30,
-    _user_agent: (req.headers.get("user-agent") ?? "").slice(0, 300) || null,
-  });
+  const userAgent = (req.headers.get("user-agent") ?? "").slice(0, 300) || null;
+  // O dia de avaliações (Módulo Parceiro, 01/12/2026): o lead nasce com a
+  // parceira e o dia, e o aceite é a linha do dia (com a parceira).
+  const { error } = pedido.dia
+    ? await admin.rpc("gravar_mapa_publico_do_dia", {
+        _codigo: pedido.dia,
+        _nome: pedido.nome,
+        _telefone: pedido.telefone,
+        _respostas: pedido.respostas,
+        _caminho: pedido.caminho,
+        _primeira_conquista: pedido.conquista,
+        _faixa_idade: pedido.faixa,
+        _user_agent: userAgent,
+      })
+    : await admin.rpc("gravar_mapa_publico", {
+        _slug: pedido.slug,
+        _nome: pedido.nome,
+        _telefone: pedido.telefone,
+        _origem: pedido.origem,
+        _respostas: pedido.respostas,
+        _caminho: pedido.caminho,
+        _primeira_conquista: pedido.conquista,
+        _faixa_idade: pedido.faixa,
+        _primeiro_check: 30,
+        _user_agent: userAgent,
+      });
   if (error) {
-    if (error.code === "P0002") return jsonResponse({ error: "Academia não encontrada." }, 404);
+    if (error.code === "P0002") return jsonResponse({ error: pedido.dia ? "Dia de avaliações não encontrado." : "Academia não encontrada." }, 404);
     if (error.code === "P0001") return jsonResponse({ error: error.message }, 400);
     console.error("mapa-publico: falha ao gravar", resumoDoErro(error));
     return jsonResponse({ error: "Não foi possível enviar agora. Tente de novo em instantes." }, 500);

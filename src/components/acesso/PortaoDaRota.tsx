@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -26,10 +26,16 @@ export function PortaoDaRota({ children }: { children: ReactNode }) {
     especialidade: organization?.especialidadeProfissional,
     papel: organizationRole,
     adminArke: hasRole("admin_arke"),
+    parceira: organization?.parceira === true,
   };
   if (podeAbrirNoPainel(pathname, contexto)) {
     if (modoEssencial && !abreNoModoEssencial(pathname)) return <PaginaPausada />;
     return <>{children}</>;
+  }
+  // A academia parceira: a entrada vai aos indicados; o resto do painel, à vitrine.
+  if (contexto.parceira) {
+    const entrada = /^\/admin\/?(dashboard\/?)?$/.test(pathname);
+    return <Navigate to={entrada ? "/admin/indicados" : `/admin/vitrine?item=${encodeURIComponent(pathname.replace(/^\/admin\/?/, ""))}`} replace />;
   }
   return (
     <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-3 py-16 text-center">
