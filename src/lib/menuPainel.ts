@@ -1,11 +1,11 @@
-import { Home, Users, UsersRound, Building2, ClipboardList, BarChart3, DoorOpen, CalendarDays, Dumbbell, UtensilsCrossed, Sparkles, DollarSign, Plug, MessageCircle, Megaphone, QrCode, Filter, CalendarCheck, HeartHandshake, ShoppingBag, Footprints } from "lucide-react";
+import { HandCoins, Handshake, Home, Users, UsersRound, Building2, ClipboardList, BarChart3, DoorOpen, CalendarDays, Dumbbell, UtensilsCrossed, Sparkles, DollarSign, Plug, MessageCircle, Megaphone, QrCode, Filter, CalendarCheck, HeartHandshake, ShoppingBag, Footprints } from "lucide-react";
 
 /**
  * O menu do painel da academia. Mora fora do componente para o teste conferir,
  * papel por papel, que todo item do menu abre pela rota (`acessoPainel.ts`):
  * a rota confere o papel com a mesma regra, e o menu continua como era.
  */
-export type MenuItem = { icon: typeof Home; label: string; path: string };
+export type MenuItem = { icon: typeof Home; label: string; path: string; /** Com cadeado: leva à vitrine (a academia parceira). */ bloqueado?: boolean };
 export type MenuSection = { label: string; items: MenuItem[] };
 
 // Menu lateral reorganizado em 3 blocos claros. "Onboarding" não tem mais
@@ -132,4 +132,33 @@ export function buildSectionsProfissionalAutonomo({
     });
   }
   return sections;
+}
+
+// A academia parceira (Módulo Parceiro, 01/12/2026): os indicados, os ganhos e
+// os dias de avaliação. O resto do sistema aparece com cadeado e leva à
+// vitrine, que mostra o que cada item faz e o botão para falar com a ArkeFit.
+export function buildSectionsParceira(): MenuSection[] {
+  const completo = buildSections({
+    ehStudio: false,
+    podeGerenciarEquipe: true,
+    podePrescreverTreino: true,
+    podePrescreverDieta: true,
+    alunosLabel: "Alunos & Prescrições",
+    cuidaDoDinheiro: true,
+    fazRonda: true,
+  });
+  return [
+    {
+      label: "Parceria ArkeFit",
+      items: [
+        { icon: Handshake, label: "Indicados", path: "/admin/indicados" },
+        { icon: HandCoins, label: "Ganhos", path: "/admin/ganhos" },
+        { icon: CalendarCheck, label: "Dias de avaliação", path: "/admin/dias-avaliacao" },
+      ],
+    },
+    ...completo.map((secao) => ({
+      label: `${secao.label} · plano ArkeFit`,
+      items: secao.items.map((item) => ({ ...item, path: `/admin/vitrine?item=${item.path.replace(/^\/admin\/?/, "") || "atendimento"}`, bloqueado: true })),
+    })),
+  ];
 }

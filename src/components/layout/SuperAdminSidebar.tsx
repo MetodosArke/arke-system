@@ -1,6 +1,6 @@
 import { BotaoMeuCadastro } from "@/components/superadmin/CadastroEquipeArkefit";
 import { useState } from "react";
-import { ChevronLeft, CircleHelp, ClipboardList, Cpu, Dumbbell, Headset, Kanban, LayoutDashboard, ListChecks, LifeBuoy, LogOut, Menu, MessageCircle, Radar, Rocket, ScrollText, Settings, Shield, Sparkles, Trophy, UserCog, UsersRound, Webhook } from "lucide-react";
+import { ChevronLeft, CircleHelp, ClipboardList, Cpu, Dumbbell, Handshake, Headset, Kanban, LayoutDashboard, ListChecks, LifeBuoy, LogOut, Menu, MessageCircle, Radar, Rocket, Ruler, ScrollText, Settings, Shield, Sparkles, Trophy, UserCog, UsersRound, Webhook } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -25,6 +25,7 @@ export const SECOES_SUPERADMIN: { label: string; items: MenuItem[] }[] = [
       { icon: UsersRound, label: "Equipe ArkeFit", path: "/superadmin/equipe" },
       { icon: Kanban, label: "Pipeline comercial", path: "/superadmin/comercial" },
       { icon: ListChecks, label: "Ronda da ArkeFit", path: "/superadmin/ronda" },
+      { icon: Handshake, label: "Academias parceiras", path: "/superadmin/parceiras" },
       { icon: ClipboardList, label: "Pesquisa de mercado", path: "/superadmin/pesquisa" },
       { icon: Headset, label: "Atendimento", path: "/superadmin/atendimento" },
       { icon: Rocket, label: "Implantação", path: "/superadmin/implantacao" },
@@ -38,6 +39,7 @@ export const SECOES_SUPERADMIN: { label: string; items: MenuItem[] }[] = [
     items: [
       { icon: Radar, label: "Vigia", path: "/superadmin/vigia" },
       { icon: Sparkles, label: "Uso das IAs", path: "/superadmin/ia" },
+      { icon: Ruler, label: "Calibração da postura", path: "/superadmin/calibracao" },
       { icon: Cpu, label: "Equipamentos", path: "/superadmin/equipamentos" },
       { icon: Webhook, label: "Webhooks", path: "/superadmin/webhooks" },
       { icon: ScrollText, label: "Auditoria", path: "/superadmin/auditoria" },

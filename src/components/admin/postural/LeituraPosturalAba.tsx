@@ -1,6 +1,6 @@
 import { Suspense, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftRight, Camera, TrendingDown, TrendingUp, Minus } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeftRight, Camera, ThumbsDown, ThumbsUp, TrendingDown, TrendingUp, Minus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -79,9 +79,10 @@ export function LeituraGravadaEquipe({
           <p className="text-sm">Nenhuma medida fora do esperado.</p>
         )}
         {leitura.achados.map((a) => (
-          <p key={a.chave} className="text-sm">
-            {a.textoEquipe}
-          </p>
+          <div key={a.chave} className="space-y-1">
+            <p className="text-sm">{a.textoEquipe}</p>
+            <ConferenciaDoAchado leitura={leitura} chave={a.chave} />
+          </div>
         ))}
       </div>
       {paraConferir.length > 0 && (
@@ -125,6 +126,79 @@ export function LeituraGravadaEquipe({
         </div>
       )}
       <p className="text-[11px] text-muted-foreground">{RODAPE_LEITURA}</p>
+    </div>
+  );
+}
+
+type Conferencia = { chave: string; veredito: string; comentario: string | null };
+
+/**
+ * A calibração do leitor (Módulo Parceiro, 01/12/2026): o profissional
+ * concorda ou não com o achado, com um comentário opcional. Sem foto e sem
+ * pontos novos; a organização e a versão da regra vêm da leitura, pelo banco.
+ */
+function ConferenciaDoAchado({ leitura, chave }: { leitura: LeituraGravada; chave: string }) {
+  const queryClient = useQueryClient();
+  const [comentario, setComentario] = useState<string | null>(null);
+  const conferencias = useQuery({
+    queryKey: ["conferencias-posturais", leitura.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("conferencias_posturais").select("chave, veredito, comentario").eq("leitura_id", leitura.id);
+      if (error) throw error;
+      return (data ?? []) as Conferencia[];
+    },
+  });
+  const atual = (conferencias.data ?? []).find((c) => c.chave === chave) ?? null;
+  const votar = useMutation({
+    mutationFn: async (v: { veredito: "concordo" | "nao_concordo"; comentario: string }) => {
+      const { error } = await supabase.from("conferencias_posturais").upsert(
+        {
+          leitura_id: leitura.id,
+          chave,
+          veredito: v.veredito,
+          comentario: v.comentario.trim() || null,
+          organization_id: leitura.organization_id,
+          versao_regra: leitura.versao_regra,
+        },
+        { onConflict: "leitura_id,chave" },
+      );
+      if (error) throw new Error(mensagemDoBanco(error, "Não foi possível guardar a conferência."));
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["conferencias-posturais", leitura.id] }),
+  });
+  if (conferencias.error) return <p className="text-xs text-muted-foreground">Não foi possível ler a conferência deste achado.</p>;
+  const texto = comentario ?? atual?.comentario ?? "";
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <Button
+        size="sm"
+        variant={atual?.veredito === "concordo" ? "default" : "outline"}
+        className="h-7 px-2 text-xs"
+        aria-pressed={atual?.veredito === "concordo"}
+        disabled={votar.isPending}
+        onClick={() => votar.mutate({ veredito: "concordo", comentario: texto })}
+      >
+        <ThumbsUp className="mr-1 h-3 w-3" aria-hidden /> Concordo
+      </Button>
+      <Button
+        size="sm"
+        variant={atual?.veredito === "nao_concordo" ? "default" : "outline"}
+        className="h-7 px-2 text-xs"
+        aria-pressed={atual?.veredito === "nao_concordo"}
+        disabled={votar.isPending}
+        onClick={() => votar.mutate({ veredito: "nao_concordo", comentario: texto })}
+      >
+        <ThumbsDown className="mr-1 h-3 w-3" aria-hidden /> Não concordo
+      </Button>
+      <input
+        aria-label="Comentário sobre o achado (opcional)"
+        placeholder="Comentário (opcional)"
+        maxLength={300}
+        className="h-7 min-w-0 flex-1 rounded-md border bg-background px-2 text-xs"
+        value={texto}
+        onChange={(e) => setComentario(e.target.value)}
+      />
+      {votar.error && <span className="text-xs text-destructive">{(votar.error as Error).message}</span>}
     </div>
   );
 }

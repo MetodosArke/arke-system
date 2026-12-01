@@ -78,11 +78,13 @@ type DadosGravacao = {
  *
  * Do visitante (`leadId`, o balcão, 01/12/2026), nunca sai foto: o visitante
  * aceita pelo botão "Começar as fotos", com a linha do aceite logo acima, e o
- * banco carimba a prova na linha da leitura.
+ * banco carimba a prova na linha da leitura. O avaliado do dia de avaliações
+ * (`leadComercialId`, Módulo Parceiro) segue o mesmo caminho, pela área Comercial.
  */
 export default function CapturaPostural({
   alunoId,
   leadId,
+  leadComercialId,
   academia,
   organizationId,
   avaliacaoId,
@@ -95,6 +97,8 @@ export default function CapturaPostural({
   /** Exatamente um: o aluno ou o lead do balcão. */
   alunoId?: string;
   leadId?: string;
+  /** O avaliado do dia de avaliações (lead comercial da ArkeFit, Módulo Parceiro): como o visitante, sem foto. */
+  leadComercialId?: string;
   /** O nome na linha do aceite do visitante. */
   academia?: string;
   organizationId: string;
@@ -254,6 +258,7 @@ export default function CapturaPostural({
           organization_id: organizationId,
           aluno_id: alunoId ?? null,
           lead_id: leadId ?? null,
+          lead_comercial_id: leadComercialId ?? null,
           avaliacao_id: avaliacaoId,
           feita_por: user.id,
           versao_regra: VERSAO_REGRA,
@@ -337,7 +342,7 @@ export default function CapturaPostural({
           A foto é lida neste aparelho e não vai para nenhum serviço de fora. Na
           primeira vez, o aparelho baixa a leitura (cerca de 23 MB).
         </p>
-        {leadId && (
+        {(leadId || leadComercialId) && (
           <div className="space-y-1 rounded-md border p-2">
             <p className="text-xs text-muted-foreground">Passe o aparelho ao visitante: é ele quem toca em "Começar as fotos".</p>
             <p className="text-sm">{linhaDoAceitePosturalLead(academia ?? "")}</p>
@@ -559,7 +564,7 @@ export default function CapturaPostural({
         />
       </div>
 
-      {leadId ? (
+      {leadId || leadComercialId ? (
         <p className="text-xs text-muted-foreground">
           Do visitante, nenhuma foto é guardada: ficam só os pontos do corpo e as medidas.
         </p>

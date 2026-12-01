@@ -187,6 +187,7 @@ export const ROTAS_DA_VISAO_MASTER: Record<string, readonly AreaArkefit[] | "tod
   "mentoria/aluno/:alunoId": ["mentoria"],
   equipe: ["socio"],
   comercial: ["comercial"],
+  parceiras: ["comercial"], // o Módulo Parceiro: o cadastro e os dias; a comissão, o recebimento e os repasses, só o Sócio (no banco)
   ronda: ["comercial", "suporte", "financeiro"], // a Ronda da ArkeFit: o Suporte e o Financeiro veem as fases deles (RLS)
   contatos: ["comercial"], // endereço antigo do Pipeline
   pesquisa: ["comercial"], // a pesquisa de mercado do site; os e-mails, só o Sócio
@@ -197,6 +198,7 @@ export const ROTAS_DA_VISAO_MASTER: Record<string, readonly AreaArkefit[] | "tod
   engajamento: ["carteira"], // os números por academia; o ranking com o nome dos alunos, só o Sócio
   vigia: ["operacao"],
   ia: ["socio"],
+  calibracao: ["mentoria"], // a calibração do leitor de postura, para a equipe técnica (o Sócio abre tudo)
   equipamentos: ["operacao"],
   webhooks: ["operacao", "financeiro"], // as rotinas são da operação; os avisos do Asaas, do financeiro
   auditoria: ["socio"],
@@ -454,6 +456,16 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
       "também é do aluno e da academia: no canal do mentor, a prova é a mensagem recém-gravada, lida com o RLS de quem chama (que pergunta acesso_arkefit('mentoria') no banco)",
   },
   "from:profiles": { area: "todos", motivo: TABELA },
+  // O Módulo Parceiro (20261486 a 20261488)
+  "rpc:parceiras_da_arkefit": { area: "comercial" },
+  "from:dias_de_avaliacao": { area: "comercial", motivo: TABELA },
+  "rpc:definir_comissao_parceira": { area: "socio" },
+  "rpc:definir_recebimento_parceira": { area: "socio" },
+  "rpc:repasses_para_conferencia": { area: "socio" },
+  "rpc:segurar_repasse_parceira": { area: "socio" },
+  "fn:parceira-repasse-transferir": { area: "socio" },
+  "rpc:calibracao_leitor_postural": { area: "mentoria" },
+  "from:conferencias_posturais": { area: "mentoria", motivo: "a revisão da leitura: o RLS pergunta pode_conferir_leitura_postural (quem atende a saúde, o mentor do aluno do Método ou o Comercial no lead comercial), com as duas etapas (20261488)" },
 };
 
 // ── O estado da conta no caminho de entrada ────────────────────────────────

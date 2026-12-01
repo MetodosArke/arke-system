@@ -23,6 +23,8 @@ const SEM_REGRA: Record<string, string> = {
   alertas_catracas: "o \"já avisei\" do alerta de catraca fora do ar; só as funções do alerta leem e gravam (20261251)",
   alertas_rotinas: "o \"já avisei\" do alerta de rotinas, tabela da plataforma; só a service role da edge function (20261204)",
   asaas_webhook_academia: "o hash do token do webhook da conta da academia; só a service role (20261391)",
+  comissoes_parceira:
+    "cada comissão da academia parceira, registro de dinheiro; o gatilho de pagamentos grava, e a parceira e o Sócio leem pelas funções security definer (20261486)",
   asaas_webhook_events: "o registro e a idempotência dos avisos do Asaas; só a service role do webhook (fase 5)",
   execucoes_agendadas: "o desfecho de cada função agendada; só as funções security definer do alerta (20261248)",
   fotos_rosto_pendentes: "a foto do rosto até o Gateway cadastrar; ninguém lê pela API, a ordem vai pela service role (20261310)",
@@ -40,6 +42,8 @@ const SEM_REGRA: Record<string, string> = {
     "as respostas anônimas da pesquisa de mercado do site; só registrar_pesquisa_mercado() grava, e get_superadmin_pesquisa_mercado() lê para a área comercial (20261446)",
   registros_acesso_aplicacao: "os registros de acesso do Marco Civil; só o gatilho do login e a limpeza (20261380)",
   registros_acesso_preservacoes: "a ordem judicial de preservação, registrada pela ArkeFit por SQL (20261381)",
+  repasses_parceira:
+    "o repasse mensal por PIX da parceira; a rotina cria, a edge function do Sócio reserva pela service role, e a leitura é pelas funções (20261487)",
   sessoes_simuladas: "o id da sessão do perfil simulado; impersonar-perfil grava, e sessao_simulada() lê (20261323)",
   tentativas_login_falhas:
     "as tentativas de entrar que falharam, por 6 meses; só registrar-falha-login grava, e exportar_trilha_auditoria() lê para o Sócio (20261445)",

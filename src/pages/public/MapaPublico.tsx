@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
+import { linhaDoAceiteDoDia } from "@/lib/consentimentoMapa";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Compass } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,6 +26,10 @@ export default function MapaPublico() {
   const { slug } = useParams<{ slug: string }>();
   const [busca] = useSearchParams();
   const origem = busca.get("origem");
+  // O dia de avaliações numa academia parceira (Módulo Parceiro, 01/12/2026):
+  // `?dia=<código>` marca o lead com a parceira e mostra a linha do aceite
+  // com o nome dela (quem vê o nome e a adesão).
+  const codigoDia = (busca.get("dia") ?? "").trim().toLowerCase() || null;
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
@@ -41,11 +46,21 @@ export default function MapaPublico() {
     },
   });
 
+  const dia = useQuery({
+    queryKey: ["mapa-publico-dia", codigoDia],
+    enabled: !!codigoDia,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("obter_dia_avaliacao_publico", { _codigo: codigoDia! });
+      if (error) throw error;
+      return data?.[0] ?? null;
+    },
+  });
+
   const enviar = useMutation({
     mutationFn: async (respostas: Respostas) => {
       if (TURNSTILE_SITE_KEY && !captchaToken) throw new Error("Aguarde a verificação de segurança terminar.");
       const { data, error } = await supabase.functions.invoke<{ ok?: boolean; error?: string; menor?: boolean }>("mapa-publico", {
-        body: { slug, nome, telefone, origem, respostas, captcha_token: captchaToken ?? undefined },
+        body: { slug, nome, telefone, origem, dia: codigoDia ?? undefined, respostas, captcha_token: captchaToken ?? undefined },
       });
       if (error) {
         const mensagem = await mensagemDeErroEdge(error, "Não foi possível enviar agora. Tente de novo em instantes.");
@@ -65,7 +80,7 @@ export default function MapaPublico() {
   });
 
   const conteudo = () => {
-    if (academia.isLoading) {
+    if (academia.isLoading || dia.isLoading) {
       return (
         <p className="text-center text-sm text-muted-foreground" role="status">
           Carregando...
@@ -73,6 +88,8 @@ export default function MapaPublico() {
       );
     }
     if (academia.error) return <ErroAoCarregar oQue="a academia" onTentarDeNovo={() => void academia.refetch()} />;
+    if (dia.error) return <ErroAoCarregar oQue="o dia de avaliações" onTentarDeNovo={() => void dia.refetch()} />;
+    if (codigoDia && !dia.data) return <p className="text-sm text-muted-foreground">Este dia de avaliações não está mais ativo. Fale com a equipe da ArkeFit.</p>;
     if (!academia.data) return <p className="text-sm text-muted-foreground">Este link não está mais ativo. Fale com a academia.</p>;
     if (fim === "ok") {
       return (
@@ -88,6 +105,7 @@ export default function MapaPublico() {
       <QuestionarioMapa
         perguntas={perguntasDoTamanho("essencial")}
         academia={academia.data.nome}
+        linhaAceite={dia.data ? linhaDoAceiteDoDia(academia.data.nome, dia.data.parceira) : undefined}
         podeComecar={nome.trim().length >= 2 && telefoneOk}
         antesDeComecar={
           <div className="space-y-3">
@@ -115,6 +133,7 @@ export default function MapaPublico() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Compass className="h-5 w-5 text-primary" aria-hidden="true" /> Mapa ARKE{academia.data ? ` · ${academia.data.nome}` : ""}
+            {dia.data ? ` na ${dia.data.parceira}` : ""}
           </CardTitle>
           <p className="text-sm text-muted-foreground">Dez perguntas rápidas para a academia entender o que você busca e como te acompanhar.</p>
         </CardHeader>

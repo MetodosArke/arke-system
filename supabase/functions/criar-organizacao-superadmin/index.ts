@@ -31,6 +31,8 @@ type CriarOrganizacaoPayload = {
   gestor_nome: string;
   plano_b2b: "growth" | "enterprise" | "redes" | "custom";
   status: "trial" | "ativo";
+  /** Academia parceira do Módulo Parceiro (01/12/2026): sem mensalidade B2B nem alunos. */
+  parceira?: boolean;
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -90,6 +92,7 @@ servir("criar-organizacao-superadmin", async (req: Request) => {
     const gestorNome = payload.gestor_nome?.trim();
     const planoB2b = payload.plano_b2b;
     const status = payload.status;
+    const parceira = payload.parceira === true;
 
     if (!nome) return jsonResponse({ error: "Nome da unidade é obrigatório." }, 400);
     if (!tipo || !TIPOS_VALIDOS.has(tipo)) {
@@ -156,6 +159,10 @@ servir("criar-organizacao-superadmin", async (req: Request) => {
         tipo,
         plano_b2b: planoB2b,
         status,
+        // A parceira não paga a ArkeFit nem cobra alunos pelo sistema: valor
+        // zero, limite zero e sem o checklist de implantação (não há o que
+        // implantar). A comissão e o recebimento, só o Sócio, pelas funções dele.
+        ...(parceira ? { parceira: true, valor_mensal_b2b: 0, limite_alunos: 0, onboarding_completed: true } : {}),
       })
       .select("id")
       .single();
