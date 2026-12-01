@@ -224,6 +224,7 @@ export default function AdminFunil() {
           onFechar={() => setMapeando(false)}
           organizationId={organization.id}
           academia={organization.nome}
+          veSaude={veSaude}
           onGravado={() => {
             recarregar();
             void queryClient.invalidateQueries({ queryKey: ["mapas-dos-leads", organization.id] });
@@ -236,7 +237,9 @@ export default function AdminFunil() {
           <DialogHeader>
             <DialogTitle>Mapa ARKE · {verMapa?.nome}</DialogTitle>
           </DialogHeader>
-          {verMapa && <MapaDoLead mapa={verMapa.mapa} veSaude={veSaude} nome={verMapa.nome} />}
+          {verMapa && organization && (
+            <MapaDoLead mapa={verMapa.mapa} veSaude={veSaude} nome={verMapa.nome} academia={organization.nome} organizationId={organization.id} />
+          )}
         </DialogContent>
       </Dialog>
 

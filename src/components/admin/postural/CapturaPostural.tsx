@@ -15,6 +15,7 @@ import { DesenhoPostural } from "@/components/postural/DesenhoPostural";
 import { reduzirImagem } from "@/lib/reduzirImagem";
 import { fotoComRostoPixelado } from "@/lib/fotoPostural";
 import { mensagemDoBanco } from "@/lib/erroDoBanco";
+import { linhaDoAceitePosturalLead } from "@/lib/consentimentoPosturalLead";
 import {
   ErroMotor,
   carregarMotor,
@@ -74,9 +75,15 @@ type DadosGravacao = {
  * checagem de cada uma, a revisão com os pontos desenhados e a gravação. A
  * foto é lida no aparelho; só sai dele, com o rosto pixelado, depois de a
  * leitura gravar e com a autorização do aluno.
+ *
+ * Do visitante (`leadId`, o balcão, 02/12/2026), nunca sai foto: o visitante
+ * aceita pelo botão "Começar as fotos", com a linha do aceite logo acima, e o
+ * banco carimba a prova na linha da leitura.
  */
 export default function CapturaPostural({
   alunoId,
+  leadId,
+  academia,
   organizationId,
   avaliacaoId,
   alturaCm,
@@ -85,7 +92,11 @@ export default function CapturaPostural({
   onCancelar,
   onOcupado,
 }: {
-  alunoId: string;
+  /** Exatamente um: o aluno ou o lead do balcão. */
+  alunoId?: string;
+  leadId?: string;
+  /** O nome na linha do aceite do visitante. */
+  academia?: string;
   organizationId: string;
   avaliacaoId: string | null;
   alturaCm: number | null;
@@ -241,7 +252,8 @@ export default function CapturaPostural({
         .from("leituras_posturais")
         .insert({
           organization_id: organizationId,
-          aluno_id: alunoId,
+          aluno_id: alunoId ?? null,
+          lead_id: leadId ?? null,
           avaliacao_id: avaliacaoId,
           feita_por: user.id,
           versao_regra: VERSAO_REGRA,
@@ -325,6 +337,12 @@ export default function CapturaPostural({
           A foto é lida neste aparelho e não vai para nenhum serviço de fora. Na
           primeira vez, o aparelho baixa a leitura (cerca de 23 MB).
         </p>
+        {leadId && (
+          <div className="space-y-1 rounded-md border p-2">
+            <p className="text-xs text-muted-foreground">Passe o aparelho ao visitante: é ele quem toca em "Começar as fotos".</p>
+            <p className="text-sm">{linhaDoAceitePosturalLead(academia ?? "")}</p>
+          </div>
+        )}
         <div className="flex gap-2">
           <Button onClick={() => setEtapa("fotos")}>
             <Camera className="mr-1.5 h-4 w-4" aria-hidden="true" /> Começar as
@@ -541,7 +559,11 @@ export default function CapturaPostural({
         />
       </div>
 
-      {fotosAutorizadas ? (
+      {leadId ? (
+        <p className="text-xs text-muted-foreground">
+          Do visitante, nenhuma foto é guardada: ficam só os pontos do corpo e as medidas.
+        </p>
+      ) : fotosAutorizadas ? (
         <div className="flex items-start gap-2">
           <Checkbox
             id="postural-fotos"
