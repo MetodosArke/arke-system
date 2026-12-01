@@ -17,7 +17,17 @@ import { mensagemDoBanco } from "@/lib/erroDoBanco";
  * dd/mm" e o caminho, que estão na ficha sem resposta de saúde. Sem Mapa, a
  * equipe pode ligar o Mapa que a pessoa respondeu como lead.
  */
-export function MapaDoAluno({ alunoId, organizationId, veSaude }: { alunoId: string; organizationId: string; veSaude: boolean }) {
+export function MapaDoAluno({
+  alunoId,
+  organizationId,
+  veSaude,
+  nome,
+}: {
+  alunoId: string;
+  organizationId: string;
+  veSaude: boolean;
+  nome?: string;
+}) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const mapas = useMapasDoAluno(alunoId);
@@ -114,6 +124,8 @@ export function MapaDoAluno({ alunoId, organizationId, veSaude }: { alunoId: str
       {respostas.data && (
         <ResultadoMapa
           respostas={respostas.data}
+          nome={nome}
+          respondidoEm={ultimo.respondido_em}
           indiceAnterior={respostasAnteriores.data ? calcularMapa(respostasAnteriores.data).indice : null}
         />
       )}

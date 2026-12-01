@@ -998,3 +998,14 @@ A fila em `/admin` ganhou as **categorias** pelo tipo da tarefa (Cobrança, Falt
 - Os filtros ficam em estado, sem persistir.
 
 Conferido: `filaAtendimento.test.ts` (3 testes, com o prazo das 23h30 de Brasília que já é o dia seguinte em UTC); as guardas de cache, estado vazio, acessibilidade e vínculo passaram.
+
+## Mapa ARKE: o gráfico dos 8 Pilares e o guia de atendimento (30/11/2026)
+
+O resultado do Mapa (`ResultadoMapa.tsx`), na ficha do aluno e no Mapa do lead, ganhou o gráfico de círculo dos 8 Pilares (radar do `recharts`, que já estava no projeto e fica fora do pacote inicial) e o botão **Exportar guia (PDF)**.
+
+- **O nome do gráfico** mora numa constante só, `NOME_GRAFICO_MAPA` (`src/lib/mapa/guia.ts`), com o valor provisório "Roda do Equilíbrio" até o responsável escolher. A tela e o guia leem dali; o artigo da Central tem o nome escrito, e `guia.test.ts` falha se o artigo e a constante divergirem (ou se o nome virar "roda da vida", o do concorrente).
+- **O gráfico mostra o equilíbrio** (100 menos o valor do pilar), para a borda ser o "em dia"; as barras continuam com o valor de atenção e a faixa.
+- **O guia** é a mesma área imprimível do treino e da Central (`print-area--documento` e `window.print()`): o navegador imprime ou salva em PDF, sem mandar dado de saúde a serviço nenhum. Traz o resultado inteiro e as respostas por bloco (`respostasPorBloco`).
+- A recepção continua vendo só a data e o caminho: o botão está dentro do resultado, que só quem atende a saúde recebe.
+
+Conferido: `guia.test.ts` (2), `QuestionarioMapa.test.tsx` (4), e as guardas `mapaSemSaude`, `pacoteInicial` e `acessibilidade` passaram; tipos sem erro.

@@ -24,6 +24,12 @@ Menor de 18 anos não responde pelo link nem no balcão: responde na academia, c
 
 Na ficha do aluno, o bloco **Mapa ARKE** mostra o **Índice de Equilíbrio** (de 0 a 100, quanto maior, mais equilibrado), os **8 Pilares** (sono, energia, corpo sem dor, mente, alimentação, movimento, trabalho e vínculos) com a faixa de cada um (Em dia, Atenção, Prioridade, Cuidado especial), as prioridades, até dois perfis com o texto de como acolher, o que evitar e o ritmo das primeiras semanas, os pontos para conversar, o caminho e os assuntos para puxar conversa. Com dois Mapas, mostra o índice anterior.
 
+Os 8 Pilares também aparecem num gráfico de círculo, a **Roda do Equilíbrio**: quanto mais perto da borda, mais em dia o pilar; o pilar sem resposta fica no centro.
+
+## O guia de atendimento
+
+O botão **Exportar guia (PDF)**, abaixo do resultado, abre o guia completo para a equipe atender a pessoa: a Roda do Equilíbrio, os pilares com a faixa, as prioridades, o perfil com o jeito de atender, os pontos para conversar, a Primeira Conquista e todas as respostas, organizadas pelo bloco do questionário. Toque em **Imprimir ou salvar em PDF** e escolha a impressora ou "Salvar como PDF". O guia é montado no próprio aparelho, sem passar por outro serviço. Ele tem dados de saúde: é para uso interno da equipe, e não se manda por mensagem. O botão aparece só para quem vê o resultado, na ficha do aluno e no Mapa do interessado no Funil.
+
 Os perfis são **Recomeço**, **Rotina Intensa**, **Cuidado Especial**, **Equilíbrio**, **Alta Performance** e **Vitalidade**.
 
 **A recepção vê só "Mapa feito em" e o caminho.** As respostas têm dados de saúde e ficam com quem atende a saúde: gestão, professor, nutricionista e, no Método, o mentor.
