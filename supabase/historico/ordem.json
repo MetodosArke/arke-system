@@ -3,7 +3,7 @@
   "gerado_em": "2026-12-01",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261477010000",
+  "ultima_versao": "20261478010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1919,6 +1919,11 @@
       "versao": "20261477010000",
       "nome": "ronda_arkefit_contato",
       "arquivo": "supabase/migrations/20261477010000_ronda_arkefit_contato.sql"
+    },
+    {
+      "versao": "20261478010000",
+      "nome": "mapa_lead_comercial",
+      "arquivo": "supabase/migrations/20261478010000_mapa_lead_comercial.sql"
     }
   ],
   "fora_da_ordem": [
