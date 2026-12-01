@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Respostas } from "@/lib/mapa/calculo";
+import { doresDoMapa, type Respostas } from "@/lib/mapa/calculo";
 import type { Tamanho } from "@/lib/mapa/conteudo";
 
 /**
@@ -85,4 +85,25 @@ export function useMapaDoLeadComercial(leadComercialId: string | null | undefine
       return (data as MapaLinha | null) ?? null;
     },
   });
+}
+
+/**
+ * As dores e restrições do último Mapa do aluno, em texto, para o "Lesões /
+ * Restrições" da prescrição de quem entrou pelo Mapa (sem anamnese de texto).
+ * O RLS de `mapa_respostas` decide quem lê: quem atende a saúde na academia e,
+ * no aluno do Método, só o mentor. Para os outros, vem nulo.
+ */
+export async function doresDoUltimoMapa(alunoId: string): Promise<string | null> {
+  const { data: mapa, error } = await supabase
+    .from("mapas")
+    .select("id")
+    .eq("aluno_id", alunoId)
+    .order("respondido_em", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  if (!mapa) return null;
+  const { data, error: erroRespostas } = await supabase.from("mapa_respostas").select("respostas").eq("mapa_id", mapa.id).maybeSingle();
+  if (erroRespostas) throw erroRespostas;
+  return data?.respostas ? doresDoMapa(data.respostas as Respostas) : null;
 }

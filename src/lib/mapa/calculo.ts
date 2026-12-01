@@ -162,3 +162,24 @@ export function mapaParaOAluno(resultado: ResultadoMapa): { fortes: Pilar[]; for
   const fortes = PILARES.filter((p) => resultado.pilares[p].faixa === "em_dia");
   return { fortes, fortalecer: resultado.prioridades };
 }
+
+/**
+ * As dores e restrições do Mapa (perguntas 23, 24, 25 e 27), em texto, para o
+ * "Lesões / Restrições" da prescrição de quem entrou pelo Mapa, sem anamnese de
+ * texto. A resposta "nenhuma" de cada pergunta não entra; nada marcado, nulo.
+ */
+const DORES_DO_MAPA: { n: number; rotulo: string; nenhuma: number | null }[] = [
+  { n: 23, rotulo: "Dor no dia a dia", nenhuma: 0 },
+  { n: 24, rotulo: "Onde", nenhuma: null },
+  { n: 25, rotulo: "Condição que pede cuidado no treino", nenhuma: 7 },
+  { n: 27, rotulo: "Movimento que não consegue ou evita", nenhuma: 0 },
+];
+
+export function doresDoMapa(r: Respostas): string | null {
+  const linhas = DORES_DO_MAPA.flatMap(({ n, rotulo, nenhuma }) => {
+    const opcoes = PERGUNTAS.find((p) => p.n === n)!.opcoes;
+    const textos = marcadas(r, n).filter((o) => o !== nenhuma).map((o) => opcoes[o]).filter(Boolean);
+    return textos.length ? [`${rotulo}: ${textos.join(", ")}`] : [];
+  });
+  return linhas.length ? linhas.join("\n") : null;
+}

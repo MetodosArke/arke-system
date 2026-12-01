@@ -28,6 +28,7 @@ import { formatarDataBR } from "@/lib/dataBrasilia";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import type { Json } from "@/integrations/supabase/types";
 import { bibliotecaDoEscopo, type EscopoPrescricao } from "@/components/prescricao/escopo";
+import { doresDoUltimoMapa } from "@/components/mapa/consultasMapa";
 
 // Tom leve do dourado da marca nos botões de importar PDF: é o atalho que mais
 // poupa trabalho da nutricionista, e sem destaque ele se perdia entre os
@@ -330,7 +331,8 @@ export function PrescricaoDieta({
       ]);
       return {
         objetivo: alunoRow?.objetivo ?? null,
-        doresLesoes: anamneseRow?.dores_lesoes ?? null,
+        // Quem entrou pelo Mapa não tem anamnese de texto: as dores vêm das respostas do Mapa.
+        doresLesoes: anamneseRow?.dores_lesoes || (await doresDoUltimoMapa(alunoPublicar)),
       };
     },
     enabled: !!alunoPublicar && perfilAberto,

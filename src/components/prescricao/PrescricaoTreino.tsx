@@ -30,6 +30,7 @@ import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { bibliotecaDoEscopo, exercicioDoEscopo, type EscopoPrescricao } from "@/components/prescricao/escopo";
 import { TreinoDoZero } from "@/components/prescricao/TreinoDoZero";
 import { SugestaoProgressao } from "@/components/prescricao/SugestaoProgressao";
+import { doresDoUltimoMapa } from "@/components/mapa/consultasMapa";
 import { itensDoSnapshot, itensParaPublicar, problemaDoTreinoDoZero, type ItemDoZero } from "@/lib/treinoDoZero";
 
 const SERIES_PADRAO: SerieDetalhe[] = Array.from({ length: 3 }, () => ({ reps: "12", descanso_seg: 60, tecnica: null }));
@@ -320,7 +321,8 @@ export function PrescricaoTreino({
       ]);
       return {
         objetivo: alunoRow?.objetivo ?? null,
-        doresLesoes: anamneseRow?.dores_lesoes ?? null,
+        // Quem entrou pelo Mapa não tem anamnese de texto: as dores vêm das respostas do Mapa.
+        doresLesoes: anamneseRow?.dores_lesoes || (await doresDoUltimoMapa(alunoPublicar)),
       };
     },
     enabled: !!alunoPublicar && perfilAberto,
