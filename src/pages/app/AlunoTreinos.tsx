@@ -294,7 +294,7 @@ export default function AlunoTreinos() {
   const indicadorHoje = divisoes.length > 1 ? indicadorDaDivisao(divisaoHoje, sequencia) : null;
 
   return (
-    <div className="space-y-4 max-w-2xl lg:max-w-4xl mx-auto">
+    <div className="space-y-4 max-w-2xl lg:max-w-6xl mx-auto">
       <div className="flex items-center gap-2">
         <Dumbbell className="h-5 w-5 text-primary" />
         <h1 className="text-xl font-bold">Meu Treino</h1>

@@ -52,7 +52,7 @@ const CREDENCIAL: Record<string, string> = {
  */
 export default function SuperAdminEquipamentos() {
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
+    <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Cpu className="h-5 w-5 text-primary" />
         <h1 className="text-xl font-bold">Equipamentos</h1>

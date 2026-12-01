@@ -80,7 +80,7 @@ export default function SuperAdminSuporte() {
   const agora = Date.now();
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="space-y-4">
       <div className="flex items-center gap-2">
         <LifeBuoy className="h-5 w-5 text-primary" />
         <h1 className="text-xl font-bold">Suporte</h1>

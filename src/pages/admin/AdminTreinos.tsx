@@ -20,7 +20,7 @@ export default function AdminTreinos() {
   });
 
   return (
-    <div className="space-y-4 max-w-3xl mx-auto pb-20">
+    <div className="space-y-4 pb-20">
       <div className="flex items-center gap-2">
         <Dumbbell className="h-5 w-5 text-primary" />
         <h1 className="text-xl font-bold">Treinos</h1>

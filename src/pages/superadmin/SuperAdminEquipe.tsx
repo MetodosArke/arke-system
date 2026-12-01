@@ -268,7 +268,7 @@ export default function SuperAdminEquipe() {
   const edicaoValida = !!edicao && (edicao.socio || edicao.niveis.length > 0);
 
   return (
-    <div className="space-y-4 max-w-5xl mx-auto">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <UsersRound className="h-5 w-5 text-primary" aria-hidden="true" />

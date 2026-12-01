@@ -648,7 +648,7 @@ export default function SuperAdminDashboard() {
   };
 
   return (
-    <div className="space-y-4 max-w-6xl mx-auto">
+    <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Shield className="h-5 w-5 text-primary" />
         <h1 className="text-xl font-bold">Visão Master ArkeFit</h1>

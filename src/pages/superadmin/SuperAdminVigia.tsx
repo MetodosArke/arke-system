@@ -74,7 +74,7 @@ export default function SuperAdminVigia() {
   const podeAgir = pode("socio");
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <Radar className="h-5 w-5 text-primary" />
         <h1 className="text-xl font-bold">Vigia</h1>
