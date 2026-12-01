@@ -20,6 +20,7 @@ import { AvisoPerfilSimulado } from "@/components/AvisoPerfilSimulado";
 import { PortaoConsentimento } from "@/components/responsavel/AutorizacaoResponsavel";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { QuestionarioMapa } from "@/components/mapa/QuestionarioMapa";
+import { chaveRascunho } from "@/lib/rascunho";
 import { useMapaParaResponder } from "@/components/mapa/useMapaParaResponder";
 import type { Respostas } from "@/lib/mapa/calculo";
 import { enviarAnamnese, MOTIVO_TAREFA_ACOLHIMENTO } from "@/lib/acolhimento";
@@ -189,6 +190,7 @@ export default function Onboarding() {
               enviando={concluir.isPending}
               erro={concluir.error?.message ?? null}
               rotuloEnviar="Concluir o acolhimento"
+              chaveRascunho={alunoId ? chaveRascunho("acolhimento-mapa", alunoId) : null}
               onEnviar={(respostas) => concluir.mutate({ respostas, consentimento: consentimentoAceito })}
             />
           )}

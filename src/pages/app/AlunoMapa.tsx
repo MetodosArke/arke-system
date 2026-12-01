@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { QuestionarioMapa } from "@/components/mapa/QuestionarioMapa";
+import { chaveRascunho } from "@/lib/rascunho";
 import { useMapaParaResponder } from "@/components/mapa/useMapaParaResponder";
 import type { Respostas } from "@/lib/mapa/calculo";
 
@@ -69,6 +70,7 @@ export default function AlunoMapa() {
             perguntas={mapa.perguntas}
             academia={organization?.nome ?? "academia"}
             enviando={enviar.isPending}
+            chaveRascunho={alunoId ? chaveRascunho("mapa", alunoId) : null}
             erro={enviar.error?.message ?? null}
             onEnviar={(r) => enviar.mutate(r)}
           />

@@ -22,7 +22,7 @@ export type PropositoResponsavel = (typeof PROPOSITOS_RESPONSAVEL)[number];
 
 /** Nome de cada propósito para quem não é o aluno: o responsável e a equipe. */
 export const ROTULO_PROPOSITO: Record<PropositoResponsavel, string> = {
-  saude: "Dados de saúde (anamnese)",
+  saude: "Uso do app e dados de saúde (Mapa ARKE e anamnese)",
   biometria: "Digital e rosto na catraca",
   ia_anamnese: "Resumo da anamnese por inteligência artificial",
   ia_chat: "Inteligência artificial no apoio às respostas do mentor",

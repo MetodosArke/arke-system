@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PERGUNTAS, PERGUNTAS_DE_SAUDE, TEXTO_PONTO, perguntasDoTamanho, faixaDaIdade } from "./conteudo";
-import { calcularMapa, calcularPilares, faixaDoValor, mapaParaOAluno, type Respostas } from "./calculo";
+import { calcularMapa, calcularPilares, doresDoMapa, faixaDoValor, mapaParaOAluno, type Respostas } from "./calculo";
 
 const r = (o: Record<number, number[] | string>): Respostas => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v]));
 
@@ -165,5 +165,18 @@ describe("Seu Mapa", () => {
     const v = mapaParaOAluno(calcularMapa(r({ 15: [3], 23: [0] })));
     expect(v.fortes).toEqual(["dor"]);
     expect(v.fortalecer).toEqual(["sono", "energia"]);
+  });
+});
+
+describe("as dores do Mapa para a prescrição", () => {
+  it("junta a dor, o lugar, a condição e o movimento, sem as respostas de nenhuma", () => {
+    expect(doresDoMapa(r({ 23: [2], 24: [4, 2], 25: [7], 27: [1] }))).toBe(
+      "Dor no dia a dia: Moderada\nOnde: Joelho, Costas ou lombar\nMovimento que não consegue ou evita: Sim, mas consigo adaptar",
+    );
+  });
+
+  it("sem dor nem restrição, ou só o Essencial sem dor, é nulo", () => {
+    expect(doresDoMapa(r({ 23: [0], 25: [7], 27: [0] }))).toBeNull();
+    expect(doresDoMapa(r({ 1: [0], 32: "texto" }))).toBeNull();
   });
 });

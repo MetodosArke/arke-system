@@ -20,6 +20,7 @@ import { AvisoPerfilSimulado } from "@/components/AvisoPerfilSimulado";
 import { emPerfilSimulado } from "@/lib/impersonation";
 import { formatarDataBR } from "@/lib/dataBrasilia";
 import { situacaoConsentimentoSaude, EFEITO_RETIRAR_CONSENTIMENTO_SAUDE } from "@/lib/consentimentoSaude";
+import { useMapasDoAluno, useRespostasDoMapa } from "@/components/mapa/consultasMapa";
 
 /**
  * O consentimento de saúde em Perfil → Privacidade: ver quando foi dado e
@@ -31,6 +32,11 @@ import { situacaoConsentimentoSaude, EFEITO_RETIRAR_CONSENTIMENTO_SAUDE } from "
  * 20261480010000). Autorizar de novo é responder o Mapa ARKE no acolhimento:
  * desde 01/12/2026 o acolhimento do Método é o Mapa Completo, e o
  * consentimento é dado junto com ele.
+ *
+ * O aluno do Free que só respondeu o Mapa tem o aceite na ficha do Mapa, sem
+ * anamnese: a tela olha também o último Mapa com respostas, e a mesma retirada
+ * vale para ele (20261482010000). Autorizar de novo, no Free, é responder o
+ * Mapa outra vez.
  */
 export function ConsentimentoSaude({ alunoId }: { alunoId: string }) {
   const { toast } = useToast();
@@ -52,6 +58,11 @@ export function ConsentimentoSaude({ alunoId }: { alunoId: string }) {
     },
   });
 
+  // O aceite do Mapa (o Free sem anamnese): o último Mapa, se ainda tem respostas.
+  const mapas = useMapasDoAluno(alunoId);
+  const ultimoMapa = mapas.data?.[0];
+  const respostasDoMapa = useRespostasDoMapa(ultimoMapa?.id);
+
   const retirar = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.rpc("revogar_consentimento_saude", { _aluno_id: alunoId });
@@ -63,13 +74,14 @@ export function ConsentimentoSaude({ alunoId }: { alunoId: string }) {
         description: "As respostas do seu Mapa ARKE e da sua anamnese, e o resumo feito a partir delas, foram apagados.",
       });
       void queryClient.invalidateQueries({ queryKey: ["consentimento-saude", alunoId] });
+      void queryClient.invalidateQueries({ queryKey: ["mapa-respostas"] });
       await refreshAluno();
     },
     onError: (e: Error) => toast({ title: "Não foi possível retirar", description: e.message, variant: "destructive" }),
   });
 
-  if (isLoading) return null;
-  const situacao = situacaoConsentimentoSaude(anamnese ?? null);
+  if (isLoading || mapas.isLoading || respostasDoMapa.isLoading) return null;
+  const situacao = situacaoConsentimentoSaude(anamnese ?? null, respostasDoMapa.data ? ultimoMapa!.respondido_em : null);
   if (situacao.tipo === "sem_anamnese") return null;
 
   return (
@@ -115,11 +127,14 @@ export function ConsentimentoSaude({ alunoId }: { alunoId: string }) {
             Você retirou a autorização em {formatarDataBR(situacao.em)}. As respostas do seu Mapa ARKE e da sua anamnese
             foram apagadas, e a equipe não as vê mais.
           </p>
-          {metodoArkeAtivo && (
-            <Button size="sm" variant="outline" disabled={simulado} onClick={() => navigate("/app/onboarding")}>
-              Autorizar de novo e responder o Mapa ARKE
-            </Button>
-          )}
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={simulado}
+            onClick={() => navigate(metodoArkeAtivo ? "/app/onboarding" : "/app/mapa")}
+          >
+            Autorizar de novo e responder o Mapa ARKE
+          </Button>
         </>
       )}
       {simulado && <AvisoPerfilSimulado />}

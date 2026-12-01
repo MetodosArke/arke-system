@@ -13,7 +13,7 @@ export const ehProposito = (p: unknown): p is PropositoResponsavel =>
 
 /** O nome de cada propósito no e-mail. O mesmo de `ROTULO_PROPOSITO` no app (o teste confere). */
 export const ROTULO_PROPOSITO: Record<PropositoResponsavel, string> = {
-  saude: "Dados de saúde (anamnese)",
+  saude: "Uso do app e dados de saúde (Mapa ARKE e anamnese)",
   biometria: "Digital e rosto na catraca",
   ia_anamnese: "Resumo da anamnese por inteligência artificial",
   ia_chat: "Inteligência artificial no apoio às respostas do mentor",

@@ -1187,3 +1187,42 @@ O responsável decidiu quatro pontos da revisão de 30/11/2026 (seção acima). 
 - Função: `assistente-academia` (o índice da Central mudou). Nenhuma outra função mudou.
 
 Conferido: as três migrations rodaram juntas numa transação desfeita (7 comandos aplicados e conferidos; o banco de produção continuou como estava). A corrente do acolhimento pelo Mapa, em transação desfeita, como o aluno: `responder_mapa` Completo, a linha do consentimento com o hash `7917bba2` carimbado e 1 resposta lida; a retirada deixou 0 respostas e 1 ficha, revogado e não concluído; autorizar de novo deixou não revogado e concluído. O pedido da recepção para um menor: antes recusado com 42501; depois aceito com `pedido_pela = academia` e `["saude"]`; `ia_chat` ainda recusado com 42501.
+
+## Fluxo do aluno: as pontas soltas de 01/12/2026
+
+As cinco pendências que a seção acima deixou ("Fica de fora, para decidir"), um commit cada.
+
+### 1. A prescrição lê as dores do Mapa
+
+- O "Lesões / Restrições" do Perfil Rápido da prescrição (treino e dieta) lia só `dores_lesoes` da anamnese, e para quem entrou pelo Mapa mostrava "Nenhuma relatada", que é pior que vazio. Sem o texto da anamnese, agora lê o último Mapa do aluno: as perguntas 23 (dor no dia a dia), 24 (onde), 25 (condição que pede cuidado no treino) e 27 (movimento que não consegue ou evita), sem as respostas de "nenhuma" (regra pura `doresDoMapa`, com teste).
+- *Por quê assim:* a leitura mora em `consultasMapa.ts` (`doresDoUltimoMapa`), o único arquivo que lê `mapa_respostas` (`mapaSemSaude.guarda`). Quem lê continua decidido pelo RLS de `mapa_respostas`: quem atende a saúde na academia e, no aluno do Método, só o mentor. Quem prescreve já atende a saúde; para os outros, o RLS devolve vazio. Nada foi gravado: não existe snapshot de `dores_lesoes` (a seção acima falava em cópia, mas o campo só aparece no Perfil Rápido).
+
+### 2. O aluno Free retira o aceite de saúde do Mapa
+
+- O Free que só respondeu o Mapa tem o aceite na ficha do Mapa (`mapas.aceite_*`), sem linha em `anamnese_acolhimento`, e `revogar_consentimento_saude` recusava ("Não há consentimento de saúde para retirar.").
+- *Decisão (migration `20261482010000`):* a retirada vale também para quem tem respostas do Mapa e nenhuma anamnese a retirar. Apaga as respostas, como já fazia, e grava a data da retirada na linha da anamnese, criada vazia (sem aceite) quando não existe. Por quê: é onde o app e o banco já leem a retirada. O acolhimento do Método não prende quem retirou, a pergunta de dor do fim do treino e a sugestão de progressão respeitam, e a Privacidade mostra "retirado", sem coluna nova em `mapas` (que a guarda trava) nem regra nova. A linha nasce sem aceite, então os gatilhos do titular, do menor e da prova não agem.
+- **Autorizar de novo, no Free, é responder o Mapa outra vez:** `responder_mapa` zera a retirada (só o próprio aluno responde, como o gatilho do titular faz na anamnese). No Método, a retirada zerada sem aceite volta a pedir o termo de saúde no acolhimento.
+- A Privacidade olha também o último Mapa com respostas (`situacaoConsentimentoSaude` ganhou o segundo argumento): com respostas e sem aceite da anamnese, "autorizado" na data do Mapa; o aceite antigo da anamnese continua pedindo reconfirmação. O botão "Autorizar de novo" aparece também no Free e leva a Seu Mapa.
+
+### 3. Rascunho do Mapa no app
+
+- `QuestionarioMapa` ganhou `chaveRascunho`, ligado no acolhimento e em Seu Mapa: as respostas ficam no `useRascunho` (sessionStorage) enquanto o aluno responde.
+- *Por quê assim:* a seção acima deixou de fora porque são toques, mas o Completo tem 40 perguntas, e uma ligação no meio perdia tudo. O rascunho nunca volta sozinho: depois do "Começar" (o aceite de novo, a cada vez), a tela pergunta se quer continuar de onde parou. Enviar descarta. O balcão e o link público ficam sem rascunho: o aparelho é da academia, e o visitante não volta à mesma sessão.
+
+### 4. A foto do artigo do Método
+
+- A foto `app-acolhimento.jpg` do artigo do Método mostrava o formulário antigo. A nova é a tela de hoje: o consentimento de saúde e o "Começar" do Mapa Completo.
+- *Como foi tirada:* `scripts/ajuda/capturar-telas.mjs` abre o app publicado com as contas da Academia Horizonte (`demo.arkefit.com.br`), que foi limpa, e a foto saiu "Nenhuma academia vinculada". Nenhum aluno do Método da Ponto Alto está sem acolhimento (os dois já concluíram), e apagar a anamnese de um deles, mesmo na demonstração, é escrita em produção. Saiu do `vite` local contra produção, com a sessão do aluno do Método da Ponto Alto por magic link e a anamnese e os Mapas dele lidos como vazios só no navegador (interceptados no Playwright; toda escrita nessas tabelas era barrada). Nada foi gravado. O roteiro ficou no scratchpad, fora do repositório: para a próxima foto do acolhimento, ou semear a Horizonte de novo, ou repetir esse caminho.
+- O texto do artigo troca a "conversa inicial" pelo Mapa Completo e conta o rascunho. Índice refeito (`npm run ajuda:indice`).
+
+### 5. O rótulo do aceite de saúde para o responsável
+
+- O e-mail ao responsável (`responsavel-pedido`) e as telas que mostram o pedido diziam "Dados de saúde (anamnese)". Agora: **"Uso do app e dados de saúde (Mapa ARKE e anamnese)"**, em `ROTULO_PROPOSITO` do app e da função (o teste confere que são iguais).
+- *Só o rótulo:* o termo de saúde que a página do link mostra, a versão e o hash (`TEXTOS_RESPONSAVEL`, `textosConsentimento.test.ts`) não mudam. Dizer no termo que ele também aprova o app pediria texto, versão e hash novos; fica para quando o termo de saúde for revisto.
+
+### Para aplicar e publicar
+
+- Migration: `20261482010000_retirada_saude_do_free`. Depois, o histórico (`scripts/migracao/historico.mjs`). O `types.ts` não muda (as duas funções mantêm a assinatura).
+- Funções: `responsavel-pedido` (o rótulo do e-mail mora em `_shared/responsavel.ts`) e `assistente-academia` (o artigo do Método mudou). `responsavel-aceite` importa o mesmo módulo, mas não usa o rótulo: publicar de novo só para manter o código igual ao publicado.
+
+Conferido: a migration `20261482010000` rodou numa transação desfeita, com a corrente como um aluno Free adulto sem anamnese (sessão `authenticated` com as duas etapas): antes do Mapa, a retirada recusada com P0001; `responder_mapa` Essencial deixou 1 resposta; a retirada deixou 0 respostas, 1 linha de anamnese revogada e com aceite nulo; a segunda retirada recusada com P0001; responder de novo zerou a retirada; a terceira retirada, pelo caminho da anamnese, deixou 0 respostas e revogado. O banco de produção continuou como estava. Defeito plantado: trocar a lista de colunas do `insert` da retirada fez `consentimentoSaude.guarda` falhar (1 de 10). `npm run check`: 0 erros (142 avisos de lint, os de antes), 64 funções sem erro de tipo no Deno, 0 vulnerabilidades. Testes: 15 arquivos, 150 testes (`mapaSemSaude`, `consentimentoSaude`, `saidaDoAluno`, `migrations`, `historicoBanco`, `menorDeIdade`, `perfilSimulado`, `textosConsentimento`, `mapa/calculo`, `rascunho`, `estadoVazio`, `acessibilidade`, `linksDoApp`, `emailIdempotente` e os da Central); duas guardas passaram do prazo de 5 s com o `check` rodando junto e passaram sozinhas (10 de 10).

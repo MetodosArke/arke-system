@@ -1,6 +1,6 @@
 Todo aluno matriculado e em dia usa o app da academia no **plano Free**. O **Método ARKE** é um acompanhamento a mais, que a academia pode oferecer.
 
-![No Método ARKE, o app começa pelo acolhimento M.A.P.A.®.](/ajuda/telas/app-acolhimento.jpg)
+![No Método ARKE, o app começa pelo acolhimento M.A.P.A.®: o consentimento de saúde e o botão Começar do Mapa ARKE Completo.](/ajuda/telas/app-acolhimento.jpg)
 
 ## O que vem no Free
 
@@ -10,7 +10,7 @@ Todo aluno matriculado e em dia usa o app da academia no **plano Free**. O **Mé
 
 ## O que o Método acrescenta
 
-- **Integrado**: acolhimento M.A.P.A.® (uma conversa inicial sobre a sua rotina, objetivos e saúde), fases da jornada, a tela **Minha Jornada** (objetivos, valores, meta pessoal e rotina da semana), plano alimentar individualizado com a nutricionista da ArkeFit, check-ins semanais e um **mentor** da ArkeFit acompanhando você.
+- **Integrado**: acolhimento M.A.P.A.® (o seu Mapa ARKE Completo, sobre a sua rotina, objetivos e saúde), fases da jornada, a tela **Minha Jornada** (objetivos, valores, meta pessoal e rotina da semana), plano alimentar individualizado com a nutricionista da ArkeFit, check-ins semanais e um **mentor** da ArkeFit acompanhando você.
 - **Elite**: tudo do Integrado, mais acolhimento expandido, encontros periódicos, relatórios de evolução e prioridade no atendimento.
 
 ## O acolhimento
@@ -19,6 +19,7 @@ Ao entrar no Método, o app começa pelo acolhimento M.A.P.A.®, que é o seu **
 
 - Na primeira tela, você lê e marca o consentimento para tratar os seus dados de saúde, que nomeia a equipe de mentoria da ArkeFit, e toca em **Começar**. É uma autorização só, para o Mapa inteiro.
 - Se você já tem um Mapa recente (a Padrão, que fez na academia pelo app), aparecem só as perguntas que faltam para o Completo.
+- Se você sair no meio, as respostas ficam guardadas neste aparelho enquanto o app estiver aberto: ao tocar em **Começar** de novo, o app pergunta se você quer continuar de onde parou.
 - Ao concluir, o seu mentor da ArkeFit recebe o Mapa e monta o seu primeiro treino.
 - Se a sua mensalidade está vencida, o app mostra primeiro a cobrança; o acolhimento vem depois do pagamento.
 - Quem fez o acolhimento antes de dezembro de 2026, no formulário antigo, continua com ele e não refaz nada.

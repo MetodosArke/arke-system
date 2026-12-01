@@ -47,19 +47,26 @@ export type SituacaoConsentimentoSaude =
   | { tipo: "retirado"; em: string }
   | { tipo: "pendente" };
 
-/** Em que pé está o consentimento de saúde da anamnese do aluno. */
+/**
+ * Em que pé está o consentimento de saúde do aluno. A anamnese guarda o termo
+ * de saúde e a retirada; o aluno do Free que só respondeu o Mapa tem o aceite
+ * na ficha do Mapa (`mapaComRespostasEm`: quando respondeu o último Mapa que
+ * ainda tem respostas), e retira pelo mesmo caminho (20261482010000).
+ */
 export function situacaoConsentimentoSaude(
   anamnese: Pick<
     Tables<"anamnese_acolhimento">,
     "consentimento_lgpd_aceito_em" | "consentimento_lgpd_versao" | "consentimento_lgpd_revogado_em"
-  > | null
+  > | null,
+  mapaComRespostasEm: string | null = null
 ): SituacaoConsentimentoSaude {
-  if (!anamnese) return { tipo: "sem_anamnese" };
-  if (anamnese.consentimento_lgpd_revogado_em) return { tipo: "retirado", em: anamnese.consentimento_lgpd_revogado_em };
-  if (anamnese.consentimento_lgpd_aceito_em && anamnese.consentimento_lgpd_versao === VERSAO_CONSENTIMENTO_SAUDE) {
+  if (anamnese?.consentimento_lgpd_revogado_em) return { tipo: "retirado", em: anamnese.consentimento_lgpd_revogado_em };
+  if (anamnese?.consentimento_lgpd_aceito_em && anamnese.consentimento_lgpd_versao === VERSAO_CONSENTIMENTO_SAUDE) {
     return { tipo: "autorizado", em: anamnese.consentimento_lgpd_aceito_em };
   }
-  return { tipo: "pendente" };
+  if (anamnese?.consentimento_lgpd_aceito_em) return { tipo: "pendente" };
+  if (mapaComRespostasEm) return { tipo: "autorizado", em: mapaComRespostasEm };
+  return anamnese ? { tipo: "pendente" } : { tipo: "sem_anamnese" };
 }
 
 export const CAIXA_CONSENTIMENTO_SAUDE =
