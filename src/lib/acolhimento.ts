@@ -9,6 +9,9 @@
  * Agora: inclui. Se já há linha (a chave única é o aluno), só completa a que
  * ainda não foi concluída. A concluída fica como está.
  */
+/** O motivo da tarefa do mentor: desde 01/12/2026 o acolhimento é o Mapa ARKE Completo. */
+export const MOTIVO_TAREFA_ACOLHIMENTO = "Acolhimento M.A.P.A.®: ler o Mapa ARKE e prescrever o primeiro treino";
+
 export type ResultadoEnvioAnamnese = "gravada" | "completada" | "ja_existia";
 
 type ErroBanco = { code?: string; message: string } | null;

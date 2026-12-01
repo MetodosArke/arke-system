@@ -6,15 +6,15 @@
 
 ## Dados de saúde: autorizar e retirar
 
-Quando você preenche a anamnese, autoriza o uso dos seus dados de saúde no seu acompanhamento. Só você autoriza, pelo app: a academia não autoriza por você.
+No Método ARKE, quando você começa o acolhimento (o seu Mapa ARKE Completo), autoriza o uso dos seus dados de saúde no seu acompanhamento. Só você autoriza, pelo app: a academia não autoriza por você.
 
 Em **Perfil → Privacidade**, no quadro **Dados de saúde**, você vê quando autorizou e pode **Retirar autorização** quando quiser. Ao retirar:
 
-- as respostas da sua anamnese (histórico de saúde, lesões, medicamentos, rotina e objetivos) são apagadas, e o resumo feito a partir delas também; a equipe deixa de vê-las;
+- as respostas do seu Mapa ARKE e da sua anamnese, se houver (histórico de saúde, dores, medicamentos, sono, rotina e objetivos), são apagadas, e o resumo feito a partir delas também; a equipe deixa de vê-las;
 - quem acompanha você conhece menos do seu histórico, e no Método ARKE o mentor segue com o que você contar na conversa;
 - a avaliação física, o PAR-Q e o atestado continuam com a academia, que precisa deles para você treinar com segurança; para apagá-los, peça a exclusão dos seus dados na recepção.
 
-Você pode autorizar de novo quando quiser, preenchendo a anamnese outra vez.
+Você pode autorizar de novo quando quiser, respondendo o Mapa ARKE outra vez.
 
 ## Inteligência artificial: dois interruptores
 

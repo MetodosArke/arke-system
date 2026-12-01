@@ -31,8 +31,8 @@ import { PesquisaSatisfacao } from "@/components/aluno/PesquisaSatisfacao";
 import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
 import { CHAVE_CHECKIN_PENDENTE } from "@/lib/checkin";
 import { canalDaMensagemNova, definirProximaAcao } from "@/lib/proximaAcao";
-import { mapaPendente } from "@/lib/mapa/checkRota";
-import { useMapasDoAluno } from "@/components/mapa/consultasMapa";
+import { mapaPendente, tamanhoAlvoDoMapa } from "@/lib/mapa/checkRota";
+import { useMapasDoAluno, useTamanhoDoMapaDaAcademia } from "@/components/mapa/consultasMapa";
 import { useMensalidadeEmAberto, useMensalidadesConfirmadas } from "@/components/app/consultasMensalidade";
 import { voltaPedeMapaNovo } from "@/lib/cicloPago";
 import { useMensagensNaoLidasAluno } from "@/hooks/useMensagensNaoLidasAluno";
@@ -76,7 +76,7 @@ const FASE_LABEL: Record<string, string> = {
 const HOJE = hojeBrasilia();
 
 export default function AlunoDashboard() {
-  const { alunoId, organization, faseJornada, planoAluno } = useAuth();
+  const { alunoId, organization, faseJornada, planoAluno, metodoArkeAtivo, anamneseCompleta, consentimentoSaudeRetirado } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -214,9 +214,17 @@ export default function AlunoDashboard() {
   // com menos, segue com o que tinha (src/lib/cicloPago.ts, 01/12/2026).
   const { data: confirmadas } = useMensalidadesConfirmadas(alunoId);
   const respondidoEm = mapas?.[0] ? dataBrasilia(new Date(mapas[0].respondido_em)) : null;
+  // "Complete o seu Mapa" quando o Mapa recente é menor que o de agora: no
+  // Método, o Completo é o acolhimento (01/12/2026); no Free, o da academia.
+  const { data: tamanhoDaAcademia } = useTamanhoDoMapaDaAcademia(organization?.id);
+  const tamanhoAlvo = tamanhoAlvoDoMapa({ metodoArkeAtivo, anamneseCompleta, consentimentoSaudeRetirado, tamanhoDaAcademia });
   const mapa =
     mapas && confirmadas && liberacaoSaude === "livre"
-      ? mapaPendente(respondidoEm, HOJE, { voltaPedeMapaNovo: voltaPedeMapaNovo(confirmadas, respondidoEm) })
+      ? mapaPendente(respondidoEm, HOJE, {
+          voltaPedeMapaNovo: voltaPedeMapaNovo(confirmadas, respondidoEm),
+          tamanhoDoUltimo: mapas[0]?.tamanho ?? null,
+          tamanhoAlvo,
+        })
       : undefined;
 
   // A mensalidade da academia vencida e em aberto, a mais antiga: vira a

@@ -15,11 +15,14 @@ Todo aluno matriculado e em dia usa o app da academia no **plano Free**. O **Mé
 
 ## O acolhimento
 
-Ao entrar no Método, o app começa pelo acolhimento M.A.P.A.®: cinco etapas sobre o seu objetivo, a sua rotina, a sua saúde e a sua alimentação, e o consentimento para tratar esses dados.
+Ao entrar no Método, o app começa pelo acolhimento M.A.P.A.®, que é o seu **Mapa ARKE Completo**: perguntas fechadas sobre a sua rotina, o seu sono, o seu corpo, a sua alimentação e o que você busca. Veja [Seu Mapa ARKE](ajuda:app-seu-mapa).
 
-- As respostas ficam guardadas só nesta aba enquanto você preenche. Se a página recarregar, o app pergunta se você quer **Restaurar** o que tinha escrito.
-- Ao fechar a aba ou sair do app, as respostas não enviadas são apagadas do aparelho.
-- O acolhimento é enviado uma vez. Se ele já tinha sido enviado, um segundo envio não troca as respostas: para mudar alguma, fale com o seu mentor.
+- Na primeira tela, você lê e marca o consentimento para tratar os seus dados de saúde, que nomeia a equipe de mentoria da ArkeFit, e toca em **Começar**. É uma autorização só, para o Mapa inteiro.
+- Se você já tem um Mapa recente (a Padrão, que fez na academia pelo app), aparecem só as perguntas que faltam para o Completo.
+- Ao concluir, o seu mentor da ArkeFit recebe o Mapa e monta o seu primeiro treino.
+- Se a sua mensalidade está vencida, o app mostra primeiro a cobrança; o acolhimento vem depois do pagamento.
+- Quem fez o acolhimento antes de dezembro de 2026, no formulário antigo, continua com ele e não refaz nada.
+- O acolhimento é enviado uma vez. Para mudar alguma resposta, fale com o seu mentor.
 
 ## Como contratar
 

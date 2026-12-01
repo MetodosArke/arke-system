@@ -73,7 +73,8 @@ export type EstadoAluno = {
   /**
    * O Mapa ARKE (25/11/2026): "fazer" sem nenhum, "refazer" aos 90 dias,
    * "voltar" para quem voltou a pagar depois de 3 meses ou mais sem ciclo
-   * pago (01/12/2026), ou null. Ausente enquanto a consulta não respondeu,
+   * pago, "completar" quando o Mapa recente é menor que o de agora
+   * (01/12/2026), ou null. Ausente enquanto a consulta não respondeu,
    * como a mensagem nova.
    */
   mapa?: PendenciaMapa | null;
@@ -173,6 +174,15 @@ export function definirProximaAcao(estado: EstadoAluno): ProximaAcao {
       titulo: "Refaça o seu Mapa ARKE",
       descricao: "Fechamos 90 dias. Refaça o Mapa para comparar com o primeiro e ajustar o caminho.",
       acao: "Refazer",
+      destino: "/app/mapa",
+    };
+  }
+  if (estado.mapa === "completar") {
+    return {
+      chave: "mapa",
+      titulo: "Complete o seu Mapa ARKE",
+      descricao: "Faltam só algumas perguntas para o seu acompanhamento. As que você já respondeu continuam valendo.",
+      acao: "Completar",
       destino: "/app/mapa",
     };
   }

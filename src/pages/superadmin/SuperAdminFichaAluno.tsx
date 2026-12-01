@@ -26,6 +26,7 @@ import { decimal } from "@/lib/numeros";
 import type { Enums } from "@/integrations/supabase/types";
 import { useAcessoArkefit } from "@/hooks/useAcessoArkefit";
 import { AvaliacaoFisicaDialog } from "@/components/admin/AvaliacaoFisicaDialog";
+import { MapaDoAluno } from "@/components/admin/MapaDoAluno";
 
 type ExercicioSnapshot = { ordem: number; divisao?: string; nome_exercicio: string; series: number; repeticoes: string; descanso_seg: number };
 type RefeicaoSnapshot = { ordem: number; nome_refeicao: string; horario_sugerido: string | null; itens: string | null };
@@ -149,6 +150,9 @@ export default function SuperAdminFichaAluno() {
   }
 
   const { aluno } = ficha;
+  // A anamnese de texto livre de quem fez o acolhimento antes de 01/12/2026.
+  const anamneseAntiga =
+    !!ficha.anamnese?.concluida_em && CAMPOS_ANAMNESE.some((c) => ficha.anamnese?.[c.chave] != null && ficha.anamnese?.[c.chave] !== "");
   const escopo = {
     tipo: "metodo" as const,
     aluno: { id: aluno.id, nome: aluno.nome, organizationId: aluno.organization_id },
@@ -255,16 +259,28 @@ export default function SuperAdminFichaAluno() {
         </TabsContent>
 
         <TabsContent value="anamnese" className="mt-3 space-y-3">
+          {/* Desde 01/12/2026 o acolhimento é o Mapa ARKE Completo. O mentor lê as
+              respostas pelo RLS de mapa_respostas (equipe_metodo e aluno no Método). */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">Acolhimento M.A.P.A.®</CardTitle>
+              <CardTitle className="text-base">Acolhimento M.A.P.A.®: Mapa ARKE</CardTitle>
             </CardHeader>
             <CardContent>
-              {!ficha.anamnese || !ficha.anamnese.concluida_em ? (
-                <p className="text-sm text-muted-foreground">
-                  O aluno ainda não concluiu o acolhimento no app. Ele aparece aqui assim que ele terminar.
+              {!ficha.anamnese?.concluida_em && (
+                <p className="mb-2 text-sm text-muted-foreground">
+                  O aluno ainda não concluiu o acolhimento no app. O Mapa aparece aqui assim que ele terminar.
                 </p>
-              ) : (
+              )}
+              <MapaDoAluno alunoId={aluno.id} nome={aluno.nome} veSaude />
+            </CardContent>
+          </Card>
+          {/* A anamnese antiga, de texto livre: só para quem fez o acolhimento antes do Mapa. */}
+          {anamneseAntiga && (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">Anamnese do acolhimento antigo</CardTitle>
+            </CardHeader>
+            <CardContent>
                 <dl className="grid gap-3 sm:grid-cols-2">
                   {CAMPOS_ANAMNESE.filter((c) => ficha.anamnese?.[c.chave] != null && ficha.anamnese?.[c.chave] !== "").map((c) => (
                     <div key={c.chave}>
@@ -275,9 +291,11 @@ export default function SuperAdminFichaAluno() {
                     </div>
                   ))}
                 </dl>
-              )}
             </CardContent>
           </Card>
+          )}
+          {/* O Sentinela (congelado) resume a anamnese de texto livre: sem ela, não há o que resumir. */}
+          {anamneseAntiga && (
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Resumo da anamnese (Sentinela)</CardTitle>
@@ -286,6 +304,7 @@ export default function SuperAdminFichaAluno() {
               <ResumoSentinela alunoId={aluno.id} />
             </CardContent>
           </Card>
+          )}
         </TabsContent>
 
         <TabsContent value="treino" className="mt-3 space-y-3">

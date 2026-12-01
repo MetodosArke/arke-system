@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { desfechoDaMedia, itensDaNota, mapaPendente, marcosDoMapa, mediaDasNotas, roteiroCheckRota } from "./checkRota";
+import { desfechoDaMedia, itensDaNota, mapaPendente, marcosDoMapa, mediaDasNotas, roteiroCheckRota, tamanhoAlvoDoMapa } from "./checkRota";
 
 describe("Check de Rota", () => {
   it("os marcos", () => {
@@ -46,5 +46,27 @@ describe("Check de Rota", () => {
     expect(mapaPendente("2026-11-01", "2026-11-26", { voltaPedeMapaNovo: false })).toBeNull();
     // Sem Mapa, é "fazer", com ou sem volta.
     expect(mapaPendente(null, "2026-11-26", { voltaPedeMapaNovo: true })).toBe("fazer");
+  });
+
+  it("o tamanho que a home pede: Completo no Método sem acolhimento; nada para quem já fez; o da academia no Free", () => {
+    const base = { metodoArkeAtivo: true, anamneseCompleta: false as boolean | null, consentimentoSaudeRetirado: false, tamanhoDaAcademia: "padrao" as const };
+    expect(tamanhoAlvoDoMapa(base)).toBe("completo");
+    expect(tamanhoAlvoDoMapa({ ...base, anamneseCompleta: true })).toBeNull();
+    expect(tamanhoAlvoDoMapa({ ...base, anamneseCompleta: null })).toBeNull();
+    expect(tamanhoAlvoDoMapa({ ...base, consentimentoSaudeRetirado: true })).toBeNull();
+    expect(tamanhoAlvoDoMapa({ ...base, metodoArkeAtivo: false })).toBe("padrao");
+  });
+
+  it("o Mapa recente menor que o de agora pede completar (a Padrão de quem entrou no Método)", () => {
+    const recente = "2026-11-01";
+    expect(mapaPendente(recente, "2026-11-26", { tamanhoDoUltimo: "padrao", tamanhoAlvo: "completo" })).toBe("completar");
+    expect(mapaPendente(recente, "2026-11-26", { tamanhoDoUltimo: "essencial", tamanhoAlvo: "padrao" })).toBe("completar");
+    expect(mapaPendente(recente, "2026-11-26", { tamanhoDoUltimo: "completo", tamanhoAlvo: "completo" })).toBeNull();
+    expect(mapaPendente(recente, "2026-11-26", { tamanhoDoUltimo: "completo", tamanhoAlvo: "padrao" })).toBeNull();
+    // Sem alvo (o aluno do Método com o acolhimento antigo), não pede.
+    expect(mapaPendente(recente, "2026-11-26", { tamanhoDoUltimo: "padrao", tamanhoAlvo: null })).toBeNull();
+    // Aos 90 dias e na volta, refaz inteiro.
+    expect(mapaPendente("2026-08-28", "2026-11-26", { tamanhoDoUltimo: "padrao", tamanhoAlvo: "completo" })).toBe("refazer");
+    expect(mapaPendente(recente, "2026-11-26", { voltaPedeMapaNovo: true, tamanhoDoUltimo: "padrao", tamanhoAlvo: "completo" })).toBe("voltar");
   });
 });

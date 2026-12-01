@@ -35,10 +35,10 @@ export const TEXTO_CONSENTIMENTO_SAUDE =
  * deixa de ser possível"; esta é a tela que diz qual parte.
  */
 export const EFEITO_RETIRAR_CONSENTIMENTO_SAUDE = [
-  "As respostas da sua anamnese (histórico de saúde, lesões, medicamentos, rotina e objetivos) são apagadas, e o resumo feito a partir delas também. A equipe deixa de vê-las.",
-  "Sem a anamnese, quem acompanha você conhece menos do seu histórico: no Método ARKE, o mentor segue com o que você contar na conversa.",
+  "As respostas do seu Mapa ARKE e da sua anamnese, se houver (histórico de saúde, dores, medicamentos, sono, rotina e objetivos), são apagadas, e o resumo feito a partir delas também. A equipe deixa de vê-las.",
+  "Sem as respostas, quem acompanha você conhece menos do seu histórico: no Método ARKE, o mentor segue com o que você contar na conversa.",
   "A avaliação física, o PAR-Q e o atestado continuam com a academia, que precisa deles para você treinar com segurança. Para apagar também, peça a exclusão dos seus dados na recepção.",
-  "Você pode autorizar de novo quando quiser, preenchendo a anamnese outra vez.",
+  "Você pode autorizar de novo quando quiser, respondendo o Mapa ARKE outra vez.",
 ];
 
 export type SituacaoConsentimentoSaude =

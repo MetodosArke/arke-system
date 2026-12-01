@@ -24,7 +24,7 @@ O Suporte nunca vê: dinheiro, dado de aluno ou de saúde, a atividade detalhada
 **Mentor** atende os alunos do Método ARKE, de todas as academias:
 
 - a **Mentoria**: a carteira, a fila de chamados e as conversas;
-- a **ficha do aluno**: anamnese, treino, dieta, check-ins, metas, fase, progressão e a instrução presencial à academia;
+- a **ficha do aluno**: o acolhimento (o Mapa ARKE e, para quem tem, a anamnese antiga), treino, dieta, check-ins, metas, fase, progressão e a instrução presencial à academia;
 - a **prescrição**: treino com **CREF** e dieta com **CRN** cadastrados aqui. Sem o registro, o Mentor acompanha e conversa, mas não publica.
 
 O Mentor nunca vê: aluno do plano Free (é da academia), dinheiro (mensalidades, pagamentos), as academias, a equipe e a operação dos mentores. E não define o mentor de cada aluno: isso é do Sócio. Quando o aluno sai do Método, ele some da Mentoria.
