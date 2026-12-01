@@ -113,6 +113,24 @@ describe("situação do consentimento de saúde", () => {
       situacaoConsentimentoSaude({ ...base, consentimento_lgpd_aceito_em: "2026-09-01T10:00:00Z", consentimento_lgpd_versao: "2026-01-01" })
     ).toEqual({ tipo: "pendente" });
   });
+  it("o Free sem anamnese e com Mapa respondido está autorizado pelo aceite do Mapa, e pode retirar", () => {
+    expect(situacaoConsentimentoSaude(null, "2026-11-30T10:00:00Z")).toEqual({ tipo: "autorizado", em: "2026-11-30T10:00:00Z" });
+    // Respondeu de novo depois da retirada: a linha ficou sem aceite e sem retirada.
+    expect(situacaoConsentimentoSaude(base, "2026-12-01T10:00:00Z")).toEqual({ tipo: "autorizado", em: "2026-12-01T10:00:00Z" });
+    // O termo antigo da anamnese ainda pede reconfirmação.
+    expect(
+      situacaoConsentimentoSaude({ ...base, consentimento_lgpd_aceito_em: "2026-09-01T10:00:00Z", consentimento_lgpd_versao: "2026-01-01" }, "2026-12-01T10:00:00Z")
+    ).toEqual({ tipo: "pendente" });
+  });
+  it("a retirada do Free vale para o Mapa: linha sem aceite e com a data da retirada", () => {
+    expect(situacaoConsentimentoSaude({ ...base, consentimento_lgpd_revogado_em: "2026-12-01T10:00:00Z" })).toEqual({
+      tipo: "retirado",
+      em: "2026-12-01T10:00:00Z",
+    });
+    const corpo = ultimaFuncao("revogar_consentimento_saude");
+    expect(corpo).toMatch(/insert into public\.anamnese_acolhimento \(aluno_id, organization_id, consentimento_lgpd_revogado_em\)/);
+    expect(ultimaFuncao("responder_mapa")).toMatch(/set consentimento_lgpd_revogado_em = null/);
+  });
   it("a retirada vence o aceite que ficou como prova", () => {
     expect(
       situacaoConsentimentoSaude({
