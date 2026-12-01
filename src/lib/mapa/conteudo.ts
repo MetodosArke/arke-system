@@ -164,7 +164,7 @@ export type Perfil = (typeof PERFIS)[number];
 
 export type TextoPerfil = { nome: string; quem: string; acolher: string; evitar: string; ritmo: string };
 
-/** Os textos aprovados em 25/11. */
+/** Os textos aprovados em 25/11, sem promessa de resultado nem de tempo que "resolve" (revisão de 01/12/2026). */
 export const TEXTO_PERFIL: Record<Perfil, TextoPerfil> = {
   recomeco: {
     nome: "Recomeço",
@@ -176,9 +176,9 @@ export const TEXTO_PERFIL: Record<Perfil, TextoPerfil> = {
   rotina_intensa: {
     nome: "Rotina Intensa",
     quem: "Trabalha mais de 10 horas, cuida de filhos ou pais, tem pouco tempo e chega cansado ou com tensão do trabalho.",
-    acolher: "Mostre que 30 a 45 minutos bem usados resolvem. Comece pelo que alivia o dia: mobilidade, postura, energia. Ajuste o horário à rotina real.",
+    acolher: "Combine com a pessoa: vamos encontrar uma rotina possível dentro do seu tempo e das suas condições. Comece pelo que alivia o dia: mobilidade, postura, energia. Ajuste o horário à rotina real.",
     evitar: "Planos que pedem mais dias do que a pessoa tem e cobrança por falta.",
-    ritmo: "Treinos curtos e completos nos dias que ela tem; o ganho de disposição vem antes do estético.",
+    ritmo: "Treinos curtos e completos nos dias que ela tem; o foco na disposição vem antes do estético.",
   },
   cuidado_especial: {
     nome: "Cuidado Especial",

@@ -1289,3 +1289,47 @@ O responsável decidiu que o Mapa tem um PDF só, completo, para ser a isca: o r
 - **O fecho "Como chegar lá"** (`fechoDoRelatorio`): no lead comercial, o Método ARKE direto; na academia, o Método só se ela o vende de verdade (`metodo_ofertas_academia`, as mesmas condições da cobrança), porque anunciar o Método a quem não pode comprá-lo mandaria a pessoa atrás de algo que não existe. A academia que não vende convida a montar o acompanhamento com a equipe. O aluno que já está no Método (a ficha da Visão Master) não recebe convite. Sem preço: o Método fica fora do site até ter preço fixo.
 
 **Conferido:** os testes do relatório (5) e do fecho (2) passam, inclusive a academia sem oferta, em que o fecho não cita o Método.
+
+## Mapa ARKE: a análise crítica do relatório (Killcritic) (01/12/2026)
+
+O responsável mandou uma análise crítica do Relatório do Mapa e aprovou as mudanças no mesmo dia. Dois commits: a confiança primeiro, depois a narrativa.
+
+### Parte 1. Confiança
+
+- **Uma direção só.** O valor interno de cada pilar continua "quanto mais alto, mais atenção" (`calcularPilares`, sem mudança de regra), mas o público e a equipe passam a ver o **equilíbrio**, de 0 a 100, mais alto é mais em dia, a mesma direção do Índice: `equilibrioDoPilar` (100 menos o valor) em `src/lib/mapa/guia.ts`. A faixa mantém o rótulo: Em dia acima de 75, Atenção de 51 a 75, Prioridade de 26 a 50, Cuidado especial até 25 (`FAIXAS_DO_EQUILIBRIO`, conferida contra `faixaDoValor` pelo teste). A tela da equipe mostra o equilíbrio nas barras e na lista, com a legenda; a Roda já desenhava 100 menos o valor. *Por quê só na apresentação:* mudar a regra mexeria nas prioridades, nos perfis e no Check de Rota, que leem o valor de atenção.
+- **Dado ausente não é zero.** A Roda desenhava o pilar sem resposta no centro (valor 0), como se fosse o pior. Agora ele é nulo: o polígono liga os vizinhos (`connectNulls`), o ponto não aparece e o rótulo ganha "sem resposta" embaixo; nas listas, "sem resposta" no lugar do número. No Essencial, mente e vínculos ficam sem resposta.
+- **O Índice explicado** (`LINHA_DO_INDICE`): "Média dos 8 pilares da sua rotina (hábitos, não um exame de saúde), calculada a partir das suas respostas. Pilares sem resposta não entram na média. Versão 1 do cálculo." Na tela e na capa do relatório, com `VERSAO_MAPA`.
+- **Linguagem sem promessa.** `TEXTO_PERFIL.rotina_intensa.acolher` troca "Mostre que 30 a 45 minutos bem usados resolvem" por "Combine com a pessoa: vamos encontrar uma rotina possível dentro do seu tempo e das suas condições"; o ritmo do mesmo perfil troca "o ganho de disposição vem antes do estético" por "o foco na disposição". `O_QUE_TRABALHAR` foi reescrito como primeiro passo seguro ("Dormir melhor muda tudo" e "ajudam a baixar o estresse" saíram). Os outros perfis e os pontos para conversar não prometiam nada. O espelho `supabase/functions/mapa-publico/conteudo.ts` segue igual. Um teste varre perfis (menos o "evitar", que nomeia a promessa a evitar), pontos, o que trabalhar, o porquê, as frases da capa e o convite atrás de "resolve", "garanto", "muda tudo", prazo e quilos.
+- **Datas rotuladas:** "Mapa respondido em …" e "Leitura postural de …", com `formatarDataBR`.
+
+### Parte 2. A narrativa do relatório
+
+Uma ideia por página na impressão (`break-before: page` pela classe `relatorio-pagina`):
+
+1. **Capa** escura com acento dourado, pelos tokens novos `--capa`, `--capa-foreground`, `--capa-suave` e `--capa-destaque` (iguais nos dois temas, para imprimir igual; o contraste entra em `acessibilidade.guarda`) e `print-color-adjust: exact`: "MAPA ARKE", "Sua rotina. Seu momento. Seu próximo passo.", o nome, a academia, a data, o Índice grande com a linha que o explica, "Seu objetivo:" e "Sua primeira conquista:" e a frase do primeiro perfil (`FRASE_DO_PERFIL` em `relatorio.ts`), sem nome de perfil; sem perfil, uma frase geral.
+2. **A Roda e as 3 prioridades**, cada uma com o porquê (o equilíbrio do pilar e `POR_QUE_IMPORTA`) e o primeiro passo seguro (`O_QUE_TRABALHAR`).
+3. **As medidas**, só para o aluno com avaliação física: as duas últimas de `avaliacoes_fisicas` (`peso_kg`, `perim_cintura`, `data_avaliacao`), pelo RLS de quem pede, com `<ErroAoCarregar>`. Cartões com unidade e data, `decimal()`, e a diferença só com duas medições (`medidasDoRelatorio`). Sem avaliação, ou sem peso nem cintura, a seção some; o lead nem pergunta. Nada estimado. *Por quê sem cor na diferença:* subir ou descer de peso não é bom nem ruim por si; o relatório não rotula a pessoa.
+4. **A postura**: o desenho, como antes, com "Registramos só os pontos do corpo, sem guardar fotos."
+5. **O plano de 30, 60 e 90 dias** (`planoDeEvolucao`): metas de processo nas conversas do Check de Rota. A primeira respeita o `primeiroCheck` (21 ou 30) e fala da constância combinada, da rotina de sono e de alimentação quando são prioridade, e das prioridades; aos 60, o ajuste do plano; aos 90, o Mapa de novo. Sem perda de peso nem correção postural.
+6. **O convite para a sessão estratégica** (`fechoDoRelatorio`, texto do responsável): a academia que vende o Método cita o Método ARKE; a que não vende, o acompanhamento com a equipe (o texto não cita o Método); o lead comercial, o Método direto da ArkeFit; quem já está no Método não recebe.
+7. **O anexo** com as respostas, por bloco.
+8. **O rodapé de toda página**: a data de emissão, a versão do cálculo e a triagem, nas margens da folha (`@page` com `@bottom-left` e `@bottom-right`, "1 de 6"), num `<style>` do próprio relatório, que só existe com ele aberto. *Por quê assim:* um rodapé `position: fixed` cobriria o texto do fim de cada página; as caixas de margem do `@page` ficam fora do conteúdo (Chrome 131 ou mais novo; num navegador sem elas, o rodapé final continua no fim do documento).
+
+O Essencial continua sem a Roda e agora também sem o número por pilar (só o porquê em texto); ganhou capa, plano e convite. A capa do Essencial leva o objetivo e a conquista, que vêm da pergunta 4 e não das faixas.
+
+**Defeitos no caminho:**
+- *A folha encolhia no Funil.* Com o diálogo aberto sobre o quadro do Funil, largo e só escondido (`visibility: hidden`) na impressão, o Chrome reduzia a página inteira para caber a largura dele. Corrigido em `src/index.css`: com a área imprimível num diálogo (que o Radix põe fora do `#root`), o `#root` sai da impressão.
+- *O relatório transbordava no celular.* A Roda tem largura fixa, e o diálogo (um grid) crescia até ela. O `article` ganhou `min-w-0` e o SVG da Roda encolhe (`max-w-full`, `h-auto`).
+- *O rótulo "Corpo sem dor" saía cortado* na borda da Roda: a área do gráfico passou de 340 para 400 px.
+- O commit da Parte 1 saiu primeiro com um erro de tipo no rótulo da Roda (`textAnchor`), corrigido no mesmo commit antes do da Parte 2.
+
+### Para aplicar e publicar
+
+- Nenhuma migration.
+- Funções: `mapa-publico` (o espelho do conteúdo mudou) e `assistente-academia` (os artigos Mapa ARKE, Comercial e Leitura Postural mudaram; índice refeito com `npm run ajuda:indice`).
+
+**Conferido:**
+- **A impressão**, com o `vite` do branch contra produção e Playwright, como o professor da Ponto Alto: o relatório da Marina (aluna) saiu em A4 com **6 páginas** (capa, Roda e prioridades, medidas e postura, plano e convite, anexo em duas), com o peso 57,9 kg e "−2,1 kg desde 07/07/2026" das duas avaliações reais dela e o rodapé "1 de 6" em todas; o do interessado (Essencial) saiu com **5 páginas**, sem a Roda e sem medidas. A tela da equipe mostrou "sem resposta" para mente e vínculos na Roda e nas barras do Essencial. No celular (390 px), o relatório sem transbordar. Toda escrita na API REST era barrada (só leituras por RPC foram barradas além delas; nenhuma escrita tentada); o Mapa da Marina (Padrão) foi mostrado como Completo, com 40 respostas montadas só no navegador, e a Leitura Postural das duas pessoas também foi montada no navegador (a Ponto Alto não tem leitura, e a coluna `lead_id` ainda não existe em produção). Nada foi gravado. PDFs e prints no scratchpad da sessão.
+- **Defeito plantado:** `equilibrioDoPilar` devolvendo 0 para o ausente derrubou 3 testes (`GraficoPilares` e dois de `guia`); desfeito.
+- **O check:** `npm run check` sem erro (142 avisos de lint, os de antes; 64 funções sem erro de tipo no Deno; 0 vulnerabilidades).
+- **Os testes:** 19 arquivos, 163 testes (`RelatorioDoMapa` com 8, `GraficoPilares` novo, `mapa/relatorio` com 7, `mapa/guia` com 5, `calculo`, `checkRota`, `espelho`, `QuestionarioMapa`, e as guardas `acessibilidade`, `leituraPostural`, `mapaSemSaude`, `estadoVazio`, `chavesDeCache`, `colunasConsultas`, `numeros`, `dataBrasilia`, `pacoteInicial` e os da Central).

@@ -6,12 +6,22 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { DesenhoPostural } from "@/components/postural/DesenhoPostural";
 import { GraficoPilares } from "@/components/mapa/GraficoPilares";
-import { PERGUNTAS, ROTULO_PILAR } from "@/lib/mapa/conteudo";
+import { PERGUNTAS, ROTULO_PILAR, VERSAO_MAPA } from "@/lib/mapa/conteudo";
 import { calcularMapa, type Respostas } from "@/lib/mapa/calculo";
 import { RODAPE_LEITURA, ROTULO_VISTA, VISTAS, type Achado, type LeituraVista, type Vista } from "@/lib/leituraPostural";
-import { formatarDataBR } from "@/lib/dataBrasilia";
-import { respostasPorBloco } from "@/lib/mapa/guia";
-import { O_QUE_TRABALHAR, fechoDoRelatorio, type ChamadaDoRelatorio } from "@/lib/mapa/relatorio";
+import { formatarDataBR, hojeBrasilia } from "@/lib/dataBrasilia";
+import { decimal } from "@/lib/numeros";
+import { LINHA_DO_INDICE, equilibrioDoPilar, respostasPorBloco } from "@/lib/mapa/guia";
+import {
+  O_QUE_TRABALHAR,
+  POR_QUE_IMPORTA,
+  fechoDoRelatorio,
+  fraseDaCapa,
+  medidasDoRelatorio,
+  planoDeEvolucao,
+  type ChamadaDoRelatorio,
+  type MedidaDaAvaliacao,
+} from "@/lib/mapa/relatorio";
 
 /** De quem é a Leitura Postural do relatório: do aluno ou do lead do balcão. */
 export type AlvoDaLeitura = { aluno_id: string } | { lead_id: string };
@@ -50,6 +60,28 @@ function useUltimaLeitura(alvo: AlvoDaLeitura | undefined) {
   });
 }
 
+/**
+ * As duas últimas avaliações físicas do aluno (o lead não tem). Quem lê, o RLS
+ * de quem pede decide; sem avaliação, a seção não aparece.
+ */
+function useMedidas(alvo: AlvoDaLeitura | undefined) {
+  const alunoId = alvo && "aluno_id" in alvo ? alvo.aluno_id : "";
+  return useQuery({
+    queryKey: ["relatorio-mapa-medidas", alunoId],
+    enabled: !!alunoId,
+    queryFn: async (): Promise<MedidaDaAvaliacao[]> => {
+      const { data, error } = await supabase
+        .from("avaliacoes_fisicas")
+        .select("data_avaliacao, peso_kg, perim_cintura")
+        .eq("aluno_id", alunoId)
+        .order("data_avaliacao", { ascending: false })
+        .limit(2);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
 /** A academia vende o Método? As mesmas condições da cobrança (`metodo_ofertas_academia`). */
 function useAcademiaVendeMetodo(chamada: ChamadaDoRelatorio | undefined) {
   const organizationId = chamada?.tipo === "academia" ? chamada.organizationId : "";
@@ -68,12 +100,52 @@ function useAcademiaVendeMetodo(chamada: ChamadaDoRelatorio | undefined) {
 export const RODAPE_RELATORIO =
   "Este relatório é uma triagem feita a partir das suas respostas, e não um diagnóstico. Não substitui avaliação médica. Ele mostra como você está hoje e não promete resultado: o que muda daqui em diante depende do acompanhamento.";
 
+/**
+ * O rodapé de toda página impressa (a data de emissão, a versão do cálculo e
+ * a triagem), nas margens da folha (`@page`). Vive no próprio relatório, então
+ * só vale enquanto ele está aberto.
+ */
+function estiloDoRodape() {
+  const texto = `Mapa ARKE · emitido em ${formatarDataBR(hojeBrasilia())} · cálculo versão ${VERSAO_MAPA} · triagem a partir das respostas, não diagnóstico`;
+  const fonte = "font-family: Montserrat, sans-serif; font-size: 7.5pt; color: #5c5a55;";
+  return `@media print { @page { margin: 14mm 14mm 18mm; @bottom-left { content: ${JSON.stringify(texto)}; ${fonte} } @bottom-right { content: counter(page) " de " counter(pages); ${fonte} } } }`;
+}
+
+const diferencaEscrita = (d: number, unidade: string) => (d === 0 ? "sem diferença" : `${d > 0 ? "+" : "−"}${decimal(Math.abs(d))} ${unidade}`);
+
+function SecaoMedidas({ medidas }: { medidas: NonNullable<ReturnType<typeof medidasDoRelatorio>> }) {
+  return (
+    <section className="space-y-3" style={{ breakInside: "avoid" }}>
+      <h2 className="text-2xl">Suas medidas</h2>
+      <p className="text-sm text-muted-foreground">
+        Da avaliação física de {formatarDataBR(medidas.data)}. Servem para acompanhar a sua evolução ao longo do tempo, junto com as conversas do plano;
+        não são meta nem diagnóstico.
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        {medidas.cartoes.map((c) => (
+          <div key={c.rotulo} className="rounded-lg border bg-card p-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{c.rotulo}</p>
+            <p className="text-3xl font-bold tabular-nums">
+              {decimal(c.valor)} <span className="text-base font-medium">{c.unidade}</span>
+            </p>
+            {c.diferenca != null && medidas.dataAnterior && (
+              <p className="text-xs text-muted-foreground">
+                {diferencaEscrita(c.diferenca, c.unidade)} desde {formatarDataBR(medidas.dataAnterior)}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function SecaoPostura({ leitura }: { leitura: LeituraDoRelatorio }) {
   const vistas = VISTAS.filter((v) => leitura.pontos[v]);
   return (
     <section className="space-y-3" style={{ breakInside: "avoid" }}>
-      <h2 className="text-base font-bold">A sua postura</h2>
-      <p className="text-xs text-muted-foreground">Leitura de {formatarDataBR(leitura.feita_em)}: o desenho dos pontos do corpo, sem foto.</p>
+      <h2 className="text-2xl">Sua postura</h2>
+      <p className="text-sm text-muted-foreground">Leitura postural de {formatarDataBR(leitura.feita_em)}. Registramos só os pontos do corpo, sem guardar fotos.</p>
       {vistas.length > 0 && (
         <div className="grid grid-cols-4 gap-2">
           {vistas.map((v) => (
@@ -96,17 +168,17 @@ function SecaoPostura({ leitura }: { leitura: LeituraDoRelatorio }) {
 }
 
 /**
- * O relatório do Mapa para a própria pessoa (decisão de 01/12/2026): o único
- * PDF do Mapa, completo, a isca de venda para o lead e a entrega para o aluno.
- * Mostra onde a pessoa está e o que trabalhar, e fecha com o caminho para chegar
- * lá (o Método ARKE, quando quem oferece o vende). Leva o Índice de Equilíbrio,
- * a Roda, as 3 prioridades, a Primeira Conquista e o caminho, e a postura
- * quando houver Leitura Postural, e no fim as respostas da própria pessoa, por
- * bloco (decisão de 01/12/2026: o relatório é dela e fica completo). Nunca os
- * perfis de atendimento nem os pontos para conversar, que são da equipe. No Mapa curto
- * (Essencial), só o Índice e as prioridades: com poucas perguntas, as faixas
- * por pilar saem extremas. Impresso pelo navegador (`window.print()`), sem
- * serviço externo.
+ * O Relatório do Mapa para a própria pessoa (decisões de 01/12/2026): o único
+ * PDF do Mapa, a isca de venda para o lead e a entrega para o aluno. Uma ideia
+ * por página na impressão: a capa (Índice, objetivo, Primeira Conquista e uma
+ * frase da rotina da pessoa, sem nome de perfil), a Roda e as 3 prioridades
+ * (o porquê e o primeiro passo seguro), as medidas (só com avaliação física),
+ * a postura (só o desenho), o plano de 30, 60 e 90 dias (metas de processo, no
+ * Check de Rota), o convite para a sessão estratégica e, no anexo, as
+ * respostas da pessoa. Nunca os perfis de atendimento nem os pontos para
+ * conversar, que são da equipe. No Mapa curto (Essencial), sem a Roda e sem o
+ * número por pilar: com poucas perguntas, as faixas saem extremas. Impresso
+ * pelo navegador (`window.print()`), sem serviço externo.
  */
 export function RelatorioDoMapa({
   respostas,
@@ -125,7 +197,7 @@ export function RelatorioDoMapa({
   nome?: string;
   respondidoEm?: string;
   alvoLeitura?: AlvoDaLeitura;
-  /** O fecho com o caminho: sem, o relatório sai sem convite (quem já está no Método). */
+  /** O convite: sem, o relatório sai sem convite (quem já está no Método). */
   chamada?: ChamadaDoRelatorio;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -134,9 +206,13 @@ export function RelatorioDoMapa({
   const curto = tamanho === "essencial";
   const conquista = m.conquista != null ? PERGUNTAS.find((q) => q.n === 6)!.opcoes[m.conquista] : null;
   const leitura = useUltimaLeitura(alvoLeitura);
+  const avaliacoes = useMedidas(alvoLeitura);
+  const medidas = avaliacoes.data ? medidasDoRelatorio(avaliacoes.data) : null;
   const blocos = respostasPorBloco(respostas);
   const vende = useAcademiaVendeMetodo(chamada);
   const fecho = chamada && !(chamada.tipo === "academia" && vende.isLoading) ? fechoDoRelatorio(chamada, academia, vende.data === true) : null;
+  const plano = planoDeEvolucao(m.primeiroCheck, m.prioridades);
+  const temCorpo = !!medidas || !!leitura.data || !!leitura.error || !!avaliacoes.error;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -144,32 +220,66 @@ export function RelatorioDoMapa({
         <DialogHeader className="no-print">
           <DialogTitle>Relatório para {nome ?? "a pessoa"}</DialogTitle>
         </DialogHeader>
-        <article className="print-area print-area--documento space-y-6">
-          <header className="space-y-1 border-b-2 border-primary pb-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">{academia} · Mapa ARKE</p>
-            <h1 className="text-2xl font-bold">{nome ? `O Mapa de ${nome}` : "O seu Mapa"}</h1>
-            {respondidoEm && <p className="text-xs text-muted-foreground">Feito em {formatarDataBR(respondidoEm)}</p>}
-          </header>
+        <article className="relatorio-mapa print-area print-area--documento min-w-0 space-y-10">
+          <style>{estiloDoRodape()}</style>
 
-          <section className="flex items-center gap-4 rounded-lg border p-4" style={{ breakInside: "avoid" }}>
-            <p className="text-5xl font-bold tabular-nums text-primary">{m.indice ?? "—"}</p>
-            <div className="space-y-0.5">
-              <h2 className="text-base font-bold">Índice de Equilíbrio</h2>
-              <p className="text-xs text-muted-foreground">De 0 a 100: quanto mais alto, mais em dia estão os pilares da sua rotina.</p>
+          <section className="relatorio-capa space-y-8 rounded-lg bg-capa p-8 text-capa-foreground">
+            <header className="space-y-2">
+              <p className="text-sm font-semibold uppercase tracking-[0.35em] text-capa-destaque">Mapa ARKE</p>
+              <p className="text-sm text-capa-suave">Sua rotina. Seu momento. Seu próximo passo.</p>
+            </header>
+            <div className="space-y-1">
+              <h1 className="text-4xl">{nome ?? "O seu Mapa"}</h1>
+              <p className="text-sm text-capa-suave">{academia}</p>
+              {respondidoEm && <p className="text-xs text-capa-suave">Mapa respondido em {formatarDataBR(respondidoEm)}</p>}
             </div>
+            <div className="flex items-center gap-6 border-y border-capa-destaque/40 py-6">
+              <p className="text-7xl font-bold tabular-nums text-capa-destaque">{m.indice ?? "—"}</p>
+              <div className="space-y-1">
+                <h2 className="text-2xl">Índice de Equilíbrio</h2>
+                <p className="text-xs text-capa-suave">De 0 a 100: quanto mais alto, mais em dia está a sua rotina. {LINHA_DO_INDICE}</p>
+              </div>
+            </div>
+            {(m.caminho || conquista) && (
+              <dl className="grid gap-4 sm:grid-cols-2">
+                {m.caminho && (
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-widest text-capa-destaque">Seu objetivo:</dt>
+                    <dd className="text-lg">{m.caminho}</dd>
+                  </div>
+                )}
+                {conquista && (
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-widest text-capa-destaque">Sua primeira conquista:</dt>
+                    <dd className="text-lg">{conquista}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            <blockquote className="border-l-2 border-capa-destaque pl-4 text-lg italic leading-relaxed">{fraseDaCapa(m.perfis)}</blockquote>
           </section>
 
-          {!curto && <GraficoPilares m={m} />}
-
-          <section className="space-y-2" style={{ breakInside: "avoid" }}>
-            <h2 className="text-base font-bold">As suas prioridades</h2>
+          <section className="relatorio-pagina space-y-4">
+            {!curto && <h2 className="text-2xl">Sua Roda do Equilíbrio</h2>}
+            {!curto && <GraficoPilares m={m} semTitulo />}
+            <h2 className="text-2xl">Suas 3 prioridades</h2>
             {m.prioridades.length === 0 ? (
               <p className="text-sm">Nenhum pilar pede atenção agora. O foco é manter o que já está em dia.</p>
             ) : (
-              <ol className="list-decimal space-y-2 pl-5 text-sm">
-                {m.prioridades.map((p) => (
-                  <li key={p}>
-                    <span className="font-semibold">{ROTULO_PILAR[p]}.</span> {O_QUE_TRABALHAR[p]}
+              <ol className="space-y-3">
+                {m.prioridades.map((p, i) => (
+                  <li key={p} className="space-y-1 border-l-2 border-primary pl-4" style={{ breakInside: "avoid" }}>
+                    <h3 className="text-lg">
+                      {i + 1}. {ROTULO_PILAR[p]}
+                    </h3>
+                    <p className="text-sm">
+                      <span className="font-semibold">Por quê:</span>{" "}
+                      {!curto && <>equilíbrio {equilibrioDoPilar(m.pilares[p].valor)} de 100. </>}
+                      {POR_QUE_IMPORTA[p]}
+                    </p>
+                    <p className="text-sm">
+                      <span className="font-semibold">Primeiro passo seguro:</span> {O_QUE_TRABALHAR[p]}
+                    </p>
                   </li>
                 ))}
               </ol>
@@ -177,49 +287,62 @@ export function RelatorioDoMapa({
             <p className="text-xs text-muted-foreground">É por aqui que o acompanhamento começa.</p>
           </section>
 
-          {!curto && (conquista || m.caminho) && (
-            <section className="space-y-2" style={{ breakInside: "avoid" }}>
-              <h2 className="text-base font-bold">Por onde começar</h2>
-              {conquista && (
-                <p className="text-sm">
-                  <span className="font-semibold">A sua Primeira Conquista:</span> {conquista}. É a primeira meta, pequena e possível, que vamos
-                  buscar juntos.
+          {(temCorpo || avaliacoes.isLoading || leitura.isLoading) && (
+            <div className="relatorio-pagina space-y-8">
+              {avaliacoes.error && <ErroAoCarregar oQue="as medidas" onTentarDeNovo={() => void avaliacoes.refetch()} />}
+              {medidas && <SecaoMedidas medidas={medidas} />}
+              {leitura.error && <ErroAoCarregar oQue="a leitura postural" onTentarDeNovo={() => void leitura.refetch()} />}
+              {(leitura.isLoading && alvoLeitura) || avaliacoes.isLoading ? (
+                <p className="text-sm text-muted-foreground" role="status">
+                  Carregando...
                 </p>
-              )}
-              {m.caminho && (
-                <p className="text-sm">
-                  <span className="font-semibold">O seu caminho:</span> {m.caminho}. É a direção do seu treino e da sua rotina daqui para a frente.
-                </p>
-              )}
-            </section>
+              ) : null}
+              {leitura.data && <SecaoPostura leitura={leitura.data} />}
+            </div>
           )}
 
-          {leitura.error && <ErroAoCarregar oQue="a leitura postural" onTentarDeNovo={() => void leitura.refetch()} />}
-          {leitura.isLoading && alvoLeitura && (
-            <p className="text-sm text-muted-foreground" role="status">
-              Carregando a leitura postural...
+          <section className="relatorio-pagina space-y-4">
+            <h2 className="text-2xl">Seu plano de evolução</h2>
+            <p className="text-sm text-muted-foreground">
+              Metas de processo: o que vamos fazer juntos nas conversas do acompanhamento, contadas a partir deste Mapa. Não é promessa de resultado.
             </p>
-          )}
-          {leitura.data && <SecaoPostura leitura={leitura.data} />}
+            <ol className="space-y-3">
+              {plano.map((etapa) => (
+                <li key={etapa.dias} className="flex gap-4" style={{ breakInside: "avoid" }}>
+                  <p className="w-16 shrink-0 text-center">
+                    <span className="block text-3xl font-bold tabular-nums text-primary">{etapa.dias}</span>
+                    <span className="text-xs text-muted-foreground">dias</span>
+                  </p>
+                  <div className="space-y-0.5 border-l pl-4">
+                    <h3 className="text-lg">{etapa.titulo}</h3>
+                    <p className="text-sm">{etapa.texto}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
 
           {fecho && (
-            <section className="space-y-2 rounded-lg border-2 border-primary p-4" style={{ breakInside: "avoid" }}>
-              <h2 className="text-base font-bold">{fecho.titulo}</h2>
+            <section className="space-y-3 rounded-lg border-2 border-primary p-6" style={{ breakInside: "avoid" }}>
+              <h2 className="text-2xl">{fecho.titulo}</h2>
               <p className="text-sm">{fecho.texto}</p>
               {fecho.itens.length > 0 && (
-                <ul className="list-disc space-y-1 pl-5 text-sm">
-                  {fecho.itens.map((i) => (
-                    <li key={i}>{i}</li>
-                  ))}
-                </ul>
+                <>
+                  <p className="text-sm">No Método ARKE, você tem:</p>
+                  <ul className="list-disc space-y-1 pl-5 text-sm">
+                    {fecho.itens.map((i) => (
+                      <li key={i}>{i}</li>
+                    ))}
+                  </ul>
+                </>
               )}
               <p className="text-sm font-semibold text-primary">{fecho.convite}</p>
             </section>
           )}
 
           {blocos.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="text-base font-bold">As suas respostas</h2>
+            <section className="relatorio-pagina space-y-3">
+              <h2 className="text-2xl">Anexo: as suas respostas</h2>
               {blocos.map((b) => (
                 <div key={b.bloco} className="space-y-1" style={{ breakInside: "avoid" }}>
                   <p className="text-xs font-bold uppercase tracking-wide text-primary">{b.bloco}</p>

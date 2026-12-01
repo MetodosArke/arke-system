@@ -72,6 +72,13 @@
 
     --gradient-primary: linear-gradient(135deg, hsl(43, 74%, 49%), hsl(43, 60%, 58%));
     --gradient-accent: linear-gradient(135deg, hsl(43, 74%, 42%), hsl(43, 74%, 55%));
+
+    /* A capa do Relatório do Mapa: escura com acento dourado nos dois temas
+       (o mesmo valor no claro e no escuro, para imprimir igual). */
+    --capa: 30 8% 9%;
+    --capa-foreground: 40 20% 94%;
+    --capa-suave: 40 8% 72%;
+    --capa-destaque: 43 74% 55%;
   }
 
   /* Tema escuro: o amarelo elétrico da marca ArkeFit (#FFC700). O claro fica
@@ -138,6 +145,13 @@
 
     --gradient-primary: linear-gradient(135deg, hsl(46.8, 100%, 50%), hsl(47, 100%, 62%));
     --gradient-accent: linear-gradient(135deg, hsl(47, 100%, 56%), hsl(47, 100%, 68%));
+
+    /* A capa do Relatório do Mapa: escura com acento dourado nos dois temas
+       (o mesmo valor no claro e no escuro, para imprimir igual). */
+    --capa: 30 8% 9%;
+    --capa-foreground: 40 20% 94%;
+    --capa-suave: 40 8% 72%;
+    --capa-destaque: 43 74% 55%;
   }
 }
 
@@ -234,6 +248,13 @@
     border: 0 !important;
     box-shadow: none !important;
   }
+  /* A tela por trás do diálogo, escondida mas ocupando lugar, fazia o
+     navegador encolher a folha quando era larga (o quadro do Funil, na prova
+     do Relatório do Mapa, 01/12/2026). Com a área imprimível num diálogo
+     (que o Radix põe fora do #root), o app por trás sai da impressão. */
+  body:has([role="dialog"] .print-area) > #root {
+    display: none !important;
+  }
   .print-area {
     position: absolute;
     left: 0;
@@ -277,5 +298,22 @@
   .print-area--documento h2,
   .print-area--documento h3 {
     break-after: avoid;
+  }
+
+  /* O Relatório do Mapa: uma ideia por página, e as cores (a capa escura,
+     o dourado) saem na impressão. O rodapé de cada página mora num <style>
+     do próprio relatório (@page com margem de rodapé), que só existe aberto. */
+  .relatorio-mapa {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .relatorio-mapa .relatorio-pagina {
+    break-before: page;
+  }
+  .relatorio-mapa .relatorio-capa {
+    min-height: 255mm;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-between;
   }
 }

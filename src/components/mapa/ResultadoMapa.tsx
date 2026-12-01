@@ -3,6 +3,7 @@ import { FileText } from "lucide-react";
 import { PERGUNTAS, PILARES, ROTULO_PILAR, TEXTO_PERFIL } from "@/lib/mapa/conteudo";
 import { ROTULO_FAIXA, calcularMapa, type Faixa, type Respostas } from "@/lib/mapa/calculo";
 import { GraficoPilares } from "@/components/mapa/GraficoPilares";
+import { FAIXAS_DO_EQUILIBRIO, LINHA_DO_INDICE, SEM_RESPOSTA, equilibrioDoPilar } from "@/lib/mapa/guia";
 import { RelatorioDoMapa, type AlvoDaLeitura } from "@/components/mapa/RelatorioDoMapa";
 import type { ChamadaDoRelatorio } from "@/lib/mapa/relatorio";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ function CorpoDoResultado({ respostas, indiceAnterior }: { respostas: Respostas;
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <p className="text-sm">
-          Índice de Equilíbrio: <span className="text-lg font-semibold">{m.indice ?? "sem dado"}</span>
+          Índice de Equilíbrio: <span className="text-lg font-semibold">{m.indice ?? SEM_RESPOSTA}</span>
           {indiceAnterior != null && m.indice != null && (
             <span className="ml-2 text-xs text-muted-foreground">(antes: {indiceAnterior})</span>
           )}
@@ -38,23 +39,26 @@ function CorpoDoResultado({ respostas, indiceAnterior }: { respostas: Respostas;
         {m.caminho && <p className="text-sm">Caminho: {m.caminho}</p>}
         {conquista && <p className="text-sm">Primeira Conquista: {conquista}</p>}
       </div>
+      <p className="text-xs text-muted-foreground">{LINHA_DO_INDICE}</p>
       <GraficoPilares m={m} />
       <ul className="space-y-1.5">
         {PILARES.map((p) => {
           const { valor, faixa } = m.pilares[p];
+          const equilibrio = equilibrioDoPilar(valor);
           return (
             <li key={p} className="text-xs">
               <div className="flex justify-between">
                 <span>{ROTULO_PILAR[p]}</span>
-                <span className="text-muted-foreground">{faixa ? `${ROTULO_FAIXA[faixa]} (${valor})` : "sem dado"}</span>
+                <span className="text-muted-foreground">{faixa ? `${ROTULO_FAIXA[faixa]} (${equilibrio})` : SEM_RESPOSTA}</span>
               </div>
               <div className="h-1.5 rounded-full bg-muted" aria-hidden="true">
-                {faixa && <div className={cn("h-1.5 rounded-full", COR_FAIXA[faixa])} style={{ width: `${Math.max(valor ?? 0, 3)}%` }} />}
+                {faixa && <div className={cn("h-1.5 rounded-full", COR_FAIXA[faixa])} style={{ width: `${Math.max(equilibrio ?? 0, 3)}%` }} />}
               </div>
             </li>
           );
         })}
       </ul>
+      <p className="text-xs text-muted-foreground">Equilíbrio por pilar, de 0 a 100, mais alto é mais em dia: {FAIXAS_DO_EQUILIBRIO}</p>
       {m.prioridades.length > 0 && (
         <p className="text-sm">Prioridades: {m.prioridades.map((p) => ROTULO_PILAR[p]).join(", ")}</p>
       )}
