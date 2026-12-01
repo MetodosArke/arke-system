@@ -17,7 +17,7 @@ Não há tela nem caixa de aceite. Logo acima do botão **Começar** aparece a f
 ## Como cada um responde
 
 - **O aluno, pelo app:** sem Mapa, a home dele mostra "Faça o seu Mapa ARKE". Aos 90 dias, "Refaça o seu Mapa ARKE".
-- **O visitante, no balcão:** no [Funil](/admin/funil), **Mapear visitante**. O visitante põe o nome e o telefone, toca em **Começar** e responde a Essencial. O interessado entra no Funil e na Ronda de hoje.
+- **O visitante, no balcão:** no [Funil](/admin/funil), **Mapear visitante**. O visitante põe o nome e o telefone, toca em **Começar** e responde a Essencial. O interessado entra no Funil e na Ronda de hoje. Para quem atende a saúde, a tela oferece em seguida a **Leitura Postural** do visitante (veja o artigo [Leitura postural](ajuda:leitura-postural)).
 - **O interessado, pelo link:** veja "Link público do Mapa" abaixo.
 
 Menor de 18 anos não responde pelo link nem no balcão: responde na academia, com o responsável. No app, vale a mesma liberação do responsável dos outros dados de saúde.
@@ -31,6 +31,16 @@ Os 8 Pilares também aparecem num gráfico de círculo, a **Roda do Equilíbrio*
 ## O guia de atendimento
 
 O botão **Exportar guia (PDF)**, abaixo do resultado, abre o guia completo para a equipe atender a pessoa: a Roda do Equilíbrio, os pilares com a faixa, as prioridades, o perfil com o jeito de atender, os pontos para conversar, a Primeira Conquista e todas as respostas, organizadas pelo bloco do questionário. Toque em **Imprimir ou salvar em PDF** e escolha a impressora ou "Salvar como PDF". O guia é montado no próprio aparelho, sem passar por outro serviço. Ele tem dados de saúde: é para uso interno da equipe, e não se manda por mensagem. O botão aparece só para quem vê o resultado, na ficha do aluno e no Mapa do interessado no Funil.
+
+## O relatório para o aluno
+
+Ao lado do guia, o botão **Relatório para o aluno (PDF)** abre o documento que vai para a própria pessoa: para o interessado, é o resultado do Mapa que ele leva para casa; para o aluno, a entrega do Mapa dele. Toque em **Imprimir ou salvar em PDF**, como no guia. Ele também é montado no próprio aparelho.
+
+O relatório traz o nome da academia e o da pessoa, o **Índice de Equilíbrio**, a **Roda do Equilíbrio**, as **3 prioridades**, a **Primeira Conquista** e o **caminho**, em linguagem simples. Se a pessoa tem uma Leitura Postural, entra também a postura: o desenho dos pontos do corpo, sem nenhuma foto, os achados na linguagem do aluno e o aviso de que é uma triagem feita por foto.
+
+O relatório **não leva** as respostas uma a uma, os perfis de atendimento nem os pontos para conversar: isso é da equipe, e fica no guia.
+
+No Mapa curto (Essencial, o do balcão e do link), o relatório mostra só o Índice e as prioridades: com 10 perguntas, a faixa de cada pilar sai exagerada para um gráfico. O rodapé diz que é uma triagem e não um diagnóstico, que não substitui avaliação médica e que não promete resultado.
 
 Os perfis são **Recomeço**, **Rotina Intensa**, **Cuidado Especial**, **Equilíbrio**, **Alta Performance** e **Vitalidade**.
 
