@@ -247,3 +247,17 @@ O fecho da etapa 1 e da etapa 2 do roteiro do Prime.
 - Banco, em transação desfeita no projeto de produção: as frentes (pessoa física sem nome, academia sem academia, tipo fora da academia e site fora da academia recusados; responsável nasce com quem criou; 3 responsáveis; sem área recusado); os 14 casos de temperatura dão o mesmo número em SQL e no TS, e as faixas 39/40/69/70; o RLS por nível (o Comercial vê as 6 fases do teste, o Suporte só pós-implantação e o retorno dele, o Financeiro só a mensalidade, sem nível e sem as duas etapas nada; só o Sócio altera roteiro; ninguém grava item direto); a rotina (11 itens na primeira rodada, 0 na segunda; cada fase de vendas com o lead certo; homologação vencendo e Método direto num teste à parte; o esfriamento não repete no dia seguinte; o retorno vai para quem agendou); o contato (apresentação marcada move o lead e marca o item; negociação fica; retorno de hoje nasce na hora com o nome e o telefone; dia anterior, retorno no passado, comentário vazio e apresentação em academia recusados; sessão sem duas etapas recusada; o Suporte não registra em lead e registra na pós-implantação; os números com dados sintéticos); a saída do aluno (o item sai, o contato fica com o texto removido). O corpo de `anonimizar_dados_do_aluno` em produção bate pelo md5 com o de 20261472010000, base da nova versão.
 - Testes novos: `temperaturaLead.test` (10), `temperaturaLead.espelho.guarda` (4), `rondaArkefit.test` (10), `rondaArkefitSemSaude.guarda` (4), `crmComercial.test` (3 novos), `VenderMetodo.test` (2), `SuperAdminRonda.test` (3), `SuperAdminComercial.test` (1 novo).
 - Falta: aplicar as quatro migrations, gerar os tipos de novo, publicar `assistente-academia` (o índice da Central mudou) e a prova de tela (um lead de cada frente criado, trabalhado e ganho; a Ronda com os números), no computador e no celular.
+
+**A subida do CRM da Visão Master (30/11/2026):** o responsável simplificou o fim para começar as vendas: sem a revisão por outro agente, com a conferência rápida das regras de acesso. Foram conferidos:
+- a leitura por área (comercial, suporte e financeiro só nas fases deles);
+- a restritiva das duas etapas;
+- a RPC conferindo a área e as duas etapas;
+- a rotina sem engolir erro;
+- `anonimizar_dados_do_aluno` igual à de `20261472010000`, mais o bloco da Ronda da ArkeFit.
+
+As migrations `20261474010000` a `20261477010000` foram aplicadas com autorização. Depois, os tipos foram gerados de novo, o `supabase/historico/` renovado e o `assistente-academia` publicado com os artigos novos.
+
+**Conferido:**
+- **Em transação desfeita, antes de aplicar:** a primeira Ronda da ArkeFit gerou 2 itens (1 lead novo e 1 academia em risco), e a segunda vez gerou 0. Os 4 leads atuais ficaram na frente academia, e a rotina ficou agendada para `20 8 * * *`.
+- **Verificação:** `npm run check` sem erro (o `deno check` passou nas 64 funções e a auditoria não achou vulnerabilidades).
+- **Falta:** o teste manual do responsável em produção.

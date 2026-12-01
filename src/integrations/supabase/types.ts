@@ -2712,7 +2712,6 @@ export type Database = {
           },
         ]
       }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
       contatos_comerciais: {
         Row: {
           agendado_para: string | null
@@ -2780,6 +2779,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "leads_comerciais"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contatos_comerciais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "contatos_comerciais_organization_id_fkey"
@@ -4474,7 +4480,6 @@ export type Database = {
           },
         ]
       }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`: frente, tipo_negocio, registro_profissional, responsavel_id, apresentacao_em, valor_mensal; academia nula.
       leads_comerciais: {
         Row: {
           academia: string | null
@@ -4513,7 +4518,7 @@ export type Database = {
           valor_mensal: number | null
         }
         Insert: {
-          academia: string | null
+          academia?: string | null
           agente_acionado_em?: string | null
           agente_acionado_por?: string | null
           agente_parou_em?: string | null
@@ -7597,7 +7602,6 @@ export type Database = {
           },
         ]
       }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
       ronda_arkefit_itens: {
         Row: {
           aluno_id: string | null
@@ -7673,12 +7677,18 @@ export type Database = {
             foreignKeyName: "ronda_arkefit_itens_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "ronda_arkefit_itens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
       }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
       ronda_arkefit_scripts: {
         Row: {
           fase: string
@@ -9997,11 +10007,7 @@ export type Database = {
           minimo: number
         }[]
       }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
-      faixa_temperatura_lead: {
-        Args: { _pontos: number }
-        Returns: string
-      }
+      faixa_temperatura_lead: { Args: { _pontos: number }; Returns: string }
       fase_elegivel: {
         Args: { _aluno_id: string }
         Returns: Database["public"]["Enums"]["fase_jornada"]
@@ -10042,6 +10048,7 @@ export type Database = {
         }
       }
       gerar_lancamentos_recorrentes: { Args: never; Returns: undefined }
+      gerar_ronda_arkefit: { Args: { _data?: string }; Returns: number }
       gerar_ronda_do_dia: { Args: { _data?: string }; Returns: number }
       gerar_tarefas_acolhimento_elite: { Args: never; Returns: undefined }
       gerar_tarefas_atestado: { Args: never; Returns: undefined }
@@ -10050,11 +10057,6 @@ export type Database = {
       gerar_tarefas_engajamento_baixo: { Args: never; Returns: undefined }
       gerar_tarefas_inercia: { Args: never; Returns: number }
       gere_catracas: { Args: { _organization_id: string }; Returns: boolean }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
-      gerar_ronda_arkefit: {
-        Args: { _data?: string }
-        Returns: number
-      }
       get_aceites_pendentes: {
         Args: { _organization_id?: string }
         Returns: {
@@ -10983,7 +10985,6 @@ export type Database = {
         Args: { _organization_id: string }
         Returns: string[]
       }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
       numeros_crm_arkefit: {
         Args: { _fim: string; _inicio: string }
         Returns: {
@@ -11329,7 +11330,6 @@ export type Database = {
         Args: { _aluno_id: string; _termo_arquivo: string }
         Returns: string
       }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
       registrar_contato_comercial: {
         Args: {
           _agendado_para?: string
@@ -11517,7 +11517,6 @@ export type Database = {
         Args: { _aluno_id: string; _comentario?: string; _nota: number }
         Returns: undefined
       }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
       responsaveis_comerciais: {
         Args: never
         Returns: {
@@ -11549,9 +11548,8 @@ export type Database = {
         Returns: undefined
       }
       revogar_fotos_postural: { Args: { _aluno_id: string }; Returns: string[] }
-      rodar_ronda_diaria: { Args: never; Returns: undefined }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
       rodar_ronda_arkefit: { Args: never; Returns: undefined }
+      rodar_ronda_diaria: { Args: never; Returns: undefined }
       rotinas_para_alertar: {
         Args: never
         Returns: {
@@ -11657,10 +11655,6 @@ export type Database = {
       }
       tarefa_da_gestao: { Args: { _tipo: string }; Returns: boolean }
       tarefa_de_saude: { Args: { _tipo: string }; Returns: boolean }
-      texto_sem_acento: { Args: { _t: string }; Returns: string }
-      uf_brasileira: { Args: { _uf: string }; Returns: boolean }
-      valor_mensal_b2b: { Args: { _organization_id: string }; Returns: number }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
       temperatura_lead_comercial: {
         Args: {
           _agora?: string
@@ -11672,7 +11666,8 @@ export type Database = {
         }
         Returns: number
       }
-      // Escrito à mão (CRM da Visão Master, 27/11/2026) até o próximo `supabase gen types`.
+      texto_sem_acento: { Args: { _t: string }; Returns: string }
+      uf_brasileira: { Args: { _uf: string }; Returns: boolean }
       ultimos_contatos_leads: {
         Args: never
         Returns: {
@@ -11680,6 +11675,7 @@ export type Database = {
           ultimo: string
         }[]
       }
+      valor_mensal_b2b: { Args: { _organization_id: string }; Returns: number }
       varrer_avanco_fases: {
         Args: never
         Returns: {
