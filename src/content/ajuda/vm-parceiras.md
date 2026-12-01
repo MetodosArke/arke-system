@@ -21,7 +21,7 @@ Para parar a parceria, mude o status da organização na ficha: as comissões no
 
 **Marcar** cria o dia com a parceira, a data e o local. Cada dia tem um link próprio (`/#/mapa/arkefit-metodo-online?dia=<código>`), com **Copiar link** e **Mostrar QR Code**: no dia, as pessoas ainda não são leads, então a equipe mostra o QR em tela cheia, e cada uma lê com o próprio celular e responde o Mapa ali.
 
-Quem responde pelo link do dia vira lead da pessoa física, com o canal **Academia parceira** e o nome dela no detalhe, e entra na Ronda da ArkeFit. O aceite do Mapa no dia tem uma linha a mais: a academia verá só o nome, a data da avaliação e se a pessoa aderiu ao Método. Depois do Mapa, a **Leitura Postural** se faz pelo botão do cartão do lead no Pipeline, sem foto.
+Quem responde pelo link do dia vira lead da pessoa física, com o canal **Academia parceira** e o nome dela no detalhe, e entra na Ronda da ArkeFit. O aceite do Mapa no dia tem uma linha a mais: a academia verá só o nome, a data da avaliação e se a pessoa aderiu ao Método. Depois do Mapa, a própria página oferece a **leitura da postura** pelo celular da pessoa, com o timer de 10 segundos; no dia, alguém da equipe pode tirar as fotos com o celular dela. As fotos não saem do celular. Ao terminar, a pessoa vê a prévia (o Índice de Equilíbrio, a Roda e os achados), e o relatório completo vai pela ArkeFit na conversa de retorno. A **Leitura Postural** também se faz pelo botão do cartão do lead no Pipeline, sem foto.
 
 Na venda (o lead ganho), o aluno do Método direto fica ligado à parceira, e a assinatura dele sai com a comissão.
 
