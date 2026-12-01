@@ -1,33 +1,13 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
+import { useScriptsRonda } from "./consultas";
 import { exigirGravacao } from "@/lib/gravacao";
 import { FASES_RONDA, ROTULO_FASE, invalidarRonda, type FaseRonda } from "@/lib/rondaDiaria";
-
-/** Os textos por fase, o da academia por cima do padrão (a aba Scripts e o WhatsApp do kanban). */
-export function useScriptsRonda(organizationId: string) {
-  return useQuery({
-    queryKey: ["ronda-scripts", organizationId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("ronda_scripts")
-        .select("id, organization_id, fase, texto")
-        .or(`organization_id.eq.${organizationId},organization_id.is.null`);
-      if (error) throw error;
-      const porFase = new Map<string, { id: string | null; texto: string; daAcademia: boolean }>();
-      for (const s of data ?? []) {
-        if (s.organization_id === organizationId || !porFase.has(s.fase)) {
-          porFase.set(s.fase, { id: s.organization_id ? s.id : null, texto: s.texto, daAcademia: !!s.organization_id });
-        }
-      }
-      return porFase;
-    },
-  });
-}
 
 /** Os textos da Ronda por fase. O da academia vence o padrão da ArkeFit. Só a gestão salva (RLS). */
 export function ScriptsRonda({ organizationId }: { organizationId: string }) {

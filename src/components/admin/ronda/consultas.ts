@@ -65,3 +65,25 @@ export function useNumerosRonda(organizationId: string | null, dias: 7 | 30) {
     }),
   };
 }
+
+/** Os textos por fase, o da academia por cima do padrão (a aba Scripts e o WhatsApp do kanban). */
+export function useScriptsRonda(organizationId: string) {
+  return useQuery({
+    queryKey: ["ronda-scripts", organizationId],
+    enabled: !!organizationId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("ronda_scripts")
+        .select("id, organization_id, fase, texto")
+        .or(`organization_id.eq.${organizationId},organization_id.is.null`);
+      if (error) throw error;
+      const porFase = new Map<string, { id: string | null; texto: string; daAcademia: boolean }>();
+      for (const s of data ?? []) {
+        if (s.organization_id === organizationId || !porFase.has(s.fase)) {
+          porFase.set(s.fase, { id: s.organization_id ? s.id : null, texto: s.texto, daAcademia: !!s.organization_id });
+        }
+      }
+      return porFase;
+    },
+  });
+}

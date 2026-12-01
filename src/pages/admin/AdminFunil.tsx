@@ -248,7 +248,7 @@ export default function AdminFunil() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Select value={faixa} onValueChange={setFaixa}>
-          <SelectTrigger className="w-48" aria-label="Filtrar por temperatura">
+          <SelectTrigger className="w-56" aria-label="Filtrar por temperatura">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

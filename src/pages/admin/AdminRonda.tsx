@@ -15,11 +15,11 @@ import { ROTULO_FASE, retornosHojeEAmanha, somarDias, type FaseRonda } from "@/l
 import { temperaturaDoLeadAcademia, type FaixaTemperatura } from "@/lib/temperaturaLead";
 import { FichaRonda } from "@/components/admin/ronda/FichaRonda";
 import { FichaCheckRota } from "@/components/admin/ronda/FichaCheckRota";
-import { ScriptsRonda, useScriptsRonda } from "@/components/admin/ronda/ScriptsRonda";
+import { ScriptsRonda } from "@/components/admin/ronda/ScriptsRonda";
 import { KanbanRonda } from "@/components/admin/ronda/KanbanRonda";
 import { NumerosHoje } from "@/components/admin/ronda/NumerosHoje";
 import { ResultadosRonda } from "@/components/admin/ronda/ResultadosRonda";
-import { lerComEtapaDesde, useNumerosRonda, useUltimosContatosDosLeads } from "@/components/admin/ronda/consultas";
+import { lerComEtapaDesde, useNumerosRonda, useScriptsRonda, useUltimosContatosDosLeads } from "@/components/admin/ronda/consultas";
 import { useProfessoresDaAcademia } from "@/components/admin/ProfessorReferencia";
 
 export type ItemRonda = {

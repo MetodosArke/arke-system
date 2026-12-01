@@ -30,7 +30,14 @@ function BarrasDeitadas({ dados, cor }: { dados: Barra[]; cor: string }) {
         <XAxis type="number" hide allowDecimals={false} />
         <YAxis type="category" dataKey="rotulo" width={120} tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} />
         <Bar dataKey="valor" fill={cor} radius={[0, 4, 4, 0]} isAnimationActive={false}>
-          <LabelList dataKey="detalhe" position="right" style={{ fontSize: 12, fill: "hsl(var(--foreground))" }} />
+          <LabelList
+            dataKey="detalhe"
+            content={({ x, y, width, height, value }) => (
+              <text x={Number(x) + Number(width) + 6} y={Number(y) + Number(height) / 2} dominantBaseline="middle" fontSize={12} fill="hsl(var(--foreground))">
+                {value}
+              </text>
+            )}
+          />
         </Bar>
       </BarChart>
     </ResponsiveContainer>
