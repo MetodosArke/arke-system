@@ -10,6 +10,7 @@ import { PERGUNTAS, ROTULO_PILAR } from "@/lib/mapa/conteudo";
 import { calcularMapa, type Respostas } from "@/lib/mapa/calculo";
 import { RODAPE_LEITURA, ROTULO_VISTA, VISTAS, type Achado, type LeituraVista, type Vista } from "@/lib/leituraPostural";
 import { formatarDataBR } from "@/lib/dataBrasilia";
+import { respostasPorBloco } from "@/lib/mapa/guia";
 
 /** De quem é a Leitura Postural do relatório: do aluno ou do lead do balcão. */
 export type AlvoDaLeitura = { aluno_id: string } | { lead_id: string };
@@ -83,8 +84,9 @@ function SecaoPostura({ leitura }: { leitura: LeituraDoRelatorio }) {
  * O relatório do Mapa para a própria pessoa (decisão de 02/12/2026): a isca
  * de venda para o lead e a entrega para o aluno. Leva o Índice de Equilíbrio,
  * a Roda, as 3 prioridades, a Primeira Conquista e o caminho, e a postura
- * quando houver Leitura Postural. Nunca as respostas uma a uma, os perfis de
- * atendimento nem os pontos para conversar, que são da equipe. No Mapa curto
+ * quando houver Leitura Postural, e no fim as respostas da própria pessoa, por
+ * bloco (decisão de 02/12/2026: o relatório é dela e fica completo). Nunca os
+ * perfis de atendimento nem os pontos para conversar, que são da equipe. No Mapa curto
  * (Essencial), só o Índice e as prioridades: com poucas perguntas, as faixas
  * por pilar saem extremas. Impresso pelo navegador (`window.print()`), sem
  * serviço externo.
@@ -112,6 +114,7 @@ export function RelatorioDoMapa({
   const curto = tamanho === "essencial";
   const conquista = m.conquista != null ? PERGUNTAS.find((q) => q.n === 6)!.opcoes[m.conquista] : null;
   const leitura = useUltimaLeitura(alvoLeitura);
+  const blocos = respostasPorBloco(respostas);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -174,6 +177,22 @@ export function RelatorioDoMapa({
             </p>
           )}
           {leitura.data && <SecaoPostura leitura={leitura.data} />}
+
+          {blocos.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="text-base font-bold">As suas respostas</h2>
+              {blocos.map((b) => (
+                <div key={b.bloco} className="space-y-1" style={{ breakInside: "avoid" }}>
+                  <p className="text-xs font-bold uppercase tracking-wide text-primary">{b.bloco}</p>
+                  {b.itens.map((i) => (
+                    <p key={i.n} className="text-xs">
+                      <span className="text-muted-foreground">{i.texto}</span> {i.resposta}
+                    </p>
+                  ))}
+                </div>
+              ))}
+            </section>
+          )}
 
           <footer className="border-t pt-3">
             <p className="text-xs text-muted-foreground">{RODAPE_RELATORIO}</p>

@@ -37,7 +37,7 @@ const wrap = (ui: ReactNode) => render(<QueryClientProvider client={new QueryCli
 const respostas: Respostas = { "1": [2], "4": [3], "6": [2], "9": [3], "12": [3], "15": [3], "18": [3], "23": [3], "28": [2], "33": [0], "37": [0] };
 
 describe("o relatório do Mapa para a pessoa", () => {
-  it("leva o índice, a Roda, as prioridades, a conquista e a postura; nunca os perfis, os pontos nem as respostas", async () => {
+  it("leva o índice, a Roda, as prioridades, a conquista e a postura; e as respostas da pessoa; nunca os perfis nem os pontos", async () => {
     const m = calcularMapa(respostas);
     expect(m.perfis.length + m.pontos.length).toBeGreaterThan(0);
     wrap(<RelatorioDoMapa respostas={respostas} tamanho="completo" academia="Ponto Alto" nome="Ana" alvoLeitura={{ lead_id: "l1" }} open onOpenChange={() => {}} />);
@@ -53,7 +53,8 @@ describe("o relatório do Mapa para a pessoa", () => {
     const texto = document.body.textContent ?? "";
     for (const p of m.perfis) expect(texto).not.toContain(TEXTO_PERFIL[p].acolher);
     for (const t of m.pontos) expect(texto).not.toContain(t);
-    expect(texto).not.toMatch(/Pontos para conversar|Perfil |As respostas/);
+    expect(texto).not.toMatch(/Pontos para conversar|Perfil /);
+    expect(texto).toContain("As suas respostas");
     expect(texto).toMatch(/triagem.*não um diagnóstico/);
   });
 

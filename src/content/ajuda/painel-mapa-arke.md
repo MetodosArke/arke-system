@@ -38,7 +38,7 @@ Ao lado do guia, o botão **Relatório para o aluno (PDF)** abre o documento que
 
 O relatório traz o nome da academia e o da pessoa, o **Índice de Equilíbrio**, a **Roda do Equilíbrio**, as **3 prioridades**, a **Primeira Conquista** e o **caminho**, em linguagem simples. Se a pessoa tem uma Leitura Postural, entra também a postura: o desenho dos pontos do corpo, sem nenhuma foto, os achados na linguagem do aluno e o aviso de que é uma triagem feita por foto.
 
-O relatório **não leva** as respostas uma a uma, os perfis de atendimento nem os pontos para conversar: isso é da equipe, e fica no guia.
+No fim, o relatório traz **as respostas da própria pessoa**, por bloco: o Mapa é dela, e ela leva tudo. O relatório **não leva** os perfis de atendimento nem os pontos para conversar: isso é leitura da equipe, e fica no guia.
 
 No Mapa curto (Essencial, o do balcão e do link), o relatório mostra só o Índice e as prioridades: com 10 perguntas, a faixa de cada pilar sai exagerada para um gráfico. O rodapé diz que é uma triagem e não um diagnóstico, que não substitui avaliação médica e que não promete resultado.
 
