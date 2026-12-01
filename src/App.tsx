@@ -117,6 +117,7 @@ const SuperAdminEngajamento = paginaPreguicosa(() => import("@/pages/superadmin/
 const CentralAjuda = paginaPreguicosa(() => import("@/pages/ajuda/CentralAjuda"));
 const Landing = paginaPreguicosa(() => import("@/pages/public/Landing"));
 const SuperAdminComercial = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminComercial"));
+const SuperAdminRonda = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminRonda"));
 const SuperAdminImplantacao = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminImplantacao"));
 const SuperAdminSuporte = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminSuporte"));
 const SuperAdminPesquisaMercado = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminPesquisaMercado"));
@@ -395,6 +396,7 @@ const App = () => (
                 <Route path="ia" element={<SuperAdminUsoIA />} />
                 <Route path="configuracoes" element={<SuperAdminConfiguracoes />} />
                 <Route path="comercial" element={<SuperAdminComercial />} />
+                <Route path="ronda" element={<SuperAdminRonda />} />
                 <Route path="pesquisa" element={<SuperAdminPesquisaMercado />} />
                 <Route path="atendimento" element={<SuperAdminAtendimento />} />
                 <Route path="implantacao" element={<SuperAdminImplantacao />} />

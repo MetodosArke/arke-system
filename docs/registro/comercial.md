@@ -222,3 +222,42 @@ O fecho da etapa 1 e da etapa 2 do roteiro do Prime.
   - O dia anterior abre só para consulta.
   - O professor, no celular, abre a Ronda dele sem o filtro de professor. Como ninguém na demonstração tem professor de referência, ele vê os itens gerais.
   - Nenhum erro de página. O último acesso e o vencimento aparecem como "—" porque a aluna da demonstração não tem acesso pela catraca nem mensalidade em aberto, como o banco confirma.
+
+## CRM da Visão Master: três frentes, temperatura e a Ronda da ArkeFit (27/11/2026)
+
+**Por quê.** As vendas da ArkeFit começam agora, em três frentes: academias (B2B), pessoa física (o Método direto) e profissionais autônomos. A equipe comercial precisa abrir o dia sabendo com quem falar e por quê, e ver o resultado sem planilha. Especificação em `docs/superpowers/specs/2026-11-27-crm-visao-master-design.md`; plano em `docs/superpowers/plans/2026-11-27-crm-visao-master.md`. A Letícia ficou de fora por decisão do responsável: nada muda no agente, no acionamento, no e-mail nem no que ela lê.
+
+**O que entrou.**
+- `leads_comerciais` ganha `frente`, `tipo_negocio`, `registro_profissional` (CREF), `responsavel_id` (nasce com quem criou), `apresentacao_em` e `valor_mensal`; a academia é obrigatória só na frente academia (20261474010000). "Demo agendada" vira "Apresentação agendada".
+- A temperatura (0 a 100: quente, morna, fria) é uma regra pura (`src/lib/temperaturaLead.ts`) com espelho em SQL (`temperatura_lead_comercial()`); `temperaturaLead.espelho.guarda` confere peso a peso (20261475010000).
+- A Ronda da ArkeFit: `ronda_arkefit_itens`, `contatos_comerciais` e `ronda_arkefit_scripts`, com uma regra por operação e a restritiva das duas etapas; a rotina `gerar_ronda_arkefit` (cron `arke-ronda-arkefit`, 08:20 GMT, sem engolir erro); o contato só por `registrar_contato_comercial`; os números por `numeros_crm_arkefit` (security invoker); a saída do aluno alcança a Ronda (20261476010000 e 20261477010000).
+- Telas: o Pipeline com abas por frente, filtros de responsável e temperatura, registro e histórico de contatos na ficha, e o ganho de cada frente (pessoa física abre a venda do Método preenchida; profissional, o cadastro); `/superadmin/ronda` em kanban, com os números do dia e do período e os roteiros.
+
+**Decisões fora da especificação (o caminho mais simples).**
+- O item guarda `nome` e `telefone` do alvo: o Comercial não lê `organizations` pelo RLS, e o aluno do Método direto entra só com nome, telefone e motivo neutro.
+- `valor_mensal` no lead: a receita nova precisava de um valor ligado ao lead, e não há ligação entre o lead e a organização ou a assinatura criada.
+- O contato também se registra pelo lead (a ficha do Pipeline), para o lead que entrou hoje; não há gatilho de lead novo na Ronda, para nada mudar no caminho de gravação do `lead-site`.
+- "Cai de faixa para fria": lead aberto, frio, há 7 dias ou mais sem contato e sem item `lead_esfriando` depois do último contato (uma vez por esfriamento).
+- A apresentação marcada move para `demonstracao` só a partir de `novo` e `qualificacao`; em negociação, só grava a data.
+- Pós-implantação conta da criação da organização; fictícia e Método direto ficam fora das fases de cliente.
+- O contato do site e o que a Letícia já acionou ficam sempre na frente academia (`leads_comerciais_leticia_na_academia_check`): o e-mail dela usa o nome da academia. O cartão só mostra a Letícia na frente academia.
+- O retorno é visto pelo Comercial e por quem o agendou.
+
+**Conferido (sem aplicar nada em produção):**
+- Banco, em transação desfeita no projeto de produção: as frentes (pessoa física sem nome, academia sem academia, tipo fora da academia e site fora da academia recusados; responsável nasce com quem criou; 3 responsáveis; sem área recusado); os 14 casos de temperatura dão o mesmo número em SQL e no TS, e as faixas 39/40/69/70; o RLS por nível (o Comercial vê as 6 fases do teste, o Suporte só pós-implantação e o retorno dele, o Financeiro só a mensalidade, sem nível e sem as duas etapas nada; só o Sócio altera roteiro; ninguém grava item direto); a rotina (11 itens na primeira rodada, 0 na segunda; cada fase de vendas com o lead certo; homologação vencendo e Método direto num teste à parte; o esfriamento não repete no dia seguinte; o retorno vai para quem agendou); o contato (apresentação marcada move o lead e marca o item; negociação fica; retorno de hoje nasce na hora com o nome e o telefone; dia anterior, retorno no passado, comentário vazio e apresentação em academia recusados; sessão sem duas etapas recusada; o Suporte não registra em lead e registra na pós-implantação; os números com dados sintéticos); a saída do aluno (o item sai, o contato fica com o texto removido). O corpo de `anonimizar_dados_do_aluno` em produção bate pelo md5 com o de 20261472010000, base da nova versão.
+- Testes novos: `temperaturaLead.test` (10), `temperaturaLead.espelho.guarda` (4), `rondaArkefit.test` (10), `rondaArkefitSemSaude.guarda` (4), `crmComercial.test` (3 novos), `VenderMetodo.test` (2), `SuperAdminRonda.test` (3), `SuperAdminComercial.test` (1 novo).
+- Falta: aplicar as quatro migrations, gerar os tipos de novo, publicar `assistente-academia` (o índice da Central mudou) e a prova de tela (um lead de cada frente criado, trabalhado e ganho; a Ronda com os números), no computador e no celular.
+
+**A subida do CRM da Visão Master (30/11/2026):** o responsável simplificou o fim para começar as vendas: sem a revisão por outro agente, com a conferência rápida das regras de acesso. Foram conferidos:
+- a leitura por área (comercial, suporte e financeiro só nas fases deles);
+- a restritiva das duas etapas;
+- a RPC conferindo a área e as duas etapas;
+- a rotina sem engolir erro;
+- `anonimizar_dados_do_aluno` igual à de `20261472010000`, mais o bloco da Ronda da ArkeFit.
+
+As migrations `20261474010000` a `20261477010000` foram aplicadas com autorização. Depois, os tipos foram gerados de novo, o `supabase/historico/` renovado e o `assistente-academia` publicado com os artigos novos.
+
+**Conferido:**
+- **Em transação desfeita, antes de aplicar:** a primeira Ronda da ArkeFit gerou 2 itens (1 lead novo e 1 academia em risco), e a segunda vez gerou 0. Os 4 leads atuais ficaram na frente academia, e a rotina ficou agendada para `20 8 * * *`.
+- **Verificação:** `npm run check` sem erro (o `deno check` passou nas 64 funções e a auditoria não achou vulnerabilidades).
+- **Falta:** o teste manual do responsável em produção.

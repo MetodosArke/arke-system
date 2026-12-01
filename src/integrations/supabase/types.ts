@@ -2712,6 +2712,90 @@ export type Database = {
           },
         ]
       }
+      contatos_comerciais: {
+        Row: {
+          agendado_para: string | null
+          aluno_id: string | null
+          apresentacao_em: string | null
+          canal: string
+          comentario: string
+          created_at: string
+          criado_por: string
+          id: string
+          item_id: string | null
+          lead_id: string | null
+          objecao: string | null
+          organization_id: string | null
+          resultado: string
+        }
+        Insert: {
+          agendado_para?: string | null
+          aluno_id?: string | null
+          apresentacao_em?: string | null
+          canal: string
+          comentario: string
+          created_at?: string
+          criado_por: string
+          id?: string
+          item_id?: string | null
+          lead_id?: string | null
+          objecao?: string | null
+          organization_id?: string | null
+          resultado: string
+        }
+        Update: {
+          agendado_para?: string | null
+          aluno_id?: string | null
+          apresentacao_em?: string | null
+          canal?: string
+          comentario?: string
+          created_at?: string
+          criado_por?: string
+          id?: string
+          item_id?: string | null
+          lead_id?: string | null
+          objecao?: string | null
+          organization_id?: string | null
+          resultado?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contatos_comerciais_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contatos_comerciais_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "ronda_arkefit_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contatos_comerciais_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_comerciais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contatos_comerciais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "contatos_comerciais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contratos_matricula: {
         Row: {
           ativo: boolean
@@ -4398,12 +4482,13 @@ export type Database = {
       }
       leads_comerciais: {
         Row: {
-          academia: string
+          academia: string | null
           agente_acionado_em: string | null
           agente_acionado_por: string | null
           agente_parou_em: string | null
           agente_parou_motivo: string | null
           alunos_faixa: string | null
+          apresentacao_em: string | null
           atualizado_em: string | null
           atualizado_por: string | null
           cidade: string | null
@@ -4411,6 +4496,7 @@ export type Database = {
           criado_por: string | null
           email: string | null
           email_enviado_em: string | null
+          frente: string
           id: string
           interesse: string | null
           ip_hash: string | null
@@ -4420,20 +4506,25 @@ export type Database = {
           observacoes_vendedor: string | null
           origem: string
           origem_detalhe: string | null
+          registro_profissional: string | null
+          responsavel_id: string | null
           sistema_atual: string | null
           status: string
           status_desde: string
           telefone: string | null
+          tipo_negocio: string | null
           token_parar: string
           uf: string | null
+          valor_mensal: number | null
         }
         Insert: {
-          academia: string
+          academia?: string | null
           agente_acionado_em?: string | null
           agente_acionado_por?: string | null
           agente_parou_em?: string | null
           agente_parou_motivo?: string | null
           alunos_faixa?: string | null
+          apresentacao_em?: string | null
           atualizado_em?: string | null
           atualizado_por?: string | null
           cidade?: string | null
@@ -4441,6 +4532,7 @@ export type Database = {
           criado_por?: string | null
           email?: string | null
           email_enviado_em?: string | null
+          frente?: string
           id?: string
           interesse?: string | null
           ip_hash?: string | null
@@ -4450,20 +4542,25 @@ export type Database = {
           observacoes_vendedor?: string | null
           origem?: string
           origem_detalhe?: string | null
+          registro_profissional?: string | null
+          responsavel_id?: string | null
           sistema_atual?: string | null
           status?: string
           status_desde?: string
           telefone?: string | null
+          tipo_negocio?: string | null
           token_parar?: string
           uf?: string | null
+          valor_mensal?: number | null
         }
         Update: {
-          academia?: string
+          academia?: string | null
           agente_acionado_em?: string | null
           agente_acionado_por?: string | null
           agente_parou_em?: string | null
           agente_parou_motivo?: string | null
           alunos_faixa?: string | null
+          apresentacao_em?: string | null
           atualizado_em?: string | null
           atualizado_por?: string | null
           cidade?: string | null
@@ -4471,6 +4568,7 @@ export type Database = {
           criado_por?: string | null
           email?: string | null
           email_enviado_em?: string | null
+          frente?: string
           id?: string
           interesse?: string | null
           ip_hash?: string | null
@@ -4480,12 +4578,16 @@ export type Database = {
           observacoes_vendedor?: string | null
           origem?: string
           origem_detalhe?: string | null
+          registro_profissional?: string | null
+          responsavel_id?: string | null
           sistema_atual?: string | null
           status?: string
           status_desde?: string
           telefone?: string | null
+          tipo_negocio?: string | null
           token_parar?: string
           uf?: string | null
+          valor_mensal?: number | null
         }
         Relationships: []
       }
@@ -7500,6 +7602,117 @@ export type Database = {
           },
         ]
       }
+      ronda_arkefit_itens: {
+        Row: {
+          aluno_id: string | null
+          contato_id: string | null
+          created_at: string
+          data: string
+          fase: string
+          feito_em: string | null
+          feito_por: string | null
+          id: string
+          lead_id: string | null
+          motivo: string
+          nome: string
+          organization_id: string | null
+          responsavel_id: string | null
+          telefone: string | null
+        }
+        Insert: {
+          aluno_id?: string | null
+          contato_id?: string | null
+          created_at?: string
+          data: string
+          fase: string
+          feito_em?: string | null
+          feito_por?: string | null
+          id?: string
+          lead_id?: string | null
+          motivo: string
+          nome: string
+          organization_id?: string | null
+          responsavel_id?: string | null
+          telefone?: string | null
+        }
+        Update: {
+          aluno_id?: string | null
+          contato_id?: string | null
+          created_at?: string
+          data?: string
+          fase?: string
+          feito_em?: string | null
+          feito_por?: string | null
+          id?: string
+          lead_id?: string | null
+          motivo?: string
+          nome?: string
+          organization_id?: string | null
+          responsavel_id?: string | null
+          telefone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ronda_arkefit_itens_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_arkefit_itens_contato_fk"
+            columns: ["contato_id"]
+            isOneToOne: false
+            referencedRelation: "contatos_comerciais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_arkefit_itens_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads_comerciais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ronda_arkefit_itens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "ronda_arkefit_itens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ronda_arkefit_scripts: {
+        Row: {
+          fase: string
+          frente: string | null
+          id: string
+          texto: string
+          updated_at: string
+        }
+        Insert: {
+          fase: string
+          frente?: string | null
+          id?: string
+          texto: string
+          updated_at?: string
+        }
+        Update: {
+          fase?: string
+          frente?: string | null
+          id?: string
+          texto?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ronda_contatos: {
         Row: {
           agendado_para: string | null
@@ -9794,6 +10007,7 @@ export type Database = {
           minimo: number
         }[]
       }
+      faixa_temperatura_lead: { Args: { _pontos: number }; Returns: string }
       fase_elegivel: {
         Args: { _aluno_id: string }
         Returns: Database["public"]["Enums"]["fase_jornada"]
@@ -9834,6 +10048,7 @@ export type Database = {
         }
       }
       gerar_lancamentos_recorrentes: { Args: never; Returns: undefined }
+      gerar_ronda_arkefit: { Args: { _data?: string }; Returns: number }
       gerar_ronda_do_dia: { Args: { _data?: string }; Returns: number }
       gerar_tarefas_acolhimento_elite: { Args: never; Returns: undefined }
       gerar_tarefas_atestado: { Args: never; Returns: undefined }
@@ -10770,6 +10985,19 @@ export type Database = {
         Args: { _organization_id: string }
         Returns: string[]
       }
+      numeros_crm_arkefit: {
+        Args: { _fim: string; _inicio: string }
+        Returns: {
+          apresentacoes: number
+          frente: string
+          ganhos: number
+          leads_novos: number
+          perdidos: number
+          receita_nova: number
+          responsavel_id: string
+          soma_dias_ate_ganho: number
+        }[]
+      }
       obter_dias_previstos_semana: {
         Args: { _aluno_id: string; _meta_padrao: number }
         Returns: number
@@ -11102,6 +11330,19 @@ export type Database = {
         Args: { _aluno_id: string; _termo_arquivo: string }
         Returns: string
       }
+      registrar_contato_comercial: {
+        Args: {
+          _agendado_para?: string
+          _apresentacao_em?: string
+          _canal: string
+          _comentario: string
+          _item_id: string
+          _lead_id?: string
+          _objecao?: string
+          _resultado: string
+        }
+        Returns: string
+      }
       registrar_contato_ronda: {
         Args: {
           _agendado_para?: string
@@ -11276,6 +11517,13 @@ export type Database = {
         Args: { _aluno_id: string; _comentario?: string; _nota: number }
         Returns: undefined
       }
+      responsaveis_comerciais: {
+        Args: never
+        Returns: {
+          nome: string
+          user_id: string
+        }[]
+      }
       retirar_acesso_equipe_arkefit: {
         Args: { _user_id: string }
         Returns: Json
@@ -11300,6 +11548,7 @@ export type Database = {
         Returns: undefined
       }
       revogar_fotos_postural: { Args: { _aluno_id: string }; Returns: string[] }
+      rodar_ronda_arkefit: { Args: never; Returns: undefined }
       rodar_ronda_diaria: { Args: never; Returns: undefined }
       rotinas_para_alertar: {
         Args: never
@@ -11406,8 +11655,26 @@ export type Database = {
       }
       tarefa_da_gestao: { Args: { _tipo: string }; Returns: boolean }
       tarefa_de_saude: { Args: { _tipo: string }; Returns: boolean }
+      temperatura_lead_comercial: {
+        Args: {
+          _agora?: string
+          _apresentacao_em: string
+          _origem: string
+          _status: string
+          _status_desde: string
+          _ultimo_contato: string
+        }
+        Returns: number
+      }
       texto_sem_acento: { Args: { _t: string }; Returns: string }
       uf_brasileira: { Args: { _uf: string }; Returns: boolean }
+      ultimos_contatos_leads: {
+        Args: never
+        Returns: {
+          lead_id: string
+          ultimo: string
+        }[]
+      }
       valor_mensal_b2b: { Args: { _organization_id: string }; Returns: number }
       varrer_avanco_fases: {
         Args: never

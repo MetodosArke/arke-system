@@ -1,7 +1,7 @@
 import { forwardRef, type HTMLAttributes } from "react";
 import { ArrowRightLeft, Bot, Mail, MessageCircle, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ETAPAS, leticiaCuidando, motivoSemAcionar, rotuloInteresse, tempoNaEtapa, type ConfigLeticia } from "@/lib/crmComercial";
+import { ETAPAS, leticiaCuidando, motivoSemAcionar, rotuloFrente, rotuloInteresse, tempoNaEtapa, tituloDoLead, type ConfigLeticia } from "@/lib/crmComercial";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { TagOrigem } from "./TagOrigem";
+import { TagTemperatura } from "./TagTemperatura";
 import { dataHora, mensagensEnviadas, motivoParou } from "./leticia";
 import type { LeadComercial } from "./tipos";
 
@@ -34,6 +35,9 @@ function LinhaLeticia({ lead, cfg, acoes }: { lead: LeadComercial; cfg: ConfigLe
   const parou = motivoParou(lead);
   const cuidando = leticiaCuidando(lead, cfg);
 
+  // A Letícia escreve só para academias (CRM da Visão Master, 27/11/2026): lead
+  // manual de pessoa física ou de profissional não aciona.
+  if ((lead.frente ?? "academia") !== "academia") return null;
   if (parou) return <p className="text-[11px] text-muted-foreground">Letícia parou: {parou}</p>;
   if (ultima)
     return (
@@ -86,13 +90,15 @@ export const CartaoLead = forwardRef<HTMLElement, Props>(function CartaoLead(
   ref,
 ) {
   const local = [lead.cidade, lead.uf].filter(Boolean).join("/");
+  const titulo = tituloDoLead(lead);
+  const naAcademia = (lead.frente ?? "academia") === "academia";
   const interesse = rotuloInteresse(lead.interesse);
   const outras = ETAPAS.filter((e) => e.id !== lead.status);
 
   return (
     <article
       ref={ref}
-      aria-label={lead.academia}
+      aria-label={titulo}
       className={cn(
         "space-y-2 rounded-lg border bg-card p-3 text-card-foreground shadow-sm transition-colors",
         "cursor-grab select-none hover:border-primary/40 active:cursor-grabbing",
@@ -108,13 +114,18 @@ export const CartaoLead = forwardRef<HTMLElement, Props>(function CartaoLead(
           className="min-w-0 text-left text-sm font-semibold leading-snug hover:underline"
           onClick={() => acoes.onEditar(lead)}
         >
-          {lead.academia}
+          {titulo}
         </button>
         <TagOrigem origem={lead.origem} />
       </div>
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="rounded-full border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">{rotuloFrente(lead.frente ?? "academia")}</span>
+        <TagTemperatura temperatura={lead.temperatura} />
+        {lead.responsavel_nome && <span className="truncate text-[11px] text-muted-foreground">· {lead.responsavel_nome}</span>}
+      </div>
 
-      {(lead.nome || local) && (
-        <p className="truncate text-xs text-muted-foreground">{[lead.nome, local].filter(Boolean).join(" · ")}</p>
+      {((naAcademia && lead.nome) || local) && (
+        <p className="truncate text-xs text-muted-foreground">{[naAcademia ? lead.nome : null, local].filter(Boolean).join(" · ")}</p>
       )}
       {interesse && <p className="text-[11px] text-muted-foreground">Interesse: {interesse}</p>}
       {lead.status === "perdido" && lead.motivo_perda && (
@@ -128,14 +139,14 @@ export const CartaoLead = forwardRef<HTMLElement, Props>(function CartaoLead(
       <div className="flex items-center gap-0.5 border-t pt-2">
         {lead.telefone && (
           <Button size="icon" variant="ghost" className="h-7 w-7" asChild>
-            <a href={linkWhatsapp(lead.telefone)} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${lead.academia}`}>
+            <a href={linkWhatsapp(lead.telefone)} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${titulo}`}>
               <MessageCircle className="h-3.5 w-3.5" />
             </a>
           </Button>
         )}
         {lead.email && (
           <Button size="icon" variant="ghost" className="h-7 w-7" asChild>
-            <a href={`mailto:${lead.email}`} aria-label={`E-mail de ${lead.academia}`}>
+            <a href={`mailto:${lead.email}`} aria-label={`E-mail de ${titulo}`}>
               <Mail className="h-3.5 w-3.5" />
             </a>
           </Button>
@@ -146,7 +157,7 @@ export const CartaoLead = forwardRef<HTMLElement, Props>(function CartaoLead(
         <div className="ml-auto flex items-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Mover ${lead.academia} para outra etapa`}>
+              <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Mover ${titulo} para outra etapa`}>
                 <ArrowRightLeft className="h-3.5 w-3.5" />
               </Button>
             </DropdownMenuTrigger>
@@ -160,7 +171,7 @@ export const CartaoLead = forwardRef<HTMLElement, Props>(function CartaoLead(
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Editar ${lead.academia}`} onClick={() => acoes.onEditar(lead)}>
+          <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Editar ${titulo}`} onClick={() => acoes.onEditar(lead)}>
             <Pencil className="h-3.5 w-3.5" />
           </Button>
         </div>

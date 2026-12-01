@@ -187,6 +187,7 @@ export const ROTAS_DA_VISAO_MASTER: Record<string, readonly AreaArkefit[] | "tod
   "mentoria/aluno/:alunoId": ["mentoria"],
   equipe: ["socio"],
   comercial: ["comercial"],
+  ronda: ["comercial", "suporte", "financeiro"], // a Ronda da ArkeFit: o Suporte e o Financeiro veem as fases deles (RLS)
   contatos: ["comercial"], // endereço antigo do Pipeline
   pesquisa: ["comercial"], // a pesquisa de mercado do site; os e-mails, só o Sócio
   atendimento: ["comercial"], // o Prime embutido (atendimento.arkefit.com.br), entrando como o dono da ArkeFit nele
@@ -393,6 +394,15 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   "rpc:get_superadmin_pesquisa_mercado": { area: "comercial" },
   "rpc:exportar_emails_pesquisa_mercado": { area: "socio" },
   "fn:prime-prospeccao": { area: "comercial" },
+  // O CRM da Visão Master (27/11/2026): as três frentes, a temperatura e a Ronda da ArkeFit.
+  "rpc:responsaveis_comerciais": { area: "comercial" },
+  // Também do Suporte e do Financeiro nas fases deles: a primeira recusa pergunta as três áreas.
+  "rpc:registrar_contato_comercial": { area: "comercial" },
+  "rpc:ultimos_contatos_leads": { area: "comercial", motivo: "security invoker: segue o RLS de contatos_comerciais (20261477)" },
+  "rpc:numeros_crm_arkefit": { area: "comercial", motivo: "security invoker: segue o RLS de leads_comerciais, que é da área Comercial (20261477)" },
+  "from:ronda_arkefit_itens": { area: "comercial", motivo: "leitura direta: o RLS abre a fase de cada área (comercial, suporte, financeiro), com as duas etapas (20261475)" },
+  "from:contatos_comerciais": { area: "comercial", motivo: "leitura direta: o RLS abre ao Comercial, e o das academias ao Suporte e ao Financeiro (20261475)" },
+  "from:ronda_arkefit_scripts": { area: "comercial", motivo: "leitura das três áreas da Ronda; alterar é do Sócio, pelo RLS (20261475)" },
   // Suporte e implantação
   "rpc:get_superadmin_assistente_numeros": { area: "suporte" },
   "rpc:get_superadmin_chamados_suporte": { area: "suporte" },

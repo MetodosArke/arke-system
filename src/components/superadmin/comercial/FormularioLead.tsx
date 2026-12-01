@@ -5,6 +5,10 @@ import {
   ETAPAS_ABERTAS,
   FAIXAS,
   FORMULARIO_VAZIO,
+  FRENTES,
+  TIPOS_NEGOCIO,
+  rotuloFrente,
+  tituloDoLead,
   INTERESSES,
   ORIGENS_MANUAIS,
   acharDuplicado,
@@ -33,13 +37,31 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { HistoricoLeticia } from "./HistoricoLeticia";
+import { HistoricoContatos } from "./HistoricoContatos";
+import { RegistroContato } from "./RegistroContato";
+import type { Responsavel } from "./useResponsaveis";
 import { TagOrigem } from "./TagOrigem";
 import type { LeadComercial } from "./tipos";
 
 export type ModoFormulario = { modo: "novo" } | { modo: "editar"; lead: LeadComercial } | null;
 
+/** O instante do banco no formato do datetime-local, na hora do aparelho. */
+function paraCampoDataHora(valor: string | null): string {
+  if (!valor) return "";
+  const d = new Date(valor);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 const doLead = (l: LeadComercial): Formulario => ({
-  academia: l.academia,
+  ...FORMULARIO_VAZIO,
+  frente: l.frente ?? "academia",
+  tipo_negocio: l.tipo_negocio ?? "",
+  registro_profissional: l.registro_profissional ?? "",
+  responsavel_id: l.responsavel_id ?? "",
+  apresentacao_em: paraCampoDataHora(l.apresentacao_em),
+  valor_mensal: l.valor_mensal != null ? String(l.valor_mensal).replace(".", ",") : "",
+  academia: l.academia ?? "",
   nome: l.nome ?? "",
   telefone: l.telefone ?? "",
   email: l.email ?? "",
@@ -83,6 +105,8 @@ const NENHUM = "__nenhum__";
 export function FormularioLead({
   estado,
   existentes,
+  responsaveis,
+  frenteInicial,
   salvando,
   excluindo,
   onFechar,
@@ -91,6 +115,9 @@ export function FormularioLead({
 }: {
   estado: ModoFormulario;
   existentes: LeadComercial[];
+  responsaveis: Responsavel[];
+  /** A aba aberta no Pipeline: o lead novo nasce nela. */
+  frenteInicial?: string;
   salvando: boolean;
   excluindo: boolean;
   onFechar: () => void;
@@ -105,10 +132,10 @@ export function FormularioLead({
 
   useEffect(() => {
     if (!estado) return;
-    setForm(lead ? doLead(lead) : FORMULARIO_VAZIO);
+    setForm(lead ? doLead(lead) : { ...FORMULARIO_VAZIO, frente: frenteInicial ?? "academia" });
     setEtapa("novo");
     setErro(null);
-  }, [estado, lead]);
+  }, [estado, lead, frenteInicial]);
 
   const muda = (campo: keyof Formulario) => (valor: string) => setForm((f) => ({ ...f, [campo]: valor }));
   const texto = (campo: keyof Formulario) => ({
@@ -123,6 +150,12 @@ export function FormularioLead({
   const contatoMudou = !lead || (r.ok && (r.dados.telefone !== lead.telefone || r.dados.email !== lead.email));
   const duplicado = r.ok && contatoMudou ? acharDuplicado(r.dados, existentes, lead?.id) : null;
   const detalhe = rotuloDetalheOrigem(doSite ? "site" : form.origem);
+  const frente = form.frente;
+  const naAcademia = frente === "academia";
+  // O contato do site e o que a Letícia já acionou ficam na frente academia (o banco confere).
+  const frenteFixa = !!lead && (doSite || !!lead.agente_acionado_em);
+  const titulo = lead ? tituloDoLead(lead) : "Adicionar lead";
+  const aberto = lead ? ["novo", "qualificacao", "demonstracao", "negociacao"].includes(lead.status) : false;
 
   const salvar = () => {
     if ("erro" in r) {
@@ -137,11 +170,12 @@ export function FormularioLead({
     <Sheet open={!!estado} onOpenChange={(v) => !v && onFechar()}>
       <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
         <SheetHeader className="border-b px-6 py-4 text-left">
-          <SheetTitle>{lead ? lead.academia : "Adicionar lead"}</SheetTitle>
+          <SheetTitle>{titulo}</SheetTitle>
           <SheetDescription>
             {lead ? (
               <span className="flex flex-wrap items-center gap-2">
                 <TagOrigem origem={lead.origem} />
+                <span className="text-xs">{rotuloFrente(lead.frente)}</span>
                 <span>
                   Chegou em {formatarDataBR(lead.created_at)} · {ETAPAS.find((e) => e.id === lead.status)?.titulo}
                   {/* O contato está salvo, mas o aviso ao comercial falhou: conferir o endereço em Configurações. */}
@@ -149,19 +183,65 @@ export function FormularioLead({
                 </span>
               </span>
             ) : (
-              "Quem chamou no WhatsApp, ligou, foi indicado ou foi achado em prospecção. Os contatos do site entram sozinhos."
+              "Academia, pessoa física ou profissional: quem chamou no WhatsApp, ligou, foi indicado ou foi achado em prospecção. Os pedidos do site entram sozinhos."
             )}
           </SheetDescription>
         </SheetHeader>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-          <Secao titulo="Academia e contato">
-            <Campo id="lead-academia" rotulo="Academia *">
-              <Input {...texto("academia")} maxLength={160} autoComplete="off" />
-            </Campo>
-            <Campo id="lead-nome" rotulo="Nome do contato">
+          <Secao titulo="Frente">
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Frente do lead">
+              {FRENTES.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={frente === f.id}
+                  disabled={frenteFixa && f.id !== frente}
+                  onClick={() => muda("frente")(f.id)}
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-xs transition-colors disabled:opacity-50",
+                    frente === f.id ? "border-primary bg-primary/15 text-foreground" : "text-muted-foreground hover:border-primary/40",
+                  )}
+                >
+                  {f.singular}
+                </button>
+              ))}
+            </div>
+            {frenteFixa && <p className="text-[11px] text-muted-foreground">Contato do site ou acionado pela Letícia: fica na frente academia.</p>}
+          </Secao>
+
+          <Secao titulo={naAcademia ? "Academia e contato" : "Pessoa e contato"}>
+            {naAcademia && (
+              <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
+                <Campo id="lead-academia" rotulo="Academia *">
+                  <Input {...texto("academia")} maxLength={160} autoComplete="off" />
+                </Campo>
+                <Campo id="lead-tipo_negocio" rotulo="Tipo">
+                  <Select value={form.tipo_negocio || NENHUM} onValueChange={(v) => muda("tipo_negocio")(v === NENHUM ? "" : v)}>
+                    <SelectTrigger id="lead-tipo_negocio">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NENHUM}>Não sei</SelectItem>
+                      {TIPOS_NEGOCIO.map((t) => (
+                        <SelectItem key={t.id} value={t.id}>
+                          {t.rotulo}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Campo>
+              </div>
+            )}
+            <Campo id="lead-nome" rotulo={naAcademia ? "Nome do contato" : "Nome *"}>
               <Input {...texto("nome")} maxLength={120} autoComplete="off" />
             </Campo>
+            {frente === "profissional" && (
+              <Campo id="lead-registro_profissional" rotulo="Registro profissional (CREF)" dica="Opcional.">
+                <Input {...texto("registro_profissional")} maxLength={30} autoComplete="off" />
+              </Campo>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               <Campo id="lead-telefone" rotulo="WhatsApp / telefone">
                 <Input {...texto("telefone")} inputMode="tel" placeholder="(11) 98888-7777" />
@@ -225,6 +305,33 @@ export function FormularioLead({
             )}
           </Secao>
 
+          <Secao titulo="Acompanhamento">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Campo id="lead-responsavel_id" rotulo="Responsável">
+                <Select value={form.responsavel_id || NENHUM} onValueChange={(v) => muda("responsavel_id")(v === NENHUM ? "" : v)}>
+                  <SelectTrigger id="lead-responsavel_id">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NENHUM}>Sem responsável</SelectItem>
+                    {responsaveis.map((p) => (
+                      <SelectItem key={p.user_id} value={p.user_id}>
+                        {p.nome}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Campo>
+              <Campo id="lead-apresentacao_em" rotulo="Apresentação agendada">
+                <Input {...texto("apresentacao_em")} type="datetime-local" />
+              </Campo>
+            </div>
+            <Campo id="lead-valor_mensal" rotulo="Valor mensal fechado (R$)" dica="Para a receita nova dos números da Ronda. Opcional.">
+              <Input {...texto("valor_mensal")} inputMode="decimal" placeholder="0,00" />
+            </Campo>
+          </Secao>
+
+          {naAcademia && (
           <Secao titulo="Qualificação">
             <div className="grid gap-3 sm:grid-cols-2">
               <Campo id="lead-alunos_faixa" rotulo="Alunos">
@@ -278,6 +385,14 @@ export function FormularioLead({
               </Campo>
             )}
           </Secao>
+          )}
+          {!naAcademia && (
+            <Secao titulo="Conversa">
+              <Campo id="lead-mensagem" rotulo={frente === "profissional" ? "O que o profissional contou" : "O que a pessoa contou"}>
+                <Textarea {...texto("mensagem")} rows={3} maxLength={2000} />
+              </Campo>
+            </Secao>
+          )}
 
           <Secao titulo="Observações do vendedor">
             <Campo
@@ -289,7 +404,13 @@ export function FormularioLead({
             </Campo>
           </Secao>
 
-          {lead && <HistoricoLeticia lead={lead} />}
+          {lead && (
+            <Secao titulo="Contatos">
+              {aberto && <RegistroContato alvo={{ leadId: lead.id }} comApresentacao />}
+              <HistoricoContatos coluna="lead_id" id={lead.id} />
+            </Secao>
+          )}
+          {lead && naAcademia && <HistoricoLeticia lead={lead} />}
         </div>
 
         <SheetFooter className="flex-col gap-3 border-t px-6 py-4 sm:flex-col sm:space-x-0">
@@ -303,7 +424,7 @@ export function FormularioLead({
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" aria-hidden />
               <span>
                 Já existe um contato com este {duplicado.email && r.ok && duplicado.email === r.dados.email ? "e-mail" : "telefone"}:{" "}
-                <strong className="font-medium">{duplicado.academia}</strong>, em {ETAPAS.find((e) => e.id === duplicado.status)?.titulo ?? duplicado.status}.
+                <strong className="font-medium">{tituloDoLead(duplicado)}</strong>, em {ETAPAS.find((e) => e.id === duplicado.status)?.titulo ?? duplicado.status}.
  Confira antes de salvar.
               </span>
             </p>
@@ -318,7 +439,7 @@ export function FormularioLead({
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Excluir {lead.academia}?</AlertDialogTitle>
+                    <AlertDialogTitle>Excluir {titulo}?</AlertDialogTitle>
                     <AlertDialogDescription>
                       O contato e os e-mails da Letícia saem do quadro de vez. Para quem só não fechou, prefira mover para Perdido: o motivo ensina.
                     </AlertDialogDescription>

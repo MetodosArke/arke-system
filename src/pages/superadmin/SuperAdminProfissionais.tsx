@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { mensagemDeErroEdge } from "@/lib/erroEdge";
@@ -35,6 +36,19 @@ export default function SuperAdminProfissionais() {
   const [form, setForm] = useState(CADASTRO_INICIAL);
   const [busca, setBusca] = useState("");
   const [selecionado, setSelecionado] = useState<string | null>(null);
+
+  // O lead de profissional ganho no Pipeline (CRM da Visão Master, 27/11/2026)
+  // chega no estado da navegação, nunca na URL: abre o "Novo profissional"
+  // preenchido, uma vez, e o estado é limpo para não reabrir ao voltar.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const vindo = (location.state as { novoProfissional?: { nome: string; email: string; telefone: string } } | null)?.novoProfissional;
+  useEffect(() => {
+    if (!vindo || !cadastro) return;
+    setForm({ ...CADASTRO_INICIAL, full_name: vindo.nome, email: vindo.email, telefone: vindo.telefone });
+    setNovoAberto(true);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [vindo, cadastro, navigate, location.pathname]);
 
   const {
     data: profissionais,
