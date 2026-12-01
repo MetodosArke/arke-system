@@ -2,7 +2,7 @@
 
 Os controles de segurança da ArkeFit (METODOS ARKE LTDA) e os processos que os mantêm, na ordem dos itens 3 a 13 do Anexo I do contrato de Banking as a Service com o Asaas (Resolução Conjunta BCB/CMN nº 16/2025). Para cada item: o controle que existe, com o arquivo, a trava ou a rotina que o comprova, e o procedimento (quem faz, quando e onde fica o registro).
 
-**O repositório é público.** Aqui ficam os controles e os procedimentos, nunca segredo, login, endereço de máquina nem a lista do que está aberto. As vulnerabilidades abertas e os incidentes em apuração ficam no registro privado dos sócios (seções 8 e 9).
+**O repositório é privado desde 24/11/2026, mas já foi público e o histórico circulou.** Aqui ficam os controles e os procedimentos, nunca segredo, login, endereço de máquina nem a lista do que está aberto. As vulnerabilidades abertas e os incidentes em apuração ficam no registro privado dos sócios (seções 8 e 9).
 
 **Quem mantém:** os sócios. O documento muda no mesmo PR de qualquer troca de processo, de terceiro ou de acesso, e é relido inteiro a cada 6 meses (a próxima em abril de 2027).
 
@@ -189,6 +189,8 @@ A ArkeFit conta esses prazos sem a dobra do agente de pequeno porte (art. 6º, �
 
 - **A cada PR, no CI:** a auditoria das dependências de produção do app e do Gateway (`npm run auditar`, dentro do `npm run check`, reprova aviso alto ou crítico); os tipos, o lint e o `deno check` das funções; e as travas `*.guarda.test.ts`, que falham se uma armadilha conhecida voltar (71 em 14/10/2026).
 - **A cada envio ao GitHub:** a varredura de segredos, com bloqueio no envio, valeu até 24/11/2026, enquanto o repositório era público. A substituição está em decisão.
+- **Teste de invasão automatizado, toda semana** (desde 02/12/2026): o OWASP ZAP, no modo baseline, varre o app e o site publicados toda segunda-feira às 06:00 de Brasília (`.github/workflows/varredura-seguranca.yml`) atrás de falhas conhecidas (cabeçalhos de segurança, cookies, vazamento de informação, configuração), sem enviar formulário nem gravar dado. Achado alto reprova a execução e chega pelo e-mail do GitHub; o relatório fica nos artefatos por 90 dias. As regras ignoradas ficam em `.github/zap-regras.tsv`, cada uma com o motivo.
+- **Teste de invasão do isolamento entre academias** (`scripts/seguranca/isolamento.mjs`), a cada 6 meses com a auditoria de prontidão, depois de cada mudança nas regras de acesso e antes de cada marco: ataca pela API pública, com a chave que vai no navegador, sem login e com uma conta de cada papel da academia de demonstração (gestão, recepção, professor, nutrição, aluno). Tenta ler cada tabela sem login, ler e alterar e apagar as linhas de outras academias em cada tabela (a escrita numa transação sempre desfeita), o aluno ler as linhas de outros alunos e a recepção ler dado de saúde. Controles provam que o teste enxerga (cada conta lê e a gestão altera a própria academia). Sai com erro em qualquer acesso indevido.
 - **Os avisos de segurança do Supabase** (*Security Advisor*), conferidos a cada semana e depois de cada migration que cria tabela ou função.
 - **O Sentry:** erro novo é lido no dia, e o que sugerir falha de acesso vai para a triagem.
 - **As auditorias de prontidão:** uma revisão completa, do banco para cima, a cada 6 meses e antes de cada marco (primeiro cliente, primeira catraca).
