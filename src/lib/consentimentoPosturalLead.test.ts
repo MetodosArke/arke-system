@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { LINHA_ACEITE_POSTURAL_LEAD, VERSAO_ACEITE_POSTURAL_LEAD, linhaDoAceitePosturalLead, textoCanonicoPosturalLead } from "./consentimentoPosturalLead";
 
 /**
- * O aceite da Leitura Postural do visitante pelo botão (02/12/2026) segue a
+ * O aceite da Leitura Postural do visitante pelo botão (01/12/2026) segue a
  * prova do consentimento (20261410010000), como o do Mapa: a versão do app é a
  * do banco, e o SHA-256 da linha (com {academia}) está em
  * `hash_texto_consentimento`, em `postural_lead@<versão>`.

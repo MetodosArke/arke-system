@@ -167,7 +167,7 @@ describe("Leitura Postural: o botão de tirar a foto no teclado", () => {
 });
 
 describe("o relatório para a pessoa leva só o desenho, nunca a foto", () => {
-  // Decisão de 02/12/2026: no relatório do Mapa (o PDF que vai ao lead e ao
+  // Decisão de 01/12/2026: no relatório do Mapa (o PDF que vai ao lead e ao
   // aluno), a postura aparece só como os pontos e as linhas redesenhados dos
   // `pontos`. Nenhuma foto real entra, nem a do aluno que autorizou guardar.
   const RELATORIO = join(RAIZ, "src", "components", "mapa", "RelatorioDoMapa.tsx");

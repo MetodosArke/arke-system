@@ -13,7 +13,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Varredura de segredos no histórico inteiro, desde 02/12/2026. Repõe a
+      # Varredura de segredos no histórico inteiro, desde 01/12/2026. Repõe a
       # do GitHub, que o plano gratuito tirou quando o repositório ficou
       # privado (24/11/2026). O gitleaks roda pela imagem oficial, com a versão
       # fixa, e mostra o achado já mascarado (--redact). Alarme falso conhecido

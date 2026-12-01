@@ -1,7 +1,7 @@
 import { type Pilar } from "./conteudo";
 
 /**
- * O que o relatório do Mapa diz à própria pessoa (decisão de 02/12/2026): um
+ * O que o relatório do Mapa diz à própria pessoa (decisão de 01/12/2026): um
  * relatório só, completo, que mostra onde ela está e o que precisa de atenção,
  * e fecha com o caminho para chegar lá. Sem promessa de resultado.
  */

@@ -76,7 +76,7 @@ type DadosGravacao = {
  * foto é lida no aparelho; só sai dele, com o rosto pixelado, depois de a
  * leitura gravar e com a autorização do aluno.
  *
- * Do visitante (`leadId`, o balcão, 02/12/2026), nunca sai foto: o visitante
+ * Do visitante (`leadId`, o balcão, 01/12/2026), nunca sai foto: o visitante
  * aceita pelo botão "Começar as fotos", com a linha do aceite logo acima, e o
  * banco carimba a prova na linha da leitura.
  */
