@@ -49,6 +49,12 @@ describe("a prévia do Mapa público", () => {
     expect(screen.getByText(/chega pela equipe da ArkeFit/)).toBeInTheDocument();
   });
 
+  it("o mesmo texto dos dois perfis aparece uma vez só", () => {
+    const dois = { ...leitura, achados: [leitura.achados[0], { ...leitura.achados[0], chave: "desnivel_quadril" as const }] };
+    render(<PreviaDoMapa respostas={respostas} quem="ArkeFit" leitura={dois} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  });
+
   it("com a leitura sem achado: diz que nada ficou fora do esperado", () => {
     render(<PreviaDoMapa respostas={respostas} quem="ArkeFit" leitura={{ ...leitura, achados: [] }} />);
     expect(screen.getByText("Nenhuma medida ficou fora do esperado.")).toBeInTheDocument();

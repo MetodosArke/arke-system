@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Camera, Loader2, RefreshCw, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+
 import { Label } from "@/components/ui/label";
 import { DesenhoPostural } from "@/components/postural/DesenhoPostural";
 import { lerFotoDaVista, type Captura } from "@/components/postural/lerFoto";
@@ -164,7 +164,7 @@ export default function AutoleituraPostural({
             const id = `autoleitura-${v}`;
             const bloqueado = !motor || !!lendo;
             return (
-              <div key={v} className="min-w-0 space-y-1.5 rounded-md border p-2">
+              <div key={v} className="relative min-w-0 space-y-1.5 rounded-md border p-2">
                 <p className="text-xs font-semibold">{TITULO_VISTA[v]}</p>
                 {f ? (
                   <DesenhoPostural leitura={f.leitura} imagem={f.bitmap} rotulo={`Foto ${ROTULO_VISTA[v]} com os pontos do corpo`} />
@@ -190,7 +190,7 @@ export default function AutoleituraPostural({
                   </Button>
                 )}
                 {/* O campo vem antes do rótulo: o anel de foco do teclado aparece no rótulo pelo peer-focus-visible. */}
-                <Input
+                <input
                   id={id}
                   type="file"
                   accept="image/*"
@@ -204,9 +204,9 @@ export default function AutoleituraPostural({
                 />
                 <Label
                   htmlFor={id}
-                  className={`inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1 rounded-md border text-xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 ${bloqueado ? "pointer-events-none opacity-50" : ""}`}
+                  className={`inline-flex min-h-8 w-full cursor-pointer px-1 text-center items-center justify-center gap-1 rounded-md border text-xs peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 ${bloqueado ? "pointer-events-none opacity-50" : ""}`}
                 >
-                  <Camera className="h-3.5 w-3.5" aria-hidden="true" /> {f || erros[v] ? "Tirar de novo" : "Câmera do celular"}
+                  <Camera className="h-3.5 w-3.5" aria-hidden="true" /> {f || erros[v] ? "Tirar de novo" : "Câmera"}
                 </Label>
               </div>
             );

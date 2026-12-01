@@ -25,7 +25,7 @@ export default function PreviaDoMapa({ respostas, quem, leitura }: { respostas: 
           Índice de Equilíbrio: <span className="text-2xl">{m.indice ?? SEM_RESPOSTA}</span>
         </h2>
         <p className="text-xs text-muted-foreground">{LINHA_DO_INDICE}</p>
-        <div className="flex justify-center overflow-hidden">
+        <div className="min-w-0 overflow-hidden [&_.recharts-wrapper]:!h-auto [&_.recharts-wrapper]:max-w-full">
           <GraficoPilares m={m} />
         </div>
       </section>
@@ -43,8 +43,8 @@ export default function PreviaDoMapa({ respostas, quem, leitura }: { respostas: 
             <p className="text-sm">Nenhuma medida ficou fora do esperado.</p>
           ) : (
             <ul className="list-disc space-y-1 pl-5 text-sm">
-              {leitura.achados.map((a) => (
-                <li key={a.chave}>{a.textoAluno}</li>
+              {[...new Set(leitura.achados.map((a) => a.textoAluno))].map((texto) => (
+                <li key={texto}>{texto}</li>
               ))}
             </ul>
           )}
