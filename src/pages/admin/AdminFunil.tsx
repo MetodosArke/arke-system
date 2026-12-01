@@ -236,7 +236,7 @@ export default function AdminFunil() {
           <DialogHeader>
             <DialogTitle>Mapa ARKE · {verMapa?.nome}</DialogTitle>
           </DialogHeader>
-          {verMapa && <MapaDoLead mapa={verMapa.mapa} veSaude={veSaude} />}
+          {verMapa && <MapaDoLead mapa={verMapa.mapa} veSaude={veSaude} nome={verMapa.nome} />}
         </DialogContent>
       </Dialog>
 

@@ -50,3 +50,25 @@ export function useRespostasDoMapa(mapaId: string | null | undefined, ligado = t
     },
   });
 }
+
+/**
+ * O Mapa do lead da pessoa física (o link do Método direto), para a ficha do
+ * Pipeline da Visão Master: o RLS abre só à área Comercial (20261478).
+ */
+export function useMapaDoLeadComercial(leadComercialId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["mapa-do-lead-comercial", leadComercialId],
+    enabled: !!leadComercialId,
+    queryFn: async (): Promise<MapaLinha | null> => {
+      const { data, error } = await supabase
+        .from("mapas")
+        .select(COLUNAS_MAPA)
+        .eq("lead_comercial_id", leadComercialId!)
+        .order("respondido_em", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as MapaLinha | null) ?? null;
+    },
+  });
+}

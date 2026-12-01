@@ -123,7 +123,7 @@ export function useMapasDosLeads(organizationId: string | undefined) {
 }
 
 /** O Mapa do lead: quem atende a saúde vê o resultado; a recepção, a data e o caminho. */
-export function MapaDoLead({ mapa, veSaude }: { mapa: MapaLinha; veSaude: boolean }) {
+export function MapaDoLead({ mapa, veSaude, nome }: { mapa: MapaLinha; veSaude: boolean; nome?: string }) {
   const respostas = useRespostasDoMapa(mapa.id, veSaude);
   return (
     <div className="space-y-2">
@@ -137,7 +137,7 @@ export function MapaDoLead({ mapa, veSaude }: { mapa: MapaLinha; veSaude: boolea
         </p>
       )}
       {veSaude && respostas.error && <ErroAoCarregar oQue="as respostas do Mapa" onTentarDeNovo={() => void respostas.refetch()} />}
-      {veSaude && respostas.data && <ResultadoMapa respostas={respostas.data} />}
+      {veSaude && respostas.data && <ResultadoMapa respostas={respostas.data} nome={nome} respondidoEm={mapa.respondido_em} />}
     </div>
   );
 }

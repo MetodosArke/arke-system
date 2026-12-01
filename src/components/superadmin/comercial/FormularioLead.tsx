@@ -10,6 +10,7 @@ import {
   rotuloFrente,
   tituloDoLead,
   INTERESSES,
+  ORIGENS_DO_SERVIDOR,
   ORIGENS_MANUAIS,
   acharDuplicado,
   rotuloDetalheOrigem,
@@ -41,6 +42,7 @@ import { HistoricoContatos } from "./HistoricoContatos";
 import { RegistroContato } from "./RegistroContato";
 import type { Responsavel } from "./useResponsaveis";
 import { TagOrigem } from "./TagOrigem";
+import { MapaDoLeadComercial } from "./MapaDoLeadComercial";
 import type { LeadComercial } from "./tipos";
 
 export type ModoFormulario = { modo: "novo" } | { modo: "editar"; lead: LeadComercial } | null;
@@ -126,6 +128,8 @@ export function FormularioLead({
 }) {
   const lead = estado?.modo === "editar" ? estado.lead : null;
   const doSite = lead?.origem === "site";
+  // Site e Mapa entram só pelo servidor: o canal não se troca.
+  const origemFixa = lead && ORIGENS_DO_SERVIDOR.includes(lead.origem) ? lead.origem : undefined;
   const [form, setForm] = useState<Formulario>(FORMULARIO_VAZIO);
   const [etapa, setEtapa] = useState("novo");
   const [erro, setErro] = useState<string | null>(null);
@@ -144,12 +148,12 @@ export function FormularioLead({
     onChange: (e: { target: { value: string } }) => muda(campo)(e.target.value),
   });
 
-  const r = validarLead(form, doSite ? "site" : undefined);
+  const r = validarLead(form, origemFixa);
   // Na edição, só avisa se o telefone ou o e-mail mudaram: o duplicado que já
   // existia é conhecido, e avisar a cada observação salva vira ruído.
   const contatoMudou = !lead || (r.ok && (r.dados.telefone !== lead.telefone || r.dados.email !== lead.email));
   const duplicado = r.ok && contatoMudou ? acharDuplicado(r.dados, existentes, lead?.id) : null;
-  const detalhe = rotuloDetalheOrigem(doSite ? "site" : form.origem);
+  const detalhe = rotuloDetalheOrigem(origemFixa ?? form.origem);
   const frente = form.frente;
   const naAcademia = frente === "academia";
   // O contato do site e o que a Letícia já acionou ficam na frente academia (o banco confere).
@@ -261,8 +265,12 @@ export function FormularioLead({
           </Secao>
 
           <Secao titulo="Origem">
-            {doSite ? (
-              <p className="text-xs text-muted-foreground">Veio pelo formulário do site. O canal de um contato do site não se troca.</p>
+            {origemFixa ? (
+              <p className="text-xs text-muted-foreground">
+                {doSite
+                  ? "Veio pelo formulário do site. O canal de um contato do site não se troca."
+                  : "Respondeu o Mapa ARKE pelo link do Método. O canal não se troca."}
+              </p>
             ) : (
               <Campo id="lead-origem" rotulo="Por onde chegou *">
                 <Select value={form.origem} onValueChange={muda("origem")}>
@@ -403,6 +411,12 @@ export function FormularioLead({
               <Textarea {...texto("observacoes_vendedor")} rows={4} maxLength={2000} />
             </Campo>
           </Secao>
+
+          {lead?.origem === "mapa" && (
+            <Secao titulo="Mapa ARKE">
+              <MapaDoLeadComercial leadId={lead.id} nome={lead.nome ?? undefined} />
+            </Secao>
+          )}
 
           {lead && (
             <Secao titulo="Contatos">

@@ -3,6 +3,8 @@ import {
   acharDuplicado,
   combinaBusca,
   FORMULARIO_VAZIO,
+  ORIGENS_MANUAIS,
+  linkDoMapaMetodo,
   leticiaCuidando,
   motivoSemAcionar,
   normalizarTelefone,
@@ -177,5 +179,20 @@ describe("tempoNaEtapa e busca", () => {
     expect(combinaBusca(lead, "sao paulo")).toBe(true);
     expect(combinaBusca(lead, "8888")).toBe(true);
     expect(combinaBusca(lead, "leve")).toBe(false);
+  });
+});
+
+describe("o Mapa ARKE do Método direto no Pipeline", () => {
+  const pf = { ...FORMULARIO_VAZIO, frente: "pessoa_fisica", nome: "Maria Souza", telefone: "11988887777" };
+  it("o canal mapa entra só pelo servidor: não se escolhe à mão, e o lead que veio por ele salva", () => {
+    expect(ORIGENS_MANUAIS.map((o) => o.id)).not.toContain("mapa");
+    expect(validarLead({ ...pf, origem: "mapa" })).toMatchObject({ ok: false, erro: expect.stringContaining("Mapa") });
+    expect(validarLead({ ...pf, origem: "whatsapp" }, "mapa")).toMatchObject({ ok: true, dados: expect.objectContaining({ origem: "mapa" }) });
+  });
+  it("o link do Mapa leva o slug do Método direto e a origem", () => {
+    expect(linkDoMapaMetodo("https://app.arkefit.com.br", "insta gram")).toBe(
+      "https://app.arkefit.com.br/#/mapa/arkefit-metodo-online?origem=insta%20gram",
+    );
+    expect(linkDoMapaMetodo("https://x")).toBe("https://x/#/mapa/arkefit-metodo-online");
   });
 });

@@ -987,3 +987,157 @@ Também entraram:
 - **O caminho do Mapa aparecia duas vezes** (no cabeçalho e no resultado). O cabeçalho passa a mostrar o caminho só para quem não vê o resultado, que é a recepção.
 
 Conferido: o link público gravou o lead em produção, com o selo "Mapeado" e a origem; tipos e lint sem erro; os testes dos componentes da equipe passaram (os dois que estouraram o prazo passaram sozinhos).
+
+## Fila de Atendimento por categoria e com filtros (30/11/2026)
+
+A fila em `/admin` ganhou as **categorias** pelo tipo da tarefa (Cobrança, Falta e inércia, Risco e engajamento, Saúde, Atestado, Equipamento, Atendimento, Outros), como abas com a contagem, e os filtros de responsável, prazo (vencida, hoje, esta semana), prioridade, situação e busca pelo nome do aluno.
+
+- A regra mora em `src/lib/filaAtendimento.ts`: o mapa de tipo para categoria é exaustivo (tipo novo no enum quebra o tipo), e a categoria Saúde é a mesma lista de `tarefa_de_saude()` (o teste compara com `TAREFAS_DE_SAUDE`).
+- A recepção não recebe as tarefas de saúde pelo RLS; a aba só aparece quando tem tarefa, então ela nem vê a aba.
+- O prazo compara a data de Brasília como texto; a semana é a de `semanaBrasilia` (domingo a sábado).
+- Os filtros ficam em estado, sem persistir.
+
+Conferido: `filaAtendimento.test.ts` (3 testes, com o prazo das 23h30 de Brasília que já é o dia seguinte em UTC); as guardas de cache, estado vazio, acessibilidade e vínculo passaram.
+
+## Mapa ARKE: o gráfico dos 8 Pilares e o guia de atendimento (30/11/2026)
+
+O resultado do Mapa (`ResultadoMapa.tsx`), na ficha do aluno e no Mapa do lead, ganhou o gráfico de círculo dos 8 Pilares (radar do `recharts`, que já estava no projeto e fica fora do pacote inicial) e o botão **Exportar guia (PDF)**.
+
+- **O nome do gráfico** mora numa constante só, `NOME_GRAFICO_MAPA` (`src/lib/mapa/guia.ts`), com o valor provisório "Roda do Equilíbrio" até o responsável escolher. A tela e o guia leem dali; o artigo da Central tem o nome escrito, e `guia.test.ts` falha se o artigo e a constante divergirem (ou se o nome virar "roda da vida", o do concorrente).
+- **O gráfico mostra o equilíbrio** (100 menos o valor do pilar), para a borda ser o "em dia"; as barras continuam com o valor de atenção e a faixa.
+- **O guia** é a mesma área imprimível do treino e da Central (`print-area--documento` e `window.print()`): o navegador imprime ou salva em PDF, sem mandar dado de saúde a serviço nenhum. Traz o resultado inteiro e as respostas por bloco (`respostasPorBloco`).
+- A recepção continua vendo só a data e o caminho: o botão está dentro do resultado, que só quem atende a saúde recebe.
+
+Conferido: `guia.test.ts` (2), `QuestionarioMapa.test.tsx` (4), e as guardas `mapaSemSaude`, `pacoteInicial` e `acessibilidade` passaram; tipos sem erro.
+
+## Venda do Método à pessoa física pelo link do Mapa (30/11/2026)
+
+O link público do Mapa da organização do Método direto (`/#/mapa/arkefit-metodo-online?origem=...`) passa a criar o lead na frente `pessoa_fisica` do Pipeline da Visão Master (`leads_comerciais`), e não no Funil de uma academia. O lead leva o canal novo `mapa` e o `?origem=` no detalhe.
+
+**Por que pelo slug que já existe:** a página, a edge function `mapa-publico`, o captcha, o freio e o aceite pelo "Começar" ficam iguais. Quem decide é `gravar_mapa_publico`: quando a organização é `metodo_direto`, grava o lead comercial; nas outras, segue como antes.
+
+**Migration `20261478010000_mapa_lead_comercial.sql`:**
+- **A origem `mapa`** entra em `leads_comerciais` e, como `site`, não se escolhe nem se troca à mão (`ORIGENS_DO_SERVIDOR`).
+- **`mapas.lead_comercial_id`**, com a regra "pelo menos um alvo" ajustada para os três alvos.
+- **`gravar_mapa`** ganha `_lead_comercial_id` com padrão nulo. A versão antiga sai, então as chamadas de 12 argumentos seguem iguais.
+- **As leituras de `mapas` e `mapa_respostas` foram trocadas inteiras**, mantendo uma regra por operação. O Mapa do lead comercial fica só com `acesso_arkefit('comercial')`, e sai do caminho da academia (`is_org_staff`, `atende_saude`).
+
+**Na tela:**
+- **A ficha do lead** no Pipeline ganha o bloco Mapa ARKE, com o mesmo `ResultadoMapa` (gráfico e guia).
+- **A aba Pessoa física** ganha "Copiar link do Mapa".
+- **A Visão Master** declara `from:mapas` e `from:mapa_respostas` na área Comercial.
+- **A Ronda:** o lead novo entra na Ronda da ArkeFit (`lead_novo`) pela rotina que já existe.
+- **A guarda `mapaSemSaude`** passa a aceitar só essa coluna nova em `mapas`, que não é resposta.
+
+**Desvios:**
+- **O slug fica fixo no app** (`SLUG_MAPA_METODO`), com a marca `ponytail`.
+- **Os textos da página pública continuam dizendo "academia"**, como pedido (o aceite fica igual). Está na revisão do fluxo abaixo, item 12.
+
+**Conferido em transação desfeita, com a migration aplicada no mesmo pedido:**
+- **O lead pelo link do Método** nasce `pessoa_fisica`, `mapa`, com o detalhe `instagram`, `novo`, sem responsável e com o telefone só com os dígitos.
+- **O link da Ponto Alto** segue criando o lead do Funil.
+- **A Ronda da ArkeFit** gerou o item `lead_novo`.
+- **O Sócio (aal2)** lê 1 Mapa e 1 resposta, e o gestor da Ponto Alto lê 0 e 0.
+- **Testes:** `crmComercial.test.ts` e as guardas `mapaSemSaude`, `acessosArkefit`, `rlsSemRegra`, `migrations`, `historicoBanco`, `colunasConsultas`, `estadoVazio`, `chavesDeCache`, `rondaArkefitSemSaude` e `tarefasPorDono` (107 testes) passaram, e os tipos estão sem erro.
+
+**A aplicar:** a migration e o histórico (`supabase/historico/`). Não há função a publicar, porque `mapa-publico` não mudou.
+
+## Fluxo do aluno Free até o acolhimento: revisão de 30/11/2026
+
+Revisão só de leitura do código, sem mudança, para o responsável decidir. Percorri a matrícula (pelo link e pela recepção), a senha, os aceites, os portões do app, a home com a Próxima Ação, o Mapa ARKE e a entrada no acolhimento M.A.P.A.® de quem compra o Método.
+
+### O que a pessoa vê, passo a passo
+
+**A. Matrícula pelo link da academia** (`/#/p/<slug>`, `src/pages/public/PublicMatricula.tsx`)
+1. Uma página com o nome da academia pede nome, e-mail, telefone, CPF e data de nascimento, mais a caixa "Li e aceito os Termos de Uso e a Política de Privacidade" e o captcha. Não pede senha, plano nem pagamento.
+2. "Confirmar matrícula" chama `matricula-publica`. Ela cria a conta sem senha, o perfil, o vínculo `aluno` e o aluno (plano Free, sem matrícula em plano da academia), e grava o aceite dos dois documentos. Depois manda o e-mail de recuperação do Auth, que leva a `/auth/definir-senha`.
+3. A tela diz "Enviamos para o seu e-mail um link para criar a sua senha", com dois links: "Não chegou? Pedir o link de novo" (o primeiro acesso) e "Já criei a senha: entrar". Se a senha não for criada em 7 dias, a conta é apagada.
+
+**B. Cadastro pela recepção** (`src/pages/admin/AdminAlunos.tsx`, `convidar-membro`)
+1. A equipe cadastra, com CPF e data de nascimento obrigatórios. A pessoa recebe o e-mail de convite, e a tela oferece também "Enviar Ativação via WhatsApp" (quem envia o link é a pessoa da equipe).
+2. A matrícula num plano da academia (a mensalidade) é outro passo, na ficha do aluno (`academia-criar-matricula`).
+3. Quem não achou o e-mail usa o QR da recepção, `/#/p/<slug>/primeiro-acesso` (`PrimeiroAcesso.tsx`): digita o e-mail ou o celular e recebe o link de novo.
+
+**C. A senha** (`src/pages/auth/DefinirSenha.tsx`). A tela mostra "Bem-vindo(a) à ArkeFit" e "Validando seu convite...". A pessoa cria a senha nova (com a conferência de senha vazada) e vai para `/app`.
+
+**D. Os portões do app, nesta ordem** (`src/App.tsx`, rota `/app`):
+1. o vínculo;
+2. o aceite dos documentos (`AceiteDocumentosGate`, tela "Antes de continuar"), quando falta o aceite vigente. O aluno cadastrado pela recepção passa por aqui na primeira entrada;
+3. o acolhimento, só para o aluno do Método;
+4. o pagamento (`AlunoBillingGate`, tela "Pagamento pendente");
+5. a situação (pausado, inadimplente);
+6. o encerramento.
+
+**E. A home** (`AlunoDashboard.tsx`, `definirProximaAcao()`) mostra uma Próxima Ação só. A ordem é esta:
+1. a mensalidade vencida;
+2. a mensagem nova;
+3. **"Faça o seu Mapa ARKE"**, para quem não tem Mapa (aos 90 dias, "Refaça");
+4. "Sua ficha está sendo preparada", sem treino publicado;
+5. "Treino de hoje";
+6. o check-in "Como está sendo seguir seu plano?";
+7. a água;
+8. em dia.
+
+**F. O Mapa ARKE no app** (`AlunoMapa.tsx`):
+- o tamanho é o da academia (Padrão, salvo outra escolha);
+- a faixa de idade sai da data de nascimento;
+- o aceite é o botão "Começar";
+- ao enviar, a pessoa vai para Evolução.
+
+O menor só faz o Mapa com a liberação do responsável. Sem ela, o Mapa nem vira Próxima Ação.
+
+**G. Quando compra o Método** (pela academia, ou pela ArkeFit no Vender o Método):
+1. Na próxima leitura do `AuthContext`, o portão do acolhimento leva à tela cheia `/app/onboarding` (`Onboarding.tsx`).
+2. São 5 etapas de texto livre (objetivo, rotina, sono, estresse, experiência, dores, medicamentos, alimentação), mais o consentimento de saúde.
+3. Ao enviar, a anamnese abre a tarefa de acolhimento para o mentor.
+4. A home diz "Sua ficha está sendo preparada" até o mentor publicar o treino.
+
+O Mapa do aluno do Método é o Completo, com 40 perguntas.
+
+### O que está confuso, repetido ou quebrado
+
+1. **Duas coisas chamadas "M.A.P.A./Mapa" para o mesmo aluno.**
+   - O acolhimento do Método é a fase "M.A.P.A.® — Descobrir" (`src/pages/app/AlunoDashboard.tsx:67`), e o questionário é o "Mapa ARKE" (`src/lib/proximaAcao.ts:160`).
+   - O aluno do Método faz os dois.
+   - *Sugestão:* chamar o questionário sempre de "Mapa ARKE" e a fase de "Descobrir", ou fazer do Mapa Completo a primeira etapa do acolhimento.
+2. **O acolhimento e o Mapa Completo perguntam a mesma coisa.**
+   - Sono, estresse, dor, medicamentos, alimentação e o que a pessoa não come estão no onboarding (`src/pages/app/Onboarding.tsx:85`, `:94`, `:105`) e de novo nas perguntas 15 a 32 do Mapa (`src/lib/mapa/conteudo.ts`).
+   - *Sugestão:* o onboarding do Método passar a ser o Mapa Completo, mais as perguntas abertas que faltam (objetivo e expectativa), com um consentimento só.
+3. **Dois aceites de saúde em sequência.**
+   - Um é a caixa do consentimento de saúde no onboarding (`Onboarding.tsx:301`); o outro, a linha acima do "Começar" do Mapa.
+   - *Sugestão:* juntar os dois no mesmo momento, se o item 2 for adiante.
+4. **Quem compra o Método com um Mapa recente não é chamado a completar.**
+   - `mapaPendente()` só devolve "fazer" ou "refazer" (`src/lib/mapa/checkRota.ts:94`).
+   - O aluno com o Padrão de menos de 90 dias que passa para o Método nunca vê a Próxima Ação do Completo, embora `AlunoMapa.tsx:52` saiba completar.
+   - *Sugestão:* um terceiro estado, "completar", quando o tamanho do último Mapa é menor que o de agora.
+5. **O Mapa do interessado não acompanha a pessoa que se matricula.**
+   - O Mapa do link fica no lead (`lead_id`), e o app lê só `aluno_id` (`src/components/mapa/consultasMapa.ts:33`).
+   - Sem a equipe clicar em "Ligar a este aluno", o aluno refaz o Mapa do zero. A frase "vê só as perguntas que faltam" (`AlunoMapa.tsx:24`) não se cumpre.
+   - *Sugestão:* ligar sozinho pelo telefone ou pelo CPF na matrícula, ou mostrar um aviso na ficha.
+6. **A matrícula pelo link cria o aluno em dia, sem plano nem mensalidade.**
+   - `matricula-publica` insere o aluno sem matrícula em plano (`supabase/functions/matricula-publica/index.ts:280`), e a cobrança depende de a equipe abrir a ficha.
+   - *A conferir:* se há tarefa ou aviso para a academia de "matriculado pelo link, sem plano".
+   - *Sugestão:* uma tarefa de cobrança, ou a escolha do plano na página pública.
+7. **O aluno Free sem treino não gera sinal para a academia.**
+   - A home diz "Sua ficha está sendo preparada" (`src/lib/proximaAcao.ts:178`), mas o "sem treino" só existe no console do mentor do Método (`supabase/migrations/20261452010000_dor_e_esforco_so_com_quem_atende_a_saude.sql:393`).
+   - *A conferir:* se a Ronda Diária da academia pega o aluno novo sem ficha.
+   - *Sugestão:* uma fase "aluno sem treino" na Ronda.
+8. **A tela da senha fala da ArkeFit e de "convite" para quem se matriculou sozinho.**
+   - A tela mostra "Bem-vindo(a) à ArkeFit" e "Validando seu convite..." (`src/pages/auth/DefinirSenha.tsx:153`, `:166`), depois de uma matrícula feita na página com a marca da academia.
+   - *Sugestão:* o nome da academia e "Validando o seu link...".
+9. **O aceite dos documentos acontece em momentos diferentes.**
+   - Pelo link, o aceite é na matrícula (`matricula-publica/index.ts:310`). Pela recepção, é na primeira entrada (`AceiteDocumentosGate`).
+   - Funciona, mas a mesma pessoa vê telas diferentes conforme a porta por onde entrou.
+   - *Sugestão:* deixar como está, ou explicar no artigo da Central.
+10. **O menor do Método fica preso na tela cheia do acolhimento.**
+    - O portão (`src/App.tsx:181`) manda ao onboarding, que espera o aceite do responsável (`Onboarding.tsx:301`). Até lá, o app inteiro fica fechado, inclusive o treino do Free.
+    - *Sugestão:* o portão deixar passar quando a liberação de saúde está pendente, com a Próxima Ação "Aguardando o seu responsável".
+11. **A ordem dos portões põe o acolhimento antes do pagamento** (`src/App.tsx`, rota `/app`).
+    - O aluno do Método com a mensalidade vencida preenche a anamnese inteira antes de ver "Pagamento pendente".
+    - *Sugestão:* pôr o portão do pagamento antes do acolhimento.
+12. **O texto do link público do Mapa fala sempre de "academia".**
+    - As frases são "Dez perguntas rápidas para a academia..." e "Responda na academia, com o seu responsável" (`src/pages/public/MapaPublico.tsx:119`, `:85`).
+    - Agora existe o link do Método direto (`arkefit-metodo-online`), e a pessoa física lê "academia" quando quem atende é a ArkeFit.
+    - *Sugestão:* "a equipe" no lugar de "a academia".
+
+Nada disso foi corrigido nesta rodada.
