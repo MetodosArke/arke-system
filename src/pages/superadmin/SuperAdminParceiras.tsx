@@ -86,7 +86,7 @@ export default function SuperAdminParceiras() {
         </p>
       </div>
       <Tabs defaultValue="parceiras">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="parceiras">Parceiras</TabsTrigger>
           <TabsTrigger value="dias">Dias de avaliação</TabsTrigger>
           {socio && <TabsTrigger value="repasses">Repasses do mês</TabsTrigger>}

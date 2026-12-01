@@ -46,7 +46,7 @@ export default function ParceiraGanhos() {
         <Card key={m.mes}>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center justify-between text-base">
-              <span className="capitalize">{nomeDoMes(m.mes)}</span>
+              <span>{nomeDoMes(m.mes)}</span>
               <span className="tabular-nums">{reais(m.total)}</span>
             </CardTitle>
           </CardHeader>

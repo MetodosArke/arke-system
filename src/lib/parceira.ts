@@ -73,7 +73,8 @@ export function ganhosPorMes(ganhos: Ganho[]): { mes: string; itens: Ganho[]; to
     }));
 }
 
-/** "dezembro de 2026". */
+/** "Dezembro de 2026". */
 export function nomeDoMes(mes: string): string {
-  return formatarDataBR(`${mes}-01`, { month: "long", year: "numeric", day: undefined });
+  const nome = formatarDataBR(`${mes}-01`, { month: "long", year: "numeric", day: undefined });
+  return nome.charAt(0).toUpperCase() + nome.slice(1);
 }

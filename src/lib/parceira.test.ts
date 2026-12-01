@@ -23,7 +23,7 @@ describe("a tela da parceira", () => {
       g({ id: "4", data_pagamento: "2026-12-01", valor: -20, status: "saldo_devedor", situacao: "saldo_devedor" }),
     ]);
     expect(meses.map((m) => [m.mes, m.total])).toEqual([["2026-12", -20], ["2026-11", 30]]);
-    expect(nomeDoMes("2026-11")).toBe("novembro de 2026");
+    expect(nomeDoMes("2026-11")).toBe("Novembro de 2026");
     expect(rotuloEtapa("aderiu")).toBe("Aderiu ao Método");
   });
 });
