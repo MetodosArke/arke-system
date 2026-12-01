@@ -3,6 +3,7 @@ import {
   criarOuAdotarAssinatura,
   hojeEmBrasilia,
   obterOuCriarCustomer,
+  parceiraDaAssinatura,
   repasseDoSplit,
   somenteDigitos,
 } from "./fluxo.ts";
@@ -94,7 +95,7 @@ servir("asaas-create-subscription", async (req: Request) => {
     const admin = createClient(supabaseUrl, serviceRoleKey);
     const { data: aluno, error: alunoError } = await admin
       .from("alunos")
-      .select("id, organization_id, nivel_atacado, user_id, metodo_arke_status")
+      .select("id, organization_id, nivel_atacado, user_id, metodo_arke_status, parceira_id")
       .eq("id", aluno_id)
       .maybeSingle();
 
@@ -175,6 +176,35 @@ servir("asaas-create-subscription", async (req: Request) => {
         { error: "Conclua o onboarding da academia (Painel → Onboarding) antes de cobrar alunos pelo ARKE." },
         422
       );
+    }
+
+    // Módulo Parceiro (01/12/2026): o aluno do Método direto indicado por uma
+    // academia parceira leva a comissão dela, travada na assinatura. No split,
+    // a assinatura sai com o split percentual para a carteira da parceira; no
+    // repasse, sem split (a ArkeFit paga por PIX, com a aprovação do Sócio).
+    // A regra mora em `parceiraDaAssinatura` (fluxo.ts), espelho de
+    // `src/lib/comissaoParceira.ts` e de `public.comissao_parceira()`.
+    let parceira: ReturnType<typeof parceiraDaAssinatura> = null;
+    if (direto && aluno.parceira_id) {
+      const { data: org_parceira, error: erroParceira } = await admin
+        .from("organizations")
+        .select("id, parceira, status, forma_recebimento_parceira, asaas_wallet_id, comissao_parceira_percentual")
+        .eq("id", aluno.parceira_id)
+        .maybeSingle();
+      if (erroParceira) {
+        console.error("Falha ao ler a parceira", resumoDoErro(erroParceira));
+        return jsonResponse({ error: "Não foi possível ler a academia parceira do aluno." }, 500);
+      }
+      if (org_parceira?.parceira) {
+        parceira = parceiraDaAssinatura({
+          direto,
+          parceiraId: org_parceira.id,
+          ativa: org_parceira.status === "ativo" || org_parceira.status === "trial",
+          forma: org_parceira.forma_recebimento_parceira,
+          carteira: org_parceira.asaas_wallet_id,
+          percentual: org_parceira.comissao_parceira_percentual === null ? null : Number(org_parceira.comissao_parceira_percentual),
+        });
+      }
     }
 
     // Qual Asaas: organização em trial é homologação e fala com o sandbox;
@@ -279,12 +309,21 @@ servir("asaas-create-subscription", async (req: Request) => {
       descricao: direto ? `ARKE — Método online — nível ${aluno.nivel_atacado}` : `ARKE — ${org.nome} — nível ${aluno.nivel_atacado}`,
       walletIdAcademia: direto ? null : org.asaas_wallet_id,
       valorLiquidoAcademia,
+      splitParceira: parceira?.split ?? null,
     });
     if ("erro" in resultado) {
       return jsonResponse({ error: resultado.erro }, 502);
     }
     const subscription = resultado.assinatura;
     const jaExistente = resultado.adotada ? resultado.assinatura : null;
+    // Na adoção vale o split que já está lá: a trava do split só se ele tem a parceira.
+    const travaParceira =
+      parceira &&
+      (!jaExistente ||
+        parceira.trava.forma_recebimento_parceira === "repasse" ||
+        (jaExistente.split ?? []).some((s) => !!s.percentualValue && s.walletId === parceira?.split?.walletId))
+        ? parceira.trava
+        : { parceira_id: null, comissao_parceira_percentual: null, forma_recebimento_parceira: null };
 
     // --- Persistência (service role: grava independente de RLS, já validamos acima) ---
     const { data: assinatura, error: upsertError } = await admin
@@ -304,6 +343,7 @@ servir("asaas-create-subscription", async (req: Request) => {
           trial_fim: null,
           asaas_subscription_id: subscription.id,
           proxima_cobranca: subscription.nextDueDate ?? primeiroVencimento,
+          ...travaParceira,
         },
         { onConflict: "aluno_id" }
       )
