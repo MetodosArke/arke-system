@@ -60,9 +60,22 @@ export const ORIGENS = [
   { id: "telefone", rotulo: "Telefone", cor: "bg-orange-700 dark:bg-orange-600" },
   { id: "indicacao", rotulo: "Indicação", cor: "bg-violet-600 dark:bg-violet-500" },
   { id: "prospeccao", rotulo: "Prospecção", cor: "bg-pink-600 dark:bg-pink-500" },
+  // O link do Mapa ARKE do Método direto: entra só pelo servidor, como o site (20261478).
+  { id: "mapa", rotulo: "Mapa ARKE", cor: "bg-teal-700 dark:bg-teal-600" },
 ] as const;
 export type Origem = (typeof ORIGENS)[number]["id"];
-export const ORIGENS_MANUAIS = ORIGENS.filter((o) => o.id !== "site");
+/** Os canais que entram só pelo servidor: não se escolhem nem se trocam à mão. */
+export const ORIGENS_DO_SERVIDOR: readonly string[] = ["site", "mapa"];
+export const ORIGENS_MANUAIS = ORIGENS.filter((o) => !ORIGENS_DO_SERVIDOR.includes(o.id));
+
+/**
+ * O link público do Mapa ARKE do Método direto (a organização `metodo_direto`):
+ * quem responde vira lead da frente pessoa física, com a origem.
+ * ponytail: o slug fixo; se a organização do Método direto mudar de endereço, muda aqui.
+ */
+export const SLUG_MAPA_METODO = "arkefit-metodo-online";
+export const linkDoMapaMetodo = (base: string, origem?: string) =>
+  `${base}/#/mapa/${SLUG_MAPA_METODO}${origem ? `?origem=${encodeURIComponent(origem)}` : ""}`;
 export const rotuloOrigem = (o: string) => ORIGENS.find((x) => x.id === o)?.rotulo ?? o;
 export const corOrigem = (o: string) => ORIGENS.find((x) => x.id === o)?.cor ?? "bg-muted-foreground";
 
@@ -76,6 +89,7 @@ export function rotuloDetalheOrigem(origem: string): { rotulo: string; dica: str
       obrigatorio: true,
     };
   if (origem === "site") return { rotulo: "Veio de", dica: "Campanha ou site de onde o visitante chegou.", obrigatorio: false };
+  if (origem === "mapa") return { rotulo: "Veio de", dica: "O ?origem= do link do Mapa (Instagram, anúncio...).", obrigatorio: false };
   return null;
 }
 
@@ -218,6 +232,7 @@ export function validarLead(
   if (uf && !/^[A-Z]{2}$/.test(uf)) return { ok: false, erro: "UF com duas letras, como SP." };
   if (!ORIGENS.some((o) => o.id === origem)) return { ok: false, erro: "Escolha por onde a academia chegou." };
   if (!origemFixa && origem === "site") return { ok: false, erro: "Contato do site entra só pelo formulário da página de vendas." };
+  if (!origemFixa && origem === "mapa") return { ok: false, erro: "Quem veio pelo Mapa ARKE entra só pelo link do Mapa." };
   if (origem === "prospeccao" && detalhe.length < 2)
     return { ok: false, erro: "Na prospecção, diga onde encontrou o contato: ele vai no primeiro e-mail." };
 

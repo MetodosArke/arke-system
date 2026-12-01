@@ -401,6 +401,8 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   "rpc:ultimos_contatos_leads": { area: "comercial", motivo: "security invoker: segue o RLS de contatos_comerciais (20261477)" },
   "rpc:numeros_crm_arkefit": { area: "comercial", motivo: "security invoker: segue o RLS de leads_comerciais, que é da área Comercial (20261477)" },
   "from:ronda_arkefit_itens": { area: "comercial", motivo: "leitura direta: o RLS abre a fase de cada área (comercial, suporte, financeiro), com as duas etapas (20261475)" },
+  "from:mapas": { area: "comercial", motivo: "o Mapa do lead da pessoa física: o RLS abre o de lead comercial ao Comercial, com as duas etapas (20261478)" },
+  "from:mapa_respostas": { area: "comercial", motivo: "as respostas do Mapa do lead da pessoa física: o RLS abre ao Comercial só o de lead comercial (20261478)" },
   "from:contatos_comerciais": { area: "comercial", motivo: "leitura direta: o RLS abre ao Comercial, e o das academias ao Suporte e ao Financeiro (20261475)" },
   "from:ronda_arkefit_scripts": { area: "comercial", motivo: "leitura das três áreas da Ronda; alterar é do Sócio, pelo RLS (20261475)" },
   // Suporte e implantação

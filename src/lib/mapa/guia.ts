@@ -3,8 +3,8 @@ import type { Respostas } from "./calculo";
 
 /**
  * O nome do gráfico de círculo dos 8 Pilares, num lugar só: a tela, o guia
- * impresso e o artigo da Central (`painel-mapa-arke.md`, conferido pelo
- * teste). Provisório até o responsável escolher; nunca "roda da vida", que é
+ * impresso e os artigos da Central (`painel-mapa-arke.md` e `vm-comercial.md`,
+ * conferidos pelo teste). Provisório até o responsável escolher; nunca "roda da vida", que é
  * o nome do concorrente.
  */
 export const NOME_GRAFICO_MAPA = "Roda do Equilíbrio";

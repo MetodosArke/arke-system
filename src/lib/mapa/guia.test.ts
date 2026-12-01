@@ -14,8 +14,10 @@ describe("guia do Mapa", () => {
   });
 
   it("o artigo da Central usa o mesmo nome do gráfico, e nunca o do concorrente", () => {
-    const artigo = readFileSync(join(__dirname, "../../content/ajuda/painel-mapa-arke.md"), "utf8");
-    expect(artigo).toContain(NOME_GRAFICO_MAPA);
+    for (const nome of ["painel-mapa-arke", "vm-comercial"]) {
+      const artigo = readFileSync(join(__dirname, `../../content/ajuda/${nome}.md`), "utf8");
+      expect(artigo, nome).toContain(NOME_GRAFICO_MAPA);
+    }
     expect(NOME_GRAFICO_MAPA.toLowerCase()).not.toContain("roda da vida");
   });
 });

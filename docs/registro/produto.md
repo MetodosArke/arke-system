@@ -1009,3 +1009,35 @@ O resultado do Mapa (`ResultadoMapa.tsx`), na ficha do aluno e no Mapa do lead, 
 - A recepção continua vendo só a data e o caminho: o botão está dentro do resultado, que só quem atende a saúde recebe.
 
 Conferido: `guia.test.ts` (2), `QuestionarioMapa.test.tsx` (4), e as guardas `mapaSemSaude`, `pacoteInicial` e `acessibilidade` passaram; tipos sem erro.
+
+## Venda do Método à pessoa física pelo link do Mapa (30/11/2026)
+
+O link público do Mapa da organização do Método direto (`/#/mapa/arkefit-metodo-online?origem=...`) passa a criar o lead na frente `pessoa_fisica` do Pipeline da Visão Master (`leads_comerciais`), e não no Funil de uma academia. O lead leva o canal novo `mapa` e o `?origem=` no detalhe.
+
+**Por que pelo slug que já existe:** a página, a edge function `mapa-publico`, o captcha, o freio e o aceite pelo "Começar" ficam iguais. Quem decide é `gravar_mapa_publico`: quando a organização é `metodo_direto`, grava o lead comercial; nas outras, segue como antes.
+
+**Migration `20261478010000_mapa_lead_comercial.sql`:**
+- **A origem `mapa`** entra em `leads_comerciais` e, como `site`, não se escolhe nem se troca à mão (`ORIGENS_DO_SERVIDOR`).
+- **`mapas.lead_comercial_id`**, com a regra "pelo menos um alvo" ajustada para os três alvos.
+- **`gravar_mapa`** ganha `_lead_comercial_id` com padrão nulo. A versão antiga sai, então as chamadas de 12 argumentos seguem iguais.
+- **As leituras de `mapas` e `mapa_respostas` foram trocadas inteiras**, mantendo uma regra por operação. O Mapa do lead comercial fica só com `acesso_arkefit('comercial')`, e sai do caminho da academia (`is_org_staff`, `atende_saude`).
+
+**Na tela:**
+- **A ficha do lead** no Pipeline ganha o bloco Mapa ARKE, com o mesmo `ResultadoMapa` (gráfico e guia).
+- **A aba Pessoa física** ganha "Copiar link do Mapa".
+- **A Visão Master** declara `from:mapas` e `from:mapa_respostas` na área Comercial.
+- **A Ronda:** o lead novo entra na Ronda da ArkeFit (`lead_novo`) pela rotina que já existe.
+- **A guarda `mapaSemSaude`** passa a aceitar só essa coluna nova em `mapas`, que não é resposta.
+
+**Desvios:**
+- **O slug fica fixo no app** (`SLUG_MAPA_METODO`), com a marca `ponytail`.
+- **Os textos da página pública continuam dizendo "academia"**, como pedido (o aceite fica igual). Está na revisão do fluxo abaixo, item 12.
+
+**Conferido em transação desfeita, com a migration aplicada no mesmo pedido:**
+- **O lead pelo link do Método** nasce `pessoa_fisica`, `mapa`, com o detalhe `instagram`, `novo`, sem responsável e com o telefone só com os dígitos.
+- **O link da Ponto Alto** segue criando o lead do Funil.
+- **A Ronda da ArkeFit** gerou o item `lead_novo`.
+- **O Sócio (aal2)** lê 1 Mapa e 1 resposta, e o gestor da Ponto Alto lê 0 e 0.
+- **Testes:** `crmComercial.test.ts` e as guardas `mapaSemSaude`, `acessosArkefit`, `rlsSemRegra`, `migrations`, `historicoBanco`, `colunasConsultas`, `estadoVazio`, `chavesDeCache`, `rondaArkefitSemSaude` e `tarefasPorDono` (107 testes) passaram, e os tipos estão sem erro.
+
+**A aplicar:** a migration e o histórico (`supabase/historico/`). Não há função a publicar, porque `mapa-publico` não mudou.

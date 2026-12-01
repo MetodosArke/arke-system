@@ -4879,6 +4879,7 @@ export type Database = {
           caminho: string | null
           faixa_idade: number | null
           id: string
+          lead_comercial_id: string | null
           lead_id: string | null
           organization_id: string
           origem: string
@@ -4898,6 +4899,7 @@ export type Database = {
           caminho?: string | null
           faixa_idade?: number | null
           id?: string
+          lead_comercial_id?: string | null
           lead_id?: string | null
           organization_id: string
           origem: string
@@ -4917,6 +4919,7 @@ export type Database = {
           caminho?: string | null
           faixa_idade?: number | null
           id?: string
+          lead_comercial_id?: string | null
           lead_id?: string | null
           organization_id?: string
           origem?: string
@@ -4933,6 +4936,13 @@ export type Database = {
             columns: ["aluno_id"]
             isOneToOne: false
             referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapas_lead_comercial_id_fkey"
+            columns: ["lead_comercial_id"]
+            isOneToOne: false
+            referencedRelation: "leads_comerciais"
             referencedColumns: ["id"]
           },
           {
@@ -10697,6 +10707,7 @@ export type Database = {
           _aluno_id: string
           _caminho: string
           _faixa_idade: number
+          _lead_comercial_id?: string
           _lead_id: string
           _organization_id: string
           _origem: string

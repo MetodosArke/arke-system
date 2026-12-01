@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Kanban, Plus, Search } from "lucide-react";
+import { Kanban, Link2, Plus, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirGravacao } from "@/lib/gravacao";
 import { useToast } from "@/hooks/use-toast";
 import { todasAsLinhas } from "@/lib/paginar";
 import { cn } from "@/lib/utils";
-import { ETAPAS_ABERTAS, FRENTES, ORIGENS, combinaBusca, numerosDoPipeline, tituloDoLead, type DadosLead } from "@/lib/crmComercial";
+import { ETAPAS_ABERTAS, FRENTES, ORIGENS, linkDoMapaMetodo, combinaBusca, numerosDoPipeline, tituloDoLead, type DadosLead } from "@/lib/crmComercial";
 import { ROTULO_FAIXA, temperaturaDoLead, type FaixaTemperatura } from "@/lib/temperaturaLead";
 import { RespostaAutomatica } from "@/components/superadmin/RespostaAutomatica";
 import { useAcessoArkefit } from "@/hooks/useAcessoArkefit";
@@ -98,6 +98,16 @@ export default function SuperAdminComercial() {
   }, [leads, ultimos.data, nomes]);
 
   const recarregar = () => void queryClient.invalidateQueries({ queryKey: CHAVE });
+  // O link do Mapa do Método direto: quem responde entra aqui, na frente pessoa física.
+  const copiarLinkDoMapa = async () => {
+    const link = linkDoMapaMetodo(window.location.origin);
+    try {
+      await navigator.clipboard.writeText(link);
+      toast({ title: "Link do Mapa copiado", description: "Acrescente ?origem=instagram (ou outro nome) para saber de onde veio cada lead." });
+    } catch {
+      toast({ title: "Copie o link", description: link });
+    }
+  };
   const falhou = (titulo: string) => (e: Error) => toast({ title: titulo, description: e.message, variant: "destructive" });
 
   const salvar = useMutation({
@@ -228,9 +238,16 @@ export default function SuperAdminComercial() {
           </h1>
           <p className="text-sm text-muted-foreground">Academias, pessoa física e profissionais, do primeiro contato ao fechamento.</p>
         </div>
-        <Button onClick={() => setFormulario({ modo: "novo" })}>
-          <Plus className="mr-1.5 h-4 w-4" aria-hidden /> Adicionar lead
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {frente === "pessoa_fisica" && (
+            <Button variant="outline" onClick={() => void copiarLinkDoMapa()}>
+              <Link2 className="mr-1.5 h-4 w-4" aria-hidden /> Copiar link do Mapa
+            </Button>
+          )}
+          <Button onClick={() => setFormulario({ modo: "novo" })}>
+            <Plus className="mr-1.5 h-4 w-4" aria-hidden /> Adicionar lead
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-1.5 border-b pb-2" role="tablist" aria-label="Frente">

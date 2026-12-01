@@ -53,7 +53,9 @@ describe("Mapa ARKE: nenhuma resposta de saúde fora de mapa_respostas", () => {
       .map((l) => l.split(/\s+/)[0]);
     expect(colunas.sort()).toEqual([...COLUNAS_PERMITIDAS].sort());
     expect(corpo).not.toMatch(/jsonb/);
-    expect(sql).not.toMatch(/alter table public\.mapas\s+add column/);
+    // Só o alvo novo (o lead comercial do Método direto, 20261478), que não é resposta.
+    const novas = [...sql.matchAll(/alter table public\.mapas\s+add column (\w+)/g)].map((m) => m[1]);
+    expect(novas).toEqual(["lead_comercial_id"]);
   });
 
   it("as perguntas de cada tamanho no banco são as do app", () => {
