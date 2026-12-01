@@ -178,7 +178,7 @@ O fecho da etapa 1 e da etapa 2 do roteiro do Prime.
 
 **Por quê.** Na apresentação comercial do Pacto (16/11/2026), a tela de CRM do dia foi o que mais chamou a atenção: a academia abre o dia e sabe com quem falar e por quê. A Ronda Diária é a nossa, com nome e desenho próprios (`docs/superpowers/specs/2026-11-25-ronda-diaria-design.md`, plano em `docs/superpowers/plans/2026-11-25-ronda-diaria.md`). A lista é uma **foto do dia** (`ronda_itens`), gerada de madrugada por `gerar_ronda_do_dia` e acrescida na hora pelo lead novo: o Objetivo do dia não muda de tamanho enquanto a recepção trabalha, e item não feito não passa para o dia seguinte (volta só se a pessoa continuar na condição). O contato grava só por `registrar_contato_ronda`, que marca o item e fecha a tarefa ligada com o comentário como desfecho.
 
-**A correção da fila.** A especificação dizia que a Ronda entrava no lugar da Retenção. Lendo o código, a fila que a academia trabalha é **Atendimento (Fila)**, e a Retenção é um relatório. Decisão do responsável (25/11): a Ronda entra no menu logo abaixo de Atendimento; a fila continua com todos os tipos de tarefa; as tarefas de cobrança, inércia e engajamento baixo aparecem nas duas telas e são as mesmas linhas; a Retenção fica como relatório. A especificação foi corrigida.
+**A correção da fila.** A especificação dizia que a Ronda entrava no lugar da Retenção. Lendo o código, a fila que a academia trabalha é **Atendimento (Fila)**, e a Retenção é um relatório. Decisão do responsável (25/11): a Ronda entra no menu logo abaixo de Atendimento; a fila continua com todos os tipos de tarefa; as tarefas de cobrança, inércia e engajamento baixo aparecem nas duas telas e são as mesmas linhas; a Retenção fica como relatório. A especificação foi corrigida. (Superado em 01/12/2026: a pedido do responsável, a Ronda fica no menu logo depois do Funil de Vendas.)
 
 **Decisões no caminho.**
 - **Professor de referência** (`alunos.professor_referencia_id`): troca só por `definir_professor_referencia` (gestão e recepção, auditada só com ids); o treino publicado preenche quando está vazio. O status do treino publicado é `ativo`, e não `publicado` como o plano supunha. A troca em lote ficou para depois: a lista de alunos não tem seleção múltipla. O seletor está na ficha do aluno.
@@ -261,3 +261,48 @@ As migrations `20261474010000` a `20261477010000` foram aplicadas com autorizaç
 - **Em transação desfeita, antes de aplicar:** a primeira Ronda da ArkeFit gerou 2 itens (1 lead novo e 1 academia em risco), e a segunda vez gerou 0. Os 4 leads atuais ficaram na frente academia, e a rotina ficou agendada para `20 8 * * *`.
 - **Verificação:** `npm run check` sem erro (o `deno check` passou nas 64 funções e a auditoria não achou vulnerabilidades).
 - **Falta:** o teste manual do responsável em produção.
+
+## A Ronda e o Funil das academias com números (01/12/2026)
+
+**Por quê.** O responsável achou que a Ronda Diária das academias "aparece com muito pouca informação": faltavam gráficos estilo BI para ler o resultado rápido. O desenho aprovado leva para as academias o que já funciona no CRM da Visão Master (kanban, temperatura e números), reaproveitando a regra e os componentes de lá.
+
+**O que entrou.**
+- **Ronda Diária** (`AdminRonda`):
+  - O kanban (Interessados, Vendas e renovação, Fidelização, Retornos, cada coluna com feitos/total) no lugar das três colunas. O cartão traz o nome, a fase, o motivo neutro, a temperatura (no interessado), o sinal de contatado, o WhatsApp do aparelho com o script e Registrar. A ficha (`FichaRonda`, a mesma) abre num Sheet. No celular, as colunas rolam de lado com encaixe dentro do quadro, e a página não rola para o lado.
+  - No topo da aba Hoje: o Objetivo do dia em anel, os contatos do dia por canal em barras, a conversão de 30 dias (novos → aula experimental → matriculados, com a %) e os retornos de hoje e amanhã.
+  - A aba Resultados (7 ou 30 dias, recharts), cada gráfico com a conclusão no título: o funil do período, os contatos por dia, a tabela por pessoa (contatos, itens feitos, objetivo próprio e matrículas), os motivos de perda, as objeções e as origens com a conversão de cada uma.
+  - O filtro "Só os meus" junto com o de professor e a data; os scripts e a regra de quem vê o quê não mudaram.
+- **Funil de vendas** (`AdminFunil`): a temperatura e os dias na etapa no cartão; os filtros por temperatura e origem; no topo, leads abertos, quentes, conversão em 30 dias e tempo médio até a matrícula.
+- **Menu:** a Ronda Diária logo depois do Funil de Vendas.
+- **Banco** (20261484010000, não aplicada):
+  - `leads.etapa_desde`, carimbada por `trg_leads_etapa_desde` (na inclusão e na troca de etapa; sem troca, fica o valor de antes, e ninguém escreve pela API). Os atuais recebem o `updated_at`, com o gatilho do `updated_at` desligado durante o preenchimento para não mudar a ordem do Funil.
+  - `numeros_ronda_academia(_organization_id, _inicio, _fim)`, `security invoker`, um `jsonb` com todas as seções (uma ida ao banco).
+
+**Decisões no caminho.**
+- **A temperatura do lead da academia** é a mesma regra e os mesmos pesos do Pipeline (`temperaturaDoLeadAcademia` em `temperaturaLead.ts`): Em contato pesa como qualificação, Aula experimental como apresentação agendada, e a aula experimental conta como a apresentação. Indicação é a origem que começa por "indica", a mesma conta de `gerar_ronda_do_dia`. **Sem espelho em SQL:** a rotina da Ronda não usa a temperatura.
+- **O funil é por safra:** os leads que entraram no período, quantos chegaram à aula experimental *ou além* (a aula marcada, ou a etapa experimental, negociação ou matriculado) e quantos estão matriculados. Contar "ou além" mantém as barras afinando, porque há quem se matricule sem aula. As matrículas por pessoa e o tempo até a matrícula contam quem virou aluno no período (`etapa_desde`).
+- **"Objetivo do dia cumprido" por pessoa** virou duas colunas: os itens que a pessoa fechou e o objetivo próprio (os itens que eram dela, do professor de referência, feitos sobre o total). A meta por colaborador ficou fora, como pedido.
+- **A renovação ficou de fora.** A matrícula não tem fim de ciclo: o plano trimestral, semestral ou anual segue ativo depois do ciclo, e nada marca "renovou". Contar quem seguiu ativa como renovação seria um número inventado.
+- **Os nomes da tabela por pessoa** vêm de `nomesDosUsuarios` (o RLS de quem pede).
+- **Antes da migration, a tela funciona:** `lerComEtapaDesde` lê sem a coluna quando ela não existe, e os dias na etapa contam do `updated_at`, de onde a migration preenche os atuais. **Dependem da migration** a conversão de 30 dias (no topo da Ronda e do Funil), o tempo até a matrícula e a aba Resultados, que leem `numeros_ronda_academia` e mostram `<ErroAoCarregar>` até ela subir. O kanban, os canais, os retornos, a temperatura e os filtros funcionam já. O caminho sem a coluna sai depois (comentário `ponytail:` em `consultas.ts`).
+- **A lista do Funil** passou a ler todas as linhas (`todasAsLinhas`; era `.limit(500)` sem tratar o erro) e trata o erro da consulta.
+- **O script do WhatsApp no cartão** usa a consulta da aba Scripts (`useScriptsRonda`, extraída de `ScriptsRonda`), com a mesma chave.
+
+**Um defeito no caminho.** `somarDias` fazia a conta com `toISOString().slice(0, 10)`, que o `dataBrasilia.guarda` proíbe; passou a montar a data pelas partes UTC, como `somarMeses`.
+
+**Conferido** (sem aplicar nada em produção):
+- **Banco, em transação desfeita no projeto de produção** (rollback em todas; depois, a coluna, as duas funções e os leads de teste conferidos ausentes):
+  - o preenchimento deixou 0 nulos, 0 `updated_at` alterados e `etapa_desde` igual ao `updated_at` em todos;
+  - a inclusão carimba agora mesmo com valor mandado; a alteração sem troca de etapa mantém o valor de antes; a troca carimba;
+  - os números com dados de teste: funil 5 → 1 → 1, 1 matrícula com 10,0 dias, "Preço" e " preço" no mesmo motivo (2), "Preço alto" e "preço alto " na mesma objeção (2), "Instagram" e "instagram " na mesma origem (2, 1 aluno);
+  - por pessoa, cada contagem bateu (o professor: 1 item feito, 1 de 1 próprio, 1 matrícula);
+  - o professor vê 107 itens de 108 (sem o item de outro professor), e numa academia que não é dele, tudo zero.
+- **A Ponto Alto real, em 30 dias:** 1 interessado novo, 102 itens da Ronda com 1 feito, 1 contato. Com 24 leads e 72 contatos sintéticos em transação desfeita: funil 25 → 8 → 4, 15,0 dias até a matrícula.
+- **Testes novos:** `temperaturaLead.test` (+5, a academia), `rondaDiaria.test` (+4, os números), `AdminRonda.test` (4, o kanban e os números de hoje, no lugar dos 2 das colunas), `ResultadosRonda.test` (1, as conclusões nos títulos).
+- **Defeito plantado:** Em contato pesando como novo fez 3 testes de `temperaturaLead.test` falharem; desfeito.
+- **Tela,** o app do branch local contra o banco de produção, na Ponto Alto, com toda escrita barrada pela prova (nenhuma tentada) e a resposta de `numeros_ronda_academia` vinda da própria função rodada em transação desfeita:
+  - a gestora no computador: a Ronda com 14 itens nos quatro grupos, os números de hoje, a ficha no Sheet e os Resultados de 7 e 30 dias (os reais, quase vazios, e os sintéticos); o menu com a Ronda depois do Funil;
+  - o Funil com a temperatura e os dias na etapa em cada cartão aberto (todos frios: a demonstração não tem contato registrado e os leads estão parados há 57 dias) e o filtro Fria;
+  - o professor no celular, sem o filtro de professor; a gestora no celular, o Funil e a ficha. A página não rolou para o lado em nenhuma das três telas; nenhum erro de página.
+- `npm run check` sem erro (os tipos, o lint com os 142 avisos antigos, o `deno check` das 64 funções e a auditoria sem vulnerabilidades). Os testes ligados (`npx vitest run` com os novos, os da Ronda e do Funil e as guardas `rondaSemSaude`, `estadoVazio`, `acessibilidade`, `numeros`, `chavesDeCache`, `paginar`, `migrations`, `historicoBanco`, `pacoteInicial`, `colunasConsultas`, `dataBrasilia`, `acessoPainel` e `modoEssencial`): 20 arquivos e 123 testes. No caminho, mover `useScriptsRonda` para fora de `ScriptsRonda.tsx` tirou o aviso novo do fast refresh.
+- **Falta:** aplicar a migration 20261484010000, gerar os tipos de novo (os da migration foram escritos à mão), renovar o `supabase/historico/` e publicar `assistente-academia` (os artigos da Ronda e do Funil mudaram).

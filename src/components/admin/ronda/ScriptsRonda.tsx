@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
+import { useScriptsRonda } from "./consultas";
 import { exigirGravacao } from "@/lib/gravacao";
 import { FASES_RONDA, ROTULO_FASE, invalidarRonda, type FaseRonda } from "@/lib/rondaDiaria";
 
@@ -13,23 +14,7 @@ export function ScriptsRonda({ organizationId }: { organizationId: string }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [editando, setEditando] = useState<Partial<Record<FaseRonda, string>>>({});
-  const scripts = useQuery({
-    queryKey: ["ronda-scripts", organizationId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("ronda_scripts")
-        .select("id, organization_id, fase, texto")
-        .or(`organization_id.eq.${organizationId},organization_id.is.null`);
-      if (error) throw error;
-      const porFase = new Map<string, { id: string | null; texto: string; daAcademia: boolean }>();
-      for (const s of data ?? []) {
-        if (s.organization_id === organizationId || !porFase.has(s.fase)) {
-          porFase.set(s.fase, { id: s.organization_id ? s.id : null, texto: s.texto, daAcademia: !!s.organization_id });
-        }
-      }
-      return porFase;
-    },
-  });
+  const scripts = useScriptsRonda(organizationId);
   const salvar = useMutation({
     // O update que o RLS descarta responde 200 sem linha: exigirGravacao acusa.
     mutationFn: async (d: { fase: FaseRonda; texto: string; id: string | null }) => {

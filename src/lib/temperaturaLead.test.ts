@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { CASOS_TEMPERATURA, PESOS_TEMPERATURA, faixaTemperatura, pontosTemperatura, temperaturaDoLead, type LeadTemperatura } from "./temperaturaLead";
+import {
+  CASOS_TEMPERATURA,
+  PESOS_TEMPERATURA,
+  diasNaEtapa,
+  ehIndicacao,
+  faixaTemperatura,
+  pontosTemperatura,
+  temperaturaDoLead,
+  temperaturaDoLeadAcademia,
+  type LeadAcademiaTemperatura,
+  type LeadTemperatura,
+} from "./temperaturaLead";
 
 // 27/11/2026, 15h de Brasília (18h UTC).
 const AGORA = new Date("2026-11-27T18:00:00Z");
@@ -80,5 +91,43 @@ describe("temperatura do lead", () => {
   it("os casos que o espelho em SQL também roda dão o número escrito neles", () => {
     expect(CASOS_TEMPERATURA.length).toBeGreaterThanOrEqual(10);
     for (const c of CASOS_TEMPERATURA) expect(pontosTemperatura(c.lead, new Date(c.agora)), c.nome).toBe(c.pontos);
+  });
+});
+
+describe("temperatura do lead da academia", () => {
+  // Contato 25 (o peso de qualificação), nunca contatado -5, parado há 5 dias 0 → 20, como o lead do Pipeline.
+  const lead: LeadAcademiaTemperatura = { etapa: "contato", origem: "Instagram", etapa_desde: dia("2026-11-22"), aula_experimental_em: null, ultimo_contato: null };
+  const pts = (m: Partial<LeadAcademiaTemperatura>) => temperaturaDoLeadAcademia({ ...lead, ...m }, AGORA)?.pontos ?? null;
+
+  it("usa os pesos do Pipeline para cada etapa do Funil", () => {
+    expect(pts({ etapa: "novo" })).toBe(5);
+    expect(pts({})).toBe(20);
+    expect(pts({ etapa: "experimental" })).toBe(35);
+    expect(pts({ etapa: "negociacao" })).toBe(50);
+  });
+
+  it("matriculado e perdido não têm temperatura", () => {
+    expect(temperaturaDoLeadAcademia({ ...lead, etapa: "matriculado" }, AGORA)).toBeNull();
+    expect(temperaturaDoLeadAcademia({ ...lead, etapa: "perdido" }, AGORA)).toBeNull();
+  });
+
+  it("a aula experimental conta como a apresentação, e a indicação pela origem", () => {
+    expect(pts({ aula_experimental_em: "2026-11-28T15:00:00Z" })).toBe(35); // amanhã +15
+    expect(pts({ aula_experimental_em: "2026-11-26T15:00:00Z" })).toBe(30); // feita +10
+    expect(pts({ origem: "Indicação" })).toBe(30);
+    expect(pts({ origem: "indicado pela Ana" })).toBe(30);
+    expect(ehIndicacao(null)).toBe(false);
+    expect(ehIndicacao("Sem indicação")).toBe(false);
+  });
+
+  it("o contato registrado e os dias parado na etapa entram como no Pipeline", () => {
+    expect(pts({ ultimo_contato: dia("2026-11-26") })).toBe(45);
+    expect(pts({ etapa_desde: dia("2026-11-12") })).toBe(0);
+    expect(temperaturaDoLeadAcademia({ ...lead, etapa: "negociacao", origem: "indicação", ultimo_contato: dia("2026-11-27"), etapa_desde: dia("2026-11-27") }, AGORA)?.faixa).toBe("quente");
+  });
+
+  it("conta os dias na etapa em datas de Brasília", () => {
+    expect(diasNaEtapa(dia("2026-11-22"), AGORA)).toBe(5);
+    expect(diasNaEtapa("2026-11-27T02:30:00Z", AGORA)).toBe(1); // 23h30 do dia 26 em Brasília
   });
 });

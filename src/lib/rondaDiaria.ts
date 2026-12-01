@@ -5,6 +5,7 @@
  * A lista de fases é a mesma do `check` de `ronda_itens.fase` (o Check de Rota
  * do Mapa ARKE entrou em 20261473010000).
  */
+import { dataBrasilia } from "./dataBrasilia";
 
 export const FASES_RONDA = [
   "lead_novo",
@@ -112,3 +113,72 @@ export function linkWhatsApp(telefone: string | null | undefined, texto: string)
   const numero = telefoneWhatsApp(telefone);
   return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(texto)}` : null;
 }
+
+// ── Os números (01/12/2026) ────────────────────────────────────────────────
+// Saem de `numeros_ronda_academia` (security invoker, com o RLS de quem pede);
+// aqui ficam só as contas da tela.
+
+export type NumerosRondaAcademia = {
+  /** A safra do período: entraram, chegaram à aula experimental (ou além) e estão matriculados. */
+  funil: { novos: number; experimental: number; matriculados: number };
+  /** Viraram aluno no período, e a média de dias da entrada à matrícula. */
+  matriculas: number;
+  dias_ate_matricula: number | null;
+  objetivo: { total: number; feitos: number };
+  contatos_por_dia: { dia: string; total: number }[];
+  por_pessoa: { user_id: string; contatos: number; feitos: number; proprios: number; proprios_feitos: number; matriculas: number }[];
+  motivos_perda: { motivo: string; total: number }[];
+  objecoes: { objecao: string; total: number }[];
+  origens: { origem: string; total: number; matriculados: number }[];
+};
+
+/** Porcentagem inteira, ou nulo quando não há base. */
+export const porcento = (parte: number, todo: number): number | null => (todo > 0 ? Math.round((parte / todo) * 100) : null);
+
+/** As etapas do funil, cada uma com a conversão a partir da anterior. */
+export function etapasDoFunil(f: NumerosRondaAcademia["funil"]) {
+  return [
+    { etapa: "Novos", total: f.novos, conversao: null as number | null },
+    { etapa: "Aula experimental", total: f.experimental, conversao: porcento(f.experimental, f.novos) },
+    { etapa: "Matriculados", total: f.matriculados, conversao: porcento(f.matriculados, f.experimental) },
+  ];
+}
+
+/** Os contatos por canal (os de hoje, no topo da Ronda). */
+export function contatosPorCanal(contatos: { canal: string }[]): Record<CanalRonda, number> {
+  const porCanal: Record<CanalRonda, number> = { ligacao: 0, whatsapp: 0, email: 0, pessoal: 0 };
+  for (const c of contatos) if (c.canal in porCanal) porCanal[c.canal as CanalRonda]++;
+  return porCanal;
+}
+
+/** Os retornos agendados para hoje e para amanhã, em datas de Brasília. */
+export function retornosHojeEAmanha(agendados: { agendado_para: string | null }[], hoje: string) {
+  const amanha = somarDias(hoje, 1);
+  let deHoje = 0;
+  let deAmanha = 0;
+  for (const a of agendados) {
+    if (!a.agendado_para) continue;
+    const dia = dataBrasilia(new Date(a.agendado_para));
+    if (dia === hoje) deHoje++;
+    else if (dia === amanha) deAmanha++;
+  }
+  return { hoje: deHoje, amanha: deAmanha };
+}
+
+/** Soma dias a uma data pura (`YYYY-MM-DD`). */
+export function somarDias(d: string, dias: number): string {
+  const alvo = new Date(utc(d) + dias * MS_DIA);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${alvo.getUTCFullYear()}-${p(alvo.getUTCMonth() + 1)}-${p(alvo.getUTCDate())}`;
+}
+
+/** Os contatos por dia do período, com zero nos dias sem contato (a linha não pula dia). */
+export function contatosDiaADia(porDia: { dia: string; total: number }[], inicio: string, fim: string) {
+  const total = new Map(porDia.map((p) => [p.dia, Number(p.total) || 0]));
+  const dias: { dia: string; total: number }[] = [];
+  for (let d = inicio; d <= fim; d = somarDias(d, 1)) dias.push({ dia: d, total: total.get(d) ?? 0 });
+  return dias;
+}
+
+/** O primeiro caractere em maiúscula (os motivos e objeções vêm como foram digitados). */
+export const comMaiuscula = (t: string) => (t ? t[0].toLocaleUpperCase("pt-BR") + t.slice(1) : t);

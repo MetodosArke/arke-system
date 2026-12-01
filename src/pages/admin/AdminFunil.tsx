@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirGravacao } from "@/lib/gravacao";
@@ -14,6 +14,14 @@ import { ChevronLeft, ChevronRight, Compass, Filter, MessageCircle, Plus, Trash2
 import { MapaDoLead, MapearVisitante, useMapasDosLeads } from "@/components/admin/MapearVisitante";
 import type { MapaLinha } from "@/components/mapa/consultasMapa";
 import { atendeSaude } from "@/lib/acessoPainel";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ErroAoCarregar } from "@/components/ErroAoCarregar";
+import { TagTemperatura } from "@/components/superadmin/comercial/TagTemperatura";
+import { useNumerosRonda, useUltimosContatosDosLeads } from "@/components/admin/ronda/consultas";
+import { decimal } from "@/lib/numeros";
+import { todasAsLinhas } from "@/lib/paginar";
+import { comMaiuscula, invalidarRonda, porcento } from "@/lib/rondaDiaria";
+import { ROTULO_FAIXA, diasNaEtapa, temperaturaDoLeadAcademia, type FaixaTemperatura } from "@/lib/temperaturaLead";
 
 const ETAPAS = [
   { id: "novo", titulo: "Novo" },
@@ -34,13 +42,30 @@ type Lead = {
   aula_experimental_em: string | null;
   observacao: string | null;
   motivo_perda: string | null;
+  /** Desde quando está na etapa; antes da migration 20261484010000, o updated_at. */
+  etapa_desde: string;
   updated_at: string;
 };
+
+const TODAS = "todas";
+const FAIXAS: FaixaTemperatura[] = ["quente", "morna", "fria"];
+const chaveOrigem = (o: string | null) => (o ?? "").trim().toLowerCase() || "sem origem";
+
+function Numero({ rotulo, valor, detalhe }: { rotulo: string; valor: string | number; detalhe?: string }) {
+  return (
+    <div className="rounded-lg border bg-card px-3 py-2">
+      <p className="text-xs text-muted-foreground">{rotulo}</p>
+      <p className="text-xl font-semibold tabular-nums text-foreground">{valor}</p>
+      {detalhe && <p className="text-[11px] text-muted-foreground">{detalhe}</p>}
+    </div>
+  );
+}
 
 const VAZIO = { nome: "", telefone: "", origem: "", observacao: "" };
 
 /**
- * Funil de vendas em Kanban simples: interessados antes de virarem alunos. O
+ * Funil de vendas em Kanban simples (o CRM da academia: temperatura, dias na
+ * etapa, filtros e números em 01/12/2026): interessados antes de virarem alunos. O
  * cartão anda por botões (sem arrastar, que no celular da recepção atrapalha
  * mais do que ajuda). "Matriculado" é o fim feliz — o cadastro do aluno segue
  * pelo caminho de sempre; "Perdido" pede o motivo, que é o que ensina.
@@ -64,22 +89,48 @@ export default function AdminFunil() {
   const [motivo, setMotivo] = useState("");
   const chave = ["leads", organization?.id];
 
-  const { data: leads = [] } = useQuery({
+  const [faixa, setFaixa] = useState<string>(TODAS);
+  const [origem, setOrigem] = useState<string>(TODAS);
+
+  const consulta = useQuery({
     queryKey: chave,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("leads")
-        .select("id, nome, telefone, origem, etapa, aula_experimental_em, observacao, motivo_perda, updated_at")
-        .eq("organization_id", organization!.id)
-        .order("updated_at", { ascending: false })
-        .limit(500);
-      if (error) throw error;
-      return data as Lead[];
+    queryFn: async (): Promise<Lead[]> => {
+      const orgId = organization!.id;
+      const linhas = await todasAsLinhas((de, ate) =>
+        supabase
+          .from("leads")
+          .select("id, nome, telefone, origem, etapa, etapa_desde, aula_experimental_em, observacao, motivo_perda, updated_at")
+          .eq("organization_id", orgId)
+          .order("updated_at", { ascending: false })
+          .order("id")
+          .range(de, ate),
+      );
+      return linhas.map((l) => ({ ...l, etapa: l.etapa as Etapa, etapa_desde: l.etapa_desde }));
     },
     enabled: !!organization?.id,
   });
+  const ultimos = useUltimosContatosDosLeads(organization?.id ?? null);
+  const numeros30 = useNumerosRonda(organization?.id ?? null, 30);
 
-  const recarregar = () => void queryClient.invalidateQueries({ queryKey: chave });
+  const comTemperatura = useMemo(() => {
+    const agora = new Date();
+    return (consulta.data ?? []).map((l) => ({
+      ...l,
+      temperatura: temperaturaDoLeadAcademia({ ...l, ultimo_contato: ultimos.data?.get(l.id) ?? null }, agora),
+      dias: diasNaEtapa(l.etapa_desde, agora),
+    }));
+  }, [consulta.data, ultimos.data]);
+  const origens = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const l of consulta.data ?? []) if (!m.has(chaveOrigem(l.origem))) m.set(chaveOrigem(l.origem), comMaiuscula(l.origem?.trim() || "Sem origem"));
+    return [...m].sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
+  }, [consulta.data]);
+  const leads = comTemperatura.filter((l) => (faixa === TODAS || l.temperatura?.faixa === faixa) && (origem === TODAS || chaveOrigem(l.origem) === origem));
+
+  const recarregar = () => {
+    void queryClient.invalidateQueries({ queryKey: chave });
+    invalidarRonda(queryClient);
+  };
 
   const criar = useMutation({
     mutationFn: async () => {
@@ -139,9 +190,10 @@ export default function AdminFunil() {
     mover.mutate({ lead, etapa: destino });
   };
 
-  const abertos = leads.filter((l) => l.etapa !== "matriculado" && l.etapa !== "perdido").length;
-  const matriculados = leads.filter((l) => l.etapa === "matriculado").length;
-  const conversao = matriculados + leads.filter((l) => l.etapa === "perdido").length;
+  const abertos = comTemperatura.filter((l) => l.temperatura).length;
+  const quentes = comTemperatura.filter((l) => l.temperatura?.faixa === "quente").length;
+  const n30 = numeros30.data;
+  const conversao30 = n30 ? porcento(n30.funil.matriculados, n30.funil.novos) : null;
 
   return (
     <div className="space-y-4">
@@ -150,10 +202,7 @@ export default function AdminFunil() {
           <Filter className="h-5 w-5 text-primary" />
           <h1 className="text-xl font-bold">Funil de vendas</h1>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-muted-foreground">
-            {abertos} em aberto · {conversao ? Math.round((matriculados / conversao) * 100) : 0}% de conversão
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => setMapeando(true)}>
             <Compass className="h-4 w-4 mr-1.5" aria-hidden="true" /> Mapear visitante
           </Button>
@@ -163,6 +212,61 @@ export default function AdminFunil() {
         </div>
       </div>
 
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Numero rotulo="Leads abertos" valor={consulta.data ? abertos : "—"} />
+        <Numero rotulo="Quentes" valor={consulta.data ? quentes : "—"} detalhe={abertos ? `${porcento(quentes, abertos)}% dos abertos` : undefined} />
+        {numeros30.isError ? (
+          <ErroAoCarregar className="col-span-2" oQue="a conversão e o tempo até a matrícula" onTentarDeNovo={() => void numeros30.refetch()} tentando={numeros30.isFetching} />
+        ) : (
+          <>
+            <Numero
+              rotulo="Conversão em 30 dias"
+              valor={n30 ? (conversao30 === null ? "—" : `${conversao30}%`) : "…"}
+              detalhe={n30 ? `${n30.funil.matriculados} de ${n30.funil.novos} interessados viraram alunos` : undefined}
+            />
+            <Numero
+              rotulo="Tempo médio até a matrícula"
+              valor={n30 ? (n30.dias_ate_matricula === null ? "—" : `${decimal(n30.dias_ate_matricula)} dias`) : "…"}
+              detalhe={n30 ? `${n30.matriculas} matrículas em 30 dias` : undefined}
+            />
+          </>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Select value={faixa} onValueChange={setFaixa}>
+          <SelectTrigger className="w-56" aria-label="Filtrar por temperatura">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={TODAS}>Todas as temperaturas</SelectItem>
+            {FAIXAS.map((f) => (
+              <SelectItem key={f} value={f}>
+                {ROTULO_FAIXA[f]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={origem} onValueChange={setOrigem}>
+          <SelectTrigger className="w-48" aria-label="Filtrar por origem">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={TODAS}>Todas as origens</SelectItem>
+            {origens.map(([k, rotulo]) => (
+              <SelectItem key={k} value={k}>
+                {rotulo}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {consulta.isError ? (
+        <ErroAoCarregar oQue="os interessados" onTentarDeNovo={() => void consulta.refetch()} tentando={consulta.isFetching} />
+      ) : ultimos.isError ? (
+        <ErroAoCarregar oQue="os contatos dos interessados" onTentarDeNovo={() => void ultimos.refetch()} tentando={ultimos.isFetching} />
+      ) : (
       <div className="flex gap-3 overflow-x-auto pb-2 snap-x">
         {ETAPAS.map((etapa, i) => {
           const daEtapa = leads.filter((l) => l.etapa === etapa.id);
@@ -175,6 +279,10 @@ export default function AdminFunil() {
                 <Card key={l.id}>
                   <CardContent className="p-3 space-y-1.5">
                     <p className="text-sm font-medium">{l.nome}</p>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <TagTemperatura temperatura={l.temperatura} />
+                      <span className="text-[11px] text-muted-foreground">{l.dias <= 0 ? "Entrou na etapa hoje" : `${l.dias} ${l.dias === 1 ? "dia" : "dias"} na etapa`}</span>
+                    </div>
                     {mapasDosLeads?.get(l.id) && (
                       <button
                         type="button"
@@ -217,6 +325,7 @@ export default function AdminFunil() {
           );
         })}
       </div>
+      )}
 
       {organization && (
         <MapearVisitante

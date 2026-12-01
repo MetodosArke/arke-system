@@ -32,16 +32,16 @@ export function buildSections({
   alunosLabel: string;
   /** Gestão e recepção: a loja vende. */
   cuidaDoDinheiro?: boolean;
-  /** Gestão, recepção e professor: a Ronda Diária (`ROTAS_DO_PAINEL.ronda`). */
+  /** Gestão, recepção e professor: a Ronda Diária (`ROTAS_DO_PAINEL.ronda`), logo depois do Funil de Vendas. */
   fazRonda?: boolean;
 }): MenuSection[] {
   const operacao: MenuItem[] = [
     { icon: Home, label: "Home (Início)", path: "/admin/dashboard" },
     { icon: ClipboardList, label: "Atendimento (Fila)", path: "/admin" },
-    ...(fazRonda ? [{ icon: Footprints, label: "Ronda Diária", path: "/admin/ronda" }] : []),
     { icon: MessageCircle, label: "Mensagens", path: "/admin/mensagens" },
     { icon: Users, label: alunosLabel, path: "/admin/alunos" },
     { icon: Filter, label: "Funil de Vendas", path: "/admin/funil" },
+    ...(fazRonda ? [{ icon: Footprints, label: "Ronda Diária", path: "/admin/ronda" }] : []),
   ];
   if (podePrescreverTreino) {
     // Acervo de Exercícios virou uma aba dentro de Prescrever Treinos.

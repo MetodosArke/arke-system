@@ -109,3 +109,47 @@ export const CASOS_TEMPERATURA: { nome: string; lead: LeadTemperatura; agora: st
   { nome: "piso de 0", agora: AGORA_CASOS, pontos: 0, lead: { status: "novo", origem: "site", status_desde: "2026-10-01T15:00:00Z", apresentacao_em: null, ultimo_contato: "2026-10-01T15:00:00Z" } },
   { nome: "ganho sem temperatura", agora: AGORA_CASOS, pontos: null, lead: { status: "ganho", origem: "site", status_desde: "2026-11-22T15:00:00Z", apresentacao_em: null, ultimo_contato: null } },
 ];
+
+// ── O lead da academia (Funil e Ronda, 01/12/2026) ─────────────────────────
+// A mesma regra e os mesmos pesos, com as etapas do Funil no lugar das do
+// Pipeline e a aula experimental no lugar da apresentação. Indicação é a
+// origem que começa por "indica" (a mesma conta de `gerar_ronda_do_dia`). Sem
+// espelho em SQL: a rotina da Ronda não usa a temperatura.
+
+/** Etapa do Funil → a etapa do Pipeline com o mesmo peso. Matriculado e perdido ficam sem temperatura. */
+const ETAPA_DO_FUNIL: Record<string, keyof typeof P.etapa> = {
+  novo: "novo",
+  contato: "qualificacao",
+  experimental: "demonstracao",
+  negociacao: "negociacao",
+};
+
+export type LeadAcademiaTemperatura = {
+  etapa: string;
+  origem: string | null;
+  /** Desde quando está na etapa (`leads.etapa_desde`). */
+  etapa_desde: string;
+  aula_experimental_em: string | null;
+  /** O último contato registrado em `ronda_contatos`, ou nulo se nunca. */
+  ultimo_contato: string | null;
+};
+
+export const ehIndicacao = (origem: string | null | undefined) => /^indica/i.test((origem ?? "").trim());
+
+export function temperaturaDoLeadAcademia(lead: LeadAcademiaTemperatura, agora: Date = new Date()) {
+  return temperaturaDoLead(
+    {
+      status: ETAPA_DO_FUNIL[lead.etapa] ?? lead.etapa,
+      origem: ehIndicacao(lead.origem) ? "indicacao" : "outra",
+      status_desde: lead.etapa_desde,
+      apresentacao_em: lead.aula_experimental_em,
+      ultimo_contato: lead.ultimo_contato,
+    },
+    agora,
+  );
+}
+
+/** Dias corridos (datas de Brasília) desde que entrou na etapa. */
+export function diasNaEtapa(etapaDesde: string, agora: Date = new Date()): number {
+  return diasEntre(dataBrasilia(new Date(etapaDesde)), dataBrasilia(agora));
+}

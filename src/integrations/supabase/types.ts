@@ -4482,6 +4482,7 @@ export type Database = {
           criado_por: string | null
           email: string | null
           etapa: string
+          etapa_desde: string
           id: string
           indicado_por_aluno_id: string | null
           motivo_perda: string | null
@@ -4501,6 +4502,7 @@ export type Database = {
           criado_por?: string | null
           email?: string | null
           etapa?: string
+          etapa_desde?: string
           id?: string
           indicado_por_aluno_id?: string | null
           motivo_perda?: string | null
@@ -4519,6 +4521,7 @@ export type Database = {
           criado_por?: string | null
           email?: string | null
           etapa?: string
+          etapa_desde?: string
           id?: string
           indicado_por_aluno_id?: string | null
           motivo_perda?: string | null
@@ -11271,6 +11274,10 @@ export type Database = {
           responsavel_id: string
           soma_dias_ate_ganho: number
         }[]
+      }
+      numeros_ronda_academia: {
+        Args: { _fim: string; _inicio: string; _organization_id: string }
+        Returns: Json
       }
       obter_dias_previstos_semana: {
         Args: { _aluno_id: string; _meta_padrao: number }
