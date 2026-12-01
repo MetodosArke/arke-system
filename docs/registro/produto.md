@@ -987,3 +987,14 @@ Também entraram:
 - **O caminho do Mapa aparecia duas vezes** (no cabeçalho e no resultado). O cabeçalho passa a mostrar o caminho só para quem não vê o resultado, que é a recepção.
 
 Conferido: o link público gravou o lead em produção, com o selo "Mapeado" e a origem; tipos e lint sem erro; os testes dos componentes da equipe passaram (os dois que estouraram o prazo passaram sozinhos).
+
+## Fila de Atendimento por categoria e com filtros (30/11/2026)
+
+A fila em `/admin` ganhou as **categorias** pelo tipo da tarefa (Cobrança, Falta e inércia, Risco e engajamento, Saúde, Atestado, Equipamento, Atendimento, Outros), como abas com a contagem, e os filtros de responsável, prazo (vencida, hoje, esta semana), prioridade, situação e busca pelo nome do aluno.
+
+- A regra mora em `src/lib/filaAtendimento.ts`: o mapa de tipo para categoria é exaustivo (tipo novo no enum quebra o tipo), e a categoria Saúde é a mesma lista de `tarefa_de_saude()` (o teste compara com `TAREFAS_DE_SAUDE`).
+- A recepção não recebe as tarefas de saúde pelo RLS; a aba só aparece quando tem tarefa, então ela nem vê a aba.
+- O prazo compara a data de Brasília como texto; a semana é a de `semanaBrasilia` (domingo a sábado).
+- Os filtros ficam em estado, sem persistir.
+
+Conferido: `filaAtendimento.test.ts` (3 testes, com o prazo das 23h30 de Brasília que já é o dia seguinte em UTC); as guardas de cache, estado vazio, acessibilidade e vínculo passaram.

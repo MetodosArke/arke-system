@@ -4,7 +4,17 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirGravacao } from "@/lib/gravacao";
 import { porLotes, todasAsLinhas } from "@/lib/paginar";
-import { perfisDosUsuarios } from "@/lib/perfis";
+import { nomesDosUsuarios, perfisDosUsuarios } from "@/lib/perfis";
+import {
+  CATEGORIAS_FILA,
+  CATEGORIA_DO_TIPO,
+  FILTROS_PADRAO,
+  contarPorCategoria,
+  filtrarSemCategoria,
+  type CategoriaFila,
+  type FiltroPrazo,
+  type FiltrosFila,
+} from "@/lib/filaAtendimento";
 import { planoDoAluno } from "@/lib/planoAluno";
 import { canaisDaConversaComAluno, type CanalConversa } from "@/lib/conversaComAluno";
 import { useNutricionistaDaAcademia } from "@/hooks/useNutricionistaDaAcademia";
@@ -187,8 +197,9 @@ export default function AdminDashboard() {
   const [desfecho, setDesfecho] = useState("");
   const [tarefaAgendar, setTarefaAgendar] = useState<Tarefa | null>(null);
   const [dataAgendadaInput, setDataAgendadaInput] = useState("");
-  const [filtroPrioridade, setFiltroPrioridade] = useState<Prioridade | "todas">("todas");
-  const [filtroStatus, setFiltroStatus] = useState<Status | "todas">("todas");
+  const [filtros, setFiltros] = useState<FiltrosFila>(FILTROS_PADRAO);
+  const mudarFiltro = <K extends keyof FiltrosFila>(chave: K, valor: FiltrosFila[K]) =>
+    setFiltros((f) => ({ ...f, [chave]: valor }));
   const [escopo, setEscopo] = useState<"minha" | "organizacao" | "historico">("minha");
   const [anamneseAlunoId, setAnamneseAlunoId] = useState<string | null>(null);
   const [conversa, setConversa] = useState<ConversaDaFila | null>(null);
@@ -291,13 +302,35 @@ export default function AdminDashboard() {
 
   const tarefasEscopo = escopo === "minha" ? minhaFila : tarefasOrdenadas;
 
-  const tarefasFiltradas = useMemo(() => {
-    return tarefasEscopo.filter((t) => {
-      if (filtroPrioridade !== "todas" && t.prioridade !== filtroPrioridade) return false;
-      if (filtroStatus !== "todas" && t.status !== filtroStatus) return false;
-      return true;
-    });
-  }, [tarefasEscopo, filtroPrioridade, filtroStatus]);
+  // Quem já assumiu alguma tarefa da fila, para o filtro de responsável.
+  const responsaveisIds = useMemo(
+    () => [...new Set(tarefas.map((t) => t.responsavel_id).filter((id): id is string => !!id && id !== user?.id))].sort(),
+    [tarefas, user?.id]
+  );
+  const { data: nomesResponsaveis } = useQuery({
+    queryKey: ["fila-responsaveis", organization?.id, responsaveisIds],
+    queryFn: () => nomesDosUsuarios(responsaveisIds),
+    enabled: responsaveisIds.length > 0,
+  });
+
+  // A categoria fica de fora do filtro comum para cada aba mostrar a própria contagem.
+  const tarefasSemCategoria = useMemo(
+    () =>
+      filtrarSemCategoria(tarefasEscopo, filtros, {
+        userId: user?.id,
+        nomeDoAluno: (id) => alunosDaFila?.get(id)?.nome,
+      }),
+    [tarefasEscopo, filtros, user?.id, alunosDaFila]
+  );
+  const contagemCategorias = useMemo(() => contarPorCategoria(tarefasSemCategoria), [tarefasSemCategoria]);
+  const tarefasFiltradas = useMemo(
+    () =>
+      filtros.categoria === "todas"
+        ? tarefasSemCategoria
+        : tarefasSemCategoria.filter((t) => CATEGORIA_DO_TIPO[t.tipo] === filtros.categoria),
+    [tarefasSemCategoria, filtros.categoria]
+  );
+  const filtrando = JSON.stringify(filtros) !== JSON.stringify(FILTROS_PADRAO);
 
   const assumirTarefa = useMutation({
     mutationFn: async (tarefaId: string) => {
@@ -374,28 +407,81 @@ export default function AdminDashboard() {
         </TabsContent>
 
         <TabsContent value={escopo === "historico" ? "minha" : escopo} className="space-y-4 mt-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <Tabs value={filtroPrioridade} onValueChange={(v) => setFiltroPrioridade(v as Prioridade | "todas")}>
-              <TabsList className="h-auto flex-wrap">
-                <TabsTrigger value="todas">Todas</TabsTrigger>
-                {(Object.keys(PRIORIDADE_LABEL) as Prioridade[]).map((p) => (
-                  <TabsTrigger key={p} value={p} className="gap-1.5">
-                    <span className={cn("h-2 w-2 rounded-full shrink-0", PRIORIDADE_DOT_COLOR[p])} />
-                    {PRIORIDADE_LABEL[p]}
+          <Tabs value={filtros.categoria} onValueChange={(v) => mudarFiltro("categoria", v as CategoriaFila | "todas")}>
+            <TabsList className="h-auto flex-wrap" aria-label="Categorias da fila">
+              <TabsTrigger value="todas">Todas ({tarefasSemCategoria.length})</TabsTrigger>
+              {(Object.keys(CATEGORIAS_FILA) as CategoriaFila[])
+                // Sem tarefa na categoria, sem aba (a recepção nunca recebe as de saúde).
+                .filter((c) => contagemCategorias[c] > 0 || filtros.categoria === c)
+                .map((c) => (
+                  <TabsTrigger key={c} value={c}>
+                    {CATEGORIAS_FILA[c]} ({contagemCategorias[c]})
                   </TabsTrigger>
                 ))}
-              </TabsList>
-            </Tabs>
+            </TabsList>
+          </Tabs>
 
-            <Select value={filtroStatus} onValueChange={(v) => setFiltroStatus(v as Status | "todas")}>
-              <SelectTrigger className="w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              className="w-full sm:w-[220px]"
+              placeholder="Buscar pelo nome do aluno"
+              aria-label="Buscar pelo nome do aluno"
+              value={filtros.busca}
+              onChange={(e) => mudarFiltro("busca", e.target.value)}
+            />
+
+            <Select value={filtros.responsavel} onValueChange={(v) => mudarFiltro("responsavel", v)}>
+              <SelectTrigger className="w-[180px]" aria-label="Responsável"><SelectValue placeholder="Responsável" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="todas">Todos os status</SelectItem>
+                <SelectItem value="todos">Qualquer responsável</SelectItem>
+                <SelectItem value="eu">Assumidas por mim</SelectItem>
+                <SelectItem value="ninguem">Sem responsável</SelectItem>
+                {responsaveisIds.map((id) => (
+                  <SelectItem key={id} value={id}>{nomesResponsaveis?.get(id) ?? "Equipe"}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={filtros.prazo} onValueChange={(v) => mudarFiltro("prazo", v as FiltroPrazo)}>
+              <SelectTrigger className="w-[150px]" aria-label="Prazo"><SelectValue placeholder="Prazo" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Qualquer prazo</SelectItem>
+                <SelectItem value="vencida">Vencidas</SelectItem>
+                <SelectItem value="hoje">Vencem hoje</SelectItem>
+                <SelectItem value="semana">Esta semana</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select value={filtros.prioridade} onValueChange={(v) => mudarFiltro("prioridade", v as Prioridade | "todas")}>
+              <SelectTrigger className="w-[160px]" aria-label="Prioridade"><SelectValue placeholder="Prioridade" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Toda prioridade</SelectItem>
+                {(Object.keys(PRIORIDADE_LABEL) as Prioridade[]).map((p) => (
+                  <SelectItem key={p} value={p}>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className={cn("h-2 w-2 rounded-full shrink-0", PRIORIDADE_DOT_COLOR[p])} />
+                      {PRIORIDADE_LABEL[p]}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={filtros.status} onValueChange={(v) => mudarFiltro("status", v as Status | "todas")}>
+              <SelectTrigger className="w-[160px]" aria-label="Situação"><SelectValue placeholder="Situação" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Toda situação</SelectItem>
                 {FILTRO_STATUS_OPCOES.map((s) => (
                   <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
+
+            {filtrando && (
+              <Button variant="ghost" size="sm" onClick={() => setFiltros(FILTROS_PADRAO)}>
+                Limpar filtros
+              </Button>
+            )}
           </div>
 
           {isLoading && <p className="text-sm text-muted-foreground">Carregando...</p>}

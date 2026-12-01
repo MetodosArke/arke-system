@@ -40,6 +40,19 @@ A tarefa continua na fila, com a linha **Aviso automático enviado ao aluno em**
 - **Fila da Organização**: tudo o que está aberto na academia.
 - **Histórico**: o que já foi concluído ou cancelado, do mais recente para o mais antigo. Filtre pelo período (7, 30 ou 90 dias, ou o último ano), pela situação (concluídas, canceladas ou as duas) e por quem tratou (toda a equipe ou só você). Clique numa tarefa para ver tudo dela: quando foi aberta, o prazo, se foi escalada, o aviso automático ao aluno, o agendamento, quem tratou, quando foi encerrada, a ação e o desfecho. O histórico é só para consulta: tarefa encerrada não volta para a fila por ele.
 
+## Categorias e filtros
+
+Acima da lista, as **categorias** separam a fila pelo tipo da tarefa, cada uma com a contagem: **Cobrança**, **Falta e inércia** (ativação pendente, risco de evasão, ciclo travado), **Risco e engajamento** (engajamento baixo, avaliação baixa, ajuste do plano, barreira de rotina), **Saúde** (dor e anamnese), **Atestado**, **Equipamento**, **Atendimento** (acolhimento, pedido de ajuste) e **Outros**. Só aparece a categoria que tem tarefa; a recepção não vê a de Saúde.
+
+Os filtros se somam às categorias:
+
+- **Busca**: pelo nome do aluno, com ou sem acento.
+- **Responsável**: assumidas por você, sem responsável ou de uma pessoa da equipe.
+- **Prazo**: vencidas, que vencem hoje ou nesta semana (de domingo a sábado).
+- **Prioridade** e **Situação** (aberta, em andamento, aguardando).
+
+**Limpar filtros** volta tudo ao começo. Os filtros não ficam guardados: ao sair da tela, a fila volta completa.
+
 Cada cartão traz o nome do aluno ao lado do prazo. A ordem é pela urgência: prioridade crítica primeiro, depois o prazo. Tarefa com prazo estourado ganha a marca **Vencido**; se ninguém agir, ela é **escalada** para o gestor.
 
 ## Como atender e encerrar
