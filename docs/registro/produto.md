@@ -1226,3 +1226,55 @@ As cinco pendências que a seção acima deixou ("Fica de fora, para decidir"), 
 - Funções: `responsavel-pedido` (o rótulo do e-mail mora em `_shared/responsavel.ts`) e `assistente-academia` (o artigo do Método mudou). `responsavel-aceite` importa o mesmo módulo, mas não usa o rótulo: publicar de novo só para manter o código igual ao publicado.
 
 Conferido: a migration `20261482010000` rodou numa transação desfeita, com a corrente como um aluno Free adulto sem anamnese (sessão `authenticated` com as duas etapas): antes do Mapa, a retirada recusada com P0001; `responder_mapa` Essencial deixou 1 resposta; a retirada deixou 0 respostas, 1 linha de anamnese revogada e com aceite nulo; a segunda retirada recusada com P0001; responder de novo zerou a retirada; a terceira retirada, pelo caminho da anamnese, deixou 0 respostas e revogado. O banco de produção continuou como estava. Defeito plantado: trocar a lista de colunas do `insert` da retirada fez `consentimentoSaude.guarda` falhar (1 de 10). `npm run check`: 0 erros (142 avisos de lint, os de antes), 64 funções sem erro de tipo no Deno, 0 vulnerabilidades. Testes: 15 arquivos, 150 testes (`mapaSemSaude`, `consentimentoSaude`, `saidaDoAluno`, `migrations`, `historicoBanco`, `menorDeIdade`, `perfilSimulado`, `textosConsentimento`, `mapa/calculo`, `rascunho`, `estadoVazio`, `acessibilidade`, `linksDoApp`, `emailIdempotente` e os da Central); duas guardas passaram do prazo de 5 s com o `check` rodando junto e passaram sozinhas (10 de 10).
+
+## Mapa ARKE: o relatório para a pessoa e a Leitura Postural do visitante (02/12/2026)
+
+Decisões do responsável de 02/12/2026. O "Exportar guia (PDF)" continua igual: é o guia interno da equipe, com as respostas de saúde. A entrega nova é o documento para a própria pessoa: a isca de venda para o lead e a entrega para o aluno. Um commit por parte.
+
+### 1. Relatório para o aluno (PDF)
+
+- **Onde:** o botão novo fica ao lado do guia, no mesmo `ResultadoMapa`, onde ele aparece para a equipe (ficha do aluno, Mapa do interessado no Funil e lead comercial do Pipeline). Gera pelo navegador (`window.print()`, a mesma área imprimível do guia), sem serviço externo (`RelatorioDoMapa.tsx`).
+- **O que leva:** o nome da academia (ou ArkeFit, no lead comercial e na ficha do mentor) e o da pessoa, o Índice de Equilíbrio em destaque, a Roda do Equilíbrio (`GraficoPilares`, que saiu do `ResultadoMapa` para um arquivo próprio e é o mesmo nos três lugares), as 3 prioridades, a Primeira Conquista e o caminho em linguagem simples e, quando houver, a última Leitura Postural.
+- **O que não leva:** as respostas uma a uma, os perfis de atendimento e os pontos para conversar (o teste confere que nenhum texto de perfil nem de ponto aparece).
+- **O Mapa curto (Essencial)** sai só com o Índice e as prioridades: com 10 perguntas, as faixas por pilar saem extremas. *Por quê assim, ao pé da letra:* a Primeira Conquista e o caminho do Essencial saem da pergunta 4, e não das faixas, então poderiam entrar; ficaram de fora porque a decisão diz "só o Índice e as 3 prioridades". Mudar é tirar a condição `!curto` de uma seção.
+- **O rodapé** segue "resultado não é promessa": é uma triagem e não um diagnóstico, não substitui avaliação médica e não promete resultado.
+- **O visual:** os tokens do tema (`text-primary`, `border-primary`, `text-muted-foreground`), o Índice grande, seções que não quebram na página (`break-inside: avoid`) e a classe `print-area--documento`. Sem cor fixa.
+
+### 2. A Leitura Postural do visitante, no balcão
+
+- **Na tela:** no "Mapear visitante", assim que o Mapa grava, quem atende a saúde ouve "Quer fazer agora a Leitura Postural do visitante?" (a recepção fecha como antes). Depois, o Mapa do interessado no Funil tem o botão **Fazer a Leitura Postural**. A captura é a mesma da avaliação física (`CapturaPostural`, agora com `alunoId` ou `leadId`), sem foto e sem a caixa de guardar fotos.
+- **O aceite é o botão**, como no Mapa: a linha fica logo acima de **Começar as fotos** (`consentimentoPosturalLead.ts`), e o visitante toca. O banco carimba a prova na própria linha da leitura (`aceite_versao`, `aceite_sha256`, `aceite_user_agent`, `aceite_em`), no propósito novo `postural_lead`, versão `2026-12-02`, com a linha do hash em `hash_texto_consentimento`. O cliente que manda o aceite forjado tem o valor trocado pelo do banco.
+- **O banco** (`20261483010000_leitura_postural_do_lead.sql`, **não aplicada**):
+  - `leituras_posturais.aluno_id` vira nulo, entra `lead_id` (`on delete cascade`) e a regra "exatamente um alvo" (`num_nonnulls(aluno_id, lead_id) = 1`);
+  - do lead, nunca foto, nem avaliação física, e sempre com o aceite (check);
+  - a inclusão é trocada inteira (uma regra por operação): a do aluno como era; a do lead, por quem atende a saúde na academia do lead;
+  - a leitura não muda: a regra vigente já abre a linha a `atende_saude(organization_id)`, que é a das respostas do Mapa do lead; a recepção continua lendo 0. A restritiva das duas etapas já existia e vale para o lead;
+  - o gatilho `carimbar_leitura_postural` carimba o aceite e recusa o lead sem Mapa de adulto; o EXECUTE dele é revogado de novo.
+- **O menor:** o lead não tem data de nascimento; a idade só é conferida na pergunta 1 do Mapa, no banco, e o menor é recusado ali (`mapear_visitante` e o link). Por isso a leitura do lead exige um Mapa do mesmo lead com `faixa_idade` de 1 a 5: sem Mapa, sem leitura.
+- **A saída do lead:** apagar o lead apaga as leituras dele (a cascata). Não existe anonimização de lead.
+- **As fotos do lead não sobem nem por engano:** a regra do Storage (`leitura_do_caminho_postural`) casa o caminho com `aluno_id`, que no lead é nulo.
+
+### 3. Só o desenho, sempre
+
+- No relatório, a postura é o desenho dos pontos e das linhas (`DesenhoPostural` sem `imagem`), os achados na linguagem do aluno e o aviso "Triagem feita por foto, conferida pelo seu professor. Não substitui avaliação médica ou fisioterapêutica." A consulta pede só `id, feita_em, achados, pontos`.
+- **A trava:** `leituraPostural.guarda` ganhou três testes: o relatório não cita o bucket `avaliacao-postural`, o Storage, `useFotosPosturais`, `caminhoDaFoto`, `fotos_guardadas` nem `signedUrl`; todo `<DesenhoPostural>` dele sai sem `imagem`; e os componentes que ele importa também não tocam nas fotos.
+- *Por quê sem a silhueta desenhada:* o app redesenha a leitura só pelos `pontos`; a `silhueta` gravada são números de calibração (larguras em px e cm), sem contorno para desenhar.
+
+### 4. No aluno matriculado
+
+- O relatório da ficha busca a última Leitura Postural do aluno. Quem lê continua decidido como antes: o relatório só existe dentro do resultado, que a ficha mostra com `veSaude && !doMetodo`; no aluno do Método, a ficha do mentor (Visão Master) mostra o Mapa e a leitura, que são dele; o RLS de `leituras_posturais` faz o resto. As respostas do Mapa continuam lidas só por `consultasMapa.ts` (`mapaSemSaude.guarda`).
+
+### Para aplicar e publicar
+
+- Migration: `20261483010000_leitura_postural_do_lead`. Depois, `supabase gen types` (o `types.ts` foi ajustado à mão: `lead_id`, `aceite_*`, `aluno_id` nulo, `versao_aceite_postural_lead`) e o histórico (`scripts/migracao/historico.mjs`).
+- Função: `assistente-academia` (o índice da Central mudou). Nenhuma outra função mudou.
+- Até a migration subir, o relatório do interessado mostra "Não foi possível carregar a leitura postural" (a coluna `lead_id` não existe em produção); o do aluno funciona.
+
+**Defeito no caminho: a impressão saía em branco.** Na prova do relatório, o PDF tirado pelo navegador veio vazio, e o guia interno também. A regra `body:has(.print-area) *` (esconde tudo) tem especificidade maior que `.print-area` (mostra a área), então nada aparecia na folha; e o Dialog do Radix, fixo, com transform e rolagem, cortava o documento numa página. Corrigido em `src/index.css` (a mesma raiz na regra que mostra, e o diálogo com a área imprimível vai para o topo da folha, sem transform nem rolagem), num commit próprio: vale para o guia, o relatório e as outras áreas imprimíveis em diálogo.
+
+**Conferido:**
+- **O banco, em transação desfeita** (a migration inteira e os cenários num pedido só, terminando em `raise exception`; a conferência depois mostrou 0 colunas novas, 0 funções novas e `aluno_id` ainda obrigatório), na Ponto Alto: a recepção mapeou o visitante e não gravou a leitura (42501) nem leu (0); o professor gravou e leu (1), com o aceite forjado (`forjada`, 2020) trocado pelo do banco (versão `2026-12-02`, hash `f7abee72…`, navegador `Balcao/1.0`, hora do banco: 1); foto do lead recusada (P0001); lead sem Mapa recusado (P0001); dois alvos recusados (23514); sem alvo e lead de outra academia recusados (42501); alteração recusada (42501); a leitura do aluno continua gravando, com o aceite zerado (1); a gestora leu (1); apagar o lead levou a leitura (0); o gatilho sem EXECUTE para `PUBLIC`, `anon` e `authenticated` (0).
+- **A tela**, com o `vite` do branch contra produção e Playwright, como o professor da Ponto Alto, no computador e no celular: o Mapa do interessado mostra os dois botões e o **Fazer a Leitura Postural**; o relatório sai com a Ponto Alto no cabeçalho, o Índice 24, as 3 prioridades (Essencial: sem a Roda e sem a conquista), o desenho da postura e os dois rodapés; o PDF do relatório tem 1 página e o do guia, 2; o protocolo da leitura do visitante mostra a linha do aceite acima de **Começar as fotos**. Toda escrita na API REST era barrada (nenhuma tentada), e a Leitura Postural mostrada foi uma resposta montada no navegador (a Ponto Alto não tem leitura, e a coluna `lead_id` ainda não existe em produção). Nada foi gravado. A captura com fotos reais do visitante fica para depois da migration.
+- **Os defeitos plantados:** `imagem={null}` no desenho do relatório derrubou `leituraPostural.guarda` (1 de 18); desfeito.
+- **O check:** `npm run check` sem erro (142 avisos de lint, os de antes; 64 funções sem erro de tipo no Deno; 0 vulnerabilidades).
+- **Os testes:** 22 arquivos, 158 testes (`RelatorioDoMapa` e `consentimentoPosturalLead`, novos; `QuestionarioMapa`, `consentimentoMapa`, `mapaSemSaude`, `leituraPostural.guarda`, `leituraPostural`, `consentimentoSaude`, `saidaDoAluno`, `migrations`, `historicoBanco`, `estadoVazio`, `acessibilidade`, `pacoteInicial`, `colunasConsultas`, `chavesDeCache`, `rlsSemRegra`, `provaDoConsentimento`, `mapa/guia`, `LeituraPosturalAba`, `LeituraPosturalAluno` e os da Central). Com a máquina carregada, `provaDoConsentimento` passou do prazo de 5 s uma vez e passou sozinho.
