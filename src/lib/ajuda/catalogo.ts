@@ -213,7 +213,7 @@ export const ARTIGOS: ArtigoAjuda[] = [
   {
     slug: "funil-de-vendas",
     titulo: "Funil de vendas",
-    resumo: "Interessados da aula experimental à matrícula, com motivo de quem não fechou.",
+    resumo: "Interessados da aula experimental à matrícula, com temperatura, dias na etapa, filtros, a conversão de 30 dias e o motivo de quem não fechou.",
     secao: "Recepção e frequência",
     publicos: ["gestor", "recepcao", "autonomo"],
     rotas: ["/admin/funil"],
