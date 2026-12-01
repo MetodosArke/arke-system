@@ -3,7 +3,7 @@
   "gerado_em": "2026-12-01",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261483010000",
+  "ultima_versao": "20261484010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1949,6 +1949,11 @@
       "versao": "20261483010000",
       "nome": "leitura_postural_do_lead",
       "arquivo": "supabase/migrations/20261483010000_leitura_postural_do_lead.sql"
+    },
+    {
+      "versao": "20261484010000",
+      "nome": "ronda_numeros_e_etapa_do_lead",
+      "arquivo": "supabase/migrations/20261484010000_ronda_numeros_e_etapa_do_lead.sql"
     }
   ],
   "fora_da_ordem": [
