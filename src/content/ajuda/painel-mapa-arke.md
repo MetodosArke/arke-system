@@ -24,9 +24,9 @@ Menor de 18 anos não responde pelo link nem no balcão: responde na academia, c
 
 ## O que a ficha mostra
 
-Na ficha do aluno, o bloco **Mapa ARKE** mostra o **Índice de Equilíbrio** (de 0 a 100, quanto maior, mais equilibrado), os **8 Pilares** (sono, energia, corpo sem dor, mente, alimentação, movimento, trabalho e vínculos) com a faixa de cada um (Em dia, Atenção, Prioridade, Cuidado especial), as prioridades, até dois perfis com o texto de como acolher, o que evitar e o ritmo das primeiras semanas, os pontos para conversar, o caminho e os assuntos para puxar conversa. Com dois Mapas, mostra o índice anterior.
+Na ficha do aluno, o bloco **Mapa ARKE** mostra o **Índice de Equilíbrio** (de 0 a 100, quanto maior, mais equilibrado: a média dos pilares com resposta, com a versão do cálculo), os **8 Pilares** (sono, energia, corpo sem dor, mente, alimentação, movimento, trabalho e vínculos) com o equilíbrio de cada um, na mesma escala do Índice (de 0 a 100, mais alto é mais em dia), e a faixa (Em dia acima de 75, Atenção de 51 a 75, Prioridade de 26 a 50, Cuidado especial até 25; o pilar sem resposta aparece como "sem resposta" e não entra na média), as prioridades, até dois perfis com o texto de como acolher, o que evitar e o ritmo das primeiras semanas, os pontos para conversar, o caminho e os assuntos para puxar conversa. Com dois Mapas, mostra o índice anterior.
 
-Os 8 Pilares também aparecem num gráfico de círculo, a **Roda do Equilíbrio**: quanto mais perto da borda, mais em dia o pilar; o pilar sem resposta fica no centro.
+Os 8 Pilares também aparecem num gráfico de círculo, a **Roda do Equilíbrio**: quanto mais perto da borda, mais em dia o pilar. O pilar sem resposta não é zero: fica fora do desenho, sem ponto, com "sem resposta" no rótulo.
 
 ## O relatório do Mapa
 

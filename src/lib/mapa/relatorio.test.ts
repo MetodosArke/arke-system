@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PILARES } from "./conteudo";
+import { PILARES, TEXTO_PERFIL, TEXTO_PONTO } from "./conteudo";
 import { O_QUE_TRABALHAR, fechoDoRelatorio } from "./relatorio";
 
 describe("relatório do Mapa", () => {
@@ -8,6 +8,11 @@ describe("relatório do Mapa", () => {
       expect(O_QUE_TRABALHAR[p].length, p).toBeGreaterThan(40);
       expect(O_QUE_TRABALHAR[p], p).not.toMatch(/garant|promet|em \d+ dias|perca \d|perder \d/i);
     }
+  });
+
+  it("os textos do Mapa não prometem resultado nem tempo que resolve", () => {
+    const textos = [...Object.values(O_QUE_TRABALHAR), ...TEXTO_PONTO, ...Object.values(TEXTO_PERFIL).flatMap((t) => [t.quem, t.acolher, t.ritmo])]; // o "evitar" nomeia a promessa a evitar
+    for (const t of textos) expect(t).not.toMatch(/resolve|garant|promet|muda tudo|em \d+ dias|perca \d|perder \d|ganho de/i);
   });
 
   it("o Método direto e a academia que vende anunciam o Método; a que não vende chama para a equipe", () => {

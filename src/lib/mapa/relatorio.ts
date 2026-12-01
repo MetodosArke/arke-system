@@ -6,16 +6,19 @@ import { type Pilar } from "./conteudo";
  * e fecha com o caminho para chegar lá. Sem promessa de resultado.
  */
 
-/** Por prioridade: o que trabalhar, em linguagem simples. Primeira versão, para a equipe técnica revisar. */
+/**
+ * Por prioridade, o primeiro passo seguro, em linguagem simples e sem promessa
+ * de resultado nem de prazo (revisão de 01/12/2026). Para a equipe técnica revisar.
+ */
 export const O_QUE_TRABALHAR: Record<Pilar, string> = {
-  sono: "Dormir melhor muda tudo: energia, humor, fome e resultado do treino. O ponto de partida é uma rotina de sono que caiba no seu dia.",
-  energia: "Chegar ao fim do dia com disposição vem de três coisas juntas: treino na medida certa, alimentação e descanso.",
-  dor: "Antes de buscar carga, o corpo precisa se mover sem dor. Mobilidade, fortalecimento e progressão com cuidado vêm primeiro.",
-  mente: "O treino também é o seu momento do dia. Constância e um ambiente sem cobrança ajudam a baixar o estresse.",
-  alimentacao: "Comer bem não é dieta da moda: é organizar as refeições e a água para a sua rotina real.",
-  movimento: "O condicionamento cresce com regularidade. Começar no seu ritmo e evoluir semana a semana vale mais que começar forte.",
-  trabalho: "Com a rotina apertada, o plano precisa caber nos dias e no tempo que você tem, e não o contrário.",
-  vinculos: "Ter com quem contar e um motivo claro para treinar sustenta a constância nos dias difíceis.",
+  sono: "Combinar um horário de dormir e de acordar que caiba no seu dia, e observar como você acorda nas semanas seguintes.",
+  energia: "Olhar juntos para treino, alimentação e descanso, e ajustar um de cada vez, sem acrescentar cobranças.",
+  dor: "Antes de buscar carga, mover o corpo sem dor: mobilidade, fortalecimento e progressão com cuidado, com a orientação da equipe.",
+  mente: "Fazer do treino um momento seu no dia, com constância e sem cobrança, no ritmo que for possível.",
+  alimentacao: "Organizar as refeições e a água para a sua rotina real, sem dieta da moda.",
+  movimento: "Começar no seu ritmo e evoluir semana a semana: a regularidade vale mais que começar forte.",
+  trabalho: "Montar um plano que caiba nos dias e no tempo que você tem, e não o contrário.",
+  vinculos: "Definir um motivo claro para treinar e, se fizer sentido, treinar com alguém ou em grupo.",
 };
 
 /** De onde vem o fecho do relatório: o Método pela academia, o Método direto da ArkeFit, ou nenhum (quem já está no Método). */

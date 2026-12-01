@@ -10,7 +10,7 @@ import { PERGUNTAS, ROTULO_PILAR } from "@/lib/mapa/conteudo";
 import { calcularMapa, type Respostas } from "@/lib/mapa/calculo";
 import { RODAPE_LEITURA, ROTULO_VISTA, VISTAS, type Achado, type LeituraVista, type Vista } from "@/lib/leituraPostural";
 import { formatarDataBR } from "@/lib/dataBrasilia";
-import { respostasPorBloco } from "@/lib/mapa/guia";
+import { LINHA_DO_INDICE, respostasPorBloco } from "@/lib/mapa/guia";
 import { O_QUE_TRABALHAR, fechoDoRelatorio, type ChamadaDoRelatorio } from "@/lib/mapa/relatorio";
 
 /** De quem é a Leitura Postural do relatório: do aluno ou do lead do balcão. */
@@ -73,7 +73,7 @@ function SecaoPostura({ leitura }: { leitura: LeituraDoRelatorio }) {
   return (
     <section className="space-y-3" style={{ breakInside: "avoid" }}>
       <h2 className="text-base font-bold">A sua postura</h2>
-      <p className="text-xs text-muted-foreground">Leitura de {formatarDataBR(leitura.feita_em)}: o desenho dos pontos do corpo, sem foto.</p>
+      <p className="text-xs text-muted-foreground">Leitura postural de {formatarDataBR(leitura.feita_em)}. Registramos só os pontos do corpo, sem guardar fotos.</p>
       {vistas.length > 0 && (
         <div className="grid grid-cols-4 gap-2">
           {vistas.map((v) => (
@@ -148,14 +148,14 @@ export function RelatorioDoMapa({
           <header className="space-y-1 border-b-2 border-primary pb-3">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">{academia} · Mapa ARKE</p>
             <h1 className="text-2xl font-bold">{nome ? `O Mapa de ${nome}` : "O seu Mapa"}</h1>
-            {respondidoEm && <p className="text-xs text-muted-foreground">Feito em {formatarDataBR(respondidoEm)}</p>}
+            {respondidoEm && <p className="text-xs text-muted-foreground">Mapa respondido em {formatarDataBR(respondidoEm)}</p>}
           </header>
 
           <section className="flex items-center gap-4 rounded-lg border p-4" style={{ breakInside: "avoid" }}>
             <p className="text-5xl font-bold tabular-nums text-primary">{m.indice ?? "—"}</p>
             <div className="space-y-0.5">
               <h2 className="text-base font-bold">Índice de Equilíbrio</h2>
-              <p className="text-xs text-muted-foreground">De 0 a 100: quanto mais alto, mais em dia estão os pilares da sua rotina.</p>
+              <p className="text-xs text-muted-foreground">De 0 a 100: quanto mais alto, mais em dia estão os pilares da sua rotina. {LINHA_DO_INDICE}</p>
             </div>
           </section>
 
