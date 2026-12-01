@@ -11,7 +11,7 @@ type PropsDoRotulo = { x: number; y: number; textAnchor: "start" | "middle" | "e
  * rótulo diz "sem resposta". Tamanho fixo: sai igual na impressão. Usado no
  * resultado da equipe e no relatório para a pessoa.
  */
-export function GraficoPilares({ m }: { m: Resultado }) {
+export function GraficoPilares({ m, semTitulo }: { m: Resultado; semTitulo?: boolean }) {
   const dados = dadosDaRoda(m);
   const semResposta = new Set(dados.filter((d) => d.equilibrio == null).map((d) => d.pilar));
   const Rotulo = ({ x, y, textAnchor, payload }: PropsDoRotulo) => (
@@ -28,7 +28,7 @@ export function GraficoPilares({ m }: { m: Resultado }) {
   );
   return (
     <figure className="space-y-1">
-      <figcaption className="text-sm font-semibold">{NOME_GRAFICO_MAPA}</figcaption>
+      {!semTitulo && <figcaption className="text-sm font-semibold">{NOME_GRAFICO_MAPA}</figcaption>}
       <div className="[&_svg]:h-auto [&_svg]:max-w-full" role="img" aria-label={`${NOME_GRAFICO_MAPA}: ${dados.map((d) => `${d.pilar} ${d.equilibrio ?? SEM_RESPOSTA}`).join(", ")}`}>
         <RadarChart width={400} height={280} data={dados} outerRadius={90} className="mx-auto max-w-full">
           <PolarGrid stroke="hsl(var(--border))" />

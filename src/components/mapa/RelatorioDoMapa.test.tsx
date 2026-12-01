@@ -64,7 +64,7 @@ describe("o relatório do Mapa para a pessoa", () => {
     expect(screen.getByText("Sua primeira conquista:")).toBeTruthy();
     expect(screen.getByText(FRASE_DO_PERFIL[m.perfis[0]])).toBeTruthy();
     // A Roda e as prioridades.
-    expect(screen.getByText(NOME_GRAFICO_MAPA)).toBeTruthy();
+    expect(screen.getByText(`Sua ${NOME_GRAFICO_MAPA}`)).toBeTruthy();
     expect(screen.getByText("Suas 3 prioridades")).toBeTruthy();
     expect(screen.getAllByText("Primeiro passo seguro:")).toHaveLength(m.prioridades.length);
     expect(document.body.textContent).toMatch(/equilíbrio \d+ de 100/);
@@ -101,7 +101,7 @@ describe("o relatório do Mapa para a pessoa", () => {
     wrap(<RelatorioDoMapa respostas={respostas} tamanho="essencial" academia="Ponto Alto" open onOpenChange={() => {}} />);
     expect(screen.getByText("Índice de Equilíbrio")).toBeTruthy();
     expect(screen.getByText("Suas 3 prioridades")).toBeTruthy();
-    expect(screen.queryByText(NOME_GRAFICO_MAPA)).toBeNull();
+    expect(screen.queryByText(new RegExp(NOME_GRAFICO_MAPA))).toBeNull();
     expect(document.body.textContent).not.toMatch(/equilíbrio \d+ de 100/);
     expect(screen.getByText("Mapa ARKE")).toBeTruthy();
     expect(screen.getByText("Seu plano de evolução")).toBeTruthy();

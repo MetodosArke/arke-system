@@ -261,7 +261,7 @@ export function RelatorioDoMapa({
 
           <section className="relatorio-pagina space-y-4">
             {!curto && <h2 className="text-2xl">Sua Roda do Equilíbrio</h2>}
-            {!curto && <GraficoPilares m={m} />}
+            {!curto && <GraficoPilares m={m} semTitulo />}
             <h2 className="text-2xl">Suas 3 prioridades</h2>
             {m.prioridades.length === 0 ? (
               <p className="text-sm">Nenhum pilar pede atenção agora. O foco é manter o que já está em dia.</p>
