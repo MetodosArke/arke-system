@@ -4643,14 +4643,19 @@ export type Database = {
       }
       leituras_posturais: {
         Row: {
+          aceite_em: string | null
+          aceite_sha256: string | null
+          aceite_user_agent: string | null
+          aceite_versao: string | null
           achados: Json
-          aluno_id: string
+          aluno_id: string | null
           avaliacao_id: string | null
           descartados: Json
           feita_em: string
           feita_por: string
           fotos_guardadas: boolean
           id: string
+          lead_id: string | null
           medidas: Json
           observacao: string | null
           organization_id: string
@@ -4659,14 +4664,19 @@ export type Database = {
           versao_regra: string
         }
         Insert: {
+          aceite_em?: string | null
+          aceite_sha256?: string | null
+          aceite_user_agent?: string | null
+          aceite_versao?: string | null
           achados?: Json
-          aluno_id: string
+          aluno_id?: string | null
           avaliacao_id?: string | null
           descartados?: Json
           feita_em?: string
           feita_por: string
           fotos_guardadas?: boolean
           id?: string
+          lead_id?: string | null
           medidas: Json
           observacao?: string | null
           organization_id: string
@@ -4675,14 +4685,19 @@ export type Database = {
           versao_regra: string
         }
         Update: {
+          aceite_em?: string | null
+          aceite_sha256?: string | null
+          aceite_user_agent?: string | null
+          aceite_versao?: string | null
           achados?: Json
-          aluno_id?: string
+          aluno_id?: string | null
           avaliacao_id?: string | null
           descartados?: Json
           feita_em?: string
           feita_por?: string
           fotos_guardadas?: boolean
           id?: string
+          lead_id?: string | null
           medidas?: Json
           observacao?: string | null
           organization_id?: string
@@ -4703,6 +4718,13 @@ export type Database = {
             columns: ["avaliacao_id"]
             isOneToOne: false
             referencedRelation: "avaliacoes_fisicas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leituras_posturais_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
             referencedColumns: ["id"]
           },
           {
@@ -11703,6 +11725,7 @@ export type Database = {
         Returns: undefined
       }
       versao_aceite_mapa: { Args: never; Returns: string }
+      versao_aceite_postural_lead: { Args: never; Returns: string }
       versao_consentimento_biometrico: { Args: never; Returns: string }
       versao_consentimento_fotos_postural: { Args: never; Returns: string }
       versao_consentimento_ia: { Args: never; Returns: string }
