@@ -235,7 +235,7 @@ export const ARTIGOS: ArtigoAjuda[] = [
   {
     slug: "painel-ronda-diaria",
     titulo: "Ronda Diária",
-    resumo: "A lista do dia de com quem falar: interessados, renovação, cobrança, faltosos, risco, pós-venda, aniversários e retornos, com o registro de cada contato.",
+    resumo: "A lista do dia de com quem falar, em quadro: interessados, renovação, cobrança, faltosos, risco, pós-venda, aniversários e retornos, com o registro de cada contato, os números do dia e os resultados de 7 ou 30 dias.",
     secao: "Recepção e frequência",
     publicos: ["gestor", "recepcao", "professor"],
     rotas: ["/admin/ronda"],

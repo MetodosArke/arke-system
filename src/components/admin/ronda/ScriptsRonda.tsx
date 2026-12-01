@@ -8,12 +8,9 @@ import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { exigirGravacao } from "@/lib/gravacao";
 import { FASES_RONDA, ROTULO_FASE, invalidarRonda, type FaseRonda } from "@/lib/rondaDiaria";
 
-/** Os textos da Ronda por fase. O da academia vence o padrão da ArkeFit. Só a gestão salva (RLS). */
-export function ScriptsRonda({ organizationId }: { organizationId: string }) {
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const [editando, setEditando] = useState<Partial<Record<FaseRonda, string>>>({});
-  const scripts = useQuery({
+/** Os textos por fase, o da academia por cima do padrão (a aba Scripts e o WhatsApp do kanban). */
+export function useScriptsRonda(organizationId: string) {
+  return useQuery({
     queryKey: ["ronda-scripts", organizationId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -30,6 +27,14 @@ export function ScriptsRonda({ organizationId }: { organizationId: string }) {
       return porFase;
     },
   });
+}
+
+/** Os textos da Ronda por fase. O da academia vence o padrão da ArkeFit. Só a gestão salva (RLS). */
+export function ScriptsRonda({ organizationId }: { organizationId: string }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [editando, setEditando] = useState<Partial<Record<FaseRonda, string>>>({});
+  const scripts = useScriptsRonda(organizationId);
   const salvar = useMutation({
     // O update que o RLS descarta responde 200 sem linha: exigirGravacao acusa.
     mutationFn: async (d: { fase: FaseRonda; texto: string; id: string | null }) => {

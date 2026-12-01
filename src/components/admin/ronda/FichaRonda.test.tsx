@@ -32,6 +32,7 @@ const base: ItemRonda = {
   metodo: false,
   ultimo_acesso: "2026-11-20T13:00:00Z",
   proximo_vencimento: "2026-12-05",
+  temperatura: null,
 };
 const wrap = (ui: ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
