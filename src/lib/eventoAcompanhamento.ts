@@ -19,7 +19,7 @@ import type { PlanoAluno } from "@/lib/planoAluno";
  */
 /**
  * O que o cartão diz ao aluno. O `motivo` da tarefa é escrito para a equipe
- * ("Acolhimento M.A.P.A.®: ler a anamnese e prescrever o primeiro treino") e
+ * ("Acolhimento M.A.P.A.®: ler o Mapa ARKE e prescrever o primeiro treino") e
  * não vai para a tela: como a RPC só devolve a tarefa `anamnese`, o texto do
  * aluno é um só. Quando nascer outro tipo de evento, o título passa a ser por tipo.
  */

@@ -26,6 +26,9 @@ import { slugDeEntrada } from "@/lib/marcaAcademia";
 import Login from "@/pages/auth/Login";
 
 import { AlunoBillingGate } from "@/components/app/AlunoBillingGate";
+import { useMensalidadeEmAberto } from "@/components/app/consultasMensalidade";
+import { AlunoMenorGate } from "@/components/app/AlunoMenorGate";
+import { destinoDoAcolhimento } from "@/lib/acolhimento";
 import { AlunoSituacaoGate } from "@/components/app/AlunoSituacaoGate";
 import { AlunoVinculoGate } from "@/components/app/AlunoVinculoGate";
 import { ErroAoCarregarAcesso } from "@/components/acesso/TelasDeAcesso";
@@ -168,23 +171,30 @@ const STAFF_ROLES = ["admin_arke", "gestor", "professor", "nutricionista", "rece
 function AlunoOnboardingGate({ children }: { children: React.ReactNode }) {
   const { alunoId, metodoArkeAtivo, anamneseCompleta, consentimentoLgpdAceito, consentimentoSaudeRetirado, rolesLoaded } =
     useAuth();
-  // Em perfil simulado, quem simula não preenche nem autoriza pelo aluno: vê o
-  // app como ele, e as duas telas seguem abertas pelo endereço.
-  if (emPerfilSimulado()) return <>{children}</>;
-  // Quem retirou o consentimento de saúde (Perfil → Privacidade) não é preso
-  // no acolhimento: autoriza de novo quando quiser, pelo mesmo lugar.
-  if (consentimentoSaudeRetirado) return <>{children}</>;
-  // `=== false`, e não `!`: anamnese com leitura falha é desconhecida (null),
-  // e mandar esse aluno de volta ao acolhimento era o caminho para ele
-  // reenviar e sobrescrever a anamnese que já existia.
-  if (rolesLoaded && alunoId && metodoArkeAtivo && anamneseCompleta === false) {
-    return <Navigate to="/app/onboarding" replace />;
-  }
-  // Aluno com anamnese antiga (anterior ao termo LGPD) precisa registrar o
-  // consentimento antes de continuar, sem refazer a anamnese inteira.
-  if (rolesLoaded && alunoId && metodoArkeAtivo && anamneseCompleta === true && consentimentoLgpdAceito === false) {
-    return <Navigate to="/app/consentimento" replace />;
-  }
+  // A mensalidade vencida vem antes de qualquer questionário (01/12/2026): a
+  // mesma consulta da Próxima Ação. Só é pedida a quem o portão levaria ao
+  // acolhimento; a falha da leitura não prende o aluno.
+  const precisaSaber = !!alunoId && metodoArkeAtivo && anamneseCompleta !== null;
+  const mensalidade = useMensalidadeEmAberto(precisaSaber ? alunoId : null);
+  const destino = destinoDoAcolhimento({
+    // Em perfil simulado, quem simula não preenche nem autoriza pelo aluno: vê o
+    // app como ele, e as duas telas seguem abertas pelo endereço.
+    simulado: emPerfilSimulado(),
+    // Quem retirou o consentimento de saúde (Perfil → Privacidade) não é preso
+    // no acolhimento: autoriza de novo quando quiser, pelo mesmo lugar.
+    consentimentoSaudeRetirado,
+    rolesLoaded,
+    alunoId,
+    metodoArkeAtivo,
+    anamneseCompleta,
+    consentimentoLgpdAceito,
+    mensalidadeEmAberto: mensalidade.isError ? false : mensalidade.data === undefined ? undefined : !!mensalidade.data,
+  });
+  if (destino === "esperar") return <CarregandoTela />;
+  if (destino === "acolhimento") return <Navigate to="/app/onboarding" replace />;
+  // Aluno com anamnese antiga (anterior ao termo LGPD) registra o consentimento
+  // antes de continuar, sem refazer a anamnese inteira.
+  if (destino === "consentimento") return <Navigate to="/app/consentimento" replace />;
   return <>{children}</>;
 }
 
@@ -277,7 +287,9 @@ const App = () => (
                 path="/app/onboarding"
                 element={
                   <ProtectedRoute>
-                    <Onboarding />
+                    <AlunoMenorGate>
+                      <Onboarding />
+                    </AlunoMenorGate>
                   </ProtectedRoute>
                 }
               />
@@ -287,7 +299,9 @@ const App = () => (
                 path="/app/consentimento"
                 element={
                   <ProtectedRoute>
-                    <ConsentimentoLgpd />
+                    <AlunoMenorGate>
+                      <ConsentimentoLgpd />
+                    </AlunoMenorGate>
                   </ProtectedRoute>
                 }
               />
@@ -297,17 +311,21 @@ const App = () => (
                 path="/app"
                 element={
                   <ProtectedRoute>
+                    {/* A cobrança e a situação vêm antes de qualquer questionário; o menor espera a
+                        aprovação do responsável antes do app inteiro (01/12/2026). */}
                     <AlunoVinculoGate>
                       <AceiteDocumentosGate>
-                        <AlunoOnboardingGate>
-                          <AlunoBillingGate>
-                            <AlunoSituacaoGate>
-                              <EncerramentoGate publico="aluno">
-                                <AppLayout />
-                              </EncerramentoGate>
-                            </AlunoSituacaoGate>
-                          </AlunoBillingGate>
-                        </AlunoOnboardingGate>
+                        <AlunoBillingGate>
+                          <AlunoSituacaoGate>
+                            <EncerramentoGate publico="aluno">
+                              <AlunoMenorGate>
+                                <AlunoOnboardingGate>
+                                  <AppLayout />
+                                </AlunoOnboardingGate>
+                              </AlunoMenorGate>
+                            </EncerramentoGate>
+                          </AlunoSituacaoGate>
+                        </AlunoBillingGate>
                       </AceiteDocumentosGate>
                     </AlunoVinculoGate>
                   </ProtectedRoute>

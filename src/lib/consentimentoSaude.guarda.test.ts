@@ -74,6 +74,8 @@ describe("consentimento de saúde: só o titular concede", () => {
     expect(corpo).toMatch(/delete from public\.sentinela_anamnese where aluno_id = _aluno_id/);
     expect(corpo).toMatch(/consentimento_lgpd_versao = null/);
     expect(corpo).toMatch(/consentimento_lgpd_revogado_em = now\(\)/);
+    // Desde 01/12/2026 o acolhimento é o Mapa Completo: as respostas dele saem junto.
+    expect(corpo).toMatch(/delete from public\.mapa_respostas[\s\S]*m\.aluno_id = _aluno_id/);
   });
 
   it("a retirada apaga toda resposta da anamnese, ou diz por que ela fica", () => {
@@ -90,7 +92,9 @@ describe("consentimento de saúde: só o titular concede", () => {
     expect(tela).toMatch(/emPerfilSimulado\(\)/);
     expect(tela).toMatch(/EFEITO_RETIRAR_CONSENTIMENTO_SAUDE/);
     expect(ler("src", "pages", "app", "AlunoPerfil.tsx")).toMatch(/<ConsentimentoSaude alunoId=\{alunoId\} \/>/);
-    expect(ler("src", "App.tsx")).toMatch(/if \(consentimentoSaudeRetirado\) return <>\{children\}<\/>;/);
+    // Desde 01/12/2026 o portão decide pela regra pura (destinoDoAcolhimento).
+    expect(ler("src", "lib", "acolhimento.ts")).toMatch(/if \(e\.simulado \|\| e\.consentimentoSaudeRetirado\) return "seguir";/);
+    expect(ler("src", "App.tsx")).toMatch(/destinoDoAcolhimento\(\{[\s\S]*consentimentoSaudeRetirado,/);
   });
 });
 

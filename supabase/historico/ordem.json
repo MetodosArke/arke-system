@@ -3,7 +3,7 @@
   "gerado_em": "2026-12-01",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261478010000",
+  "ultima_versao": "20261481010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1924,6 +1924,21 @@
       "versao": "20261478010000",
       "nome": "mapa_lead_comercial",
       "arquivo": "supabase/migrations/20261478010000_mapa_lead_comercial.sql"
+    },
+    {
+      "versao": "20261479010000",
+      "nome": "mapa_do_lead_nao_acompanha_matricula",
+      "arquivo": "supabase/migrations/20261479010000_mapa_do_lead_nao_acompanha_matricula.sql"
+    },
+    {
+      "versao": "20261480010000",
+      "nome": "acolhimento_pelo_mapa_retirada",
+      "arquivo": "supabase/migrations/20261480010000_acolhimento_pelo_mapa_retirada.sql"
+    },
+    {
+      "versao": "20261481010000",
+      "nome": "menor_aprovacao_do_app",
+      "arquivo": "supabase/migrations/20261481010000_menor_aprovacao_do_app.sql"
     }
   ],
   "fora_da_ordem": [

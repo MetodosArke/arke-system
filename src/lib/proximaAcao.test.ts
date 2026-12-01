@@ -167,6 +167,12 @@ describe("o Mapa ARKE na Próxima Ação", () => {
   it("sem Mapa, convida a fazer; aos 90 dias, a refazer; depois da mensagem nova", () => {
     expect(definirProximaAcao({ ...BASE, mapa: "fazer" })).toMatchObject({ chave: "mapa", destino: "/app/mapa", titulo: "Faça o seu Mapa ARKE" });
     expect(definirProximaAcao({ ...BASE, mapa: "refazer" }).titulo).toBe("Refaça o seu Mapa ARKE");
+    expect(definirProximaAcao({ ...BASE, mapa: "completar" })).toMatchObject({ chave: "mapa", destino: "/app/mapa", titulo: "Complete o seu Mapa ARKE" });
+    expect(definirProximaAcao({ ...BASE, mapa: "voltar" })).toMatchObject({ chave: "mapa", destino: "/app/mapa", titulo: "Que bom ter você de volta" });
+    // A mensalidade vencida vem antes de qualquer questionário (01/12/2026).
+    expect(
+      definirProximaAcao({ ...BASE, mapa: "voltar", mensalidadeEmAberto: { vencimento: "2026-11-10", faturaUrl: null } }).chave,
+    ).toBe("mensalidade_em_aberto");
     expect(definirProximaAcao({ ...BASE, mapa: "fazer", mensagemNova: "treino" }).chave).toBe("mensagem_nova");
     expect(definirProximaAcao({ ...BASE, mapa: null }).chave).toBe("treinar_hoje");
     expect(definirProximaAcao({ ...BASE }).chave).toBe("treinar_hoje");

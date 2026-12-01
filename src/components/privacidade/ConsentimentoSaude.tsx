@@ -26,9 +26,11 @@ import { situacaoConsentimentoSaude, EFEITO_RETIRAR_CONSENTIMENTO_SAUDE } from "
  * retirar. A Política promete que o aluno revoga a qualquer momento, e até
  * 06/10/2026 não havia como (auditoria de 05/10).
  *
- * Retirar apaga as respostas da anamnese e o resumo da IA feito a partir
- * delas (`revogar_consentimento_saude`, migration 20261361010000). Autorizar de
- * novo é preencher a anamnese outra vez: o consentimento é dado junto com ela.
+ * Retirar apaga as respostas da anamnese e do Mapa ARKE e o resumo da IA feito
+ * a partir delas (`revogar_consentimento_saude`, migrations 20261361010000 e
+ * 20261480010000). Autorizar de novo é responder o Mapa ARKE no acolhimento:
+ * desde 01/12/2026 o acolhimento do Método é o Mapa Completo, e o
+ * consentimento é dado junto com ele.
  */
 export function ConsentimentoSaude({ alunoId }: { alunoId: string }) {
   const { toast } = useToast();
@@ -58,7 +60,7 @@ export function ConsentimentoSaude({ alunoId }: { alunoId: string }) {
     onSuccess: async () => {
       toast({
         title: "Autorização retirada",
-        description: "As respostas da sua anamnese e o resumo feito a partir delas foram apagados.",
+        description: "As respostas do seu Mapa ARKE e da sua anamnese, e o resumo feito a partir delas, foram apagados.",
       });
       void queryClient.invalidateQueries({ queryKey: ["consentimento-saude", alunoId] });
       await refreshAluno();
@@ -79,8 +81,8 @@ export function ConsentimentoSaude({ alunoId }: { alunoId: string }) {
         <>
           <p className="text-xs text-muted-foreground">
             {situacao.tipo === "autorizado"
-              ? `Você autorizou o uso da sua anamnese no seu acompanhamento em ${formatarDataBR(situacao.em)}.`
-              : "Há uma anamnese sua guardada sem a autorização do termo atual. Você pode retirar e apagar as respostas aqui."}
+              ? `Você autorizou o uso dos seus dados de saúde (o Mapa ARKE e, se houver, a anamnese) no seu acompanhamento em ${formatarDataBR(situacao.em)}.`
+              : "Há respostas de saúde suas guardadas sem a autorização do termo atual. Você pode retirar e apagar as respostas aqui."}
           </p>
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -110,12 +112,12 @@ export function ConsentimentoSaude({ alunoId }: { alunoId: string }) {
       {situacao.tipo === "retirado" && (
         <>
           <p className="text-xs text-muted-foreground">
-            Você retirou a autorização em {formatarDataBR(situacao.em)}. As respostas da sua anamnese foram apagadas, e
-            a equipe não as vê mais.
+            Você retirou a autorização em {formatarDataBR(situacao.em)}. As respostas do seu Mapa ARKE e da sua anamnese
+            foram apagadas, e a equipe não as vê mais.
           </p>
           {metodoArkeAtivo && (
             <Button size="sm" variant="outline" disabled={simulado} onClick={() => navigate("/app/onboarding")}>
-              Autorizar de novo e preencher a anamnese
+              Autorizar de novo e responder o Mapa ARKE
             </Button>
           )}
         </>

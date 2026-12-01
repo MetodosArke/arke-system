@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Respostas } from "@/lib/mapa/calculo";
+import type { Tamanho } from "@/lib/mapa/conteudo";
 
 /**
  * As consultas do Mapa ARKE, uma chave por consulta. A ficha (`mapas`) não tem
@@ -35,6 +36,19 @@ export function useMapasDoAluno(alunoId: string | null | undefined) {
         .limit(10);
       if (error) throw error;
       return (data ?? []) as MapaLinha[];
+    },
+  });
+}
+
+/** O tamanho do Mapa que a academia escolheu (Padrão, salvo outra escolha). */
+export function useTamanhoDoMapaDaAcademia(organizationId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["mapa-tamanho-academia", organizationId],
+    enabled: !!organizationId,
+    queryFn: async (): Promise<Tamanho> => {
+      const { data, error } = await supabase.from("organizations").select("mapa_tamanho").eq("id", organizationId!).maybeSingle();
+      if (error) throw error;
+      return ((data?.mapa_tamanho as Tamanho | undefined) ?? "padrao") as Tamanho;
     },
   });
 }
