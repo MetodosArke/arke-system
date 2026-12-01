@@ -22,3 +22,27 @@ export function linhaDoAceite(academia: string): string {
 export function textoCanonicoMapa(): string {
   return LINHA_ACEITE_MAPA;
 }
+
+/**
+ * O aceite do Mapa no dia de avaliações numa academia parceira (Módulo
+ * Parceiro, 01/12/2026): a mesma linha, mais a da parceira, que vê o nome e a
+ * adesão da pessoa avaliada. Versão própria (`mapa@2026-12-01.dia`), espelho
+ * de `public.versao_aceite_mapa_dia()`; o SHA-256 de `textoCanonicoMapaDia()`
+ * está em `hash_texto_consentimento`.
+ */
+export const VERSAO_ACEITE_MAPA_DIA = "2026-12-01.dia";
+
+export const LINHA_ACEITE_MAPA_DIA =
+  LINHA_ACEITE_MAPA +
+  " A {parceira}, onde você está sendo avaliado, verá só o seu nome, a data da avaliação e se você aderiu ao Método ARKE; as respostas e a postura ficam só com a {academia}.";
+
+export function linhaDoAceiteDoDia(academia: string, parceira: string): string {
+  return LINHA_ACEITE_MAPA_DIA.split("{academia}")
+    .join(academia.trim() || "ArkeFit")
+    .split("{parceira}")
+    .join(parceira.trim() || "academia parceira");
+}
+
+export function textoCanonicoMapaDia(): string {
+  return LINHA_ACEITE_MAPA_DIA;
+}
