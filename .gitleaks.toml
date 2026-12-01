@@ -1,0 +1,11 @@
+# Configuração do gitleaks (varredura de segredos do CI, desde 02/12/2026).
+# Parte das regras padrão e só acrescenta exceções, cada uma com o motivo.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exceções conhecidas"
+regexes = [
+  # O hash sha256 do script embutido, na política de conteúdo (CSP) do vercel.json: é público por desenho.
+  '''sha256-[A-Za-z0-9+/=]{40,}''',
+]
