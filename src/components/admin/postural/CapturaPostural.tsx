@@ -29,6 +29,7 @@ import {
   checarFoto,
   medirLeitura,
   medirSilhueta,
+  pontosParaGuardar,
   type Achado,
   type LeituraVista,
   type Mascara,
@@ -50,17 +51,6 @@ const TITULO_VISTA: Record<Vista, string> = {
   perfil_direito: "Perfil direito",
   perfil_esquerdo: "Perfil esquerdo",
 };
-
-/** Os pontos guardados: só x, y e a visibilidade, arredondados (a profundidade do modelo não é métrica). */
-const pontosParaGuardar = (l: LeituraVista) => ({
-  largura: l.largura,
-  altura: l.altura,
-  pontos: l.pontos.map((p) => ({
-    x: Math.round(p.x * 10000) / 10000,
-    y: Math.round(p.y * 10000) / 10000,
-    visibility: Math.round((p.visibility ?? 1) * 1000) / 1000,
-  })),
-});
 
 type DadosGravacao = {
   medidas: Medida[];
