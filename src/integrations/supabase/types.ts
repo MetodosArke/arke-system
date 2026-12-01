@@ -10913,10 +10913,6 @@ export type Database = {
         Args: { _aluno_id: string; _observacao?: string }
         Returns: undefined
       }
-      ligar_mapa_ao_aluno: {
-        Args: { _aluno_id: string; _mapa_id: string }
-        Returns: undefined
-      }
       limite_padrao_plano: {
         Args: { _plano: Database["public"]["Enums"]["plano_b2b"] }
         Returns: number

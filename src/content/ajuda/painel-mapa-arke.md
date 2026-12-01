@@ -6,7 +6,9 @@ O **Mapa ARKE** é o questionário de entrada. Toda pessoa que chega (aluno novo
 - **Padrão**, com 15: o aluno pelo app, salvo outra escolha da academia.
 - **Completo**, com 40: o aluno do Método ARKE.
 
-Um contém o outro. Quem respondeu a Essencial como interessado e depois se matriculou vê, no app, só as perguntas que faltam.
+Um contém o outro. O aluno que já tem um Mapa recente menor (por exemplo, a Padrão, e depois entrou no Método) vê, no app, só as perguntas que faltam.
+
+O Mapa do interessado (pelo link ou no balcão) fica com o interessado, no Funil e na Ronda: ele serve para a venda e não acompanha a matrícula. Quem se matricula faz o Mapa dele pelo app.
 
 ## O aceite é o botão "Começar"
 
@@ -34,7 +36,7 @@ Os perfis são **Recomeço**, **Rotina Intensa**, **Cuidado Especial**, **Equil�
 
 **A recepção vê só "Mapa feito em" e o caminho.** As respostas têm dados de saúde e ficam com quem atende a saúde: gestão, professor, nutricionista e, no Método, o mentor.
 
-No Funil, o interessado que respondeu tem o selo **Mapeado**. Quando ele se matricula, abra a ficha do aluno e use **Ligar a este aluno** no bloco Mapa ARKE.
+No Funil, o interessado que respondeu tem o selo **Mapeado**, e o Mapa dele fica no Funil. Quando ele se matricula, o Mapa do interessado não passa para a ficha do aluno: o aluno faz o Mapa dele pelo app, que é a Próxima Ação dele.
 
 ## Link público do Mapa
 

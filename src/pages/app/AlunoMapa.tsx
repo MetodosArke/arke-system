@@ -21,8 +21,9 @@ const TAMANHOS: Tamanho[] = ["essencial", "padrao", "completo"];
 /**
  * O aluno faz (ou refaz, aos 90 dias) o Mapa ARKE pelo app, no tamanho da
  * academia; o aluno do Método faz o Completo. A faixa de idade sai da data de
- * nascimento, sem perguntar. Quem já tem um Mapa recente menor (o lead que
- * respondeu a Essencial e se matriculou) vê só as perguntas que faltam.
+ * nascimento, sem perguntar. Quem já tem um Mapa recente menor (o aluno da
+ * Padrão que entrou no Método) vê só as perguntas que faltam. O Mapa do lead
+ * fica no lead e não acompanha a matrícula (01/12/2026).
  */
 export default function AlunoMapa() {
   const { alunoId, organization, metodoArkeAtivo } = useAuth();
