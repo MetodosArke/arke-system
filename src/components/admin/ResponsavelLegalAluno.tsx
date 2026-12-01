@@ -11,6 +11,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { formatarDataBR, hojeBrasilia } from "@/lib/dataBrasilia";
 import { erroDataNascimento, idadeEm, PROPOSITOS_RESPONSAVEL, ROTULO_PROPOSITO, type PropositoResponsavel } from "@/lib/menorDeIdade";
 import { chaveMenorDeIdade, useMenorDeIdade } from "@/components/responsavel/useMenorDeIdade";
+import { PedidoResponsavel } from "@/components/responsavel/PedidoResponsavel";
+import { PROPOSITO_QUE_APROVA_O_APP } from "@/lib/menorDeIdade";
 
 /**
  * A data de nascimento e o responsável legal do aluno, do lado da academia
@@ -23,6 +25,9 @@ import { chaveMenorDeIdade, useMenorDeIdade } from "@/components/responsavel/use
  *   deixa a academia retirar o aceite quando o responsável pede: o
  *   consentimento que dependia dele cai junto, pelo caminho de sempre
  *   (`revogar_aceite_responsavel`).
+ * - Desde 01/12/2026, o app do menor fica numa tela de espera até o
+ *   responsável aprovar (o aceite de saúde). A gestão e a recepção enviam, ou
+ *   reenviam, o pedido dessa aprovação daqui.
  */
 export function ResponsavelLegalAluno({ alunoId }: { alunoId: string }) {
   const { organizationRole } = useAuth();
@@ -130,8 +135,9 @@ export function ResponsavelLegalAluno({ alunoId }: { alunoId: string }) {
           <p className="font-medium">Responsável legal</p>
           {aceites.length === 0 && (
             <p className="text-muted-foreground">
-              Nada autorizado ainda. Saúde, digital, rosto e inteligência artificial esperam o aceite dele, pelo link
-              que o aluno pede no app (ou a recepção, para a digital, no termo impresso).
+              Nada autorizado ainda. O app do aluno, a saúde, a digital, o rosto e a inteligência artificial esperam o
+              aceite dele, pelo link que o aluno pede no app (ou a recepção, aqui para o app e no termo impresso para a
+              digital).
             </p>
           )}
           {aceites.map(({ p, aceite }) => (
@@ -167,6 +173,19 @@ export function ResponsavelLegalAluno({ alunoId }: { alunoId: string }) {
               Pedido aberto, enviado a {menor.pedidoAberto.responsavel_email} em{" "}
               {formatarDataBR(menor.pedidoAberto.enviado_em)}, válido até {formatarDataBR(menor.pedidoAberto.expira_em)}.
             </p>
+          )}
+          {!menor.aceiteVigente(PROPOSITO_QUE_APROVA_O_APP) && (
+            <div className="space-y-1 pt-1">
+              <p className="text-warning">O app do aluno está esperando a aprovação do responsável.</p>
+              {podeEditar && (
+                <PedidoResponsavel
+                  alunoId={alunoId}
+                  propositos={[PROPOSITO_QUE_APROVA_O_APP]}
+                  pedidoAberto={menor.pedidoAberto}
+                  pelaAcademia
+                />
+              )}
+            </div>
           )}
         </div>
       )}

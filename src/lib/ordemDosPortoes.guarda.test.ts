@@ -20,6 +20,20 @@ describe("a ordem dos portões do app do aluno", () => {
     expect(pos("AlunoSituacaoGate")).toBeLessThan(pos("AlunoOnboardingGate"));
   });
 
+  it("o menor espera a aprovação do responsável antes do app inteiro, inclusive do acolhimento", () => {
+    const pos = (nome: string) => rota.indexOf(`<${nome}`);
+    expect(pos("AlunoMenorGate")).toBeGreaterThan(-1);
+    expect(pos("AlunoMenorGate")).toBeLessThan(pos("AlunoOnboardingGate"));
+    // A rota do acolhimento, fora do AppLayout, também passa pelo portão do menor.
+    for (const [de, ate] of [
+      ['path="/app/onboarding"', 'path="/app/consentimento"'],
+      ['path="/app/consentimento"', 'path="/app"'],
+    ]) {
+      const trecho = app.slice(app.indexOf(de), app.indexOf(ate, app.indexOf(de) + de.length));
+      expect(trecho, de).toMatch(/<AlunoMenorGate>/);
+    }
+  });
+
   it("o acolhimento deixa passar quem tem mensalidade vencida (a regra pura decide)", () => {
     const portao = app.slice(app.indexOf("function AlunoOnboardingGate("), app.indexOf("// Rota raiz:"));
     expect(portao).toMatch(/destinoDoAcolhimento\(/);

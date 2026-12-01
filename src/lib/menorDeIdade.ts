@@ -117,13 +117,39 @@ export function liberacaoConsentimento(situacao: SituacaoIdade, aceiteDoResponsa
 }
 
 /**
- * Os propósitos que fazem sentido pedir ao responsável deste aluno: saúde e IA
- * são do Método ARKE (o aluno do Free não passa por nenhum dos dois), e a
- * biometria só existe na academia com catraca. Pedir o que não existe ensina a
- * autorizar sem ler.
+ * Os propósitos que fazem sentido pedir ao responsável deste aluno: a saúde
+ * sempre, porque desde 01/12/2026 é o aceite de saúde que aprova o app do
+ * menor (e o app do Free também tem o Mapa ARKE, que é de saúde); a IA só no
+ * Método ARKE; e a biometria só na academia com catraca. Pedir o que não
+ * existe ensina a autorizar sem ler.
  */
 export function propositosParaPedir(o: { noMetodo: boolean; temCatraca: boolean }): PropositoResponsavel[] {
-  return PROPOSITOS_RESPONSAVEL.filter((p) => (p === "biometria" ? o.temCatraca : o.noMetodo));
+  return PROPOSITOS_RESPONSAVEL.filter((p) => (p === "biometria" ? o.temCatraca : p === "saude" ? true : o.noMetodo));
+}
+
+/** O aceite do responsável que aprova o app do menor (decisão de 01/12/2026). */
+export const PROPOSITO_QUE_APROVA_O_APP: PropositoResponsavel = "saude";
+
+export type PortaoMenor = "seguir" | "esperar" | "aguardando_responsavel";
+
+/**
+ * O portão do menor (decisão de 01/12/2026): o app inteiro do menor, Free ou
+ * Método, fica na tela de espera até o responsável aprovar, pelo aceite de
+ * saúde (`PROPOSITO_QUE_APROVA_O_APP`).
+ *
+ * - Adulto: segue, sempre.
+ * - Idade desconhecida (sem data de nascimento): segue, e vale a regra de
+ *   antes: a data é pedida antes de cada autorização sensível.
+ * - Leitura que falhou: segue. O portão é de experiência, e prender o adulto
+ *   por uma consulta que falhou seria pior; quem recusa o que é sensível é o
+ *   banco.
+ * - Ainda carregando: espera.
+ */
+export function portaoDoMenor(o: { carregando: boolean; falhou: boolean; situacao: SituacaoIdade; aprovado: boolean }): PortaoMenor {
+  if (o.falhou) return "seguir";
+  if (o.carregando) return "esperar";
+  if (o.situacao !== "menor") return "seguir";
+  return o.aprovado ? "seguir" : "aguardando_responsavel";
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

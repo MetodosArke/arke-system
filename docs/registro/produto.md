@@ -943,7 +943,7 @@ A peça 1 da primeira etapa da nossa versão do EcoMQV (a Leitura Postural é a 
 **Desvios da especificação, com o porquê:**
 - **Nomes das tabelas:** `mapeamentos` → `mapas`, `mapeamento_respostas` → `mapa_respostas` (e `src/lib/mapa/`, `mapa-publico`, `/mapa/:slug`): um nome só, o do produto.
 - **`aluno_id` e `lead_id`: "pelo menos um", e não "exatamente um"**: a própria especificação manda manter o `lead_id` quando o lead vira aluno. O lead apagado leva o Mapa só dele; o já ligado a um aluno fica.
-- **A ligação do lead ao aluno é pela equipe** (`ligar_mapa_ao_aluno`, "Ligar a este aluno" na ficha): o lead não tem vínculo com o aluno no banco, e casar por telefone erraria.
+- **A ligação do lead ao aluno é pela equipe** (`ligar_mapa_ao_aluno`, "Ligar a este aluno" na ficha): o lead não tem vínculo com o aluno no banco, e casar por telefone erraria. *Superado em 01/12/2026: o Mapa do lead não acompanha a matrícula, e a ligação saiu (ver "Fluxo do aluno: as quatro decisões de 01/12/2026").*
 - **"Marcar conversa" pelo retorno da Ronda**, e não por `agendamentos`, que é reserva de turma: a conversa marcada vira um `ronda_contatos` agendado e volta como item no dia para quem marcou.
 - **`ajuste_plano` não é tarefa de saúde:** o motivo é neutro ("Check de Rota de 30 dias: ajustar o plano com o aluno"); as notas ficam em `mapa_check_rota`. A recepção vê que a pendência existe, sem o conteúdo. Vai para o professor de referência; "para quem atende saúde, se a prioridade for de saúde" ficou para depois (a tarefa sem professor já fica com a academia).
 - **O marco de 21 dias** vai gravado em `mapas.primeiro_check`, para a rotina da Ronda não ler respostas.
@@ -1141,3 +1141,49 @@ O Mapa do aluno do Método é o Completo, com 40 perguntas.
     - *Sugestão:* "a equipe" no lugar de "a academia".
 
 Nada disso foi corrigido nesta rodada.
+
+## Fluxo do aluno: as quatro decisões de 01/12/2026
+
+O responsável decidiu quatro pontos da revisão de 30/11/2026 (seção acima). Um commit por decisão.
+
+### 1. O Mapa ARKE Completo é o novo M.A.P.A.®
+
+- **O acolhimento do Método é o Mapa Completo** (40 perguntas), no lugar do formulário de texto livre (`src/pages/app/Onboarding.tsx`). Resolve os achados 1, 2 e 3: um Mapa só, nenhuma pergunta repetida e um aceite de saúde só. A caixa do consentimento de saúde fica na tela do "Começar", junto da linha do aceite do Mapa: um momento, um toque.
+- **O consentimento continua em `anamnese_acolhimento`**, agora sem as respostas de texto. Por quê: a prova (gatilho `prova_consentimento_saude`), a versão, a reconfirmação (`/app/consentimento`), a retirada e a trava do menor já moram ali, e o termo de saúde já nomeia a mentoria da ArkeFit (o aceite do Mapa fala só da academia). A linha concluída continua sendo o que fecha o portão, então o portão não mudou de regra.
+- **Quem tem um Mapa recente menor responde só o que falta** (achado 4): `mapaPendente` ganhou o estado `completar`, com a Próxima Ação "Complete o seu Mapa ARKE". O tamanho que a home pede sai de `tamanhoAlvoDoMapa`: o Completo no Método sem acolhimento; nada para quem já fez o acolhimento (antigo ou novo) ou retirou o consentimento; o da academia no Free. A lógica do Mapa no app saiu para `useMapaParaResponder`, comum à tela do Mapa e ao acolhimento. Se o Mapa foi gravado e o consentimento não (a conexão caiu entre os dois), a volta ao acolhimento pede só a autorização.
+- **Quem já fez o acolhimento antigo não refaz nada**: o portão olha a anamnese concluída, e a anamnese antiga continua legível onde era lida (ficha da academia, painel, prescrição, exportação).
+- **A ficha do mentor** (Visão Master, aba Acolhimento) mostra o Mapa do aluno (`MapaDoAluno` com as respostas; o RLS de `mapa_respostas` já abria ao mentor do aluno do Método). A anamnese antiga e o resumo do Sentinela aparecem só para quem tem a anamnese de texto.
+- **O Sentinela continua congelado, sem mudança de código.** Ele resume a anamnese de texto livre: para quem entrou pelo Mapa, não há o que resumir, e o cartão some da ficha do mentor. Fica para quando o Sentinela for descongelado: resumir o Mapa, ou aposentar o resumo.
+- **A retirada do consentimento de saúde apaga também as respostas dos Mapas do aluno** (migration `20261480010000`). A ficha do Mapa (sem saúde) fica, como a linha da anamnese fica com a prova; as conversas do Check de Rota ficam, porque registram o trabalho de quem atende. Autorizar de novo é responder o Mapa outra vez (o gatilho do titular já zera a retirada).
+- **A saída do aluno** já apagava as respostas do Mapa e o texto da anamnese (`anonimizar_dados_do_aluno`, `20261472010000`); nada a mudar.
+- *Defeito no caminho:* a guarda `consentimentoSaude.guarda` procurava no `App.tsx` a linha `if (consentimentoSaudeRetirado)`, que saiu na decisão 3 (o portão passou à regra pura `destinoDoAcolhimento`). A guarda passou a conferir a regra pura e o que o `App.tsx` entrega a ela; a correção entrou no commit da decisão 1.
+- *Fica de fora, para decidir:* a prescrição (treino e dieta) copia `dores_lesoes` da anamnese para o snapshot; para quem entrou pelo Mapa, vai vazio (a dor está nas perguntas 23 e 24 do Mapa, que o mentor vê na ficha). O Free com Mapa e sem anamnese não tem como retirar o aceite do Mapa pelo app, como antes desta rodada. O acolhimento pelo Mapa não guarda rascunho (são toques, não digitação; a 32 é o único texto). A foto `app-acolhimento.jpg` do artigo do Método ainda é a do formulário antigo.
+
+### 2. O Mapa do lead é só isca de venda
+
+- Sai da ficha do aluno o botão **Ligar a este aluno** e a lista de Mapas de leads, e a migration `20261479010000` remove `ligar_mapa_ao_aluno`. O Mapa já ligado antes fica com o aluno.
+- Por quê: o Mapa do link e do balcão serve ao Funil e à Ronda; o aluno faz o Mapa dele pelo app, no tamanho da academia. Isso fecha o achado 5 pelo outro lado: a frase "vê só as perguntas que faltam" agora fala do aluno com Mapa recente menor, e não do lead.
+- Artigos: Mapa ARKE (painel) e Seu Mapa (app).
+
+### 3. Mensalidade vencida antes de qualquer questionário
+
+- **A ordem dos portões** (achado 11): pagamento, situação e encerramento vêm antes do acolhimento. Com a mensalidade vencida em aberto ainda na tolerância (sem bloqueio), o portão do acolhimento deixa passar e a home mostra a cobrança como Próxima Ação; pago, o acolhimento volta a ser pedido (`destinoDoAcolhimento`, com teste). A guarda `ordemDosPortoes.guarda` trava a ordem.
+- **O fim do último ciclo pago** é o vencimento da mensalidade confirmada mais o período do plano dela (mensal 1 mês, trimestral 3, semestral 6, anual 12; sem plano, o mensal, o menor, para não pedir o Mapa na dúvida) (`src/lib/cicloPago.ts`). A volta é a mensalidade confirmada que vence 3 meses ou mais depois do fim do ciclo pago anterior a ela.
+- **Quem volta depois de 3 meses ou mais refaz o Mapa** se o Mapa dele é de antes da volta: a Próxima Ação diz "Que bom ter você de volta" (estado `voltar` de `mapaPendente`). Com menos de 3 meses, volta com o Mapa que tinha. O convite dos 90 dias continua como era.
+- A consulta da mensalidade em aberto saiu da home para `consultasMensalidade.ts`, a mesma chave para a home e o portão; as confirmadas, com o plano de cada uma, são outra consulta, com outra chave.
+
+### 4. Aluno menor de idade: tudo só com a aprovação do responsável
+
+- **O app inteiro do menor**, Free ou Método, fica na tela "Aguardando a aprovação do seu responsável" (`AlunoMenorGate`) até o responsável aprovar. A tela mostra o que já foi autorizado, o pedido aberto (para quem, quando, até quando) ou o vencido, e deixa pedir de novo pelo mesmo `responsavel-pedido`. O portão vale também para `/app/onboarding` e `/app/consentimento`.
+- **Qual aceite libera o app: o de saúde** (`PROPOSITO_QUE_APROVA_O_APP = "saude"`). Por quê: é o mais simples coerente. O app do aluno é feito de dados de saúde (o Mapa, a dor no treino, o acolhimento); um propósito novo `app` pediria texto, versão e hash novos, a constraint e as duas edge functions publicadas de novo, para dizer quase o mesmo. Por isso `propositosParaPedir` passou a pedir a saúde também no Free.
+- **A recepção reenvia**: `criar_pedido_responsavel` deixa a gestão e a recepção pedirem a saúde, além da digital e do rosto (migration `20261481010000`); a IA continua só pelo aluno. Na ficha, em Dados, o bloco do responsável diz "O app do aluno está esperando a aprovação do responsável", com o formulário do pedido.
+- **Não trava o adulto**: a regra pura `portaoDoMenor` deixa passar o adulto, a idade desconhecida (vale a trava da data, como antes) e a leitura que falhou; só espera enquanto carrega. O aceite do responsável continua liberando o aluno a consentir, e não consentindo por ele.
+- *Fica para decidir:* o rótulo do propósito no e-mail e na página do responsável continua "Dados de saúde (anamnese)". Dizer ali que é também a aprovação do app pede um texto novo (e as duas funções publicadas de novo).
+- Artigos: Aluno menor de idade (app e painel) e Cadastrar aluno.
+
+### Para aplicar e publicar
+
+- Migrations, na ordem: `20261479010000_mapa_do_lead_nao_acompanha_matricula`, `20261480010000_acolhimento_pelo_mapa_retirada`, `20261481010000_menor_aprovacao_do_app`. Depois, `supabase gen types` (o `types.ts` foi ajustado à mão: sai `ligar_mapa_ao_aluno`) e o histórico (`scripts/migracao/historico.mjs`).
+- Função: `assistente-academia` (o índice da Central mudou). Nenhuma outra função mudou.
+
+Conferido: as três migrations rodaram juntas numa transação desfeita (7 comandos aplicados e conferidos; o banco de produção continuou como estava). A corrente do acolhimento pelo Mapa, em transação desfeita, como o aluno: `responder_mapa` Completo, a linha do consentimento com o hash `7917bba2` carimbado e 1 resposta lida; a retirada deixou 0 respostas e 1 ficha, revogado e não concluído; autorizar de novo deixou não revogado e concluído. O pedido da recepção para um menor: antes recusado com 42501; depois aceito com `pedido_pela = academia` e `["saude"]`; `ia_chat` ainda recusado com 42501.

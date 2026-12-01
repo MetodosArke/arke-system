@@ -27,6 +27,7 @@ import Login from "@/pages/auth/Login";
 
 import { AlunoBillingGate } from "@/components/app/AlunoBillingGate";
 import { useMensalidadeEmAberto } from "@/components/app/consultasMensalidade";
+import { AlunoMenorGate } from "@/components/app/AlunoMenorGate";
 import { destinoDoAcolhimento } from "@/lib/acolhimento";
 import { AlunoSituacaoGate } from "@/components/app/AlunoSituacaoGate";
 import { AlunoVinculoGate } from "@/components/app/AlunoVinculoGate";
@@ -286,7 +287,9 @@ const App = () => (
                 path="/app/onboarding"
                 element={
                   <ProtectedRoute>
-                    <Onboarding />
+                    <AlunoMenorGate>
+                      <Onboarding />
+                    </AlunoMenorGate>
                   </ProtectedRoute>
                 }
               />
@@ -296,7 +299,9 @@ const App = () => (
                 path="/app/consentimento"
                 element={
                   <ProtectedRoute>
-                    <ConsentimentoLgpd />
+                    <AlunoMenorGate>
+                      <ConsentimentoLgpd />
+                    </AlunoMenorGate>
                   </ProtectedRoute>
                 }
               />
@@ -306,15 +311,18 @@ const App = () => (
                 path="/app"
                 element={
                   <ProtectedRoute>
-                    {/* A cobrança e a situação vêm antes de qualquer questionário (01/12/2026). */}
+                    {/* A cobrança e a situação vêm antes de qualquer questionário; o menor espera a
+                        aprovação do responsável antes do app inteiro (01/12/2026). */}
                     <AlunoVinculoGate>
                       <AceiteDocumentosGate>
                         <AlunoBillingGate>
                           <AlunoSituacaoGate>
                             <EncerramentoGate publico="aluno">
-                              <AlunoOnboardingGate>
-                                <AppLayout />
-                              </AlunoOnboardingGate>
+                              <AlunoMenorGate>
+                                <AlunoOnboardingGate>
+                                  <AppLayout />
+                                </AlunoOnboardingGate>
+                              </AlunoMenorGate>
                             </EncerramentoGate>
                           </AlunoSituacaoGate>
                         </AlunoBillingGate>

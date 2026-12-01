@@ -8,7 +8,7 @@ A matrícula gera cobrança, e o meio de pagamento não emite cobrança sem CPF.
 
 ## Por que a data de nascimento
 
-Ela diz quem é menor de 18 anos. O menor treina normalmente, mas os dados de saúde, a digital e o rosto e a inteligência artificial esperam a autorização do responsável legal. Veja [Aluno menor de idade e o responsável legal](ajuda:menores-de-idade).
+Ela diz quem é menor de 18 anos. O menor treina normalmente na academia, mas o app, os dados de saúde, a digital e o rosto e a inteligência artificial esperam a autorização do responsável legal. Veja [Aluno menor de idade e o responsável legal](ajuda:menores-de-idade).
 
 ## Depois de salvar
 

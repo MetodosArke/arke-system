@@ -8,6 +8,7 @@ import {
   idadeEm,
   lerDataDaPlanilha,
   liberacaoConsentimento,
+  portaoDoMenor,
   propositosParaPedir,
   situacaoIdade,
 } from "./menorDeIdade";
@@ -54,8 +55,25 @@ describe("a trava, do lado da tela", () => {
   it("pede ao responsável só o que existe para o aluno", () => {
     expect(propositosParaPedir({ noMetodo: true, temCatraca: true })).toEqual(["saude", "biometria", "ia_anamnese", "ia_chat"]);
     expect(propositosParaPedir({ noMetodo: true, temCatraca: false })).toEqual(["saude", "ia_anamnese", "ia_chat"]);
-    expect(propositosParaPedir({ noMetodo: false, temCatraca: true })).toEqual(["biometria"]);
-    expect(propositosParaPedir({ noMetodo: false, temCatraca: false })).toEqual([]);
+    // Desde 01/12/2026 a saúde é pedida também no Free: é ela que aprova o app do menor.
+    expect(propositosParaPedir({ noMetodo: false, temCatraca: true })).toEqual(["saude", "biometria"]);
+    expect(propositosParaPedir({ noMetodo: false, temCatraca: false })).toEqual(["saude"]);
+  });
+});
+
+describe("portão do menor: o app só com a aprovação do responsável", () => {
+  const base = { carregando: false, falhou: false, situacao: "menor" as const, aprovado: false };
+  it("o menor sem a aprovação fica na tela de espera; com ela, segue", () => {
+    expect(portaoDoMenor(base)).toBe("aguardando_responsavel");
+    expect(portaoDoMenor({ ...base, aprovado: true })).toBe("seguir");
+  });
+  it("não trava o adulto nem quem não tem data (vale a trava da data)", () => {
+    expect(portaoDoMenor({ ...base, situacao: "adulto" })).toBe("seguir");
+    expect(portaoDoMenor({ ...base, situacao: "desconhecida" })).toBe("seguir");
+  });
+  it("leitura que falhou segue; carregando espera", () => {
+    expect(portaoDoMenor({ ...base, falhou: true })).toBe("seguir");
+    expect(portaoDoMenor({ ...base, carregando: true })).toBe("esperar");
   });
 });
 
