@@ -41,6 +41,38 @@ O chat **Meu Mentor ARKE** aparece na tela de treino e na de dieta. É por ele q
 
 A conversa que você tinha com os professores ou com a nutricionista da academia fica como histórico, só para leitura.
 
+## Os seus marcos com o mentor
+
+Em **Jornada**, no alto, fica a sua próxima consulta com o mentor, como "Sua revisão de 30 dias: 12/12, às 19h", com o botão **Entrar na chamada** (o vídeo é pelo Google Meet ou similar), e o histórico das consultas. A tela inicial mostra o mesmo marco no cartão do próximo evento.
+
+A jornada tem a 1ª consulta (o diagnóstico), as revisões de 30 e 60 dias, a transformação de 90 dias e, depois, consultas periódicas: a cada 60 a 90 dias no Integrado e a cada 30 a 45 no Elite.
+
+## Prepare a sua consulta (a pré-consulta)
+
+Três dias antes de cada consulta marcada, você recebe um aviso no celular e por e-mail, e a tela inicial mostra **Prepare a sua consulta**. São três itens, em poucos minutos:
+
+1. **o seu peso** (e a cintura, se quiser);
+2. **a leitura postural** no próprio celular, opcional: as fotos são lidas no aparelho e não saem dele; vão ao mentor só os pontos do corpo e as medidas;
+3. **cinco perguntas**: como está sendo seguir o seu plano, uma conquista, o que está mais difícil, a sua energia e o seu sono.
+
+Você pode salvar e completar depois, até a hora da consulta. O que você responde fica só com o seu mentor: a academia não lê.
+
+## O check-in da semana
+
+Uma vez por semana, no dia que você escolher (o padrão é domingo), a tela inicial pede **Como foi a sua semana?**. Leva menos de um minuto: quantos treinos você fez, como estão a alimentação, a hidratação, o sono, a energia, o humor e o estresse (de 1 a 5), e uma linha opcional para o mentor. Para trocar o dia, use **Dia do seu check-in**, na própria tela.
+
+Se você marcar que sentiu dor, que precisa de ajuda ou que teve um motivo para treinar menos, o seu mentor fica sabendo, e nada disso tira ponto. A academia não lê o check-in.
+
+## O seu score ARKE
+
+Na tela inicial, o **Seu score ARKE** vai de 0 a 100 e mede você contra as suas próprias metas, sem comparar com ninguém e sem nada do corpo (o peso não entra):
+
+- **Constância (até 50)**: os treinos da semana contra a sua meta de dias, nas últimas 4 semanas;
+- **Acompanhamento (até 30)**: os check-ins da semana e as pré-consultas;
+- **Hábitos (até 20)**: a água e a dieta marcadas no app.
+
+Logo abaixo aparece o que fazer para subir, como "2 de 3 treinos desta semana". O score aparece depois da sua primeira semana completa no Método.
+
 ## As fases da jornada
 
 Você avança de fase conforme o tempo de acompanhamento e a sua constância, e pode acompanhar em **Jornada**. Se discordar de uma mudança de fase, peça revisão: uma pessoa da equipe olha o seu caso.

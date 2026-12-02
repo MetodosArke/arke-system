@@ -9,11 +9,17 @@ O primeiro cartão diz a próxima coisa a fazer, uma só:
 - **mensalidade em aberto**: a mensalidade da academia venceu e ainda não foi paga. O botão **Pagar mensalidade** abre a fatura (PIX, boleto ou cartão). Vem antes do resto, inclusive de qualquer questionário (o Mapa ARKE e, no Método, o acolhimento), porque o acesso tem prazo. Depois do pagamento, o cartão volta ao que vinha antes;
 - **nova mensagem**: o seu treinador, a nutrição ou o seu mentor ARKE escreveu para você. O botão **Ler mensagem** abre a tela onde está a conversa (a de treino, ou a de dieta para a nutrição). Depois de ler, o cartão volta ao que vinha antes;
 - **Mapa ARKE**: fazer o seu Mapa, completar as perguntas que faltam, refazer aos 90 dias ou refazer ao voltar depois de 3 meses ou mais sem pagar. Veja [Seu Mapa ARKE](ajuda:app-seu-mapa);
+- **prepare a sua consulta** (no Método): faltam 3 dias ou menos para a sua consulta com o mentor. O botão **Preparar** abre a pré-consulta: o peso, a leitura postural opcional e 5 perguntas. Veja [Método ARKE](ajuda:app-metodo-arke);
+- **como foi a sua semana?** (no Método): o check-in semanal, a partir do dia que você escolheu. Leva menos de um minuto;
 - **seu treino ainda não saiu**: a equipe está preparando, e o app avisa quando ficar pronto. Não há nada para você procurar;
 - **treinar hoje**, com o atalho para o treino do dia;
 - **fazer o check-in do dia**;
 - **beber água** até a meta;
 - **em dia**: está tudo feito. Aproveite.
+
+## Seu score ARKE (no Método)
+
+Logo abaixo, o aluno do Método vê o **Seu score ARKE**, de 0 a 100, contra as próprias metas: constância, acompanhamento e hábitos, com o que fazer para subir nesta semana. O cartão do próximo evento mostra a próxima consulta com o mentor. Veja [Método ARKE](ajuda:app-metodo-arke).
 
 ## Pesquisa de satisfação
 
