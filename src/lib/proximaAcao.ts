@@ -23,6 +23,8 @@ export type ChaveAcao =
   | "mensalidade_em_aberto"
   | "mensagem_nova"
   | "mapa"
+  | "preconsulta"
+  | "checkin_semanal"
   | "aguardando_ficha"
   | "treinar_hoje"
   | "check_in"
@@ -78,6 +80,14 @@ export type EstadoAluno = {
    * como a mensagem nova.
    */
   mapa?: PendenciaMapa | null;
+  /**
+   * A consulta do Método que começa em até 3 dias com a pré-consulta ainda
+   * por preparar (agendaMetodo.ts), ou null. Ausente enquanto a consulta não
+   * respondeu, como a mensagem nova.
+   */
+  preconsulta?: { consultaId: string; marco: string } | null;
+  /** Se o app pede o check-in semanal do Método hoje (checkinSemanal.ts). */
+  checkinSemanal?: boolean;
 };
 
 export type CanalMensagemNova = "mentor" | "treino" | "dieta";
@@ -193,6 +203,29 @@ export function definirProximaAcao(estado: EstadoAluno): ProximaAcao {
       descricao: "Faz 3 meses ou mais desde o fim do seu último ciclo pago. Refaça o seu Mapa ARKE para a equipe ajustar o acompanhamento ao seu momento de hoje.",
       acao: "Refazer o Mapa",
       destino: "/app/mapa",
+    };
+  }
+
+  // A pré-consulta do Método (D-3): três itens curtos para o mentor chegar à
+  // consulta sabendo como foi o caminho. Convite, sem cobrança.
+  if (estado.preconsulta) {
+    return {
+      chave: "preconsulta",
+      titulo: "Prepare a sua consulta",
+      descricao: `${estado.preconsulta.marco}. Atualize o peso, refaça a leitura postural se quiser e responda 5 perguntas rápidas.`,
+      acao: "Preparar",
+      destino: `/app/preconsulta/${estado.preconsulta.consultaId}`,
+    };
+  }
+
+  // O check-in da semana do Método: menos de um minuto, no dia que o aluno escolheu.
+  if (estado.checkinSemanal) {
+    return {
+      chave: "checkin_semanal",
+      titulo: "Como foi a sua semana?",
+      descricao: "O check-in semanal leva menos de um minuto e ajuda o seu mentor a ajustar o caminho com você.",
+      acao: "Responder",
+      destino: "/app/checkin-semanal",
     };
   }
 
