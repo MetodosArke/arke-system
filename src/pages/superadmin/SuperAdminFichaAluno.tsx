@@ -297,17 +297,15 @@ export default function SuperAdminFichaAluno() {
             </CardContent>
           </Card>
           )}
-          {/* O Sentinela (congelado) resume a anamnese de texto livre: sem ela, não há o que resumir. */}
-          {anamneseAntiga && (
+          {/* O Sentinela resume a anamnese de texto livre ou, sem ela, o Mapa ARKE (02/12/2026). */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">Resumo da anamnese (Sentinela)</CardTitle>
+              <CardTitle className="text-base">Resumo do acolhimento (Sentinela)</CardTitle>
             </CardHeader>
             <CardContent>
               <ResumoSentinela alunoId={aluno.id} />
             </CardContent>
           </Card>
-          )}
         </TabsContent>
 
         <TabsContent value="treino" className="mt-3 space-y-3">
