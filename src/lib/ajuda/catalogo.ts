@@ -439,7 +439,7 @@ export const ARTIGOS: ArtigoAjuda[] = [
     resumo: "O que vem no app da academia e o que o Método acrescenta.",
     secao: "Pagamentos e documentos",
     publicos: ["aluno"],
-    rotas: ["/app/jornada", "/app/preconsulta", "/app/checkin-semanal"],
+    rotas: ["/app/jornada", "/app/preconsulta/:consultaId", "/app/checkin-semanal"],
   },
   {
     slug: "app-biometria",

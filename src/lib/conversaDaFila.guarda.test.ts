@@ -35,6 +35,7 @@ const TELAS_DO_CHAT_DA_EQUIPE: Record<string, string> = {
   "pages/superadmin/SuperAdminMentoria.tsx": "a Mentoria: a conversa do Método, pelo RLS de mensagens_mentor",
   "pages/superadmin/SuperAdminFichaAluno.tsx": "a ficha do Método, pelo get_ficha_mentor",
   "components/superadmin/FilaChamadosMentor.tsx": "os chamados do Mentor, pelo get_fila_mentor",
+  "components/superadmin/ReconhecaMentor.tsx": "o Reconheça do topo da fila, pelo get_reconheca_mentor (só aluno do Método) e o RLS de mensagens_mentor",
 };
 
 describe("o botão Mensagem da fila não dá acesso novo", () => {
