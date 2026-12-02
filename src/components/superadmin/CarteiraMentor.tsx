@@ -32,6 +32,8 @@ import {
   type SituacaoDieta,
 } from "@/lib/carteiraMentor";
 import { decimal } from "@/lib/numeros";
+import { somarDias } from "@/lib/agendaMetodo";
+import { tendenciaDoScore } from "@/lib/scoreMetodo";
 
 type AlunoDaCarteira = {
   aluno_id: string;
@@ -106,6 +108,26 @@ export function CarteiraMentor() {
     },
     enabled: ids.length > 0,
   });
+  // O score do Método (score_metodo_semanal, pelo RLS da equipe do Método):
+  // o mais recente e o de 2 semanas antes, para a tendência.
+  const { data: scores, error: erroScores } = useQuery({
+    queryKey: ["carteira-mentor-scores", ids],
+    queryFn: async () => {
+      const linhas = await porLotes(ids, (lote) =>
+        supabase.from("score_metodo_semanal").select("aluno_id, semana, score").in("aluno_id", lote).gte("semana", somarDias(hojeBrasilia(), -35)),
+      );
+      const porAluno = new Map<string, { semana: string; score: number }[]>();
+      for (const l of linhas) porAluno.set(l.aluno_id, [...(porAluno.get(l.aluno_id) ?? []), l]);
+      const resumo = new Map<string, { score: number; tendencia: number | null }>();
+      for (const [aluno, lista] of porAluno) {
+        const ordem = lista.sort((a, b) => (a.semana < b.semana ? 1 : -1));
+        const antes = ordem.find((l) => l.semana === somarDias(ordem[0].semana, -14));
+        resumo.set(aluno, { score: ordem[0].score, tendencia: tendenciaDoScore(ordem[0].score, antes?.score) });
+      }
+      return resumo;
+    },
+    enabled: ids.length > 0,
+  });
   const hoje = hojeBrasilia();
   const situacoes = (alunoId: string) => ({
     treino: situacaoDoTreino(modulos?.treino.get(alunoId), hoje),
@@ -177,6 +199,16 @@ export function CarteiraMentor() {
           {" · "}
           {a.dias_inativo == null ? "sem sinal ainda" : `${a.dias_inativo} dia(s) sem sinal`}
           {a.constancia != null && ` · constância ${decimal(Number(a.constancia), 0)}%`}
+          {scores?.get(a.aluno_id) && (
+            <>
+              {` · score ${scores.get(a.aluno_id)!.score}`}
+              {(scores.get(a.aluno_id)!.tendencia ?? 0) !== 0 && (
+                <span className={scores.get(a.aluno_id)!.tendencia! < 0 ? "text-destructive" : "text-success"}>
+                  {` (${scores.get(a.aluno_id)!.tendencia! > 0 ? "+" : ""}${scores.get(a.aluno_id)!.tendencia})`}
+                </span>
+              )}
+            </>
+          )}
         </p>
         {pendencias.length > 0 && <p className="mt-1 text-[11px] text-warning">{pendencias.join(" · ")}</p>}
         {sinais.length > 0 && (
@@ -252,6 +284,12 @@ export function CarteiraMentor() {
           </SelectContent>
         </Select>
       </div>
+
+      {erroScores && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          Não foi possível carregar o score dos alunos.
+        </div>
+      )}
 
       {erroModulos && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">

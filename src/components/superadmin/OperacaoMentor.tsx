@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertTriangle, Gauge, Timer, Users } from "lucide-react";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
+import { CapacidadeMentores } from "@/components/superadmin/CapacidadeMentores";
 
 /**
  * Como a célula de Mentor está indo — para quem responde por ela.
@@ -245,6 +246,8 @@ export function OperacaoMentor() {
               )}
             </CardContent>
           </Card>
+
+          <CapacidadeMentores />
 
           {op.vencidas > 0 && (
             <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3">

@@ -17,10 +17,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { AlertTriangle, Handshake, HeartPulse, Loader2, MessageCircle, TimerOff, UserMinus } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Handshake, HeartPulse, Loader2, MessageCircle, TimerOff, UserMinus } from "lucide-react";
 import { ChatMentor } from "@/components/chat/ChatMentor";
 import type { Enums } from "@/integrations/supabase/types";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
+import { AcoesDaConsulta, type ConsultaResumo } from "@/components/superadmin/ConsultaDoChamado";
+import { ReconhecaMentor } from "@/components/superadmin/ReconhecaMentor";
+import { categoriaDoChamado, corDoChamado, filtrarPorCor, ROTULO_COR, type CorSemaforo, type FiltroSemaforo } from "@/lib/semaforoMentor";
+import { tendenciaDoScore } from "@/lib/scoreMetodo";
 
 type Chamado = {
   tarefa_id: string;
@@ -41,7 +45,29 @@ type Chamado = {
   nao_lidas: number;
   total_fila: number;
   total_atrasadas: number;
+  origem_evento: string | null;
+  data_agendada: string | null;
+  consulta: ConsultaResumo | null;
+  score: number | null;
+  score_anterior: number | null;
 };
+
+/** A cor do semáforo na linha: a borda e o selo, só pelos tokens. */
+const BORDA: Record<CorSemaforo, string> = {
+  vermelho: "border-l-4 border-l-destructive",
+  amarelo: "border-l-4 border-l-warning",
+  neutro: "",
+};
+const SELO: Record<CorSemaforo, string> = {
+  vermelho: "bg-destructive/10 text-destructive",
+  amarelo: "bg-warning/15 text-warning",
+  neutro: "",
+};
+const FILTROS: { valor: FiltroSemaforo; rotulo: string }[] = [
+  { valor: "todos", rotulo: "Todos" },
+  { valor: "vermelho", rotulo: "Vermelho" },
+  { valor: "amarelo", rotulo: "Amarelo" },
+];
 
 /**
  * Quantos chamados a tela mostra. A fila vem ordenada pelo que pegar
@@ -103,6 +129,8 @@ export function FilaChamadosMentor() {
   const [desfecho, setDesfecho] = useState("");
   // A conversa com o aluno aberta direto do chamado, sem passar pela ficha.
   const [conversaCom, setConversaCom] = useState<Chamado | null>(null);
+  // O semáforo é a cor e o filtro: a ordem da fila não muda.
+  const [filtro, setFiltro] = useState<FiltroSemaforo>("todos");
 
   const {
     data: fila = [],
@@ -187,6 +215,7 @@ export function FilaChamadosMentor() {
     onError: (e: Error) => toast({ title: "Não foi possível liberar", description: e.message, variant: "destructive" }),
   });
 
+  const visiveis = filtrarPorCor(fila, filtro);
   const total = fila[0]?.total_fila ?? fila.length;
   const vencidos = fila[0]?.total_atrasadas ?? fila.filter((c) => c.atrasada).length;
 
@@ -206,6 +235,8 @@ export function FilaChamadosMentor() {
 
   return (
     <div className="space-y-3">
+      <ReconhecaMentor />
+
       {/* A carga da célula em números. É o instrumento que responde quantos
           alunos um mentor aguenta — a pergunta que decide a margem do BPO. */}
       <div className="flex flex-wrap items-center gap-3 text-xs">
@@ -219,17 +250,36 @@ export function FilaChamadosMentor() {
         )}
       </div>
 
-      {fila.length === 0 ? (
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar pelo semáforo">
+        {FILTROS.map((f) => (
+          <Button
+            key={f.valor}
+            size="sm"
+            variant={filtro === f.valor ? "default" : "outline"}
+            aria-pressed={filtro === f.valor}
+            onClick={() => setFiltro(f.valor)}
+          >
+            {f.rotulo}
+            {f.valor !== "todos" && <span className="ml-1 text-xs">({fila.filter((c) => corDoChamado(c) === f.valor).length})</span>}
+          </Button>
+        ))}
+      </div>
+
+      {visiveis.length === 0 ? (
         <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-          Nenhum chamado aberto. Os alunos que fogem do fluxo automático aparecem aqui.
+          {fila.length === 0
+            ? "Nenhum chamado aberto. Os alunos que fogem do fluxo automático aparecem aqui."
+            : "Nenhum chamado com esta cor agora."}
         </p>
       ) : (
-        fila.map((c) => {
+        visiveis.map((c) => {
           const Icone = ICONE[c.tipo] ?? AlertTriangle;
+          const cor = corDoChamado(c);
+          const tendencia = tendenciaDoScore(c.score, c.score_anterior);
           return (
             <div
               key={c.tarefa_id}
-              className={`rounded-md border p-3 ${c.atrasada ? "border-destructive/50 bg-destructive/5" : ""}`}
+              className={`rounded-md border p-3 ${BORDA[cor]} ${c.atrasada ? "border-destructive/50 bg-destructive/5" : ""}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -243,6 +293,9 @@ export function FilaChamadosMentor() {
                   <p className="mt-0.5 text-xs text-muted-foreground">{c.motivo}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
+                  {cor !== "neutro" && (
+                    <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${SELO[cor]}`}>{ROTULO_COR[cor]}</span>
+                  )}
                   <Badge variant={c.prioridade === "critica" ? "destructive" : "secondary"} className="text-[10px]">
                     {c.prioridade}
                   </Badge>
@@ -262,10 +315,28 @@ export function FilaChamadosMentor() {
                   </span>
                 )}
                 {c.constancia !== null && <span>· constância {c.constancia}%</span>}
+                {c.score !== null && (
+                  <span className="inline-flex items-center gap-0.5">
+                    · score {c.score}
+                    {tendencia !== null && tendencia !== 0 && (
+                      <span className={`inline-flex items-center ${tendencia < 0 ? "text-destructive" : "text-success"}`}>
+                        {tendencia < 0 ? <ArrowDown className="h-3 w-3" aria-hidden="true" /> : <ArrowUp className="h-3 w-3" aria-hidden="true" />}
+                        <span className="sr-only">{tendencia < 0 ? "caiu" : "subiu"}</span>
+                        {Math.abs(tendencia)}
+                      </span>
+                    )}
+                  </span>
+                )}
                 {Number(c.nao_lidas) > 0 && (
                   <span className="text-primary">· {c.nao_lidas} mensagem(ns) esperando resposta</span>
                 )}
               </div>
+
+              {c.consulta && ["consulta", "preconsulta"].includes(categoriaDoChamado(c.origem_evento)) && (
+                <div className="mt-2.5 rounded-md bg-muted/40 p-2">
+                  <AcoesDaConsulta consulta={c.consulta} alunoNome={c.aluno_nome} onMudou={invalidar} />
+                </div>
+              )}
 
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {/* O mesmo chat da aba Conversa da ficha. A fila só traz aluno do

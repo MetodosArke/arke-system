@@ -347,6 +347,17 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   "rpc:get_superadmin_equipe_arkefit": { area: "socio" },
   "rpc:get_operacao_mentor": { area: "socio" },
   "rpc:get_carga_mentores": { area: "socio" },
+  // A operação do mentor (01/12/2026, 20261491010000): a agenda, o score, o
+  // semáforo e a capacidade em alunos equivalentes.
+  "rpc:get_capacidade_mentores": { area: "socio" },
+  "rpc:get_reconheca_mentor": { area: "mentoria" },
+  "rpc:marcar_consulta_metodo": { area: "mentoria" },
+  "rpc:registrar_consulta_metodo": { area: "mentoria" },
+  "rpc:painel_score_metodo": { area: "mentoria", motivo: "também é do aluno: confere o próprio aluno ou equipe_metodo() com o aluno no Método" },
+  "from:consultas_metodo": { area: "mentoria", motivo: TABELA },
+  "from:preconsultas_metodo": { area: "mentoria", motivo: TABELA },
+  "from:checkins_semanais": { area: "mentoria", motivo: TABELA },
+  "from:score_metodo_semanal": { area: "mentoria", motivo: TABELA },
   "from:mensagens_mentor": { area: "mentoria", motivo: TABELA },
   "from:sentinela_sugestoes": { area: "mentoria", motivo: TABELA },
   "from:sentinela_anamnese": { area: "mentoria", motivo: TABELA },
