@@ -3,7 +3,7 @@
   "gerado_em": "2026-12-02",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261490010000",
+  "ultima_versao": "20261492010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1979,6 +1979,16 @@
       "versao": "20261490010000",
       "nome": "autoleitura_postural_do_mapa",
       "arquivo": "supabase/migrations/20261490010000_autoleitura_postural_do_mapa.sql"
+    },
+    {
+      "versao": "20261491010000",
+      "nome": "operacao_mentor_jornada",
+      "arquivo": "supabase/migrations/20261491010000_operacao_mentor_jornada.sql"
+    },
+    {
+      "versao": "20261492010000",
+      "nome": "operacao_mentor_rotinas",
+      "arquivo": "supabase/migrations/20261492010000_operacao_mentor_rotinas.sql"
     }
   ],
   "fora_da_ordem": [
