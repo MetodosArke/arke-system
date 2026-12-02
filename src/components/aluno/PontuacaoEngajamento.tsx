@@ -8,8 +8,8 @@ import { Trophy, Dumbbell, LifeBuoy, UtensilsCrossed, Droplet } from "lucide-rea
 // Versão simplificada da pontuação de engajamento — não é o motor de
 // gamificação completo do protótipo legado (200 pontos / 30 regras), só
 // um resumo de 4 sinais que já existem: treino, check-in, adesão à dieta
-// e água. Compara só com a média da organização (nunca um ranking
-// individual de outros alunos).
+// e água. Mede só contra o próprio aluno: sem comparação com a turma,
+// nem a média da academia (regra do score, 01/12/2026).
 export default function PontuacaoEngajamento() {
   const { alunoId } = useAuth();
 
@@ -26,8 +26,6 @@ export default function PontuacaoEngajamento() {
   if (!pontuacao) return null;
 
   const propria = Math.round(pontuacao.pontuacao_propria ?? 0);
-  const media = pontuacao.media_organizacao ?? 0;
-  const diferenca = Math.round(propria - media);
 
   return (
     <Card>
@@ -37,12 +35,7 @@ export default function PontuacaoEngajamento() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-2xl font-bold text-primary">{propria}/100</span>
-          <span className={`text-xs font-medium ${diferenca >= 0 ? "text-success" : "text-muted-foreground"}`}>
-            {diferenca >= 0 ? `+${diferenca}` : diferenca} vs. média da academia ({Math.round(media)})
-          </span>
-        </div>
+        <span className="text-2xl font-bold text-primary">{propria}/100</span>
         <Progress value={propria} />
 
         <div className="grid grid-cols-2 gap-2 pt-1 text-xs">

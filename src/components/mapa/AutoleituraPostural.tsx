@@ -35,6 +35,8 @@ export default function AutoleituraPostural({
   erro,
   onEnviar,
   onPular,
+  aceite,
+  rotuloEnviar,
 }: {
   /** Quem lê: a academia, ou a ArkeFit (Método direto e dia de avaliações). */
   quem: string;
@@ -44,6 +46,12 @@ export default function AutoleituraPostural({
   erro: string | null;
   onEnviar: (leitura: LeituraDoMapa) => void;
   onPular: () => void;
+  /**
+   * A linha do aceite, quando não é a do visitante: o aluno do Método, na
+   * pré-consulta (01/12/2026), lê pelo consentimento de saúde que já deu.
+   */
+  aceite?: ReactNode;
+  rotuloEnviar?: string;
 }) {
   const [etapa, setEtapa] = useState<"aceite" | "fotos" | "pronto">("aceite");
   const [motor, setMotor] = useState<MotorPostural | null>(null);
@@ -120,7 +128,7 @@ export default function AutoleituraPostural({
         <p className="text-xs text-muted-foreground">
           As fotos são lidas neste aparelho e não saem dele. Na primeira vez, o aparelho baixa a leitura (cerca de 23 MB).
         </p>
-        <p className="rounded-md border p-2 text-sm">{linhaDoAceitePosturalLead(quem)}</p>
+        <p className="rounded-md border p-2 text-sm">{aceite ?? linhaDoAceitePosturalLead(quem)}</p>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setEtapa("fotos")}>
             <Camera className="mr-1.5 h-4 w-4" aria-hidden="true" /> Começar as fotos
@@ -240,7 +248,7 @@ export default function AutoleituraPostural({
           disabled={enviando}
           onClick={() => onEnviar(montarLeituraDoMapa(Object.fromEntries(VISTAS.map((v) => [v, fotos[v]!])) as Record<Vista, Captura>))}
         >
-          {enviando ? "Enviando..." : "Enviar e ver o resultado"}
+          {enviando ? "Enviando..." : (rotuloEnviar ?? "Enviar e ver o resultado")}
         </Button>
         <Button variant="outline" disabled={enviando} onClick={() => setEtapa("fotos")}>
           Refazer alguma foto

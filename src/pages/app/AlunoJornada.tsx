@@ -7,6 +7,7 @@ import RotinaSemanal from "@/components/aluno/RotinaSemanal";
 import { MetodoArke } from "@/components/aluno/MetodoArke";
 import { useAuth } from "@/contexts/AuthContext";
 import { SeloMetodoArke } from "@/components/marca/MarcaAcademia";
+import { MarcosDaJornada } from "@/components/metodo/MarcosDaJornada";
 
 /**
  * Minha Jornada — quatro abas.
@@ -45,6 +46,8 @@ export default function AlunoJornada() {
         </div>
         <p className="text-xs text-muted-foreground">Seus objetivos, valores, metas e compromisso de rotina</p>
       </div>
+
+      <MarcosDaJornada />
 
       <Tabs defaultValue="objetivos">
         <TabsList className="grid grid-cols-4">

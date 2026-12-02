@@ -39,6 +39,10 @@ import { useMensagensNaoLidasAluno } from "@/hooks/useMensagensNaoLidasAluno";
 import { atalhoDeConversa, destinoDoEvento, TITULO_DO_EVENTO, type DestinoNoApp } from "@/lib/eventoAcompanhamento";
 import type { Enums } from "@/integrations/supabase/types";
 import { dataBrasilia, diaBrasilia, hojeBrasilia, formatarDataBR } from "@/lib/dataBrasilia";
+import { preconsultaPreenchida, useConsultasDoAluno, usePreconsultaDoAluno } from "@/components/metodo/consultasMetodo";
+import { PainelScore, usePainelScore } from "@/components/metodo/PainelScore";
+import { consultaEmAberto, preconsultaAberta, textoDoMarco } from "@/lib/agendaMetodo";
+import { devePedirCheckin } from "@/lib/checkinSemanal";
 
 type CheckinStatus = Enums<"checkin_status">;
 type MotivoDificuldade = Enums<"motivo_dificuldade">;
@@ -233,6 +237,30 @@ export default function AlunoDashboard() {
   // pendente ou atrasado, vencida antes de hoje.
   const { data: mensalidadeEmAberto } = useMensalidadeEmAberto(alunoId);
 
+  // A operação do Método (01/12/2026): a consulta em aberto (o próximo marco),
+  // a pré-consulta do D-3 e o check-in semanal. Fora do Método, nada disso.
+  const noMetodo = planoAluno === "integrado" || planoAluno === "elite";
+  const { data: consultas } = useConsultasDoAluno(alunoId, noMetodo);
+  const consultaAberta = consultas ? consultaEmAberto(consultas) : null;
+  const preAberta = preconsultaAberta(consultaAberta);
+  const { data: preconsultaFeita, isLoading: carregandoPreconsulta } = usePreconsultaDoAluno(preAberta ? consultaAberta?.id : null);
+  const preconsulta = !noMetodo
+    ? null
+    : consultas === undefined || (preAberta && carregandoPreconsulta)
+      ? undefined
+      : preAberta && consultaAberta && !preconsultaPreenchida(preconsultaFeita)
+        ? { consultaId: consultaAberta.id, marco: textoDoMarco(consultaAberta) }
+        : null;
+  const { data: painelScore } = usePainelScore(alunoId, noMetodo);
+  const checkinSemanal =
+    noMetodo && !!painelScore &&
+    devePedirCheckin({
+      noMetodo,
+      respondidoNaSemana: painelScore.semana.checkin,
+      diaEscolhido: painelScore.semana.dia_checkin,
+      diaDeHoje: new Date(`${HOJE}T12:00:00-03:00`).getUTCDay(),
+    });
+
   const { data: checkins = [], isLoading: carregandoCheckins } = useQuery({
     queryKey: ["aluno-checkins-semana", alunoId],
     queryFn: async () => {
@@ -331,6 +359,8 @@ export default function AlunoDashboard() {
     mensagemNova,
     mensalidadeEmAberto,
     mapa,
+    preconsulta,
+    checkinSemanal,
   });
 
   const irParaProximaAcao = () => {
@@ -397,6 +427,9 @@ export default function AlunoDashboard() {
       <PesquisaSatisfacao />
 
       <div id="meu-progresso" className="space-y-4 scroll-mt-4">
+        {/* O score do Método: só contra as metas do próprio aluno, sem turma. */}
+        {noMetodo && alunoId && <PainelScore alunoId={alunoId} visao="aluno" />}
+
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
@@ -428,7 +461,26 @@ export default function AlunoDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {proximoEvento?.data_agendada ? (
+            {noMetodo && consultaAberta ? (
+              // No Método, o próximo marco é a consulta da jornada com o mentor.
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => navigate("/app/jornada")}
+                  className="flex w-full items-center justify-between gap-2 rounded-lg -mx-2 px-2 py-1.5 text-left hover:bg-muted/60 transition-colors"
+                >
+                  <span className="block text-sm font-medium">{textoDoMarco(consultaAberta)}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                </button>
+                {consultaAberta.link_chamada && consultaAberta.status !== "prevista" && (
+                  <Button variant="outline" size="sm" asChild>
+                    <a href={consultaAberta.link_chamada} target="_blank" rel="noopener noreferrer">
+                      Entrar na chamada
+                    </a>
+                  </Button>
+                )}
+              </div>
+            ) : proximoEvento?.data_agendada ? (
               <button
                 type="button"
                 onClick={() => irPara(destinoDoEvento(planoAluno))}

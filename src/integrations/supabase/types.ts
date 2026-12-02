@@ -1335,6 +1335,7 @@ export type Database = {
           created_at: string
           data_inicio: string | null
           data_nascimento: string | null
+          dia_checkin_semanal: number
           dias_descanso: number[]
           fase_jornada: Database["public"]["Enums"]["fase_jornada"]
           id: string
@@ -1372,6 +1373,7 @@ export type Database = {
           created_at?: string
           data_inicio?: string | null
           data_nascimento?: string | null
+          dia_checkin_semanal?: number
           dias_descanso?: number[]
           fase_jornada?: Database["public"]["Enums"]["fase_jornada"]
           id?: string
@@ -1408,6 +1410,7 @@ export type Database = {
           created_at?: string
           data_inicio?: string | null
           data_nascimento?: string | null
+          dia_checkin_semanal?: number
           dias_descanso?: number[]
           fase_jornada?: Database["public"]["Enums"]["fase_jornada"]
           id?: string
@@ -2314,6 +2317,92 @@ export type Database = {
           },
         ]
       }
+      checkins_semanais: {
+        Row: {
+          alerta: boolean
+          alimentacao: number
+          aluno_id: string
+          comentario: string | null
+          dor: boolean
+          energia: number
+          estresse: number
+          falta_justificada: boolean
+          hidratacao: number
+          humor: number
+          id: string
+          meta_treinos: number
+          organization_id: string
+          precisa_ajuda: boolean
+          respondido_em: string
+          semana: string
+          sono: number
+          treinos_feitos: number
+        }
+        ComputedFields: never
+        Insert: {
+          alerta?: boolean
+          alimentacao: number
+          aluno_id: string
+          comentario?: string | null
+          dor?: boolean
+          energia: number
+          estresse: number
+          falta_justificada?: boolean
+          hidratacao: number
+          humor: number
+          id?: string
+          meta_treinos: number
+          organization_id: string
+          precisa_ajuda?: boolean
+          respondido_em?: string
+          semana: string
+          sono: number
+          treinos_feitos: number
+        }
+        Update: {
+          alerta?: boolean
+          alimentacao?: number
+          aluno_id?: string
+          comentario?: string | null
+          dor?: boolean
+          energia?: number
+          estresse?: number
+          falta_justificada?: boolean
+          hidratacao?: number
+          humor?: number
+          id?: string
+          meta_treinos?: number
+          organization_id?: string
+          precisa_ajuda?: boolean
+          respondido_em?: string
+          semana?: string
+          sono?: number
+          treinos_feitos?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkins_semanais_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkins_semanais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "checkins_semanais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cobrancas_avulsas: {
         Row: {
           aluno_id: string
@@ -2959,6 +3048,83 @@ export type Database = {
           },
           {
             foreignKeyName: "conferencias_posturais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consultas_metodo: {
+        Row: {
+          aluno_id: string
+          aviso_d3_em: string | null
+          created_at: string
+          data_prevista: string
+          id: string
+          link_chamada: string | null
+          marcada_para: string | null
+          organization_id: string
+          proximo_passo: string | null
+          registrada_em: string | null
+          registrada_por: string | null
+          resumo: string | null
+          status: string
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aluno_id: string
+          aviso_d3_em?: string | null
+          created_at?: string
+          data_prevista: string
+          id?: string
+          link_chamada?: string | null
+          marcada_para?: string | null
+          organization_id: string
+          proximo_passo?: string | null
+          registrada_em?: string | null
+          registrada_por?: string | null
+          resumo?: string | null
+          status?: string
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          aluno_id?: string
+          aviso_d3_em?: string | null
+          created_at?: string
+          data_prevista?: string
+          id?: string
+          link_chamada?: string | null
+          marcada_para?: string | null
+          organization_id?: string
+          proximo_passo?: string | null
+          registrada_em?: string | null
+          registrada_por?: string | null
+          resumo?: string | null
+          status?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consultas_metodo_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consultas_metodo_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "consultas_metodo_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -7370,6 +7536,94 @@ export type Database = {
         }
         Relationships: []
       }
+      preconsultas_metodo: {
+        Row: {
+          aluno_id: string
+          cintura_cm: number | null
+          como_esta: string | null
+          conquistas: string | null
+          consulta_id: string
+          dificuldades: string | null
+          energia: number | null
+          id: string
+          leitura_postural_id: string | null
+          organization_id: string
+          peso_kg: number | null
+          respondida_em: string
+          sono: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aluno_id: string
+          cintura_cm?: number | null
+          como_esta?: string | null
+          conquistas?: string | null
+          consulta_id: string
+          dificuldades?: string | null
+          energia?: number | null
+          id?: string
+          leitura_postural_id?: string | null
+          organization_id: string
+          peso_kg?: number | null
+          respondida_em?: string
+          sono?: number | null
+          updated_at?: string
+        }
+        Update: {
+          aluno_id?: string
+          cintura_cm?: number | null
+          como_esta?: string | null
+          conquistas?: string | null
+          consulta_id?: string
+          dificuldades?: string | null
+          energia?: number | null
+          id?: string
+          leitura_postural_id?: string | null
+          organization_id?: string
+          peso_kg?: number | null
+          respondida_em?: string
+          sono?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preconsultas_metodo_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "preconsultas_metodo_consulta_id_fkey"
+            columns: ["consulta_id"]
+            isOneToOne: true
+            referencedRelation: "consultas_metodo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "preconsultas_metodo_leitura_postural_id_fkey"
+            columns: ["leitura_postural_id"]
+            isOneToOne: false
+            referencedRelation: "leituras_posturais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "preconsultas_metodo_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "preconsultas_metodo_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       presencas: {
         Row: {
           aluno_id: string
@@ -8546,6 +8800,68 @@ export type Database = {
           },
           {
             foreignKeyName: "ronda_scripts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      score_metodo_semanal: {
+        Row: {
+          acompanhamento: number
+          aluno_id: string
+          calculado_em: string
+          constancia: number
+          habitos: number
+          id: string
+          organization_id: string
+          score: number
+          semana: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          acompanhamento: number
+          aluno_id: string
+          calculado_em?: string
+          constancia: number
+          habitos: number
+          id?: string
+          organization_id: string
+          score: number
+          semana: string
+          versao: number
+        }
+        Update: {
+          acompanhamento?: number
+          aluno_id?: string
+          calculado_em?: string
+          constancia?: number
+          habitos?: number
+          id?: string
+          organization_id?: string
+          score?: number
+          semana?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "score_metodo_semanal_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "score_metodo_semanal_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "score_metodo_semanal_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -9807,9 +10123,25 @@ export type Database = {
       }
     }
     Functions: {
+      abrir_chamado_da_consulta: {
+        Args: { _consulta_id: string; _qualquer_data?: boolean }
+        Returns: undefined
+      }
       abrir_chamado_implantacao: {
         Args: { _etapa: string; _motivo: string; _organization_id: string }
         Returns: string
+      }
+      abrir_chamados_da_agenda: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      abrir_chamados_preconsulta_d1: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      abrir_chamados_revisao_plano: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       abrir_tarefa_avulsa_atrasada: {
         Args: { _cobranca_id: string }
@@ -9873,6 +10205,15 @@ export type Database = {
           _tinha_biometria: boolean
         }
         Returns: number
+      }
+      alerta_do_checkin_semanal: {
+        Args: {
+          _dor: boolean
+          _precisa_ajuda: boolean
+          _sono: number
+          _sono_anterior: number
+        }
+        Returns: boolean
       }
       aluno_ativo_em: {
         Args: { _aluno_id: string; _janela?: number; _referencia: string }
@@ -9943,6 +10284,18 @@ export type Database = {
           cpf: string
           outras_matriculas: string[]
           outros_vinculos: boolean
+          user_id: string
+        }[]
+      }
+      alunos_para_aviso_preconsulta: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          aluno_id: string
+          consulta_id: string
+          email: string
+          marcada_para: string
+          nome: string
+          tipo: string
           user_id: string
         }[]
       }
@@ -10138,6 +10491,19 @@ export type Database = {
         Returns: string
       }
       buscar_user_id_por_email: { Args: { _email: string }; Returns: string }
+      cadencia_do_nivel: {
+        Args: { _plano: string }
+        Returns: {
+          ajuste_semanas_max: number
+          ajuste_semanas_min: number
+          capacidade_max: number
+          capacidade_min: number
+          chat_horas: number
+          consulta_dias_max: number
+          consulta_dias_min: number
+          peso_equivalente: number
+        }[]
+      }
       calcular_pontuacoes_engajamento_mes: {
         Args: { _org_id: string }
         Returns: {
@@ -10147,6 +10513,16 @@ export type Database = {
           dias_meta_agua_batida: number
           pontuacao: number
           treinos_concluidos: number
+        }[]
+      }
+      calcular_score_metodo: {
+        Args: { _aluno_id: string; _ref: string }
+        Returns: {
+          acompanhamento: number
+          constancia: number
+          habitos: number
+          score: number
+          versao: number
         }[]
       }
       calibracao_leitor_postural: {
@@ -10343,6 +10719,32 @@ export type Database = {
       }
       consentir_biometria: { Args: { _aluno_id: string }; Returns: string }
       consentir_fotos_postural: { Args: { _aluno_id: string }; Returns: string }
+      consulta_aberta_do_aluno: {
+        Args: { _consulta_id: string }
+        Returns: {
+          aluno_id: string
+          aviso_d3_em: string | null
+          created_at: string
+          data_prevista: string
+          id: string
+          link_chamada: string | null
+          marcada_para: string | null
+          organization_id: string
+          proximo_passo: string | null
+          registrada_em: string | null
+          registrada_por: string | null
+          resumo: string | null
+          status: string
+          tipo: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "consultas_metodo"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       consultar_pedido_responsavel: {
         Args: { _token_hash: string }
         Returns: Json
@@ -10447,6 +10849,10 @@ export type Database = {
         Args: { _organization_id: string; _percentual: number }
         Returns: undefined
       }
+      definir_dia_checkin_semanal: {
+        Args: { _aluno_id: string; _dia: number }
+        Returns: undefined
+      }
       definir_mensalidade_b2b: {
         Args: {
           _mudar_valor?: boolean
@@ -10521,6 +10927,7 @@ export type Database = {
         Args: { _tipo: Database["public"]["Enums"]["tipo_documento_legal"] }
         Returns: string
       }
+      domingo_da_semana: { Args: { _dia: string }; Returns: string }
       dono_da_tarefa: {
         Args: {
           _aluno_id: string
@@ -10891,6 +11298,17 @@ export type Database = {
           ultimo_remetente: string
         }[]
       }
+      get_capacidade_mentores: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          elites: number
+          equivalentes: number
+          integrados: number
+          mentor_id: string
+          mentor_nome: string
+          teto: number
+        }[]
+      }
       get_carga_mentores: {
         Args: { _dias?: number }
         Returns: {
@@ -10947,6 +11365,8 @@ export type Database = {
           aluno_nome: string
           atrasada: boolean
           constancia: number
+          consulta: Json
+          data_agendada: string
           dias_inativo: number
           fase: Database["public"]["Enums"]["fase_jornada"]
           motivo: string
@@ -10954,7 +11374,10 @@ export type Database = {
           nivel: string
           organizacao_id: string
           organizacao_nome: string
+          origem_evento: string
           prioridade: Database["public"]["Enums"]["tarefa_prioridade"]
+          score: number
+          score_anterior: number
           sla_prazo: string
           status: Database["public"]["Enums"]["tarefa_status"]
           tarefa_id: string
@@ -11022,6 +11445,18 @@ export type Database = {
           papel: string
           status: string
           user_id: string
+        }[]
+      }
+      get_reconheca_mentor: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          aluno_id: string
+          aluno_nome: string
+          mentor_id: string
+          organizacao_id: string
+          organizacao_nome: string
+          score: number
+          telefone: string
         }[]
       }
       get_superadmin_acessos_catraca: {
@@ -11455,6 +11890,17 @@ export type Database = {
         }[]
       }
       girar_token_catraca: { Args: { _catraca_id: string }; Returns: string }
+      gravar_autoleitura_preconsulta: {
+        Args: {
+          _achados: Json
+          _consulta_id: string
+          _medidas: Json
+          _pontos: Json
+          _silhueta: Json
+          _versao_regra: string
+        }
+        Returns: string
+      }
       gravar_convite_equipe_arkefit: {
         Args: {
           _acesso: string
@@ -11526,6 +11972,11 @@ export type Database = {
         }
         Returns: Json
       }
+      gravar_score_do_aluno: {
+        Args: { _aluno_id: string; _ref: string }
+        Returns: number
+      }
+      gravar_scores_da_semana: { Args: { _ref?: string }; Returns: number }
       guardar_chave_subconta_asaas: {
         Args: { _chave: string; _organization_id: string }
         Returns: undefined
@@ -11782,6 +12233,10 @@ export type Database = {
       }
       marca_academia: { Args: { _slug: string }; Returns: Json }
       marca_do_usuario: { Args: { _user_id: string }; Returns: Json }
+      marcar_consulta_metodo: {
+        Args: { _consulta_id: string; _link?: string; _quando: string }
+        Returns: undefined
+      }
       marcar_implantacao_concluida: {
         Args: { _organization_id: string }
         Returns: undefined
@@ -11999,6 +12454,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      painel_score_metodo: { Args: { _aluno_id: string }; Returns: Json }
       papeis_da_arkefit: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"][]
@@ -12048,6 +12504,7 @@ export type Database = {
         }
         Returns: string
       }
+      plano_metodo_do_aluno: { Args: { _aluno_id: string }; Returns: string }
       planos_b2b_site: { Args: Record<PropertyKey, never>; Returns: Json }
       pode_acessar_atestado: { Args: { _caminho: string }; Returns: boolean }
       pode_apagar_documento_equipe_arkefit: {
@@ -12123,10 +12580,26 @@ export type Database = {
         }[]
       }
       prazo_util: { Args: { _horas: number; _inicio: string }; Returns: string }
+      preconsulta_preenchida: {
+        Args: { _consulta_id: string }
+        Returns: boolean
+      }
       preparar_eliminacao_organizacao: {
         Args: { _encerramento_id: string }
         Returns: {
           user_id: string
+        }[]
+      }
+      proxima_consulta_metodo: {
+        Args: {
+          _feita: string
+          _plano: string
+          _primeira: string
+          _tipo_feito: string
+        }
+        Returns: {
+          data_prevista: string
+          tipo: string
         }[]
       }
       proximo_identificador_catraca: { Args: { _org: string }; Returns: string }
@@ -12220,6 +12693,15 @@ export type Database = {
       }
       registrar_consentimento_biometria_termo: {
         Args: { _aluno_id: string; _termo_arquivo: string }
+        Returns: string
+      }
+      registrar_consulta_metodo: {
+        Args: {
+          _consulta_id: string
+          _desfecho: string
+          _proximo_passo?: string
+          _resumo?: string
+        }
         Returns: string
       }
       registrar_contato_comercial: {
@@ -12400,6 +12882,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      reservar_aviso_preconsulta: {
+        Args: { _consulta_id: string }
+        Returns: boolean
+      }
       reservar_mensagem_agente_comercial: {
         Args: { _etapa: string; _lead_id: string }
         Returns: string
@@ -12432,6 +12918,23 @@ export type Database = {
         Args: { _ator: string; _repasse_id: string; _valor_conferido: number }
         Returns: Json
       }
+      responder_checkin_semanal: {
+        Args: {
+          _alimentacao: number
+          _aluno_id: string
+          _comentario?: string
+          _dor?: boolean
+          _energia: number
+          _estresse: number
+          _falta_justificada?: boolean
+          _hidratacao: number
+          _humor: number
+          _precisa_ajuda?: boolean
+          _sono: number
+          _treinos_feitos: number
+        }
+        Returns: string
+      }
       responder_mapa: {
         Args: {
           _aluno_id: string
@@ -12447,6 +12950,19 @@ export type Database = {
       responder_pesquisa_satisfacao: {
         Args: { _aluno_id: string; _comentario?: string; _nota: number }
         Returns: undefined
+      }
+      responder_preconsulta: {
+        Args: {
+          _cintura_cm?: number
+          _como_esta?: string
+          _conquistas?: string
+          _consulta_id: string
+          _dificuldades?: string
+          _energia?: number
+          _peso_kg?: number
+          _sono?: number
+        }
+        Returns: string
       }
       responsaveis_comerciais: {
         Args: Record<PropertyKey, never>
@@ -12479,6 +12995,14 @@ export type Database = {
         Returns: undefined
       }
       revogar_fotos_postural: { Args: { _aluno_id: string }; Returns: string[] }
+      rodar_operacao_mentor_diaria: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      rodar_operacao_mentor_semanal: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       rodar_ronda_arkefit: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -12497,6 +13021,7 @@ export type Database = {
           ultimo_erro: string
         }[]
       }
+      rotulo_consulta_metodo: { Args: { _tipo: string }; Returns: string }
       salvar_cadastro_equipe_arkefit: {
         Args: { _dados: Json; _user_id: string }
         Returns: Json

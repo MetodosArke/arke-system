@@ -27,6 +27,8 @@ import type { Enums } from "@/integrations/supabase/types";
 import { useAcessoArkefit } from "@/hooks/useAcessoArkefit";
 import { AvaliacaoFisicaDialog } from "@/components/admin/AvaliacaoFisicaDialog";
 import { MapaDoAluno } from "@/components/admin/MapaDoAluno";
+import { CheckinsSemanaisDoAluno, ConsultasDoAluno } from "@/components/superadmin/AcompanhamentoMetodo";
+import { PainelScore } from "@/components/metodo/PainelScore";
 
 type ExercicioSnapshot = { ordem: number; divisao?: string; nome_exercicio: string; series: number; repeticoes: string; descanso_seg: number };
 type RefeicaoSnapshot = { ordem: number; nome_refeicao: string; horario_sugerido: string | null; itens: string | null };
@@ -189,6 +191,7 @@ export default function SuperAdminFichaAluno() {
         </TabsList>
 
         <TabsContent value="geral" className="mt-3 grid gap-3 lg:grid-cols-2">
+          <ConsultasDoAluno alunoId={aluno.id} alunoNome={aluno.nome} />
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Sinais</CardTitle>
@@ -381,6 +384,8 @@ export default function SuperAdminFichaAluno() {
         </TabsContent>
 
         <TabsContent value="evolucao" className="mt-3 grid gap-3 lg:grid-cols-2">
+          <PainelScore alunoId={aluno.id} visao="mentor" />
+          <CheckinsSemanaisDoAluno alunoId={aluno.id} />
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Check-ins</CardTitle>

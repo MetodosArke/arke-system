@@ -179,3 +179,27 @@ describe("o Mapa ARKE na Próxima Ação", () => {
   });
 });
 
+
+describe("a operação do Método na Próxima Ação (01/12/2026)", () => {
+  const pre = { consultaId: "c1", marco: "Revisão de 30 dias: 05/12, às 19h" };
+
+  it("a pré-consulta do D-3 vira a Próxima Ação, depois do Mapa e antes do treino", () => {
+    expect(definirProximaAcao({ ...BASE, preconsulta: pre })).toMatchObject({
+      chave: "preconsulta",
+      titulo: "Prepare a sua consulta",
+      destino: "/app/preconsulta/c1",
+    });
+    expect(definirProximaAcao({ ...BASE, preconsulta: pre }).descricao).toMatch(/^Revisão de 30 dias: 05\/12, às 19h\./);
+    expect(definirProximaAcao({ ...BASE, preconsulta: pre, mapa: "fazer" }).chave).toBe("mapa");
+    expect(definirProximaAcao({ ...BASE, preconsulta: pre, mensagemNova: "mentor" }).chave).toBe("mensagem_nova");
+    expect(definirProximaAcao({ ...BASE, preconsulta: pre, temTreinoAtivo: false }).chave).toBe("preconsulta");
+  });
+
+  it("o check-in semanal vem depois da pré-consulta, com a pergunta construtiva", () => {
+    expect(definirProximaAcao({ ...BASE, checkinSemanal: true })).toMatchObject({ chave: "checkin_semanal", destino: "/app/checkin-semanal" });
+    expect(definirProximaAcao({ ...BASE, checkinSemanal: true, preconsulta: pre }).chave).toBe("preconsulta");
+    expect(definirProximaAcao({ ...BASE, checkinSemanal: false }).chave).toBe("treinar_hoje");
+    const { titulo, descricao } = definirProximaAcao({ ...BASE, checkinSemanal: true });
+    expect(`${titulo} ${descricao}`).not.toMatch(/atras|falt|obrigat/i);
+  });
+});

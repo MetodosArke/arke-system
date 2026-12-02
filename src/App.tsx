@@ -85,6 +85,8 @@ const AlunoDieta = paginaPreguicosa(() => import("@/pages/app/AlunoDieta"));
 const AlunoAgenda = paginaPreguicosa(() => import("@/pages/app/AlunoAgenda"));
 const AlunoEvolucao = paginaPreguicosa(() => import("@/pages/app/AlunoEvolucao"));
 const AlunoJornada = paginaPreguicosa(() => import("@/pages/app/AlunoJornada"));
+const AlunoPreconsulta = paginaPreguicosa(() => import("@/pages/app/AlunoPreconsulta"));
+const AlunoCheckinSemanal = paginaPreguicosa(() => import("@/pages/app/AlunoCheckinSemanal"));
 const AlunoDesafios = paginaPreguicosa(() => import("@/pages/app/AlunoDesafios"));
 const AlunoCompeticoes = paginaPreguicosa(() => import("@/pages/app/AlunoCompeticoes"));
 const AlunoFeed = paginaPreguicosa(() => import("@/pages/app/AlunoFeed"));
@@ -344,6 +346,8 @@ const App = () => (
                 <Route path="evolucao" element={<AlunoEvolucao />} />
                 <Route path="mapa" element={<AlunoMapa />} />
                 <Route path="jornada" element={<AlunoJornada />} />
+                <Route path="preconsulta/:consultaId" element={<AlunoPreconsulta />} />
+                <Route path="checkin-semanal" element={<AlunoCheckinSemanal />} />
                 <Route path="desafios" element={<AlunoDesafios />} />
                 <Route path="competicoes" element={<AlunoCompeticoes />} />
                 <Route path="feed" element={<AlunoFeed />} />
