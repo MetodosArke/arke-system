@@ -2993,6 +2993,71 @@ export type Database = {
           },
         ]
       }
+      conferencias_corporais: {
+        Row: {
+          conferido_por: string
+          cintura_cm: number | null
+          created_at: string
+          gordura_bio_pct: number | null
+          id: string
+          leitura_id: string
+          organization_id: string
+          pescoco_cm: number | null
+          quadril_cm: number | null
+          updated_at: string
+          versao_regra: string
+        }
+        ComputedFields: never
+        Insert: {
+          conferido_por?: string
+          cintura_cm?: number | null
+          created_at?: string
+          gordura_bio_pct?: number | null
+          id?: string
+          leitura_id: string
+          organization_id: string
+          pescoco_cm?: number | null
+          quadril_cm?: number | null
+          updated_at?: string
+          versao_regra: string
+        }
+        Update: {
+          conferido_por?: string
+          cintura_cm?: number | null
+          created_at?: string
+          gordura_bio_pct?: number | null
+          id?: string
+          leitura_id?: string
+          organization_id?: string
+          pescoco_cm?: number | null
+          quadril_cm?: number | null
+          updated_at?: string
+          versao_regra?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conferencias_corporais_leitura_id_fkey"
+            columns: ["leitura_id"]
+            isOneToOne: true
+            referencedRelation: "leituras_posturais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conferencias_corporais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "conferencias_corporais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conferencias_posturais: {
         Row: {
           chave: string

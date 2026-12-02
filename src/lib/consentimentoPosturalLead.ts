@@ -7,14 +7,15 @@
  * no propósito `postural_lead`.
  *
  * O hash é do modelo, com `{academia}`. `VERSAO_ACEITE_POSTURAL_LEAD` é o
- * espelho de `public.versao_aceite_postural_lead()`, e o SHA-256 de
+ * espelho de `public.versao_aceite_postural_lead()` (a versão `.corpo`, de
+ * 02/12/2026, soma a estimativa da composição corporal), e o SHA-256 de
  * `textoCanonicoPosturalLead()` está em `hash_texto_consentimento`
  * (`postural_lead@<versão>`): `consentimentoPosturalLead.test.ts` confere.
  */
-export const VERSAO_ACEITE_POSTURAL_LEAD = "2026-12-02";
+export const VERSAO_ACEITE_POSTURAL_LEAD = "2026-12-02.corpo";
 
 export const LINHA_ACEITE_POSTURAL_LEAD =
-  "Ao começar, você concorda que a {academia} leia a sua postura por foto neste aparelho e guarde só os pontos do corpo e as medidas, sem nenhuma foto, para montar o seu acompanhamento e entrar em contato.";
+  "Ao começar, você concorda que a {academia} leia a sua postura e estime as medidas e a composição do seu corpo por foto neste aparelho, e guarde só os pontos do corpo e os números, sem nenhuma foto, para montar o seu acompanhamento e entrar em contato.";
 
 export function linhaDoAceitePosturalLead(academia: string): string {
   return LINHA_ACEITE_POSTURAL_LEAD.split("{academia}").join(academia.trim() || "academia");
