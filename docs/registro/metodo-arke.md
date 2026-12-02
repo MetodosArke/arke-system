@@ -292,3 +292,14 @@ Decisão do responsável no mesmo dia: a leitura por foto passa a estimar també
   - a função `mapa-publico` publicada responde pelo código;
   - `npm run check` e a suíte inteira (279 arquivos, 2.263 testes).
 - **Falta (fase B):** a prévia e o relatório para a pessoa, atrás do interruptor, e a tela de calibração com os erros médios. Falta também a primeira leitura real com a fita ao lado.
+
+## Estimativa da composição corporal por foto: fase B (02/12/2026)
+
+- **O interruptor** `estimativa_corporal_visivel` (migration `20261495010000`) nasce desligado. Ligado, a pessoa vê a estimativa em três lugares, sempre com o aviso: na prévia do Mapa (a função `mapa-publico` devolve `estimativa_visivel`), num bloco "Estimativa por foto" no Relatório do Mapa, separado da avaliação física, e na pré-consulta logo depois da autoleitura. Desligado, nada muda.
+- **A calibração:** a fita passa a gravar o que a tela estimou (`estimada_*`), e `calibracao_composicao_corporal()` dá o erro médio por medida e do % contra a bioimpedância, por versão. A Visão Master → Calibração mostra "Pronto para ligar" com pelo menos 50 conferências de cintura, erro de até 3 cm e, havendo bioimpedância, até 3,5 pontos no % (`src/lib/calibracaoComposicao.ts`).
+- **Ligar** ainda não tem botão: a tela de Configurações edita só 5 chaves fixas. Quando a calibração estiver pronta, o responsável pede e liga-se a chave.
+- **De passagem:** a tela Academias parceiras e a Calibração saem do miolo estreito e usam a largura toda, como as outras da Visão Master.
+- **Conferido:**
+  - no banco, em transação desfeita: o interruptor nasce desligado, com a faixa de 0 a 1; a calibração recusa sem o papel; o erro médio sai certo (3,5 cm e 3 pontos no caso de teste);
+  - `npm run check` e a suíte (280 arquivos, 2.272 testes);
+  - a função publicada responde.

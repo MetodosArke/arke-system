@@ -11124,12 +11124,15 @@ export type Database = {
       }
       equipe_arkefit_atual: { Args: { _user_id: string }; Returns: boolean }
       equipe_metodo: { Args: Record<PropertyKey, never>; Returns: boolean }
-      estimativa_corporal_visivel: { Args: Record<PropertyKey, never>; Returns: boolean }
       escalar_tarefas_vencidas: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
       estado_conta_arkefit: { Args: { _user_id: string }; Returns: string }
+      estimativa_corporal_visivel: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       excluir_aluno_da_academia: {
         Args: { _aluno_id: string; _ator: string }
         Returns: Json

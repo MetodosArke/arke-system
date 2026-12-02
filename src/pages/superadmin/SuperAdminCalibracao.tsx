@@ -116,7 +116,7 @@ export default function SuperAdminCalibracao() {
   });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="space-y-4">
       <div className="space-y-1">
         <h1 className="flex items-center gap-2 text-xl font-bold">
           <Ruler className="h-5 w-5 text-primary" aria-hidden /> Calibração do leitor de postura

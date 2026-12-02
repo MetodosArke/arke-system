@@ -76,7 +76,7 @@ export default function SuperAdminParceiras() {
   });
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="space-y-4">
       <div className="space-y-1">
         <h1 className="flex items-center gap-2 text-xl font-bold">
           <Handshake className="h-5 w-5 text-primary" aria-hidden /> Academias parceiras
