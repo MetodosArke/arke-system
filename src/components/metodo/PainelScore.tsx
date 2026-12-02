@@ -27,7 +27,7 @@ export function usePainelScore(alunoId: string | null | undefined, ligado = true
 }
 
 const PARTES: { chave: "constancia" | "acompanhamento" | "habitos"; rotulo: string; explica: string }[] = [
-  { chave: "constancia", rotulo: "Constância", explica: "treinos contra a sua meta de dias por semana" },
+  { chave: "constancia", rotulo: "Constância", explica: "treinos contra a meta de dias por semana" },
   { chave: "acompanhamento", rotulo: "Acompanhamento", explica: "check-ins semanais e pré-consultas" },
   { chave: "habitos", rotulo: "Hábitos", explica: "água e dieta marcadas no app" },
 ];
