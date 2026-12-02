@@ -1,9 +1,9 @@
 {
   "explicacao": "Ordem e texto das migrations que construíram o banco de produção. Ver supabase/historico/README.md.",
-  "gerado_em": "2026-12-01",
+  "gerado_em": "2026-12-02",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261489010000",
+  "ultima_versao": "20261490010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1974,6 +1974,11 @@
       "versao": "20261489010000",
       "nome": "parceiro_aviso_e_duas_etapas",
       "arquivo": "supabase/migrations/20261489010000_parceiro_aviso_e_duas_etapas.sql"
+    },
+    {
+      "versao": "20261490010000",
+      "nome": "autoleitura_postural_do_mapa",
+      "arquivo": "supabase/migrations/20261490010000_autoleitura_postural_do_mapa.sql"
     }
   ],
   "fora_da_ordem": [

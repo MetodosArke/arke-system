@@ -5250,6 +5250,7 @@ export type Database = {
           token_sha256: string
           usado_em: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expira_em: string
