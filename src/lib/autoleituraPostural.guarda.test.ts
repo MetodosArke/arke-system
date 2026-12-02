@@ -101,6 +101,11 @@ describe("a edge function do link", () => {
     expect(codigo).not.toMatch(/corpo\.lead|lead_id/);
     expect(codigo).not.toMatch(/from\("leituras_posturais"\)/);
   });
+
+  it("a leitura devolve o interruptor da estimativa do corpo; erro na leitura conta como desligado", () => {
+    expect(leitura).toMatch(/rpc\("estimativa_corporal_visivel"\)/);
+    expect(leitura).toMatch(/estimativa_visivel: !erroVisivel && visivel === true/);
+  });
 });
 
 describe("a página pública", () => {
@@ -134,5 +139,11 @@ describe("a página pública", () => {
     expect(pagina).toMatch(/paginaPreguicosa\(\(\) => import\("@\/components\/mapa\/AutoleituraPostural"\)\)/);
     expect(pagina).toMatch(/paginaPreguicosa\(\(\) => import\("@\/components\/mapa\/PreviaDoMapa"\)\)/);
     expect(pagina).not.toMatch(/from "@\/components\/mapa\/(AutoleituraPostural|PreviaDoMapa)"/);
+  });
+
+  it("a estimativa do corpo na prévia só sai com o interruptor que a edge function devolveu", () => {
+    expect(pagina).toMatch(/estimativa_visivel\?: boolean/);
+    expect(pagina).toMatch(/estimativaVisivel=\{estimativaVisivel\}/);
+    expect(previa).toMatch(/leitura && estimativaVisivel && <EstimativaParaAPessoa/);
   });
 });

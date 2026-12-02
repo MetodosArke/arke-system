@@ -13,6 +13,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { AvisoPerfilSimulado } from "@/components/AvisoPerfilSimulado";
 import AutoleituraPostural from "@/components/mapa/AutoleituraPostural";
+import { EstimativaParaAPessoa } from "@/components/mapa/EstimativaParaAPessoa";
+import { useEstimativaVisivel } from "@/hooks/useEstimativaVisivel";
 import { preconsultaPreenchida, useConsultasDoAluno, usePreconsultaDoAluno } from "@/components/metodo/consultasMetodo";
 import { emPerfilSimulado } from "@/lib/impersonation";
 import { preconsultaAberta, textoDoMarco } from "@/lib/agendaMetodo";
@@ -70,6 +72,9 @@ export default function AlunoPreconsulta() {
   const [sono, setSono] = useState<number | null>(null);
   const [lendoPostura, setLendoPostura] = useState(false);
   const [erroLeitura, setErroLeitura] = useState<string | null>(null);
+  // A silhueta da leitura que acabou de ser enviada: a estimativa do corpo sai dela, no aparelho, com o interruptor ligado.
+  const [silhuetaDaLeitura, setSilhuetaDaLeitura] = useState<LeituraDoMapa["silhueta"]>(null);
+  const estimativaVisivel = useEstimativaVisivel();
 
   // O que já foi preenchido volta para o formulário (dá para completar depois).
   useEffect(() => {
@@ -130,9 +135,10 @@ export default function AlunoPreconsulta() {
       });
       if (error) throw new Error(error.code === "P0001" ? error.message : "Não foi possível guardar a leitura.");
     },
-    onSuccess: () => {
+    onSuccess: (_, leitura) => {
       setLendoPostura(false);
       setErroLeitura(null);
+      setSilhuetaDaLeitura(leitura.silhueta);
       toast({ title: "Leitura postural guardada", description: "Só os pontos do corpo saíram do aparelho." });
       atualizar();
     },
@@ -227,9 +233,12 @@ export default function AlunoPreconsulta() {
               onPular={() => setLendoPostura(false)}
             />
           ) : (
-            <Button variant="outline" disabled={simulado} onClick={() => setLendoPostura(true)}>
-              {pre?.leitura_postural_id ? "Refazer a leitura" : "Fazer a leitura no celular"}
-            </Button>
+            <>
+              {estimativaVisivel.data === true && silhuetaDaLeitura && <EstimativaParaAPessoa silhueta={silhuetaDaLeitura} />}
+              <Button variant="outline" disabled={simulado} onClick={() => setLendoPostura(true)}>
+                {pre?.leitura_postural_id ? "Refazer a leitura" : "Fazer a leitura no celular"}
+              </Button>
+            </>
           )}
         </CardContent>
       </Card>

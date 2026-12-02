@@ -157,5 +157,8 @@ async function gravarLeitura(req: Request, admin: SupabaseClient, pimenta: strin
     console.error("mapa-publico: falha ao gravar a leitura", resumoDoErro(error));
     return jsonResponse({ error: "Não foi possível enviar a leitura agora. Tente de novo em instantes." }, 500);
   }
-  return jsonResponse({ ok: true });
+  // A estimativa da composição por foto só aparece para a pessoa com o interruptor ligado
+  // (Visão Master → Calibração); erro na leitura conta como desligado.
+  const { data: visivel, error: erroVisivel } = await admin.rpc("estimativa_corporal_visivel");
+  return jsonResponse({ ok: true, estimativa_visivel: !erroVisivel && visivel === true });
 }

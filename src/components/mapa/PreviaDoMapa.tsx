@@ -3,6 +3,7 @@ import { GraficoPilares } from "@/components/mapa/GraficoPilares";
 import { DesenhoPostural } from "@/components/postural/DesenhoPostural";
 import { calcularMapa, type Respostas } from "@/lib/mapa/calculo";
 import { LINHA_DO_INDICE, SEM_RESPOSTA } from "@/lib/mapa/guia";
+import { EstimativaParaAPessoa } from "@/components/mapa/EstimativaParaAPessoa";
 import { AVISO_AUTOLEITURA, type LeituraDoMapa } from "@/lib/mapa/autoleitura";
 import { ROTULO_VISTA, VISTAS } from "@/lib/leituraPostural";
 
@@ -13,7 +14,18 @@ import { ROTULO_VISTA, VISTAS } from "@/lib/leituraPostural";
  * a página pública não lê nada do banco. Sem PDF: o relatório completo fica
  * com a equipe, para a conversa de retorno.
  */
-export default function PreviaDoMapa({ respostas, quem, leitura }: { respostas: Respostas; quem: string; leitura: LeituraDoMapa | null }) {
+export default function PreviaDoMapa({
+  respostas,
+  quem,
+  leitura,
+  estimativaVisivel = false,
+}: {
+  respostas: Respostas;
+  quem: string;
+  leitura: LeituraDoMapa | null;
+  /** O interruptor da estimativa do corpo por foto, como a edge function respondeu ao enviar a leitura. */
+  estimativaVisivel?: boolean;
+}) {
   const m = calcularMapa(respostas);
   return (
     <div className="space-y-5">
@@ -51,6 +63,7 @@ export default function PreviaDoMapa({ respostas, quem, leitura }: { respostas: 
           <p className="text-xs text-muted-foreground">{AVISO_AUTOLEITURA}</p>
         </section>
       )}
+      {leitura && estimativaVisivel && <EstimativaParaAPessoa silhueta={leitura.silhueta} />}
       <p className="text-sm">
         O seu relatório completo, com as prioridades e o plano, chega pela equipe da {quem} na conversa de retorno.
       </p>

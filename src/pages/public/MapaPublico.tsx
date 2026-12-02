@@ -56,6 +56,8 @@ export default function MapaPublico() {
   const [respondidas, setRespondidas] = useState<Respostas | null>(null);
   const [leituraToken, setLeituraToken] = useState<string | null>(null);
   const [leitura, setLeitura] = useState<LeituraDoMapa | null>(null);
+  // O interruptor da estimativa do corpo por foto: a edge function o devolve ao gravar a leitura.
+  const [estimativaVisivel, setEstimativaVisivel] = useState(false);
 
   // O token do captcha é de uso único: depois de cada envio, outro widget.
   const novoCaptcha = () => {
@@ -111,15 +113,16 @@ export default function MapaPublico() {
   const enviarLeitura = useMutation({
     mutationFn: async (l: LeituraDoMapa) => {
       if (TURNSTILE_SITE_KEY && !captchaToken) throw new Error("Aguarde a verificação de segurança terminar.");
-      const { data, error } = await supabase.functions.invoke<{ ok?: boolean; error?: string }>("mapa-publico", {
+      const { data, error } = await supabase.functions.invoke<{ ok?: boolean; error?: string; estimativa_visivel?: boolean }>("mapa-publico", {
         body: { acao: "leitura", token: leituraToken, leitura: l, captcha_token: captchaToken ?? undefined },
       });
       if (error) throw new Error(await mensagemDeErroEdge(error, "Não foi possível enviar a leitura agora. Tente de novo em instantes."));
       if (data?.error) throw new Error(data.error);
-      return l;
+      return { l, visivel: data?.estimativa_visivel === true };
     },
-    onSuccess: (l) => {
+    onSuccess: ({ l, visivel }) => {
       setLeitura(l);
+      setEstimativaVisivel(visivel);
       setFim("previa");
     },
     onError: novoCaptcha,
@@ -169,7 +172,7 @@ export default function MapaPublico() {
     if (fim === "previa" && respondidas) {
       return (
         <Suspense fallback={<Carregando texto="Montando a sua prévia..." />}>
-          <PreviaDoMapa respostas={respondidas} quem={quem} leitura={leitura} />
+          <PreviaDoMapa respostas={respondidas} quem={quem} leitura={leitura} estimativaVisivel={estimativaVisivel} />
         </Suspense>
       );
     }

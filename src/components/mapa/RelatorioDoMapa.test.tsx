@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TEXTO_PERFIL, VERSAO_MAPA } from "@/lib/mapa/conteudo";
 import { calcularMapa, type Respostas } from "@/lib/mapa/calculo";
@@ -11,7 +11,17 @@ const leitura = {
   feita_em: "2026-12-02T13:00:00Z",
   achados: [{ chave: "desnivel_ombros", textoAluno: "Um dos seus ombros fica um pouco mais baixo que o outro." }],
   pontos: { frente: { largura: 300, altura: 400, pontos: [] } },
+  silhueta: {
+    altura_cm: 172,
+    peso_kg: 80,
+    sexo: "masculino",
+    por_vista: {
+      frente: { alturaPx: 1000, pxPorCm: 1000 / 172, locais: { pescoco: { px: 82, cm: null }, cintura: { px: 200, cm: null }, quadril: { px: 210, cm: null } } },
+      perfil_direito: { alturaPx: 1000, pxPorCm: 1000 / 172, locais: { pescoco: { px: 82, cm: null }, cintura: { px: 140, cm: null }, quadril: { px: 150, cm: null } } },
+    },
+  },
 };
+const interruptor = { ligado: false };
 const eq = vi.fn();
 const tabelas = vi.fn();
 const ofertas = { data: [{ nivel: "integrado", valor_varejo: 199 }] as unknown[] };
@@ -23,7 +33,7 @@ const avaliacoes = {
 };
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: () => Promise.resolve({ data: ofertas.data, error: null }),
+    rpc: (nome: string) => Promise.resolve({ data: nome === "estimativa_corporal_visivel" ? interruptor.ligado : ofertas.data, error: null }),
     from: (tabela: string) => {
       tabelas(tabela);
       const q = {
@@ -139,6 +149,19 @@ describe("o relatório do Mapa para a pessoa", () => {
     expect(screen.getByText(/o acompanhamento é com ela/)).toBeTruthy();
     expect(screen.queryByText(/Método ARKE/)).toBeNull();
     ofertas.data = [{ nivel: "integrado", valor_varejo: 199 }];
+  });
+
+  it("a estimativa por foto só aparece com o interruptor ligado, separada das medidas, com o aviso", async () => {
+    wrap(<RelatorioDoMapa respostas={respostas} tamanho="completo" academia="Ponto Alto" alvoLeitura={{ lead_id: "l1" }} open onOpenChange={() => {}} />);
+    expect(await screen.findByText("Leitura postural de 02/12/2026. Registramos só os pontos do corpo, sem guardar fotos.")).toBeTruthy();
+    expect(screen.queryByText("Estimativa por foto")).toBeNull();
+    cleanup();
+    interruptor.ligado = true;
+    wrap(<RelatorioDoMapa respostas={respostas} tamanho="completo" academia="Ponto Alto" alvoLeitura={{ lead_id: "l1" }} open onOpenChange={() => {}} />);
+    expect(await screen.findByText("Estimativa por foto")).toBeTruthy();
+    expect(screen.getByText(/Gordura corporal entre \d+% e \d+%/)).toBeTruthy();
+    expect(screen.getByText(/Não substitui a avaliação física/)).toBeTruthy();
+    interruptor.ligado = false;
   });
 
   it("lead comercial: o Método direto da ArkeFit", () => {

@@ -49,6 +49,27 @@ describe("a prévia do Mapa público", () => {
     expect(screen.getByText(/chega pela equipe da ArkeFit/)).toBeInTheDocument();
   });
 
+  it("a estimativa do corpo por foto só aparece com o interruptor ligado e com a estimativa calculada", () => {
+    const vistaCorpo = (cintura: number, quadril: number) => ({
+      alturaPx: 1000,
+      pxPorCm: 1000 / 172,
+      locais: { pescoco: { px: 82, cm: null }, cintura: { px: cintura, cm: null }, quadril: { px: quadril, cm: null } },
+    });
+    const comCorpo: LeituraDoMapa = {
+      ...leitura,
+      silhueta: { altura_cm: 172, peso_kg: 80, sexo: "masculino", por_vista: { frente: vistaCorpo(200, 210), perfil_direito: vistaCorpo(140, 150) } },
+    };
+    const { rerender } = render(<PreviaDoMapa respostas={respostas} quem="ArkeFit" leitura={comCorpo} />);
+    expect(screen.queryByText("Estimativa por foto")).toBeNull();
+    rerender(<PreviaDoMapa respostas={respostas} quem="ArkeFit" leitura={comCorpo} estimativaVisivel />);
+    expect(screen.getByText("Estimativa por foto")).toBeInTheDocument();
+    expect(screen.getByText(/Gordura corporal entre \d+% e \d+%/)).toBeInTheDocument();
+    expect(screen.getByText(/Não substitui a avaliação física/)).toBeInTheDocument();
+    // Sem altura, peso e sexo, não há estimativa: nada aparece.
+    rerender(<PreviaDoMapa respostas={respostas} quem="ArkeFit" leitura={leitura} estimativaVisivel />);
+    expect(screen.queryByText("Estimativa por foto")).toBeNull();
+  });
+
   it("o mesmo texto dos dois perfis aparece uma vez só", () => {
     const dois = { ...leitura, achados: [leitura.achados[0], { ...leitura.achados[0], chave: "desnivel_quadril" as const }] };
     render(<PreviaDoMapa respostas={respostas} quem="ArkeFit" leitura={dois} />);

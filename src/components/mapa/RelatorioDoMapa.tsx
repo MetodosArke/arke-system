@@ -6,6 +6,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { DesenhoPostural } from "@/components/postural/DesenhoPostural";
 import { GraficoPilares } from "@/components/mapa/GraficoPilares";
+import { EstimativaParaAPessoa } from "@/components/mapa/EstimativaParaAPessoa";
+import { useEstimativaVisivel } from "@/hooks/useEstimativaVisivel";
 import { PERGUNTAS, ROTULO_PILAR, VERSAO_MAPA } from "@/lib/mapa/conteudo";
 import { calcularMapa, type Respostas } from "@/lib/mapa/calculo";
 import { RODAPE_LEITURA, ROTULO_VISTA, VISTAS, type Achado, type LeituraVista, type Vista } from "@/lib/leituraPostural";
@@ -32,9 +34,9 @@ type ColunaDoAlvo = "aluno_id" | "lead_id" | "lead_comercial_id";
  * marca de que ela existe (`leituraPostural.guarda` trava: o relatório não lê
  * o bucket das fotos).
  */
-const COLUNAS_RELATORIO = "id, feita_em, achados, pontos";
+const COLUNAS_RELATORIO = "id, feita_em, achados, pontos, silhueta";
 
-type LeituraDoRelatorio = { feita_em: string; achados: Achado[]; pontos: Partial<Record<Vista, LeituraVista>> };
+type LeituraDoRelatorio = { feita_em: string; achados: Achado[]; pontos: Partial<Record<Vista, LeituraVista>>; silhueta: unknown };
 
 /** A última Leitura Postural da pessoa, se houver. Quem lê, o RLS decide (quem atende a saúde; no Método, o mentor). */
 function useUltimaLeitura(alvo: AlvoDaLeitura | undefined) {
@@ -57,6 +59,7 @@ function useUltimaLeitura(alvo: AlvoDaLeitura | undefined) {
         feita_em: data.feita_em,
         achados: Array.isArray(data.achados) ? (data.achados as unknown as Achado[]) : [],
         pontos: (data.pontos ?? {}) as unknown as LeituraDoRelatorio["pontos"],
+        silhueta: data.silhueta,
       };
     },
   });
@@ -208,6 +211,7 @@ export function RelatorioDoMapa({
   const curto = tamanho === "essencial";
   const conquista = m.conquista != null ? PERGUNTAS.find((q) => q.n === 6)!.opcoes[m.conquista] : null;
   const leitura = useUltimaLeitura(alvoLeitura);
+  const estimativaVisivel = useEstimativaVisivel();
   const avaliacoes = useMedidas(alvoLeitura);
   const medidas = avaliacoes.data ? medidasDoRelatorio(avaliacoes.data) : null;
   const blocos = respostasPorBloco(respostas);
@@ -293,6 +297,8 @@ export function RelatorioDoMapa({
             <div className="relatorio-pagina space-y-8">
               {avaliacoes.error && <ErroAoCarregar oQue="as medidas" onTentarDeNovo={() => void avaliacoes.refetch()} />}
               {medidas && <SecaoMedidas medidas={medidas} />}
+              {/* A estimativa por foto, separada das medidas da avaliação física, só com o interruptor ligado. */}
+              {estimativaVisivel.data === true && leitura.data && <EstimativaParaAPessoa silhueta={leitura.data.silhueta} />}
               {leitura.error && <ErroAoCarregar oQue="a leitura postural" onTentarDeNovo={() => void leitura.refetch()} />}
               {(leitura.isLoading && alvoLeitura) || avaliacoes.isLoading ? (
                 <p className="text-sm text-muted-foreground" role="status">
