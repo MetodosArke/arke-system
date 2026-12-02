@@ -2995,8 +2995,8 @@ export type Database = {
       }
       conferencias_corporais: {
         Row: {
-          conferido_por: string
           cintura_cm: number | null
+          conferido_por: string
           created_at: string
           gordura_bio_pct: number | null
           id: string
@@ -3009,8 +3009,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          conferido_por?: string
           cintura_cm?: number | null
+          conferido_por?: string
           created_at?: string
           gordura_bio_pct?: number | null
           id?: string
@@ -3022,8 +3022,8 @@ export type Database = {
           versao_regra: string
         }
         Update: {
-          conferido_por?: string
           cintura_cm?: number | null
+          conferido_por?: string
           created_at?: string
           gordura_bio_pct?: number | null
           id?: string

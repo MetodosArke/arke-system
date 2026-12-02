@@ -3,7 +3,7 @@
   "gerado_em": "2026-12-02",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261493010000",
+  "ultima_versao": "20261494010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1994,6 +1994,11 @@
       "versao": "20261493010000",
       "nome": "sentinela_le_o_mapa",
       "arquivo": "supabase/migrations/20261493010000_sentinela_le_o_mapa.sql"
+    },
+    {
+      "versao": "20261494010000",
+      "nome": "composicao_corporal_fase_a",
+      "arquivo": "supabase/migrations/20261494010000_composicao_corporal_fase_a.sql"
     }
   ],
   "fora_da_ordem": [
