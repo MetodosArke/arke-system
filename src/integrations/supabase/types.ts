@@ -2998,6 +2998,10 @@ export type Database = {
           cintura_cm: number | null
           conferido_por: string
           created_at: string
+          estimada_cintura_cm: number | null
+          estimada_gordura_pct: number | null
+          estimada_pescoco_cm: number | null
+          estimada_quadril_cm: number | null
           gordura_bio_pct: number | null
           id: string
           leitura_id: string
@@ -3012,6 +3016,10 @@ export type Database = {
           cintura_cm?: number | null
           conferido_por?: string
           created_at?: string
+          estimada_cintura_cm?: number | null
+          estimada_gordura_pct?: number | null
+          estimada_pescoco_cm?: number | null
+          estimada_quadril_cm?: number | null
           gordura_bio_pct?: number | null
           id?: string
           leitura_id: string
@@ -3025,6 +3033,10 @@ export type Database = {
           cintura_cm?: number | null
           conferido_por?: string
           created_at?: string
+          estimada_cintura_cm?: number | null
+          estimada_gordura_pct?: number | null
+          estimada_pescoco_cm?: number | null
+          estimada_quadril_cm?: number | null
           gordura_bio_pct?: number | null
           id?: string
           leitura_id?: string
@@ -10590,6 +10602,21 @@ export type Database = {
           versao: number
         }[]
       }
+      calibracao_composicao_corporal: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          com_bio: number
+          com_cintura: number
+          com_pescoco: number
+          com_quadril: number
+          conferencias: number
+          erro_cintura_cm: number
+          erro_gordura_pct: number
+          erro_pescoco_cm: number
+          erro_quadril_cm: number
+          versao_regra: string
+        }[]
+      }
       calibracao_leitor_postural: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -11097,6 +11124,7 @@ export type Database = {
       }
       equipe_arkefit_atual: { Args: { _user_id: string }; Returns: boolean }
       equipe_metodo: { Args: Record<PropertyKey, never>; Returns: boolean }
+      estimativa_corporal_visivel: { Args: Record<PropertyKey, never>; Returns: boolean }
       escalar_tarefas_vencidas: {
         Args: Record<PropertyKey, never>
         Returns: undefined

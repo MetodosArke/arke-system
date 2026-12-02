@@ -476,6 +476,8 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   "rpc:segurar_repasse_parceira": { area: "socio" },
   "fn:parceira-repasse-transferir": { area: "socio" },
   "rpc:calibracao_leitor_postural": { area: "mentoria" },
+  "rpc:estimativa_corporal_visivel": { area: "todos", motivo: "o interruptor que mostra a estimativa corporal à pessoa: a leitura é de qualquer sessão (20261495010000), sem dado de ninguém" },
+  "rpc:calibracao_composicao_corporal": { area: "mentoria" },
   "from:conferencias_corporais": { area: "mentoria", motivo: "a fita ao lado da estimativa corporal (20261494010000): o RLS pergunta pode_conferir_leitura_postural, o mesmo da conferência postural, com as duas etapas" },
   "from:conferencias_posturais": { area: "mentoria", motivo: "a revisão da leitura: o RLS pergunta pode_conferir_leitura_postural (quem atende a saúde, o mentor do aluno do Método ou o Comercial no lead comercial), com as duas etapas (20261488)" },
 };

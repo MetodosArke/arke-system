@@ -5,8 +5,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const leitura: { data: unknown; error: unknown } = { data: [], error: null };
 const upsert = vi.fn();
+const interruptor = { ligado: false };
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    rpc: () => Promise.resolve({ data: interruptor.ligado, error: null }),
     from: () => ({
       select: () => ({ eq: () => ({ limit: () => Promise.resolve(leitura) }) }),
       upsert: (...a: unknown[]) => {
@@ -40,6 +42,7 @@ describe("EstimativaCorporal: a estimativa e a fita, só para a equipe", () => {
     leitura.data = [];
     leitura.error = null;
     upsert.mockClear();
+    interruptor.ligado = false;
   });
 
   it("mostra a faixa, as massas, o selo de calibração e o aviso", async () => {
@@ -49,6 +52,13 @@ describe("EstimativaCorporal: a estimativa e a fita, só para a equipe", () => {
     expect(screen.getByText(/Massa magra:/)).toBeTruthy();
     expect(screen.getByText("Em calibração: só a equipe vê")).toBeTruthy();
     expect(screen.getByText(/Não substitui a avaliação física/)).toBeTruthy();
+  });
+
+  it("o selo muda para \"Visível para a pessoa\" com o interruptor ligado", async () => {
+    interruptor.ligado = true;
+    wrap(<EstimativaCorporal leituraId="l1" organizationId="o1" silhueta={silhueta} />);
+    expect(await screen.findByText("Visível para a pessoa")).toBeTruthy();
+    expect(screen.queryByText("Em calibração: só a equipe vê")).toBeNull();
   });
 
   it("sem os dados, diz o motivo em vez de um número", async () => {
@@ -71,6 +81,9 @@ describe("EstimativaCorporal: a estimativa e a fita, só para a equipe", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guardar as medidas" }));
     await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
     expect(upsert.mock.calls[0][0]).toMatchObject({ leitura_id: "l1", organization_id: "o1", versao_regra: "1", cintura_cm: 84.5, pescoco_cm: null });
+    // O que a tela estimou vai junto, para o banco medir o erro.
+    expect(upsert.mock.calls[0][0].estimada_cintura_cm).toBeGreaterThan(40);
+    expect(upsert.mock.calls[0][0].estimada_gordura_pct).toBeGreaterThan(3);
     expect(upsert.mock.calls[0][1]).toEqual({ onConflict: "leitura_id" });
   });
 

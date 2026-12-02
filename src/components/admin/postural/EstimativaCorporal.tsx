@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
+import { useEstimativaVisivel } from "@/hooks/useEstimativaVisivel";
 import { AVISO_ESTIMATIVA, VERSAO_COMPOSICAO, estimarComposicao, type SilhuetaGravada } from "@/lib/composicaoCorporal";
 import { mensagemDoBanco } from "@/lib/erroDoBanco";
 import { exigirGravacao } from "@/lib/gravacao";
@@ -58,6 +59,7 @@ export function EstimativaCorporal({
   silhueta: unknown;
 }) {
   const queryClient = useQueryClient();
+  const visivel = useEstimativaVisivel().data === true;
   const estimativa = useMemo(() => estimarComposicao(silhueta as SilhuetaGravada | null), [silhueta]);
   const [digitado, setDigitado] = useState<Record<Campo, string> | null>(null);
   const [erroForm, setErroForm] = useState<string | null>(null);
@@ -77,12 +79,21 @@ export function EstimativaCorporal({
 
   const gravar = useMutation({
     mutationFn: async (fita: Fita) => {
+      // O que a tela estimou agora, ao lado da fita: é com isso que o banco mede o erro da regra.
+      const estimadaGravada = estimativa.ok
+        ? {
+            estimada_pescoco_cm: estimativa.medidas.pescoco,
+            estimada_cintura_cm: estimativa.medidas.cintura,
+            estimada_quadril_cm: estimativa.medidas.quadril,
+            estimada_gordura_pct: estimativa.gordura.central,
+          }
+        : { estimada_pescoco_cm: null, estimada_cintura_cm: null, estimada_quadril_cm: null, estimada_gordura_pct: null };
       try {
         await exigirGravacao(
           supabase
             .from("conferencias_corporais")
             .upsert(
-              { leitura_id: leituraId, organization_id: organizationId, versao_regra: VERSAO_COMPOSICAO, ...fita },
+              { leitura_id: leituraId, organization_id: organizationId, versao_regra: VERSAO_COMPOSICAO, ...fita, ...estimadaGravada },
               { onConflict: "leitura_id" },
             )
             .select("id"),
@@ -114,7 +125,7 @@ export function EstimativaCorporal({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold">Estimativa do corpo por foto</p>
         <Badge variant="outline" className="text-[10px]">
-          Em calibração: só a equipe vê
+          {visivel ? "Visível para a pessoa" : "Em calibração: só a equipe vê"}
         </Badge>
       </div>
 
