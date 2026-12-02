@@ -30,7 +30,7 @@ function arquivosTs(dir: string): string[] {
   });
 }
 
-const sqls = readdirSync(MIGRATIONS).filter((n) => n.endsWith(".sql")).sort().map((n) => readFileSync(join(MIGRATIONS, n), "utf8"));
+const sqls = readdirSync(MIGRATIONS).filter((n) => n.endsWith(".sql")).sort().map((n) => readFileSync(join(MIGRATIONS, n), "utf8").replace(/\r\n/g, "\n"));
 function ultimaDefinicao(funcao: string): string {
   const re = new RegExp(String.raw`create or replace function public\.${funcao}\([\s\S]*?\n\$\$;`, "g");
   let achada = "";
