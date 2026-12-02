@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { DesenhoPostural } from "@/components/postural/DesenhoPostural";
 import { useFotosPosturais } from "@/components/postural/useFotosPosturais";
+import { EstimativaCorporal } from "./EstimativaCorporal";
 import { formatarDataBR, hojeBrasilia } from "@/lib/dataBrasilia";
 import { paginaPreguicosa } from "@/lib/carregamentoPreguicoso";
 import {
@@ -42,9 +43,12 @@ const COR: Record<Comparacao["situacao"], string> = {
 export function LeituraGravadaEquipe({
   leitura,
   anterior,
+  estimativa = false,
 }: {
   leitura: LeituraGravada;
   anterior: LeituraGravada | null;
+  /** A estimativa corporal e a fita: só para a equipe da ArkeFit, na Visão Master (fase A, 02/12/2026). */
+  estimativa?: boolean;
 }) {
   const { data: fotos = {} } = useFotosPosturais(leitura);
   const comparacao = anterior
@@ -130,6 +134,7 @@ export function LeituraGravadaEquipe({
           })}
         </div>
       )}
+      {estimativa && <EstimativaCorporal leituraId={leitura.id} organizationId={leitura.organization_id} silhueta={leitura.silhueta} />}
       <p className="text-[11px] text-muted-foreground">{RODAPE_LEITURA}</p>
     </div>
   );
@@ -217,9 +222,12 @@ export default function LeituraPosturalAba({
   alunoId,
   organizationId,
   onOcupado,
+  visaoMaster = false,
 }: {
   alunoId: string;
   organizationId: string;
+  /** Aberta pela Visão Master: a equipe da ArkeFit também vê a estimativa corporal da leitura. */
+  visaoMaster?: boolean;
   /** Repassado à captura: enquanto as fotos sobem, o diálogo não fecha. */
   onOcupado?: (ocupado: boolean) => void;
 }) {
@@ -257,7 +265,7 @@ export default function LeituraPosturalAba({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("avaliacoes_fisicas")
-        .select("id, data_avaliacao, altura_cm")
+        .select("id, data_avaliacao, altura_cm, peso_kg")
         .eq("aluno_id", alunoId)
         .order("data_avaliacao", { ascending: false })
         .limit(10);
@@ -344,6 +352,7 @@ export default function LeituraPosturalAba({
           alturaCm={
             avaliacoes.find((a) => a.altura_cm != null)?.altura_cm ?? null
           }
+          pesoKg={avaliacoes.find((a) => a.peso_kg != null)?.peso_kg ?? null}
           fotosAutorizadas={autorizacaoQ.data === true}
           onOcupado={onOcupado}
           onCancelar={() => setCapturando(false)}
@@ -397,6 +406,7 @@ export default function LeituraPosturalAba({
         <LeituraGravadaEquipe
           leitura={leituras[0]}
           anterior={leituras[1] ?? null}
+          estimativa={visaoMaster}
         />
       )}
       {leituras.length > 1 && (
