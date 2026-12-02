@@ -220,6 +220,7 @@ export default function AlunoPreconsulta() {
               quem="o seu mentor ARKE"
               aceite="A leitura usa o consentimento de saúde que você já deu no Método. As fotos são lidas neste aparelho e não saem dele: vão ao seu mentor só os pontos do corpo e as medidas."
               rotuloEnviar="Enviar a leitura"
+              corpo={{ peso_kg: lerNumero(peso) }}
               enviando={gravarLeitura.isPending}
               erro={erroLeitura}
               onEnviar={(l) => gravarLeitura.mutate(l)}

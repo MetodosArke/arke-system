@@ -3,13 +3,14 @@ import { Camera, Loader2, RefreshCw, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import { Label } from "@/components/ui/label";
+import { CamposDoCorpo, corpoDeTexto, corpoInicial, type CorpoDigitado } from "@/components/postural/CamposDoCorpo";
 import { DesenhoPostural } from "@/components/postural/DesenhoPostural";
 import { lerFotoDaVista, type Captura } from "@/components/postural/lerFoto";
 import { CameraComTimer, temCameraAoVivo } from "@/components/mapa/CameraComTimer";
 import { linhaDoAceitePosturalLead } from "@/lib/consentimentoPosturalLead";
 import { ErroMotor, aparelhoSuportaLeitura, carregarMotor, type MotorPostural } from "@/lib/motorPostural";
 import { ROTULO_VISTA, VISTAS, type Vista } from "@/lib/leituraPostural";
-import { montarLeituraDoMapa, type LeituraDoMapa } from "@/lib/mapa/autoleitura";
+import { montarLeituraDoMapa, type DadosDoCorpo, type LeituraDoMapa } from "@/lib/mapa/autoleitura";
 
 const TITULO_VISTA: Record<Vista, string> = {
   frente: "De frente",
@@ -37,6 +38,7 @@ export default function AutoleituraPostural({
   onPular,
   aceite,
   rotuloEnviar,
+  corpo,
 }: {
   /** Quem lê: a academia, ou a ArkeFit (Método direto e dia de avaliações). */
   quem: string;
@@ -52,10 +54,13 @@ export default function AutoleituraPostural({
    */
   aceite?: ReactNode;
   rotuloEnviar?: string;
+  /** O que a tela já sabe da pessoa (a pré-consulta passa o peso que o aluno acabou de informar). */
+  corpo?: Partial<DadosDoCorpo>;
 }) {
   const [etapa, setEtapa] = useState<"aceite" | "fotos" | "pronto">("aceite");
   const [motor, setMotor] = useState<MotorPostural | null>(null);
   const [erroMotor, setErroMotor] = useState<string | null>(null);
+  const [corpoDigitado, setCorpoDigitado] = useState<CorpoDigitado>(() => corpoInicial(corpo));
   const [tentativa, setTentativa] = useState(0);
   const [fotos, setFotos] = useState<Partial<Record<Vista, Captura>>>({});
   const [erros, setErros] = useState<Partial<Record<Vista, string>>>({});
@@ -115,12 +120,13 @@ export default function AutoleituraPostural({
       <div className="space-y-3">
         <p className="text-sm font-semibold">Antes da primeira foto</p>
         <ul className="list-disc space-y-1 pl-5 text-sm">
-          <li>Roupa justa ou de treino, descalço.</li>
+          <li>Roupa justa ao corpo (de treino), cabelo preso, descalço.</li>
           <li>Fundo liso, sem outra pessoa no quadro.</li>
           <li>Apoie o celular em pé, na altura do quadril, a uns 2,5 a 3 m de você.</li>
           <li>O corpo inteiro no quadro, com folga em cima e embaixo.</li>
-          <li>Na foto de frente, os braços levemente afastados do corpo.</li>
+          <li>Os braços levemente afastados do corpo.</li>
         </ul>
+        <CamposDoCorpo idBase="autoleitura" valor={corpoDigitado} onChange={setCorpoDigitado} />
         <p className="text-sm">
           Sozinho? Use o timer de 10 segundos: dá tempo de se posicionar. Se alguém da equipe estiver com você, essa pessoa pode tirar as
           fotos.
@@ -246,7 +252,9 @@ export default function AutoleituraPostural({
       <div className="flex flex-wrap gap-2">
         <Button
           disabled={enviando}
-          onClick={() => onEnviar(montarLeituraDoMapa(Object.fromEntries(VISTAS.map((v) => [v, fotos[v]!])) as Record<Vista, Captura>))}
+          onClick={() =>
+            onEnviar(montarLeituraDoMapa(Object.fromEntries(VISTAS.map((v) => [v, fotos[v]!])) as Record<Vista, Captura>, corpoDeTexto(corpoDigitado)))
+          }
         >
           {enviando ? "Enviando..." : (rotuloEnviar ?? "Enviar e ver o resultado")}
         </Button>
