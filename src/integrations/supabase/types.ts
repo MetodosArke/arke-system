@@ -12218,6 +12218,7 @@ export type Database = {
           parceiro: string
         }[]
       }
+      mapa_para_auditoria: { Args: { _aluno_id: string }; Returns: Json }
       mapear_visitante: {
         Args: {
           _caminho: string

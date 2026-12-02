@@ -267,3 +267,12 @@ O mapa do sistema mostrou que o aluno do Método via na home duas pontuações: 
 - **Conferido:** `npm run check` e a suíte inteira (`npx vitest run`).
 - **O que o mapa listava e já estava pronto:** a dor do Mapa na prescrição e a retirada do aceite do Mapa no Free, as duas no PR #459 (01/12).
 - **Fica para decidir:** o Sentinela, congelado, segue resumindo só a anamnese antiga. Quem entra pelo Mapa não tem o resumo.
+
+## O Sentinela lê o Mapa de quem entrou por ele (02/12/2026)
+
+Correção autorizada pelo responsável com o Sentinela congelado. Desde 01/12 o acolhimento do Método é o Mapa Completo, e quem entra por ele não tem anamnese de texto: o resumo do Sentinela sumia da ficha do mentor.
+
+- **O que mudou:** sem anamnese de texto, a função `sentinela-anamnese` lê o último Mapa do aluno por `mapa_para_auditoria` (migration `20261493010000`). A função do banco tem a mesma trava de `anamnese_para_auditoria`, ou seja, recusa sem o consentimento vigente de IA para a anamnese, e só a `service_role` executa. A anamnese de texto, quando existe, continua tendo a preferência. A ficha do mentor mostra o "Resumo do acolhimento (Sentinela)" para todos.
+- **Só as perguntas do propósito:** objetivo (4), experiência (7), dor do trabalho (11), dor (23), onde dói (24), condição de saúde (25), remédio contínuo (26) e movimento evitado (27). Humor, estresse e o resto do Mapa não vão à IA. O texto é montado pelo conteúdo do Mapa que a função `mapa-publico` já espelha (`sentinela-anamnese/mapa.ts`, testado em `sentinelaMapa.test.ts`).
+- **Por que sem versão nova do termo:** o termo autoriza a IA a ler "a minha anamnese" para resumir o histórico que exige cuidado no treino. O Mapa Completo é a anamnese do Método desde 01/12, e o propósito é o mesmo.
+- **Conferido:** no banco, em transação desfeita, sem consentimento a função recusa (42501), com consentimento devolve as respostas, e `authenticated` não executa. Os 4 casos da regra pura passam. Mais `npm run check` e a suíte inteira.

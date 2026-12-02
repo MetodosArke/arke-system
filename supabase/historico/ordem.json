@@ -3,7 +3,7 @@
   "gerado_em": "2026-12-02",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261492010000",
+  "ultima_versao": "20261493010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -1989,6 +1989,11 @@
       "versao": "20261492010000",
       "nome": "operacao_mentor_rotinas",
       "arquivo": "supabase/migrations/20261492010000_operacao_mentor_rotinas.sql"
+    },
+    {
+      "versao": "20261493010000",
+      "nome": "sentinela_le_o_mapa",
+      "arquivo": "supabase/migrations/20261493010000_sentinela_le_o_mapa.sql"
     }
   ],
   "fora_da_ordem": [

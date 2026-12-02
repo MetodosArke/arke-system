@@ -3,6 +3,7 @@ import { verificada } from "../_shared/verificacao.ts";
 import { acessoArkefit } from "../_shared/acessoArkefit.ts";
 import { conversarComIA, fornecedorIA } from "../_shared/ia.ts";
 import { lerAtencao } from "./atencao.ts";
+import { textoDoMapa } from "./mapa.ts";
 import { servir } from "../_shared/servir.ts";
 
 const corsHeaders = {
@@ -122,20 +123,30 @@ servir("sentinela-anamnese", async (req: Request) => {
       return jsonResponse({ indisponivel: true, motivo: "Sentinela desligado (sem chave de IA configurada)." });
     }
 
-    const { data: texto, error: erroTexto } = await admin.rpc("anamnese_para_auditoria", { _aluno_id: alunoId });
+    const { data: anamnese, error: erroTexto } = await admin.rpc("anamnese_para_auditoria", { _aluno_id: alunoId });
     if (erroTexto) {
       // A recusa por consentimento vem daqui também, como segunda linha: a
       // primeira checagem acima é para dar mensagem boa, esta é a que garante.
       return jsonResponse({ sem_consentimento: true, motivo: "Autorização do aluno não encontrada." });
     }
-    if (!texto || !String(texto).trim()) {
-      return jsonResponse({ indisponivel: true, motivo: "Este aluno ainda não concluiu a anamnese." });
+    // Sem anamnese de texto, o Mapa ARKE (o acolhimento do Método desde
+    // 01/12/2026), pela mesma trava de consentimento, no banco.
+    let texto = String(anamnese ?? "").trim();
+    let origem = "Anamnese declarada pelo aluno";
+    if (!texto) {
+      const { data: respostas, error: erroMapa } = await admin.rpc("mapa_para_auditoria", { _aluno_id: alunoId });
+      if (erroMapa) return jsonResponse({ sem_consentimento: true, motivo: "Autorização do aluno não encontrada." });
+      texto = textoDoMapa(respostas as Record<string, unknown> | null);
+      origem = "Respostas do Mapa ARKE (múltipla escolha) declaradas pelo aluno";
+    }
+    if (!texto) {
+      return jsonResponse({ indisponivel: true, motivo: "Este aluno ainda não respondeu o acolhimento (o Mapa ARKE ou a anamnese)." });
     }
 
     // Hash do conteúdo: é o que faz o resumo se regenerar quando a anamnese
     // muda, em vez de mostrar para sempre a análise de um texto que já não
     // existe — e o que evita reenviar dado de saúde sem necessidade.
-    const bytes = new TextEncoder().encode(String(texto));
+    const bytes = new TextEncoder().encode(texto);
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     const hash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -151,7 +162,7 @@ servir("sentinela-anamnese", async (req: Request) => {
 
     const r = await conversarComIA((n) => Deno.env.get(n), {
       sistema: SISTEMA,
-      usuario: `Anamnese declarada pelo aluno (sem identificação):\n${texto}`,
+      usuario: `${origem} (sem identificação):\n${texto}`,
       maxTokens: 400,
     });
     if (!r.ok) return jsonResponse({ indisponivel: true, motivo: r.motivo });
