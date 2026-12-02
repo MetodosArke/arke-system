@@ -36,7 +36,7 @@ O aluno, por sua vez, sabe qual é o próximo marco da jornada, recebe o pedido 
 | Score | De 0 a 100, só contra as metas do próprio aluno, sem comparação com a turma |
 | Consultas | O vídeo é por fora (Google Meet ou similar, com o link na consulta); a agenda, os lembretes e o registro ficam no sistema |
 | WhatsApp | Fora do sistema como canal, como sempre. O aviso vai por push e e-mail, e o mentor pode abrir o WhatsApp do aparelho com o texto pronto (o botão que já existe na Ronda) |
-| Composição corporal | Só pela avaliação física, nunca por foto |
+| Composição corporal | Só pela avaliação física, nunca por foto. **Superado em 02/12/2026:** passa a valer a estimativa por foto, calculada no celular (`2026-12-02-composicao-corporal-por-foto-design.md`) |
 
 ## 1. Integrado e Elite na operação
 
