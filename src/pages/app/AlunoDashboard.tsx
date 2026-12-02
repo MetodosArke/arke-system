@@ -629,7 +629,8 @@ export default function AlunoDashboard() {
       </div>
 
 
-      <PontuacaoEngajamento />
+      {/* No Método, o score (acima, em "meu-progresso") já é a pontuação do aluno: uma só na home. */}
+      {!noMetodo && <PontuacaoEngajamento />}
 
       {planoAluno === "free" && organization && <MetodoArke organizationId={organization.id} />}
 

@@ -259,3 +259,11 @@ Especificação em `docs/superpowers/specs/2026-12-01-operacao-do-mentor-design.
 - **Defeito plantado:** a academia na regra de leitura de `checkins_semanais` fez `checkinSemanalSemAcademia.guarda` falhar; o peso 60/20 no score fez `operacaoMentor.espelhos.test.ts` falhar. Voltaram e passaram.
 - **Verificação:** `npm run check`: os tipos sem erro, o lint com 0 erros (144 avisos, os de antes), o `deno check` das 66 funções e as auditorias sem vulnerabilidade. A suíte inteira (`npx vitest run`, um worker): 276 arquivos e 2.238 testes passando.
 - **Falta:** aplicar as migrations e publicar as funções na ordem acima; provar a corrente real com contas temporárias depois de aplicar (o aviso D-3 com push e e-mail de verdade, a rotina semanal no cron); a prova da Visão Master com a conta do Sócio; o cartão antigo "Pontuação de Engajamento" da home compara com a média da academia, o que a regra de produto evita, e não foi tocado aqui.
+
+## Uma pontuação só na home do aluno do Método (02/12/2026)
+
+O mapa do sistema mostrou que o aluno do Método via na home duas pontuações: o score novo, só contra a meta dele, e o cartão antigo "Pontuação de Engajamento do Mês". Para quem está no Método, o score cobre o mesmo assunto. O cartão antigo saiu da home de quem está no Método. Ele continua no Free e no relatório mensal do Elite, na Evolução, onde é o conteúdo do cartão A.P.E.X./L.E.G.A.D.O.
+
+- **Conferido:** `npm run check` e a suíte inteira (`npx vitest run`).
+- **O que o mapa listava e já estava pronto:** a dor do Mapa na prescrição e a retirada do aceite do Mapa no Free, as duas no PR #459 (01/12).
+- **Fica para decidir:** o Sentinela, congelado, segue resumindo só a anamnese antiga. Quem entra pelo Mapa não tem o resumo.
