@@ -63,7 +63,11 @@ servir("mapa-publico", async (req: Request) => {
 
   const ip = ipDoCliente(req);
   const regras = [{ chave: `mapa-publico:academia:${pedido.slug}`, limite: 300, janelaSeg: 86_400 }];
-  if (ip) regras.unshift({ chave: `mapa-publico:ip:${await hashDoIp(ip, serviceRoleKey)}`, limite: 5, janelaSeg: 3_600 });
+  // No dia de avaliações (`?dia=`), todo mundo responde no Wi-Fi da academia
+  // parceira, pelo mesmo IP: o limite por IP sobe. Continuam o captcha e o
+  // limite por academia, e o código do dia é conferido pelo banco.
+  const limiteIp = pedido.dia ? 120 : 5;
+  if (ip) regras.unshift({ chave: `mapa-publico:ip:${await hashDoIp(ip, serviceRoleKey)}`, limite: limiteIp, janelaSeg: 3_600 });
   if (!(await dentroDoFreio(admin, regras))) return jsonResponse({ error: MENSAGEM_FREIO }, 429);
 
   const segredoCaptcha = Deno.env.get("TURNSTILE_SECRET_KEY");
@@ -125,7 +129,9 @@ async function gravarLeitura(req: Request, admin: SupabaseClient, pimenta: strin
 
   const ip = ipDoCliente(req);
   const regras = [{ chave: `mapa-publico:leitura:token:${pedido.token.slice(0, 16)}`, limite: 5, janelaSeg: 3_600 }];
-  if (ip) regras.unshift({ chave: `mapa-publico:leitura:ip:${await hashDoIp(ip, pimenta)}`, limite: 5, janelaSeg: 3_600 });
+  // A leitura já é presa ao token (uso único, 30 minutos); o limite por IP é
+  // largo para o dia de avaliações, em que todos dividem o Wi-Fi da academia.
+  if (ip) regras.unshift({ chave: `mapa-publico:leitura:ip:${await hashDoIp(ip, pimenta)}`, limite: 120, janelaSeg: 3_600 });
   if (!(await dentroDoFreio(admin, regras))) return jsonResponse({ error: MENSAGEM_FREIO }, 429);
 
   const segredoCaptcha = Deno.env.get("TURNSTILE_SECRET_KEY");
