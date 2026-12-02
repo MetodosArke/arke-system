@@ -294,7 +294,7 @@ function Escala5({ id, titulo, valor, onEscolher }: { id: string; titulo: string
             role="radio"
             aria-checked={valor === e.valor}
             variant={valor === e.valor ? "default" : "outline"}
-            className="h-auto flex-col px-1 py-1.5 text-[11px] leading-tight"
+            className="h-auto flex-col whitespace-normal break-words px-0.5 py-1.5 text-[10px] leading-tight sm:text-[11px]"
             onClick={() => onEscolher(e.valor)}
           >
             <span className="text-sm font-semibold">{e.valor}</span>
