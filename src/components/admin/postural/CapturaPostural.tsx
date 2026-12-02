@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DesenhoPostural } from "@/components/postural/DesenhoPostural";
+import { CamposDoCorpo, corpoDeTexto, corpoInicial, type CorpoDigitado } from "@/components/postural/CamposDoCorpo";
+import type { DadosDoCorpo } from "@/lib/mapa/autoleitura";
 import { reduzirImagem } from "@/lib/reduzirImagem";
 import { fotoComRostoPixelado } from "@/lib/fotoPostural";
 import { mensagemDoBanco } from "@/lib/erroDoBanco";
@@ -58,6 +60,7 @@ type DadosGravacao = {
   descartados: (Achado & { motivo: string | null })[];
   observacao: string;
   guardarFotos: boolean;
+  corpo: DadosDoCorpo;
 };
 
 /**
@@ -79,6 +82,7 @@ export default function CapturaPostural({
   organizationId,
   avaliacaoId,
   alturaCm,
+  pesoKg,
   fotosAutorizadas,
   onConcluir,
   onCancelar,
@@ -94,6 +98,8 @@ export default function CapturaPostural({
   organizationId: string;
   avaliacaoId: string | null;
   alturaCm: number | null;
+  /** O peso mais recente da avaliação física, quando há: pré-preenche o campo da estimativa corporal. */
+  pesoKg?: number | null;
   fotosAutorizadas: boolean;
   onConcluir: () => void;
   onCancelar: () => void;
@@ -113,6 +119,7 @@ export default function CapturaPostural({
   const [lendo, setLendo] = useState<Vista | null>(null);
   const [descartados, setDescartados] = useState<Record<string, string>>({});
   const [observacao, setObservacao] = useState("");
+  const [corpoDigitado, setCorpoDigitado] = useState<CorpoDigitado>(() => corpoInicial({ altura_cm: alturaCm, peso_kg: pesoKg ?? null }));
   const [guardarFotos, setGuardarFotos] = useState(fotosAutorizadas);
   // A autorização chega pronta (a aba só monta a captura depois da consulta);
   // se ela mudar com a captura aberta, a caixa acompanha.
@@ -238,7 +245,7 @@ export default function CapturaPostural({
       for (const v of vistas) {
         const f = fotos[v]!;
         const s = f.mascara
-          ? medirSilhueta(v, f.leitura, f.mascara, alturaCm)
+          ? medirSilhueta(v, f.leitura, f.mascara, d.corpo.altura_cm)
           : null;
         if (s) silhuetas[v] = s;
       }
@@ -259,7 +266,7 @@ export default function CapturaPostural({
             vistas.map((v) => [v, pontosParaGuardar(fotos[v]!.leitura)]),
           ) as unknown as Json,
           silhueta: Object.keys(silhuetas).length
-            ? ({ altura_cm: alturaCm, por_vista: silhuetas } as unknown as Json)
+            ? ({ ...d.corpo, por_vista: silhuetas } as unknown as Json)
             : null,
           observacao: d.observacao.trim() || null,
           fotos_guardadas: d.guardarFotos,
@@ -319,15 +326,16 @@ export default function CapturaPostural({
       <div className="space-y-3">
         <p className="text-sm font-semibold">Antes da primeira foto</p>
         <ul className="list-disc space-y-1 pl-5 text-sm">
-          <li>Roupa justa ou de treino, descalço.</li>
+          <li>Roupa justa ao corpo (de treino), cabelo preso, descalço.</li>
           <li>Fundo liso, sem outra pessoa no quadro.</li>
           <li>
             O aluno a 2,5 a 3 m, com o celular na altura do quadril e na
             vertical.
           </li>
           <li>O corpo inteiro no quadro, com folga em cima e embaixo.</li>
-          <li>Na foto de frente, os braços levemente afastados do corpo.</li>
+          <li>Os braços levemente afastados do corpo.</li>
         </ul>
+        <CamposDoCorpo idBase="postural" valor={corpoDigitado} onChange={setCorpoDigitado} />
         <p className="text-xs text-muted-foreground">
           A foto é lida neste aparelho e não vai para nenhum serviço de fora. Na
           primeira vez, o aparelho baixa a leitura (cerca de 23 MB).
@@ -605,6 +613,7 @@ export default function CapturaPostural({
                 descartados: tirados,
                 observacao,
                 guardarFotos: fotosAutorizadas && guardarFotos,
+                corpo: corpoDeTexto(corpoDigitado),
               })
             }
           >

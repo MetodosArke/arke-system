@@ -11,6 +11,7 @@ import {
   type SilhuetaVista,
   type Vista,
 } from "@/lib/leituraPostural";
+import type { SexoFormula } from "@/lib/composicaoCorporal";
 
 /**
  * A autoleitura postural do Mapa público (01/12/2026): o que sai do aparelho.
@@ -22,22 +23,30 @@ export type LeituraDoMapa = {
   versao_regra: string;
   pontos: Record<Vista, LeituraVista>;
   achados: Achado[];
-  silhueta: { altura_cm: null; por_vista: Partial<Record<Vista, SilhuetaVista>> } | null;
+  /** Com a altura, o peso e o sexo da estimativa corporal (02/12/2026), quando informados. */
+  silhueta: (DadosDoCorpo & { por_vista: Partial<Record<Vista, SilhuetaVista>> }) | null;
 };
 
-export function montarLeituraDoMapa(fotos: Record<Vista, { leitura: LeituraVista; mascara: Mascara | null }>): LeituraDoMapa {
+/** O que a pessoa informa para a estimativa corporal (src/lib/composicaoCorporal.ts). */
+export type DadosDoCorpo = { altura_cm: number | null; peso_kg: number | null; sexo: SexoFormula | null };
+const SEM_DADOS: DadosDoCorpo = { altura_cm: null, peso_kg: null, sexo: null };
+
+export function montarLeituraDoMapa(
+  fotos: Record<Vista, { leitura: LeituraVista; mascara: Mascara | null }>,
+  corpo: DadosDoCorpo = SEM_DADOS,
+): LeituraDoMapa {
   const pontos = Object.fromEntries(VISTAS.map((v) => [v, pontosParaGuardar(fotos[v].leitura)])) as Record<Vista, LeituraVista>;
   const porVista: Partial<Record<Vista, SilhuetaVista>> = {};
   for (const v of VISTAS) {
     const m = fotos[v].mascara;
-    const s = m ? medirSilhueta(v, pontos[v], m, null) : null;
+    const s = m ? medirSilhueta(v, pontos[v], m, corpo.altura_cm) : null;
     if (s) porVista[v] = s;
   }
   return {
     versao_regra: VERSAO_REGRA,
     pontos,
     achados: achadosDaLeitura(medirLeitura(pontos)),
-    silhueta: Object.keys(porVista).length ? { altura_cm: null, por_vista: porVista } : null,
+    silhueta: Object.keys(porVista).length ? { ...corpo, por_vista: porVista } : null,
   };
 }
 

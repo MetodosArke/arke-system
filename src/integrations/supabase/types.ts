@@ -2993,6 +2993,83 @@ export type Database = {
           },
         ]
       }
+      conferencias_corporais: {
+        Row: {
+          cintura_cm: number | null
+          conferido_por: string
+          created_at: string
+          estimada_cintura_cm: number | null
+          estimada_gordura_pct: number | null
+          estimada_pescoco_cm: number | null
+          estimada_quadril_cm: number | null
+          gordura_bio_pct: number | null
+          id: string
+          leitura_id: string
+          organization_id: string
+          pescoco_cm: number | null
+          quadril_cm: number | null
+          updated_at: string
+          versao_regra: string
+        }
+        ComputedFields: never
+        Insert: {
+          cintura_cm?: number | null
+          conferido_por?: string
+          created_at?: string
+          estimada_cintura_cm?: number | null
+          estimada_gordura_pct?: number | null
+          estimada_pescoco_cm?: number | null
+          estimada_quadril_cm?: number | null
+          gordura_bio_pct?: number | null
+          id?: string
+          leitura_id: string
+          organization_id: string
+          pescoco_cm?: number | null
+          quadril_cm?: number | null
+          updated_at?: string
+          versao_regra: string
+        }
+        Update: {
+          cintura_cm?: number | null
+          conferido_por?: string
+          created_at?: string
+          estimada_cintura_cm?: number | null
+          estimada_gordura_pct?: number | null
+          estimada_pescoco_cm?: number | null
+          estimada_quadril_cm?: number | null
+          gordura_bio_pct?: number | null
+          id?: string
+          leitura_id?: string
+          organization_id?: string
+          pescoco_cm?: number | null
+          quadril_cm?: number | null
+          updated_at?: string
+          versao_regra?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conferencias_corporais_leitura_id_fkey"
+            columns: ["leitura_id"]
+            isOneToOne: true
+            referencedRelation: "leituras_posturais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conferencias_corporais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "conferencias_corporais_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conferencias_posturais: {
         Row: {
           chave: string
@@ -10525,6 +10602,21 @@ export type Database = {
           versao: number
         }[]
       }
+      calibracao_composicao_corporal: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          com_bio: number
+          com_cintura: number
+          com_pescoco: number
+          com_quadril: number
+          conferencias: number
+          erro_cintura_cm: number
+          erro_gordura_pct: number
+          erro_pescoco_cm: number
+          erro_quadril_cm: number
+          versao_regra: string
+        }[]
+      }
       calibracao_leitor_postural: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -11037,6 +11129,10 @@ export type Database = {
         Returns: undefined
       }
       estado_conta_arkefit: { Args: { _user_id: string }; Returns: string }
+      estimativa_corporal_visivel: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       excluir_aluno_da_academia: {
         Args: { _aluno_id: string; _ator: string }
         Returns: Json

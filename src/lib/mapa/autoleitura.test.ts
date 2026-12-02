@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACHADO_FORA_DA_REGRA, LEITURA_SEM_FOTO, validarLeituraDoMapa } from "../../../supabase/functions/mapa-publico/leitura";
 import { montarLeituraDoMapa, quemRetorna, type LeituraDoMapa } from "./autoleitura";
-import type { LeituraVista, Ponto, Vista } from "@/lib/leituraPostural";
+import { VISTAS, type LeituraVista, type Ponto, type Vista } from "@/lib/leituraPostural";
 
 /**
  * A autoleitura postural do Mapa público (01/12/2026): o aparelho manda os
@@ -119,6 +119,38 @@ describe("a conferência da edge function", () => {
     const r = validarLeituraDoMapa({ token: TOKEN, leitura: montarLeituraDoMapa(fotos()), lead_id: "x", lead_comercial_id: "y" });
     expect(r.ok).toBe(true);
     if (r.ok) expect(Object.keys(r.pedido)).not.toContain("lead_id");
+  });
+});
+
+describe("a altura, o peso e o sexo da estimativa corporal (02/12/2026)", () => {
+  const mascara = { largura: 100, altura: 200, dados: new Float32Array(100 * 200).fill(1) };
+  const comMascara = () => ({ ...fotos(), ...Object.fromEntries(VISTAS.map((v) => [v, { leitura: fotos()[v].leitura, mascara }])) }) as unknown as Parameters<typeof montarLeituraDoMapa>[0];
+  const corpo = { altura_cm: 172, peso_kg: 70.5, sexo: "masculino" as const };
+  const comSilhueta = (extra: Record<string, unknown>) => {
+    const l = montarLeituraDoMapa(comMascara(), corpo);
+    return { ...l, silhueta: { ...l.silhueta!, ...extra } };
+  };
+
+  it("vão dentro da silhueta que sai do aparelho, e a edge function os aceita", () => {
+    const l = montarLeituraDoMapa(comMascara(), corpo);
+    expect(l.silhueta).toMatchObject(corpo);
+    expect(Object.keys(l.silhueta!.por_vista)).toHaveLength(4);
+    const r = pedir(l);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.pedido.silhueta).toMatchObject(corpo);
+  });
+
+  it("sem eles, seguem nulos e a leitura vale do mesmo jeito", () => {
+    const l = montarLeituraDoMapa(comMascara());
+    expect(l.silhueta).toMatchObject({ altura_cm: null, peso_kg: null, sexo: null });
+    expect(pedir(l).ok).toBe(true);
+  });
+
+  it("a edge function recusa altura, peso e sexo fora da faixa, e campo extra na silhueta", () => {
+    expect(pedir(comSilhueta({ altura_cm: 300 })).ok).toBe(false);
+    expect(pedir(comSilhueta({ peso_kg: 10 })).ok).toBe(false);
+    expect(pedir(comSilhueta({ sexo: "x" })).ok).toBe(false);
+    expect(pedir(comSilhueta({ cpf: "123" })).ok).toBe(false);
   });
 });
 

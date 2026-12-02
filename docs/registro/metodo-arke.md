@@ -276,3 +276,30 @@ Correção autorizada pelo responsável com o Sentinela congelado. Desde 01/12 o
 - **Só as perguntas do propósito:** objetivo (4), experiência (7), dor do trabalho (11), dor (23), onde dói (24), condição de saúde (25), remédio contínuo (26) e movimento evitado (27). Humor, estresse e o resto do Mapa não vão à IA. O texto é montado pelo conteúdo do Mapa que a função `mapa-publico` já espelha (`sentinela-anamnese/mapa.ts`, testado em `sentinelaMapa.test.ts`).
 - **Por que sem versão nova do termo:** o termo autoriza a IA a ler "a minha anamnese" para resumir o histórico que exige cuidado no treino. O Mapa Completo é a anamnese do Método desde 01/12, e o propósito é o mesmo.
 - **Conferido:** no banco, em transação desfeita, sem consentimento a função recusa (42501), com consentimento devolve as respostas, e `authenticated` não executa. Os 4 casos da regra pura passam. Mais `npm run check` e a suíte inteira.
+
+## Estimativa da composição corporal por foto: fase A (02/12/2026)
+
+Decisão do responsável no mesmo dia: a leitura por foto passa a estimar também a composição do corpo, como estimativa e sem depender do presencial. Isso supera "composição só pela avaliação física" (01/12). Especificação: `docs/superpowers/specs/2026-12-02-composicao-corporal-por-foto-design.md`. A fase A calcula, grava e calibra. A pessoa ainda não vê nada.
+
+- **A regra** (`src/lib/composicaoCorporal.ts`): parte da silhueta que toda leitura já gravava (a largura de frente e a profundidade de perfil em pixels, no pescoço, na cintura e no quadril) e da altura, do peso e do sexo para a fórmula. Faz pixel → cm pela altura, a circunferência pela elipse de Ramanujan e o % pela fórmula da Marinha americana, sempre em faixa (±3 pontos na versão 1), mais as massas. Foto que não serve não estima e diz o motivo.
+- **A coleta:** altura, peso e sexo antes das fotos, na autoleitura (Mapa público e pré-consulta) e na captura da equipe. Os três são opcionais e vão dentro da `silhueta`. A validação do link público (`mapa-publico/leitura.ts`) aceita só as faixas plausíveis e nenhum campo a mais.
+- **O banco** (`20261494010000`): o aceite da leitura pelo botão ganha a versão `postural_lead@2026-12-02.corpo` ("estime as medidas e a composição do seu corpo"), com o hash. A tabela `conferencias_corporais` guarda a fita e a bioimpedância, uma por leitura, com o acesso da conferência postural, as duas etapas e sem exclusão pela API.
+- **A equipe vê** (`EstimativaCorporal.tsx`): na leitura do lead e na ficha do mentor, com o selo "Em calibração", o formulário da fita e a diferença por medida. O painel da academia não mostra.
+- **Divisão de trabalho:** a regra, o banco e a validação no modelo principal; as telas num agente Sonnet, com o contrato escrito; a revisão no modelo principal.
+- **Conferido:**
+  - os 12 casos da regra;
+  - no banco, em transação desfeita: a organização é carimbada pela leitura, a conferência sem medida é recusada, o hash da versão nova existe, o RLS está ligado e não há exclusão pela API;
+  - a função `mapa-publico` publicada responde pelo código;
+  - `npm run check` e a suíte inteira (279 arquivos, 2.263 testes).
+- **Falta (fase B):** a prévia e o relatório para a pessoa, atrás do interruptor, e a tela de calibração com os erros médios. Falta também a primeira leitura real com a fita ao lado.
+
+## Estimativa da composição corporal por foto: fase B (02/12/2026)
+
+- **O interruptor** `estimativa_corporal_visivel` (migration `20261495010000`) nasce desligado. Ligado, a pessoa vê a estimativa em três lugares, sempre com o aviso: na prévia do Mapa (a função `mapa-publico` devolve `estimativa_visivel`), num bloco "Estimativa por foto" no Relatório do Mapa, separado da avaliação física, e na pré-consulta logo depois da autoleitura. Desligado, nada muda.
+- **A calibração:** a fita passa a gravar o que a tela estimou (`estimada_*`), e `calibracao_composicao_corporal()` dá o erro médio por medida e do % contra a bioimpedância, por versão. A Visão Master → Calibração mostra "Pronto para ligar" com pelo menos 50 conferências de cintura, erro de até 3 cm e, havendo bioimpedância, até 3,5 pontos no % (`src/lib/calibracaoComposicao.ts`).
+- **Ligar** ainda não tem botão: a tela de Configurações edita só 5 chaves fixas. Quando a calibração estiver pronta, o responsável pede e liga-se a chave.
+- **De passagem:** a tela Academias parceiras e a Calibração saem do miolo estreito e usam a largura toda, como as outras da Visão Master.
+- **Conferido:**
+  - no banco, em transação desfeita: o interruptor nasce desligado, com a faixa de 0 a 1; a calibração recusa sem o papel; o erro médio sai certo (3,5 cm e 3 pontos no caso de teste);
+  - `npm run check` e a suíte (280 arquivos, 2.272 testes);
+  - a função publicada responde.

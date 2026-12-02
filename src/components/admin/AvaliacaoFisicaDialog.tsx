@@ -660,7 +660,7 @@ export function AvaliacaoFisicaDialog({ open, onOpenChange, alunoId, alunoNome, 
                   </p>
                 }
               >
-                <LeituraPosturalAba alunoId={alunoId} organizationId={organization.id} onOcupado={setEnviandoFotos} />
+                <LeituraPosturalAba alunoId={alunoId} organizationId={organization.id} onOcupado={setEnviandoFotos} visaoMaster={pelaMentoria} />
               </Suspense>
             )}
           </TabsContent>

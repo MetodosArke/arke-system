@@ -103,7 +103,7 @@ export function LeituraPosturalDoLead({ lead, onFechar }: { lead: LeadComercial 
               <p className="text-sm text-muted-foreground">Nenhuma leitura deste avaliado ainda.</p>
             )}
             {(leituras.data ?? []).map((l, i, todas) => (
-              <LeituraGravadaEquipe key={l.id} leitura={l} anterior={todas[i + 1] ?? null} />
+              <LeituraGravadaEquipe key={l.id} leitura={l} anterior={todas[i + 1] ?? null} estimativa />
             ))}
           </div>
         )}

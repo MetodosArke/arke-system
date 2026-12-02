@@ -814,10 +814,12 @@ export type LeituraGravada = {
   pontos: Partial<Record<Vista, LeituraVista>>;
   observacao: string | null;
   fotos_guardadas: boolean;
+  /** A silhueta com a altura, o peso e o sexo (SilhuetaGravada, src/lib/composicaoCorporal.ts): a base da estimativa corporal. */
+  silhueta?: unknown;
 };
 
 export const COLUNAS_LEITURA_GRAVADA =
-  "id, organization_id, aluno_id, feita_em, feita_por, versao_regra, medidas, achados, descartados, pontos, observacao, fotos_guardadas";
+  "id, organization_id, aluno_id, feita_em, feita_por, versao_regra, medidas, achados, descartados, pontos, observacao, fotos_guardadas, silhueta";
 
 type LinhaLeitura = Omit<LeituraGravada, "medidas" | "achados" | "descartados" | "pontos"> & {
   medidas: unknown;

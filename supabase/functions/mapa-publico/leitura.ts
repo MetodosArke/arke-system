@@ -28,7 +28,13 @@ export type PedidoLeituraDoMapa = {
   medidas: { lista: Medida[] };
   achados: Achado[];
   pontos: Partial<Record<Vista, LeituraVista>>;
-  silhueta: { altura_cm: null; por_vista: Partial<Record<Vista, SilhuetaVista>> } | null;
+  /** Com a estimativa corporal (02/12/2026): a altura, o peso e o sexo para a fórmula, que a pessoa informa. */
+  silhueta: {
+    altura_cm: number | null;
+    peso_kg: number | null;
+    sexo: "masculino" | "feminino" | null;
+    por_vista: Partial<Record<Vista, SilhuetaVista>>;
+  } | null;
 };
 
 export const LEITURA_SEM_FOTO = "A leitura não leva foto: só os pontos do corpo.";
@@ -91,7 +97,15 @@ export function validarLeituraDoMapa(corpo: Record<string, unknown>): { ok: true
       if (!limpa) return { ok: false, erro: FORA_DO_FORMATO };
       porVista[vista as Vista] = limpa;
     }
-    silhueta = Object.keys(porVista).length ? { altura_cm: null, por_vista: porVista } : null;
+    // Os dados da estimativa corporal: nulos ou dentro da faixa, e nada além deles.
+    const { altura_cm, peso_kg, sexo } = leitura.silhueta;
+    if (Object.keys(leitura.silhueta).some((k) => !["altura_cm", "peso_kg", "sexo", "por_vista"].includes(k))) return { ok: false, erro: FORA_DO_FORMATO };
+    if (!(altura_cm == null || numero(altura_cm, 120, 230))) return { ok: false, erro: FORA_DO_FORMATO };
+    if (!(peso_kg == null || numero(peso_kg, 30, 300))) return { ok: false, erro: FORA_DO_FORMATO };
+    if (!(sexo == null || sexo === "masculino" || sexo === "feminino")) return { ok: false, erro: FORA_DO_FORMATO };
+    silhueta = Object.keys(porVista).length
+      ? { altura_cm: (altura_cm as number | null) ?? null, peso_kg: (peso_kg as number | null) ?? null, sexo: (sexo as "masculino" | "feminino" | null) ?? null, por_vista: porVista }
+      : null;
   }
 
   // A regra decide: os achados da tela têm de ser os que os pontos dão.

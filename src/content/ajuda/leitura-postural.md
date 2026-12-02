@@ -93,3 +93,12 @@ O que piorou aparece só para a equipe, com a sugestão de conversar com o aluno
 Em **Evolução**, o aluno vê a última leitura: o desenho dos pontos (com as fotos, quando guardadas), os achados numa linguagem simples e, a partir da segunda leitura, o que melhorou e o que ficou igual. O rodapé diz que é uma triagem feita por foto e conferida pelo professor, e que não substitui avaliação médica ou fisioterapêutica.
 
 > As faixas de cada medida são valores iniciais, que a equipe técnica da ArkeFit calibra com os primeiros casos. Cada leitura guarda a versão da regra com que foi feita.
+
+## Estimativa da composição do corpo (em calibração)
+
+Desde 02/12/2026, a leitura pode estimar também a composição do corpo: o **% de gordura**, sempre numa faixa, a **massa gorda**, a **massa magra** e as medidas de **pescoço, cintura e quadril**. A conta é feita no celular, com as fotos de frente e de perfil e com três dados: a **altura**, o **peso** e o **sexo para a fórmula** (a fórmula é diferente para corpo masculino e feminino). A foto continua sem sair do aparelho. É uma estimativa e não substitui a avaliação física.
+
+Para a estimativa sair boa, as fotos pedem roupa justa ao corpo, cabelo preso, fundo liso e os braços levemente afastados do corpo. Se a foto não servir, a estimativa não sai e a tela diz o motivo.
+
+**Por enquanto, só a equipe da ArkeFit vê**, na Visão Master, junto do campo **Medidas da fita**: a equipe mede o pescoço, a cintura e o quadril com a fita (e lança o % da bioimpedância, se houver) e vê a diferença para a estimativa. É com essas comparações que a regra é calibrada antes de a estimativa aparecer para a pessoa.
+
