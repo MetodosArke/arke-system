@@ -24,7 +24,8 @@ import {
 } from "@/lib/mapa/relatorio";
 
 /** De quem é a Leitura Postural do relatório: do aluno ou do lead do balcão. */
-export type AlvoDaLeitura = { aluno_id: string } | { lead_id: string };
+export type AlvoDaLeitura = { aluno_id: string } | { lead_id: string } | { lead_comercial_id: string };
+type ColunaDoAlvo = "aluno_id" | "lead_id" | "lead_comercial_id";
 
 /**
  * Só o que o desenho precisa: os pontos e os achados. Nunca a foto, nem a
@@ -37,7 +38,8 @@ type LeituraDoRelatorio = { feita_em: string; achados: Achado[]; pontos: Partial
 
 /** A última Leitura Postural da pessoa, se houver. Quem lê, o RLS decide (quem atende a saúde; no Método, o mentor). */
 function useUltimaLeitura(alvo: AlvoDaLeitura | undefined) {
-  const [coluna, id] = alvo ? ("aluno_id" in alvo ? ["aluno_id", alvo.aluno_id] : ["lead_id", alvo.lead_id]) : ["", ""];
+  // A leitura feita pela própria pessoa no link do Mapa (01/12/2026) entra aqui do mesmo jeito: é a última do lead.
+  const [coluna, id] = (alvo ? Object.entries(alvo)[0] : ["", ""]) as [ColunaDoAlvo, string];
   return useQuery({
     queryKey: ["relatorio-mapa-leitura", coluna, id],
     enabled: !!alvo,
@@ -45,7 +47,7 @@ function useUltimaLeitura(alvo: AlvoDaLeitura | undefined) {
       const { data, error } = await supabase
         .from("leituras_posturais")
         .select(COLUNAS_RELATORIO)
-        .eq(coluna as "aluno_id" | "lead_id", id)
+        .eq(coluna, id)
         .order("feita_em", { ascending: false })
         .limit(1)
         .maybeSingle();

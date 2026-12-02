@@ -55,6 +55,17 @@ No Funil, o interessado que respondeu tem o selo **Mapeado**, e o Mapa dele fica
 
 O endereço é `app.arkefit.com.br/#/mapa/<o endereço da academia>`, o mesmo da matrícula pública. Para saber de onde veio cada interessado, acrescente `?origem=instagram` (ou outro nome) no fim: a origem aparece no Funil. A página tem a marca da academia, pede nome e telefone e traz a Essencial.
 
+### Depois de enviar: a leitura da postura e a prévia
+
+Logo depois de enviar as respostas, a pessoa vê o convite: "Quer completar com a leitura da sua postura? Leva 2 minutos, pelo seu celular. As fotos não saem do seu aparelho: guardamos só os pontos do corpo." Ela escolhe **Fazer agora** ou **Agora não**.
+
+- **Fazer agora** abre a **autoleitura postural**: o protocolo das fotos, a frase do aceite logo acima do botão **Começar as fotos** e as quatro fotos (de frente, de costas e os dois perfis), com o **timer de 10 segundos** para quem está sozinho e apoia o celular, ou com a câmera do celular quando alguém da equipe tira as fotos. As fotos são lidas no celular da pessoa e nunca saem dele: chegam à academia só os pontos do corpo, as medidas e os achados. Veja o artigo [Leitura postural](ajuda:leitura-postural).
+- **Agora não** vai direto para a prévia.
+
+A **prévia** aparece na hora, montada no celular da pessoa a partir das respostas que ela acabou de dar: o **Índice de Equilíbrio**, a **Roda do Equilíbrio** e, se ela fez a leitura, o desenho dos pontos do corpo e os achados numa linguagem simples, com o aviso de que é uma triagem. Embaixo: "O seu relatório completo, com as prioridades e o plano, chega pela equipe da academia na conversa de retorno." A página pública **não tem PDF**: o relatório completo fica com a equipe, no Mapa do interessado no Funil.
+
+A leitura feita pela pessoa aparece no Mapa do interessado no Funil (para quem atende a saúde), com o selo **Feita pela própria pessoa, pelo link do Mapa** e o **Concordo** / **Não concordo** de cada achado, e entra no Relatório do Mapa (PDF). O link da leitura vale 30 minutos depois do envio do Mapa e serve a uma leitura só.
+
 ## As conversas de 30, 60 e 90 dias
 
 Depois do Mapa, a Ronda traz o **Check de Rota**. Veja o artigo [Check de Rota](ajuda:painel-check-de-rota).

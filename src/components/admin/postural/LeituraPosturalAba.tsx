@@ -59,7 +59,12 @@ export function LeituraGravadaEquipe({
         <span className="text-sm font-semibold">
           {formatarDataBR(leitura.feita_em)}
         </span>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="flex flex-wrap items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
+          {leitura.feita_por === null && (
+            <Badge variant="outline" className="text-[10px]">
+              Feita pela própria pessoa, pelo link do Mapa
+            </Badge>
+          )}
           Regra v{leitura.versao_regra}
         </span>
       </div>

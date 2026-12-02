@@ -63,6 +63,18 @@ Quem atende a saúde também pode fazer a leitura de um **visitante**, depois do
 
 A leitura entra no **Relatório do Mapa (PDF)** do Mapa do interessado (veja o artigo [Mapa ARKE](ajuda:painel-mapa-arke)).
 
+## A autoleitura, pelo link do Mapa
+
+Quem responde o Mapa pelo link público (o da academia, o do Método online e o do dia de avaliações) pode, logo depois, fazer a leitura da própria postura pelo celular dele, se quiser.
+
+- **O mesmo aceite pelo botão:** a frase fica logo acima de **Começar as fotos**, e o sistema guarda a prova do clique (quando, a versão do texto e o aparelho).
+- **O mesmo protocolo e a mesma checagem** de cada foto, com o motivo de tirar de novo.
+- **O timer de 10 segundos**, para quem está sozinho: apoie o celular em pé, toque em **Timer de 10 s**, depois em **Começar o timer**, e posicione-se. Se alguém da equipe estiver junto (no dia de avaliações, por exemplo), essa pessoa pode tirar as fotos com a câmera do celular.
+- **A foto nunca sai do celular da pessoa** e nunca é gravada: chegam só os pontos, as medidas, os achados e a silhueta. Os achados são conferidos de novo no servidor, pela mesma regra.
+- **Na hora, a pessoa vê** o desenho dos pontos e os achados na linguagem dela, com o aviso de triagem. O relatório completo fica com a equipe.
+- **Para a equipe**, a leitura aparece no Mapa do interessado no Funil (para quem atende a saúde) ou no Pipeline da ArkeFit, com o selo **Feita pela própria pessoa, pelo link do Mapa** e o **Concordo** / **Não concordo** de cada achado, e entra no Relatório do Mapa (PDF).
+- O link da leitura vale 30 minutos depois do envio do Mapa e serve a uma leitura só. Menor de 18 anos não faz o Mapa pelo link, e por isso também não faz a leitura.
+
 ## No relatório do Mapa
 
 O **Relatório do Mapa (PDF)** leva a última Leitura Postural da pessoa, numa página própria ("Registramos só os pontos do corpo, sem guardar fotos."): o desenho dos pontos e das linhas do corpo, os achados na linguagem do aluno e o aviso "Triagem feita por foto, conferida pelo seu professor. Não substitui avaliação médica ou fisioterapêutica." **Nenhuma foto real entra no relatório**, nem a do aluno que autorizou guardar as fotos.

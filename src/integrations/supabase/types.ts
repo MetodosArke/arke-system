@@ -5029,7 +5029,7 @@ export type Database = {
           avaliacao_id: string | null
           descartados: NonNullable<Json>
           feita_em: string
-          feita_por: string
+          feita_por: string | null
           fotos_guardadas: boolean
           id: string
           lead_comercial_id: string | null
@@ -5052,7 +5052,7 @@ export type Database = {
           avaliacao_id?: string | null
           descartados?: NonNullable<Json>
           feita_em?: string
-          feita_por: string
+          feita_por?: string | null
           fotos_guardadas?: boolean
           id?: string
           lead_comercial_id?: string | null
@@ -5074,7 +5074,7 @@ export type Database = {
           avaliacao_id?: string | null
           descartados?: NonNullable<Json>
           feita_em?: string
-          feita_por?: string
+          feita_por?: string | null
           fotos_guardadas?: boolean
           id?: string
           lead_comercial_id?: string | null
@@ -5237,6 +5237,56 @@ export type Database = {
             columns: ["tarefa_id"]
             isOneToOne: false
             referencedRelation: "tarefas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mapa_leitura_tokens: {
+        Row: {
+          created_at: string
+          expira_em: string
+          mapa_id: string
+          organization_id: string
+          token_sha256: string
+          usado_em: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expira_em: string
+          mapa_id: string
+          organization_id: string
+          token_sha256: string
+          usado_em?: string | null
+        }
+        Update: {
+          created_at?: string
+          expira_em?: string
+          mapa_id?: string
+          organization_id?: string
+          token_sha256?: string
+          usado_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mapa_leitura_tokens_mapa_id_fkey"
+            columns: ["mapa_id"]
+            isOneToOne: true
+            referencedRelation: "mapas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mapa_leitura_tokens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "mapa_leitura_tokens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -10513,6 +10563,10 @@ export type Database = {
           email: string
         }[]
       }
+      emitir_token_leitura_do_mapa: {
+        Args: { _mapa_id: string }
+        Returns: string
+      }
       encerramentos_vencidos: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -11414,6 +11468,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      gravar_leitura_postural_do_mapa: {
+        Args: {
+          _achados: Json
+          _medidas: Json
+          _pontos: Json
+          _silhueta: Json
+          _token: string
+          _user_agent: string
+          _versao_regra: string
+        }
+        Returns: string
+      }
       gravar_mapa: {
         Args: {
           _aluno_id: string
@@ -11624,7 +11690,7 @@ export type Database = {
           avaliacao_id: string | null
           descartados: NonNullable<Json>
           feita_em: string
-          feita_por: string
+          feita_por: string | null
           fotos_guardadas: boolean
           id: string
           lead_comercial_id: string | null

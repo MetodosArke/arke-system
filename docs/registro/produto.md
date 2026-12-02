@@ -1333,3 +1333,63 @@ O Essencial continua sem a Roda e agora também sem o número por pilar (só o p
 - **Defeito plantado:** `equilibrioDoPilar` devolvendo 0 para o ausente derrubou 3 testes (`GraficoPilares` e dois de `guia`); desfeito.
 - **O check:** `npm run check` sem erro (142 avisos de lint, os de antes; 64 funções sem erro de tipo no Deno; 0 vulnerabilidades).
 - **Os testes:** 19 arquivos, 163 testes (`RelatorioDoMapa` com 8, `GraficoPilares` novo, `mapa/relatorio` com 7, `mapa/guia` com 5, `calculo`, `checkRota`, `espelho`, `QuestionarioMapa`, e as guardas `acessibilidade`, `leituraPostural`, `mapaSemSaude`, `estadoVazio`, `chavesDeCache`, `colunasConsultas`, `numeros`, `dataBrasilia`, `pacoteInicial` e os da Central).
+
+## Mapa ARKE: a autoleitura postural no link público e a prévia na hora (01/12/2026)
+
+Decisões do responsável de 01/12/2026. Vale para o link da academia (`/#/mapa/<slug>`), o do Método direto (`arkefit-metodo-online`, a mesma página) e o do dia de avaliações (`?dia=`). Um commit por parte.
+
+### 1. O fluxo da pessoa
+
+- **Depois de enviar as perguntas**, o convite opcional: "Quer completar com a leitura da sua postura? Leva 2 minutos, pelo seu celular. As fotos não saem do seu aparelho: guardamos só os pontos do corpo." **Fazer agora** abre a leitura; **Agora não** vai para a prévia. Sem o token (veja abaixo), a página vai direto para a prévia.
+- **O aceite pelo botão**, o mesmo do visitante do balcão (`postural_lead@2026-12-02`): a linha fica logo acima de **Começar as fotos**, com o nome da academia, ou "ArkeFit" no Método direto e no dia (`quemRetorna`). *Por quê a mesma versão:* o texto ("leia a sua postura por foto neste aparelho e guarde só os pontos do corpo e as medidas, sem nenhuma foto") serve palavra por palavra à autoleitura; texto igual, hash igual, sem versão nova. O banco carimba a prova pelo gatilho que já existe; o navegador da pessoa vem da edge function (pela service role, o cabeçalho seria o da função).
+- **As 4 fotos** com o protocolo, a checagem e o motivo de refazer que já existem (`checarFoto`, agora por `lerFotoDaVista` em `src/components/postural/lerFoto.ts`). Cada vista tem **Timer de 10 s** (câmera ao vivo pelo `getUserMedia`, `CameraComTimer.tsx`, com a câmera frontal por padrão para quem está sozinho e o botão de trocar) e **Câmera** (o `<input capture>`, para quem tem alguém da equipe tirando as fotos). *Por quê as duas:* o `<input capture>` abre o app de câmera do aparelho, onde a página não controla timer; a câmera ao vivo é o único jeito de dar os 10 segundos. O `Permissions-Policy` já libera `camera=(self)`. Sem `getUserMedia`, só aparece a câmera do aparelho.
+- **O leitor** é o MediaPipe que já existe, com o modelo do nosso domínio, carregado só depois do aceite. Aparelho sem WASM com SIMD ouve que pode seguir sem a leitura.
+- **A prévia na hora** (`PreviaDoMapa.tsx`), calculada no aparelho das respostas que a pessoa acabou de dar: o Índice de Equilíbrio, a Roda (`GraficoPilares`) e, com a leitura, o desenho dos pontos das 4 vistas (sem foto por baixo), os achados no texto do aluno (o mesmo texto dos dois perfis aparece uma vez) e o aviso de triagem (`AVISO_AUTOLEITURA`: "a equipe confere com você na conversa de retorno"). Embaixo: "O seu relatório completo, com as prioridades e o plano, chega pela equipe da <academia ou ArkeFit> na conversa de retorno." Sem PDF; a página pública não lê tabela.
+- A leitura e a prévia são preguiçosas (`paginaPreguicosa`): o MediaPipe e a Roda não entram com a página.
+
+### 2. O token de uso único (`20261490010000_autoleitura_postural_do_mapa.sql`, **não aplicada**)
+
+- `mapa_leitura_tokens`: o SHA-256 do token (32 bytes aleatórios do `gen_random_bytes`), o Mapa (`unique`: um token por Mapa, para sempre), a organização, `expira_em` (30 minutos) e `usado_em`. RLS ligado sem regra (só do servidor, em `rlsSemRegra.guarda`).
+- `emitir_token_leitura_do_mapa(_mapa_id)`: só o Mapa do link (`origem = 'link'`), sem aluno, de exatamente um lead (`lead_id` ou `lead_comercial_id`), de adulto (`faixa_idade` de 1 a 5), gravado há menos de 5 minutos. A edge function chama logo depois de `gravar_mapa_publico` ou `gravar_mapa_publico_do_dia`, com o `mapa_id` que a gravação devolve, e o token volta ao navegador. Se a emissão falhar, o Mapa já está gravado e a pessoa vê a prévia sem o convite.
+- `gravar_leitura_postural_do_mapa(_token, ...)`: trava a linha do token (`for update`), recusa vencido, usado ou inventado (P0002, 410), marca o uso e grava a leitura no lead daquele Mapa (`lead_id` na academia; `lead_comercial_id` no Método direto e no dia), com `fotos_guardadas = false`, `descartados = []`, sem observação. Defesa em profundidade: recusa a chave de achado fora de `CHAVES_MEDIDA`, vista fora das 4 e qualquer `data:image`, `base64` ou chave `foto`/`imagem`. O id do lead nunca vem do navegador.
+- `leituras_posturais.feita_por` passa a aceitar nulo, só na autoleitura (`feita_por is not null or (aluno_id is null and aceite_em is not null)`); a do aluno continua exigindo o autor.
+- As duas funções nascem sem EXECUTE para `public`, `anon` e `authenticated`, só para a `service_role`. Nenhuma função de gatilho nova.
+- **O menor:** o Mapa dele é recusado no link (pergunta 1, no app, na edge function e no banco); a emissão exige o Mapa de adulto; o gatilho `carimbar_leitura_postural` confere de novo o Mapa de adulto do mesmo lead. Não há caminho.
+
+### 3. A edge function `mapa-publico`
+
+- A gravação do Mapa devolve `{ ok, leitura_token }`.
+- A ação nova `acao: "leitura"` (`gravarLeitura`): a conferência (`leitura.ts`, sem Deno), o freio (5 por hora por IP, com o hash, e 5 por hora por token), o captcha (o widget é montado de novo na etapa do envio, porque o token do Turnstile é de uso único) e a função do banco. O 410 diz "O prazo para a leitura terminou"; o P0001 vai à tela pelo código na mesma linha.
+- **A regra decide os achados:** `supabase/functions/mapa-publico/leituraPostural.ts` é o espelho byte a byte de `src/lib/leituraPostural.ts` (o padrão do `conteudo.ts`, conferido em `mapa/autoleitura.test.ts`). A função recalcula as 12 medidas e os achados dos pontos recebidos e recusa se os achados da tela (chave, faixa e lado) não forem os da regra; grava os recalculados. *Por quê recalcular e não só conferir a lista:* um achado com chave válida e faixa inventada passaria numa lista. Para o recálculo bater, o aparelho mede a partir dos mesmos pontos arredondados que envia (`pontosParaGuardar`, que saiu da `CapturaPostural` para a regra pura).
+- Do navegador vêm só `versao_regra`, `pontos` (as 4 vistas, 33 pontos com x, y e a visibilidade, sem a profundidade), `achados` e `silhueta` (números). Campo fora dessa lista, foto em qualquer lugar ou pedido acima de 150 mil caracteres: "A leitura não leva foto".
+- *Teto conhecido:* o freio de 5 por hora por IP vale para o Mapa e para a leitura. No dia de avaliações, com todo mundo no Wi-Fi da parceira, a sexta pessoa da hora recebe "Muitas tentativas". Era assim antes para o Mapa; fica como pendência (subir o limite com o `?dia=` ou frear por dia).
+
+### 4. A equipe: a dupla conferência e o relatório
+
+- **Academia (Funil e Mapear visitante):** o Mapa do lead agora lista as leituras dele (`LeiturasDoLead`, para quem atende a saúde), com o **Concordo** / **Não concordo** de cada achado (`LeituraGravadaEquipe`). Antes, a leitura do lead só aparecia dentro do relatório.
+- **ArkeFit (Pipeline):** `LeituraPosturalDoLead` já listava as leituras do lead comercial com a conferência; a autoleitura aparece ali.
+- **O banco já cobria:** `pode_conferir_leitura_postural` abre o lead da academia a quem atende a saúde e o lead comercial à área Comercial; a regra de leitura de `leituras_posturais` é a mesma. Nada mudou no RLS.
+- **O selo** "Feita pela própria pessoa, pelo link do Mapa" (`feita_por` nulo; a coluna entrou em `COLUNAS_LEITURA_GRAVADA`).
+- **O Relatório do Mapa:** `alvoLeitura` ganhou `lead_comercial_id`, e o Mapa do lead comercial passa a mandá-lo (antes, o relatório do Pipeline saía sem postura). O do lead da academia já lia a última leitura do `lead_id`, que agora pode ser a feita pela pessoa.
+
+### 5. Central de Ajuda
+
+Os artigos Mapa ARKE (o link público), Leitura postural (a autoleitura), Comercial (o Pipeline) e Academias parceiras (o dia de avaliações) mudaram; índice refeito com `npm run ajuda:indice`.
+
+**Defeitos no caminho:**
+- *O campo de arquivo escondido alargava a página no celular* (de 390 para 599 px): o `Input` do shadcn traz `w-full`, que vence o `sr-only`. Na autoleitura entrou o `<input>` nativo, numa célula `relative`. A `CapturaPostural` tem o mesmo padrão, mas dentro do diálogo, que corta a sobra.
+- *A Roda da prévia cortava o título e os rótulos* no celular (o `RadarChart` tem 400 px fixos e estava centrado num `flex`): a caixa encolhe o `recharts-wrapper`.
+- *O mesmo texto aparecia duas vezes* quando os dois perfis davam o mesmo achado ("Sua cabeça fica um pouco à frente..."): a prévia mostra cada texto uma vez.
+
+### Para aplicar e publicar
+
+- Migration: `20261490010000_autoleitura_postural_do_mapa.sql`.
+- Funções: `mapa-publico` (a ação da leitura, o token e o espelho da regra) e `assistente-academia` (os artigos).
+- A ordem: a migration antes da função (a função chama `emitir_token_leitura_do_mapa`; sem ela, a emissão falha, o Mapa grava e a pessoa vê só a prévia).
+
+**Conferido:**
+- **O banco**, em transação desfeita contra produção: token de 64 caracteres com o hash guardado e o prazo entre 29 e 31 minutos; a segunda emissão para o mesmo Mapa recusada; achado `inventado` recusado; a leitura com `"foto": "data:image..."` recusada; a leitura gravada com o `lead_id` do lead da Ponto Alto, `feita_por` nulo, `aceite_versao = 2026-12-02`, o navegador `UA-teste` vindo do parâmetro e `fotos_guardadas = false`; a segunda leitura com o mesmo token recusada; o token vencido (1 segundo) recusado; o Método direto gravou em `lead_comercial_id`, na organização do Método direto; o Mapa de 10 minutos atrás não ganha token; o token inventado recusado; EXECUTE só para a `service_role` (`authenticated` e `anon`, não; `authenticated` não lê a tabela do token); a leitura de aluno sem autor recusada pelo check. O dia de avaliações (uma parceira e um dia montados na transação): a leitura no `lead_comercial_id` do lead do dia, fora da organização da parceira.
+- **A tela**, com o `vite` do branch contra produção e Playwright, sem gravar nada (a edge function interceptada; toda outra escrita barrada: 0 barradas, 0 erros de página): Ponto Alto no celular (390 px) e no computador, e o Método direto no celular. O convite, o aceite com a linha acima do botão, as 4 vistas, o envio e a prévia, sem rolagem lateral nas três. As 3 leituras capturadas na saída da página passaram no `validarLeituraDoMapa` real (12 medidas recalculadas, os mesmos achados) e não levavam foto. *O leitor:* o MediaPipe de verdade carregou no Chromium automatizado (o modelo do nosso domínio) e leu a imagem de teste; como não há foto de corpo inteiro no repositório (e a geração de imagem estava sem cota), a checagem respondeu "Ninguém apareceu na foto. Enquadre o corpo inteiro e tire de novo.". As 4 fotos da prova completa usaram uma **leitura montada**: o módulo do MediaPipe trocado na rede por um que devolve os esqueletos sintéticos do teste; a checagem, a regra, o envio e a prévia são o código real. A câmera ao vivo com o timer não foi provada no navegador automatizado (não há câmera); falta ver num celular de verdade.
+- **Defeito plantado:** tirar a comparação dos achados em `leitura.ts` derrubou o teste "recusa achado que a regra não dá, achado a menos e faixa trocada"; desfeito.
+- **O check:** `npm run check` sem erro (tipos; lint com 0 erros e 143 avisos, um a mais que antes, o `react-refresh` do `CameraComTimer`; 65 funções sem erro de tipo no Deno; 0 vulnerabilidades no app e no Gateway).
+- **A suíte inteira** (`npx vitest run`, com um worker só: a máquina tem 4 GB e os workers em paralelo trocavam memória): 270 arquivos, 2.183 testes. Dois falharam e foram corrigidos e rodados de novo: `ajuda/catalogo` (o artigo Comercial, da Visão Master, ligava para o artigo Leitura postural, que é da academia; o link saiu) e `repasseParceira.guarda` (lia as migrations sem normalizar a quebra de linha e falhava em checkout com CRLF, no Windows; agora normaliza). Os testes novos: `mapa/autoleitura.test.ts` (8), `PreviaDoMapa.test.tsx` (4) e `autoleituraPostural.guarda.test.ts` (12).

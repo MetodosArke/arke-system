@@ -17,6 +17,8 @@ import { caminhoEConquista, type Respostas } from "@/lib/mapa/calculo";
 import { formatarDataBR } from "@/lib/dataBrasilia";
 import { mensagemDoBanco } from "@/lib/erroDoBanco";
 import { paginaPreguicosa } from "@/lib/carregamentoPreguicoso";
+import { COLUNAS_LEITURA_GRAVADA, deLinha } from "@/lib/leituraPostural";
+import { LeituraGravadaEquipe } from "@/components/admin/postural/LeituraPosturalAba";
 
 // A captura traz o motor (e, por ele, o MediaPipe): só baixa quando a pessoa abre.
 const CapturaPostural = paginaPreguicosa(() => import("@/components/admin/postural/CapturaPostural"));
@@ -59,6 +61,7 @@ function LeituraPosturalDoLead({
         onCancelar={onFim}
         onConcluir={() => {
           void queryClient.invalidateQueries({ queryKey: ["relatorio-mapa-leitura", "lead_id", leadId] });
+          void queryClient.invalidateQueries({ queryKey: ["leituras-posturais-lead", leadId] });
           onFim();
         }}
       />
@@ -184,6 +187,44 @@ export function MapearVisitante({
   );
 }
 
+/**
+ * As leituras posturais do lead, com a conferência de cada achado (concordo /
+ * não concordo): a feita no balcão e a que a própria pessoa fez pelo link do
+ * Mapa (autoleitura, 01/12/2026). Quem lê, o RLS decide (quem atende a saúde).
+ */
+function LeiturasDoLead({ leadId }: { leadId: string }) {
+  const leituras = useQuery({
+    queryKey: ["leituras-posturais-lead", leadId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("leituras_posturais")
+        .select(COLUNAS_LEITURA_GRAVADA)
+        .eq("lead_id", leadId)
+        .order("feita_em", { ascending: false })
+        .limit(10);
+      if (error) throw error;
+      return (data ?? []).map((l) => deLinha(l as Parameters<typeof deLinha>[0]));
+    },
+  });
+  if (leituras.isLoading) {
+    return (
+      <p className="text-sm text-muted-foreground" role="status">
+        Carregando as leituras...
+      </p>
+    );
+  }
+  if (leituras.error) return <ErroAoCarregar oQue="as leituras posturais" onTentarDeNovo={() => void leituras.refetch()} />;
+  if (!leituras.data?.length) return null;
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-semibold text-muted-foreground">Leitura postural</p>
+      {leituras.data.map((l, i, todas) => (
+        <LeituraGravadaEquipe key={l.id} leitura={l} anterior={todas[i + 1] ?? null} />
+      ))}
+    </div>
+  );
+}
+
 /** Os leads da academia que têm Mapa, para o selo "Mapeado" no Funil. */
 export function useMapasDosLeads(organizationId: string | undefined) {
   return useQuery({
@@ -253,6 +294,7 @@ export function MapaDoLead({
           chamada={{ tipo: "academia", organizationId }}
         />
       )}
+      {veSaude && mapa.lead_id && <LeiturasDoLead leadId={mapa.lead_id} />}
       {veSaude && mapa.lead_id && (
         <Button variant="outline" size="sm" onClick={() => setPostural(true)}>
           <ScanLine className="mr-1.5 h-4 w-4" aria-hidden="true" /> Fazer a Leitura Postural
