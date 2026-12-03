@@ -26,6 +26,8 @@ type Venda = {
   telefone: string;
   nivel: Nivel;
   valor: string;
+  /** Cortesia (teste, 03/12/2026): ativa o Método sem criar a assinatura no Asaas. */
+  cortesia?: boolean;
 };
 const VAZIA: Venda = { organizacao: "", nome: "", email: "", cpf: "", nascimento: "", telefone: "", nivel: "integrado", valor: "" };
 
@@ -77,7 +79,7 @@ export function VenderMetodo({
     mutationFn: async (v: Venda) => {
       const valor = Number(v.valor.replace(",", "."));
       if (!v.organizacao) throw new Error("Escolha para onde vai o aluno.");
-      if (!(valor > 0)) throw new Error("Digite o valor mensal.");
+      if (!v.cortesia && !(valor > 0)) throw new Error("Digite o valor mensal.");
       const problemaCpf = erroCpfObrigatorio(v.cpf);
       if (problemaCpf) throw new Error(problemaCpf);
 
@@ -113,6 +115,8 @@ export function VenderMetodo({
       }
       if (error) throw error;
 
+      // Cortesia: o plano sai da ativação e do nível (plano_do_aluno), sem assinatura.
+      if (v.cortesia) return { cadastrado, cortesia: true };
       const { data, error: erroCobranca } = await supabase.functions.invoke("asaas-create-subscription", {
         body: { aluno_id: alunoId, valor_cobrado: valor },
       });
@@ -122,9 +126,14 @@ export function VenderMetodo({
           `A adesão foi registrada, mas a assinatura não saiu: ${data?.error ?? (await mensagemDeErroEdge(erroCobranca, "falha no Asaas"))} Tente de novo: a adesão não duplica.`,
         );
       }
-      return { cadastrado };
+      return { cadastrado, cortesia: false };
     },
-    onSuccess: ({ cadastrado }) => {
+    onSuccess: ({ cadastrado, cortesia }) => {
+      if (cortesia) {
+        toast({ title: "Método liberado como cortesia", description: `${cadastrado ? "O aluno recebeu o convite para criar a senha. " : ""}Sem assinatura e sem cobrança. O aluno entra na carteira do mentor.` });
+        setVenda(VAZIA);
+        return;
+      }
       toast({
         title: "Método vendido",
         description: `${cadastrado ? "O aluno recebeu o convite para criar a senha. " : ""}A assinatura foi criada, e o Asaas envia a primeira cobrança, que vence hoje. O aluno entra na carteira do mentor.`,
@@ -181,7 +190,11 @@ export function VenderMetodo({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="vm-valor">Valor mensal (R$)</Label>
-            <Input id="vm-valor" inputMode="decimal" value={venda.valor} onChange={campo("valor")} placeholder="Digitado na venda" />
+            <Input id="vm-valor" inputMode="decimal" value={venda.valor} onChange={campo("valor")} placeholder="Digitado na venda" disabled={!!venda.cortesia} />
+            <label className="flex items-center gap-2 text-xs">
+              <input type="checkbox" checked={!!venda.cortesia} onChange={(e) => setVenda((x) => ({ ...x, cortesia: e.target.checked }))} />
+              Cortesia, sem cobrança (para teste)
+            </label>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
