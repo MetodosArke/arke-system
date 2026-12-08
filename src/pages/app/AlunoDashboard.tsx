@@ -28,6 +28,7 @@ import { MetodoArke } from "@/components/aluno/MetodoArke";
 import { DocumentosMatricula } from "@/components/aluno/DocumentosMatricula";
 import { ComunicadosAluno } from "@/components/aluno/ComunicadosAluno";
 import { PesquisaSatisfacao } from "@/components/aluno/PesquisaSatisfacao";
+import { CartaoDosAvisos } from "@/components/aluno/CartaoDosAvisos";
 import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
 import { CHAVE_CHECKIN_PENDENTE } from "@/lib/checkin";
 import { canalDaMensagemNova, definirProximaAcao } from "@/lib/proximaAcao";
@@ -422,6 +423,9 @@ export default function AlunoDashboard() {
           {proximaAcao.link && <PrestadorPagamentos />}
         </CardContent>
       </Card>
+
+      {/* Os avisos no celular: abaixo da Próxima Ação, nunca no lugar dela. Some com a permissão dada ou dispensado. */}
+      <CartaoDosAvisos />
 
       {/* A pesquisa de satisfação: abaixo da Próxima Ação, nunca no lugar dela. Some quando não é a hora. */}
       <PesquisaSatisfacao />
