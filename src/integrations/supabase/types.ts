@@ -11015,6 +11015,14 @@ export type Database = {
           local: string
         }[]
       }
+      distribuir_alunos_sem_mentor: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      distribuir_alunos_sem_mentor_interno: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       documento_legal_vigente: {
         Args: { _tipo: Database["public"]["Enums"]["tipo_documento_legal"] }
         Returns: string
@@ -12356,6 +12364,10 @@ export type Database = {
           user_id: string
           vencimento: string
         }[]
+      }
+      mentor_com_menos_carga: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       metodo_ofertas_academia: {
         Args: { _organization_id: string }

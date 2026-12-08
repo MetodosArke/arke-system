@@ -303,3 +303,11 @@ Decisão do responsável no mesmo dia: a leitura por foto passa a estimar també
   - no banco, em transação desfeita: o interruptor nasce desligado, com a faixa de 0 a 1; a calibração recusa sem o papel; o erro médio sai certo (3,5 cm e 3 pontos no caso de teste);
   - `npm run check` e a suíte (280 arquivos, 2.272 testes);
   - a função publicada responde.
+
+## O mentor é atribuído sozinho (07/12/2026)
+
+O cadastro do Método direto pelo link "não aparecia em lugar nenhum". O aluno existia, com o Método ativo, mas sem mentor: a equipe não tinha nenhum mentor marcado, e 6 alunos estavam fora de todas as carteiras.
+
+- **A regra** (`20261496010000`): ao entrar no Método sem mentor, o aluno recebe o mentor ativo com menos carga, em alunos equivalentes, pelo peso do nível e com desempate por quem recebeu aluno há mais tempo. A trava `trg_zz_mentor_automatico` roda depois da `trg_proteger_mentor_do_aluno`, pela ordem alfabética. Quando alguém passa a atender como mentor, os alunos sem mentor são distribuídos (`distribuir_alunos_sem_mentor_interno`), e o Sócio também pode distribuir (`distribuir_alunos_sem_mentor`).
+- **De passagem, a Methodos Vitae:** as 4 mensalidades do aluno do Jean foram apagadas no Asaas e marcadas como canceladas pelo webhook, e a assinatura foi cancelada. O aluno segue ativo, sem cobrança.
+- **Conferido:** em transação desfeita, os 6 alunos sem mentor passaram a ter mentor quando alguém virou mentor, e um aluno novo recebeu o mentor na entrada. As 85 guardas passaram.
