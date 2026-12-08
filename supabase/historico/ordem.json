@@ -1,9 +1,9 @@
 {
   "explicacao": "Ordem e texto das migrations que construíram o banco de produção. Ver supabase/historico/README.md.",
-  "gerado_em": "2026-12-02",
+  "gerado_em": "2026-12-08",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261495010000",
+  "ultima_versao": "20261496010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -2004,6 +2004,11 @@
       "versao": "20261495010000",
       "nome": "composicao_corporal_fase_b",
       "arquivo": "supabase/migrations/20261495010000_composicao_corporal_fase_b.sql"
+    },
+    {
+      "versao": "20261496010000",
+      "nome": "mentor_automatico",
+      "arquivo": "supabase/migrations/20261496010000_mentor_automatico.sql"
     }
   ],
   "fora_da_ordem": [
