@@ -34,11 +34,13 @@ De vez em quando, logo abaixo da Próxima Ação, aparece a pergunta: **"De 0 a 
 
 Mesmo sem os avisos ativados, o app mostra a mensagem que você ainda não leu: no menu, um número vermelho em **Treino** (o seu treinador ou o seu mentor ARKE) e em **Dieta** (a nutrição), e no celular um ponto vermelho no botão que abre o menu. O sinal some quando você abre a conversa.
 
+Na tela inicial, logo abaixo da Próxima Ação, um cartão convida você a ativar os avisos, com o botão **Ativar avisos**. Ele some quando você libera a permissão ou toca em **Agora não**. Para ligar ou desligar depois, use o interruptor **Avisos no celular**, no seu [Perfil](/app/perfil). Se o navegador não recebe avisos, o cartão não aparece, e o Perfil explica.
+
 Embaixo de cada conversa, o botão **Ativar avisos** pede ao celular a permissão para avisar quando chegar mensagem nova. É só uma vez por aparelho. O aviso do seu mentor ARKE diz só que chegou mensagem, sem o texto, porque a tela bloqueada do celular qualquer um vê. Com os avisos ativados, o app também avisa quando a mensalidade fica em aberto, sem valor; o toque abre a tela inicial, com o botão da fatura. Ao tocar em **Sair**, este aparelho para de receber os seus avisos.
 
 Se você fica 3 dias sem treinar, o app manda um lembrete ("Como está sendo seguir seu plano?"), e com 5 dias manda outro, que abre o treino do dia. Conta o treino registrado no app e a passagem pela catraca. Sem os avisos ativados, o lembrete vai por e-mail. Para não receber estes lembretes, desligue **Lembretes de treino** no seu Perfil.
 
-> No iPhone, o aviso só funciona com o app adicionado à tela de início. Se você negou a permissão, libere nas configurações do navegador ou do celular.
+> No iPhone, o aviso só funciona com o app adicionado à tela de início: no Safari, toque em Compartilhar e em **Adicionar à Tela de Início**, e abra o app por lá. Se você negou a permissão, libere nas configurações do navegador ou do celular (permissões ou notificações deste site) e escolha Permitir.
 
 ## Progresso Semanal
 
