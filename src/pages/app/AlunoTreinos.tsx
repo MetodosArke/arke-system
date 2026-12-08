@@ -35,6 +35,7 @@ import { situacaoAtestado } from "@/lib/parq";
 import { divisoesDoTreino, rotuloTecnica, sequenciaDoTreino, seriesDoExercicio } from "@/lib/seriesTreino";
 import { hojeBrasilia, formatarDataBR } from "@/lib/dataBrasilia";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
+import { TITULO_TREINO_SUGERIDO } from "../../../supabase/functions/publicar-treino-boas-vindas/fluxo";
 
 interface ExercicioSnapshot {
   ordem: number;
@@ -412,6 +413,23 @@ export default function AlunoTreinos() {
                 {indicadorHoje && <IndicadorSequencia {...indicadorHoje} />}
               </CardTitle>
               <PrescritoPor o_que="treino" />
+              {treino.titulo === TITULO_TREINO_SUGERIDO && (
+                <div className="rounded-md border border-primary/40 bg-primary/5 p-3 text-sm space-y-2">
+                  <p>
+                    Treino sugerido para você começar. Montado a partir do seu Mapa, como ponto de partida. Você não precisa seguir à risca. Para
+                    personalizar, fale com o seu {temMentor ? "mentor" : "professor"}.
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      document.getElementById(temMentor ? CONVERSA_COM_O_MENTOR : CONVERSA_COM_A_ACADEMIA)?.scrollIntoView({ behavior: "smooth" })
+                    }
+                  >
+                    Personalizar meu treino
+                  </Button>
+                </div>
+              )}
               <p className="text-xs text-muted-foreground">
                 {totalConcluidos}/{exercicios.length} exercícios concluídos hoje
                 {treino.validade_fim && ` · Válido até ${formatarDataBR(treino.validade_fim)}`}

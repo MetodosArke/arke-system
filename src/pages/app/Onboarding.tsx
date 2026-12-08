@@ -23,6 +23,7 @@ import { QuestionarioMapa } from "@/components/mapa/QuestionarioMapa";
 import { chaveRascunho } from "@/lib/rascunho";
 import { useMapaParaResponder } from "@/components/mapa/useMapaParaResponder";
 import type { Respostas } from "@/lib/mapa/calculo";
+import { AVISO_TREINO_SUGERIDO, pedirTreinoSugerido } from "@/components/mapa/pedirTreinoSugerido";
 import { enviarAnamnese, MOTIVO_TAREFA_ACOLHIMENTO } from "@/lib/acolhimento";
 import { RelatorioDoMapaDoAluno } from "@/components/aluno/RelatorioDoMapaDoAluno";
 import { LeituraPosturalDoAluno } from "@/components/aluno/LeituraPosturalDoAluno";
@@ -80,7 +81,7 @@ export default function Onboarding() {
       const completarSeAberta = (l: typeof linha) =>
         supabase.from("anamnese_acolhimento").update(l).eq("aluno_id", alunoId).is("concluida_em", null).select("id");
       const resultado = await enviarAnamnese(linha, { inserir, completarSeAberta });
-      if (resultado === "ja_existia") return resultado;
+      if (resultado === "ja_existia") return { resultado, treino: null };
 
       // 3. O acolhimento vai para a fila do mentor da ArkeFit (o dono da tarefa
       //    sai do plano do aluno, no banco), que lê o Mapa e prescreve o
@@ -95,9 +96,10 @@ export default function Onboarding() {
         tipo: "anamnese",
       });
       if (tarefaError && !tarefaError.message.includes("duplicate")) throw tarefaError;
-      return resultado;
+      // 4. Enquanto o mentor prepara o plano, o treino sugerido pelo Mapa.
+      return { resultado, treino: await pedirTreinoSugerido() };
     },
-    onSuccess: async (resultado) => {
+    onSuccess: async ({ resultado, treino }) => {
       toast(
         resultado === "ja_existia"
           ? {
@@ -106,7 +108,7 @@ export default function Onboarding() {
             }
           : {
               title: "Tudo pronto!",
-              description: "Seu mentor da ArkeFit já recebeu o seu Mapa e vai montar o seu primeiro treino.",
+              description: `Seu mentor da ArkeFit já recebeu o seu Mapa e vai montar o seu plano.${treino ? ` ${AVISO_TREINO_SUGERIDO[treino]}` : ""}`,
             },
       );
       // Antes do refresh: com o acolhimento concluído, o portão abaixo mandaria o aluno para a home.

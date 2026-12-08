@@ -384,7 +384,7 @@ export const ARTIGOS: ArtigoAjuda[] = [
   {
     slug: "app-seu-mapa",
     titulo: "Seu Mapa ARKE",
-    resumo: "As perguntas de entrada, o aceite ao tocar em Começar, o cartão Seu Mapa em Evolução, quem vê as respostas e o Mapa de novo aos 90 dias.",
+    resumo: "As perguntas de entrada, o aceite ao tocar em Começar, o treino sugerido, o hábito da semana, o cartão Seu Mapa em Evolução, quem vê as respostas e o Mapa de novo aos 90 dias.",
     secao: "Começando",
     publicos: ["aluno"],
     rotas: ["/app/mapa"],

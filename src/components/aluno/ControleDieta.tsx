@@ -75,8 +75,11 @@ export default function ControleDieta({
   dietaId,
   refeicoes = [],
   depoisDoCalendario,
+  aguaDeHojeMl,
 }: {
   dietaId: string;
+  /** A água de hoje já registrada no cartão "Água de hoje". */
+  aguaDeHojeMl?: number;
   refeicoes?: RefeicaoPlano[];
   /** O que vai entre o calendário (no topo, em destaque) e os resumos da semana e do mês. */
   depoisDoCalendario?: ReactNode;
@@ -173,7 +176,10 @@ export default function ControleDieta({
     setMarcacoes(marcacoesDoPlano(refeicoes, existing?.refeicoes_marcadas));
     setConsumiuDoce(existing?.consumiu_doce ?? false);
     setConsumiuAlcool(existing?.consumiu_alcool ?? false);
-    setAguaMl(existing?.agua_ml ?? 0);
+    // A água de hoje também vem do cartão "Água de hoje": o maior valor, para
+    // salvar o dia não apagar o que foi registrado lá.
+    const eHoje = format(date, "yyyy-MM-dd") === hojeBrasilia();
+    setAguaMl(Math.max(existing?.agua_ml ?? 0, eHoje ? aguaDeHojeMl ?? 0 : 0));
     setNivelSaciedade(existing?.nivel_saciedade ?? "");
     setFomeManha(existing?.fome_manha ?? false);
     setFomeTarde(existing?.fome_tarde ?? false);

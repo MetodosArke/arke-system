@@ -1430,3 +1430,31 @@ Os artigos Mapa ARKE (o link público), Leitura postural (a autoleitura), Comerc
 - **O check:** `npm run check` com 0 erros e 0 vulnerabilidades.
 - **As guardas:** acessoPainel, rotasDestinos, mapaSemSaude e o assistente passaram.
 - **Os testes de componentes do painel e da Visão Master:** 116 de 121 passaram na rodada em paralelo. Os 5 restantes (notas fiscais, etapa de recebimentos e operação global) passaram rodados sozinhos, com 19 de 19; tinham caído por tempo, com a máquina carregada.
+
+## Treino sugerido do aluno novo e o hábito da semana (08/12/2026)
+
+O conteúdo foi aprovado pelo Jean sem mudança, pelo PDF "Treino sugerido e hábitos". O aluno sem treino termina o Mapa e já recebe um treino de adaptação. Isso vale no Free e no Método.
+
+**O treino sugerido**
+- **Por regra, sem IA.** Tudo o que o Jean aprovou é fixo: a lista de 18 exercícios com as alternativas, as faixas, a divisão pelos dias (pergunta 12), a quantidade pelo tempo (pergunta 13) e as trocas pela região da dor (perguntas 23 e 24). Por isso a montagem é uma função pura (`publicar-treino-boas-vindas/fluxo.ts`). Com uma regra, a IA não tem como sair da lista, e não há Bedrock, propósito novo de consentimento nem avaliação de modelo. Superado o "montado pela IA" do PDF; o resultado para o aluno é o mesmo.
+- **As faixas:**
+  - 2 séries de 12 a 15, com 3 a 4 repetições sobrando;
+  - a partir da 3ª semana, 3 séries (escrito na observação de cada exercício, porque o treino é imutável);
+  - 75 s de descanso;
+  - aquecimento com mobilidade e aeróbio em ritmo de conversa;
+  - validade de 28 dias, que faz a ficha vencida aparecer na Minha Carteira.
+- **As linhas da nota** (a dor relatada e o cuidado com pressão, diabetes ou problema respiratório) vão na observação do aquecimento de cada dia, o primeiro item que o aluno lê: o treino não tem campo de nota.
+- **Quando não sai:** gestação ou pós-parto, cirurgia recente, coração, dor forte ou "preciso de orientação". Nesses casos não há treino, e nasce uma tarefa de saúde (`dor`) com o texto neutro, sem a condição.
+- **No Método:** só este treino nasce sem o CREF. A exceção em `definir_dono_da_prescricao` é estreita: sem pessoa, pela `service_role`, sem `publicado_por` e com o título fixo "Treino sugerido — Adaptação". Ele também não avança a fase da jornada (`avancar_fase_apos_publicacao`). O resto continua com o mentor.
+- **Sem Mapa** (a importação em lote), segue o modelo "Adaptação A", como antes.
+- **O acervo global ganhou** os 15 exercícios da lista que faltavam, e o grupo "Mobilidade".
+
+**O hábito da semana.** Fica no cartão Seu Mapa: cada prioridade traz os 2 hábitos do Jean. O aluno escolhe um e marca "Fiz hoje". A tabela `aluno_habitos` é lida e gravada só pelo próprio aluno, sem exclusão pela API, com a regra das duas etapas.
+
+**Conferido:**
+- **A regra:** `treinoSugerido.test.ts`, com 7 testes. Cobrem 2 dias e 30 min, 4 dias e mais de 60 min, o dia C de 5 dias, dor no joelho, as 5 travas, a linha de pressão alta e 112 combinações só com nomes da lista.
+- **O banco, em transação desfeita:**
+  - o treino sugerido de um aluno do Método nasce com o dono ArkeFit;
+  - outro título sem CREF continua recusado;
+  - os exercícios novos entram no acervo.
+- **A água do dia, achada na conferência antes do merge.** A Próxima Ação "Registrar água" levava para a Dieta, mas lá a água só existia no calendário de adesão, e só para quem tinha dieta publicada: o aluno sem dieta não tinha onde registrar. Agora o cartão **Água de hoje** fica fixo no topo da Dieta e grava em `registro_habito`, de onde a home e a pontuação leem. O calendário abre o dia de hoje com o maior valor entre os dois, para salvar o dia não apagar a água do cartão.

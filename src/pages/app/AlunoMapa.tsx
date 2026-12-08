@@ -10,6 +10,7 @@ import { chaveRascunho } from "@/lib/rascunho";
 import SeuMapa from "@/components/aluno/SeuMapa";
 import { useMapaParaResponder } from "@/components/mapa/useMapaParaResponder";
 import type { Respostas } from "@/lib/mapa/calculo";
+import { AVISO_TREINO_SUGERIDO, pedirTreinoSugerido } from "@/components/mapa/pedirTreinoSugerido";
 
 /**
  * O aluno faz (ou refaz, aos 90 dias ou ao voltar depois de 3 meses sem pagar)
@@ -26,9 +27,12 @@ export default function AlunoMapa() {
   const mapa = useMapaParaResponder({ alunoId, organizationId: organization?.id, completo: metodoArkeAtivo });
 
   const enviar = useMutation({
-    mutationFn: (respostas: Respostas) => mapa.enviarMapa(respostas),
-    onSuccess: () => {
-      toast({ title: "Mapa enviado", description: "A equipe já pode montar o seu acompanhamento." });
+    mutationFn: async (respostas: Respostas) => {
+      await mapa.enviarMapa(respostas);
+      return pedirTreinoSugerido();
+    },
+    onSuccess: (treino) => {
+      toast({ title: "Mapa enviado", description: treino ? AVISO_TREINO_SUGERIDO[treino] : "A equipe já pode montar o seu acompanhamento." });
       navigate("/app/evolucao");
     },
   });

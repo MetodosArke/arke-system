@@ -890,6 +890,59 @@ export type Database = {
           },
         ]
       }
+      aluno_habitos: {
+        Row: {
+          aluno_id: string
+          criado_em: string
+          dias: string[]
+          habito: number
+          id: string
+          organization_id: string
+          pilar: string
+        }
+        ComputedFields: never
+        Insert: {
+          aluno_id: string
+          criado_em?: string
+          dias?: string[]
+          habito: number
+          id?: string
+          organization_id: string
+          pilar: string
+        }
+        Update: {
+          aluno_id?: string
+          criado_em?: string
+          dias?: string[]
+          habito?: number
+          id?: string
+          organization_id?: string
+          pilar?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aluno_habitos_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aluno_habitos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "aluno_habitos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       aluno_matriculas_academia: {
         Row: {
           aluno_id: string
