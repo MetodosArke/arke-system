@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { porLotes } from "@/lib/paginar";
 import { doresDoMapa, type Respostas } from "@/lib/mapa/calculo";
 import type { Tamanho } from "@/lib/mapa/conteudo";
 
@@ -106,4 +107,13 @@ export async function doresDoUltimoMapa(alunoId: string): Promise<string | null>
   const { data, error: erroRespostas } = await supabase.from("mapa_respostas").select("respostas").eq("mapa_id", mapa.id).maybeSingle();
   if (erroRespostas) throw erroRespostas;
   return data?.respostas ? doresDoMapa(data.respostas as Respostas) : null;
+}
+
+/**
+ * As respostas de vários Mapas de uma vez, por id (a Carteira do professor).
+ * Só para quem atende a saúde: a recepção receberia vazio pelo RLS.
+ */
+export async function respostasDosMapas(mapaIds: string[]): Promise<Map<string, Respostas>> {
+  const linhas = await porLotes(mapaIds, (lote) => supabase.from("mapa_respostas").select("mapa_id, respostas").in("mapa_id", lote));
+  return new Map(linhas.map((r) => [r.mapa_id, r.respostas as Respostas]));
 }

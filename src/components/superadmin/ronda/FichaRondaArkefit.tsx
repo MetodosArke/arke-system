@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 import { ETAPAS, rotuloFrente } from "@/lib/crmComercial";
 import { linkWhatsApp } from "@/lib/rondaDiaria";
 import { ROTULO_FASE_ARKEFIT, escolherRoteiro, montarRoteiro } from "@/lib/rondaArkefit";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/tela-cheia";
 import { TagTemperatura } from "@/components/superadmin/comercial/TagTemperatura";
 import { RegistroContato } from "@/components/superadmin/comercial/RegistroContato";
 import { HistoricoContatos } from "@/components/superadmin/comercial/HistoricoContatos";

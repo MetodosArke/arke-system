@@ -1,4 +1,4 @@
-import { HandCoins, Handshake, Home, Users, UsersRound, Building2, ClipboardList, BarChart3, DoorOpen, CalendarDays, Dumbbell, UtensilsCrossed, Sparkles, DollarSign, Plug, MessageCircle, Megaphone, QrCode, Filter, CalendarCheck, HeartHandshake, ShoppingBag, Footprints } from "lucide-react";
+import { HandCoins, Handshake, Home, Users, UsersRound, Building2, ClipboardList, BarChart3, DoorOpen, CalendarDays, Dumbbell, UtensilsCrossed, Sparkles, DollarSign, Plug, MessageCircle, Megaphone, QrCode, Filter, CalendarCheck, HeartHandshake, ShoppingBag, Footprints, Briefcase } from "lucide-react";
 
 /**
  * O menu do painel da academia. Mora fora do componente para o teste conferir,
@@ -24,6 +24,7 @@ export function buildSections({
   alunosLabel,
   cuidaDoDinheiro = false,
   fazRonda = false,
+  temCarteira = false,
 }: {
   ehStudio: boolean;
   podeGerenciarEquipe: boolean;
@@ -34,6 +35,8 @@ export function buildSections({
   cuidaDoDinheiro?: boolean;
   /** Gestão, recepção e professor: a Ronda Diária (`ROTAS_DO_PAINEL.ronda`), logo depois do Funil de Vendas. */
   fazRonda?: boolean;
+  /** Gestão e professor: a Carteira do professor (`ROTAS_DO_PAINEL.carteira`). */
+  temCarteira?: boolean;
 }): MenuSection[] {
   const operacao: MenuItem[] = [
     { icon: Home, label: "Home (Início)", path: "/admin/dashboard" },
@@ -42,6 +45,7 @@ export function buildSections({
     { icon: Users, label: alunosLabel, path: "/admin/alunos" },
     { icon: Filter, label: "Funil de Vendas", path: "/admin/funil" },
     ...(fazRonda ? [{ icon: Footprints, label: "Ronda Diária", path: "/admin/ronda" }] : []),
+    ...(temCarteira ? [{ icon: Briefcase, label: "Minha Carteira", path: "/admin/carteira" }] : []),
   ];
   if (podePrescreverTreino) {
     // Acervo de Exercícios virou uma aba dentro de Prescrever Treinos.

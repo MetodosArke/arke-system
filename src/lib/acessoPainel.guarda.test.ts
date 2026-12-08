@@ -61,6 +61,7 @@ function menuDe(c: ContextoPainel, tipo: "academia" | "studio" | "profissional_a
           alunosLabel: "Alunos",
           cuidaDoDinheiro: cuidaDoDinheiro(c),
           fazRonda: ROTAS_DO_PAINEL.ronda(c),
+          temCarteira: ROTAS_DO_PAINEL.carteira(c),
         });
   return secoes.flatMap((s) => s.items.map((i) => i.path));
 }

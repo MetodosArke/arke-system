@@ -1407,3 +1407,26 @@ Os artigos Mapa ARKE (o link público), Leitura postural (a autoleitura), Comerc
 - **Site.** A página passa a dizer o que o ArkeFit é além da gestão: o selo e o título viram "Metodologia, equipe e tecnologia para academias". Entra a seção "Por que ArkeFit", com três pilares (metodologia, equipe e tecnologia) e oito recursos que vão além da gestão: Mapa, leitura postural, Ronda diária, mentoria com agenda, dieta do PDF, Central com assistente, academia parceira e saúde com acesso restrito. Entra também a pergunta "É só mais um sistema de gestão?". A estimativa da composição corporal ficou fora, porque o interruptor dela segue desligado até a calibração.
 
 **Conferido:** a migration `20261497010000` aplicada em produção, com o histórico renovado (última versão `20261497010000`). Os tipos gerados não mudaram. O índice da Central já estava em dia, e `assistente-academia` foi publicado. Na suíte, 285 arquivos e 2.304 testes antes do site; depois do site, `tsc` limpo e as guardas de rotas, acessibilidade e números com 76 testes verdes.
+
+## Minha Carteira do professor e as abas laterais viram tela (08/12/2026)
+
+**Por quê.** Saíram do mapa EcoMQV × ArkeFit e do roteiro de 08/12, entre os itens sem custo e sem conteúdo novo. A peça 3 do mapa é o "quem precisa de mim hoje, e o que falar". O ajuste de uso de 07/12 pediu que as informações abertas em aba lateral virassem tela com Voltar.
+
+- **Minha Carteira** (`/admin/carteira`; regra pura em `src/lib/carteiraProfessor.ts`).
+  - **O que mostra:** os alunos de referência do professor, quem mais pede atenção primeiro.
+  - **Os alertas:** dor relatada, sem treino ativo, ficha vencida, ficha com mais de 90 dias, 7 ou mais dias sem treinar, Check de Rota pendente e tarefas atrasadas.
+  - **Perfil do Mapa:** quando há Mapa, o cartão mostra o perfil e, para quem pede atenção, o "Como atender".
+  - **Quem vê:** o professor vê a própria carteira; a gestão escolhe o professor. O aluno do Método fica de fora, porque o treino dele é do mentor.
+  - **Leitura:** pelo RLS de quem pede, sem migration. As respostas do Mapa vêm por `respostasDosMapas` em `consultasMapa.ts`, o único arquivo que lê `mapa_respostas` (`mapaSemSaude.guarda`).
+- **Abas laterais em tela inteira.** `ui/tela-cheia` tem os mesmos nomes de `ui/sheet`, então cada tela trocou só o import. Por baixo, é o mesmo diálogo do Radix, com foco preso e Esc. O botão Voltar fica no alto, e o voltar do navegador ou do celular fecha a tela em vez de sair da página.
+  - **Convertidas:** o perfil do funcionário, a ficha da academia na Visão Master, o profissional autônomo, as fichas da Ronda (academia e ArkeFit), o formulário do lead e o cadastro da equipe ArkeFit.
+  - **Ficam como aba lateral:** os menus do celular e os seletores dentro da prescrição e do acervo, que são parte do editor.
+- **Defeitos no caminho:**
+  - A guarda do Mapa recusou a leitura de `mapa_respostas` direto na tela da Carteira. A leitura foi para `consultasMapa.ts`.
+  - A busca do assistente passou a mandar "a catraca está sem sinal" para o artigo novo, que falava em "sinais". No artigo, a palavra virou "alertas".
+
+**Conferido:**
+- **A regra:** `carteiraProfessor.test.ts`, com 7 testes (limites de 90 e de 7 dias, ficha vencida sem repetir alerta, ordem e empate).
+- **O check:** `npm run check` com 0 erros e 0 vulnerabilidades.
+- **As guardas:** acessoPainel, rotasDestinos, mapaSemSaude e o assistente passaram.
+- **Os testes de componentes do painel e da Visão Master:** 116 de 121 passaram na rodada em paralelo. Os 5 restantes (notas fiscais, etapa de recebimentos e operação global) passaram rodados sozinhos, com 19 de 19; tinham caído por tempo, com a máquina carregada.

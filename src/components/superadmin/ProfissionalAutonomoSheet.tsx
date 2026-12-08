@@ -15,7 +15,7 @@ import {
   type EspecialidadeAutonomo,
   type ProfissionalAutonomo,
 } from "@/lib/profissionaisAutonomos";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/tela-cheia";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

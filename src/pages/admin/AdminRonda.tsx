@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { cuidaDoDinheiro } from "@/lib/acessoPainel";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/tela-cheia";
 import { hojeBrasilia } from "@/lib/dataBrasilia";
 import { porLotes, todasAsLinhas } from "@/lib/paginar";
 import { ROTULO_FASE, retornosHojeEAmanha, somarDias, type FaseRonda } from "@/lib/rondaDiaria";
