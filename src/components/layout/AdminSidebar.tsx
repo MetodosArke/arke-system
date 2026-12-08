@@ -51,6 +51,7 @@ function SidebarNav({
         alunosLabel: "Alunos & Prescrições",
         cuidaDoDinheiro: cuidaDoDinheiro(contextoPrescricao),
         fazRonda: ROTAS_DO_PAINEL.ronda(contextoPrescricao),
+        temCarteira: ROTAS_DO_PAINEL.carteira(contextoPrescricao),
       });
   // Modo essencial (a recepção da academia com a mensalidade B2B bloqueada):
   // o item pausado sai do menu, e o nome dele vai para a nota no fim.

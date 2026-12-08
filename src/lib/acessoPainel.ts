@@ -61,6 +61,8 @@ const GESTAO_E_RECEPCAO: Regra = cuidaDoDinheiro;
 const VENDAS: Regra = (c) => !ehAutonomo(c) || ehGestao(c);
 // Ronda Diária: gestão e recepção (a academia inteira) e o professor (a dele).
 const RONDA: Regra = (c) => !ehAutonomo(c) && (cuidaDoDinheiro(c) || c.papel === "professor");
+// A Carteira do professor: o professor vê a dele, a gestão escolhe o professor.
+const CARTEIRA: Regra = (c) => !ehAutonomo(c) && (ehGestao(c) || c.papel === "professor");
 const PRESCREVE_TREINO: Regra = (c) => podePrescrever("treino", c);
 const PRESCREVE_DIETA: Regra = (c) => podePrescrever("dieta", c);
 
@@ -82,6 +84,7 @@ export const ROTAS_DO_PAINEL: Record<string, Regra> = {
   comunicados: VENDAS,
   funil: VENDAS,
   ronda: RONDA,
+  carteira: CARTEIRA,
   alunos: EQUIPE,
   "alunos/importar": GESTAO,
   "alunos/:alunoId": EQUIPE, // a ficha do aluno; o que cada papel vê nela é do RLS e da própria tela

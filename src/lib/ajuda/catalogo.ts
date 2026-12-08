@@ -258,6 +258,14 @@ export const ARTIGOS: ArtigoAjuda[] = [
     rotas: ["/admin/ronda"],
   },
   {
+    slug: "painel-carteira-professor",
+    titulo: "Minha Carteira",
+    resumo: "Os alunos de referência do professor, quem mais precisa de atenção primeiro: dor relatada, ficha vencida ou antiga, dias sem treinar, Check de Rota e tarefas atrasadas, com o perfil do Mapa e como atender.",
+    secao: "Recepção e frequência",
+    publicos: ["gestor", "professor"],
+    rotas: ["/admin/carteira"],
+  },
+  {
     slug: "agenda-studio",
     titulo: "Agenda de aulas (studio)",
     resumo: "Turmas com horário e vagas, presença e fila de espera.",

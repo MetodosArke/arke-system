@@ -65,6 +65,8 @@ export const NO_MODO_ESSENCIAL: Record<string, SituacaoNoModoEssencial> = {
   // Vendas e comunicação com todos os alunos.
   funil: "pausada",
   ronda: "pausada",
+  // A carteira do professor, que está na tela de suspensão.
+  carteira: "pausada",
   loja: "pausada",
   comunicados: "pausada",
   engajamento: "pausada",
