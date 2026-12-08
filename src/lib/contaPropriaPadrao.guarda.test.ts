@@ -118,7 +118,7 @@ describe("a cobrança da academia sem taxa", () => {
   });
 
   it("a prévia da mensalidade e da avulsa na conta da academia não fala de taxa", () => {
-    for (const rel of ["src/components/pagamento/CobrancasAvulsas.tsx", "src/components/admin/AlunoPerfilSheet.tsx"]) {
+    for (const rel of ["src/components/pagamento/CobrancasAvulsas.tsx", "src/components/admin/FichaDoAluno.tsx"]) {
       const previas = [...ler(rel).matchAll(/<p[^>]*>([^<]*recebe o valor inteiro[^<]*)<\/p>/g)].map((m) => m[1]);
       expect(previas.length, rel).toBeGreaterThan(0);
       for (const p of previas) expect(p, rel).not.toMatch(/taxa/i);

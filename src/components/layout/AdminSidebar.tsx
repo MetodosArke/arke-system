@@ -95,7 +95,10 @@ function SidebarNav({
               </p>
             )}
             {section.items.map((item) => {
-              const isActive = !item.bloqueado && location.pathname === item.path;
+              // A ficha do aluno (/admin/alunos/:id) é da lista de alunos; a importação tem a própria tela.
+              const isActive =
+                !item.bloqueado &&
+                (location.pathname === item.path || (item.path === "/admin/alunos" && /^\/admin\/alunos\/(?!importar)/.test(location.pathname)));
               return (
                 <button
                   key={item.path}

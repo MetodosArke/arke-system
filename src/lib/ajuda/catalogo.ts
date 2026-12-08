@@ -111,6 +111,7 @@ export const ARTIGOS: ArtigoAjuda[] = [
     resumo: "Tudo o que a equipe vê de um aluno num lugar só, bloco por bloco.",
     secao: "Alunos",
     publicos: EQUIPE,
+    rotas: ["/admin/alunos/:alunoId"],
   },
   {
     slug: "fila-de-atendimento",
@@ -669,7 +670,13 @@ export const artigoPorSlug = (slug: string | undefined, publicos: PublicoAjuda[]
 /** O artigo que explica a tela aberta, para o "?" do cabeçalho. */
 export function artigoDaRota(pathname: string, publicos: PublicoAjuda[]): ArtigoAjuda | null {
   const caminho = pathname.replace(/\/+$/, "") || "/";
-  return artigosPara(publicos).find((a) => a.rotas?.includes(caminho)) ?? null;
+  // Rota com parâmetro (`/admin/alunos/:alunoId`) casa com qualquer valor naquele trecho.
+  const casa = (rota: string) => {
+    const a = rota.split("/");
+    const b = caminho.split("/");
+    return a.length === b.length && a.every((p, i) => p.startsWith(":") || p === b[i]);
+  };
+  return artigosPara(publicos).find((a) => a.rotas?.some(casa)) ?? null;
 }
 
 export const normalizar = (t: string) =>

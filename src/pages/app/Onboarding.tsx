@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Compass, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Compass, ShieldCheck } from "lucide-react";
 import { SeloMetodoArke } from "@/components/marca/MarcaAcademia";
 import {
   CAIXA_CONSENTIMENTO_SAUDE,
@@ -24,6 +24,8 @@ import { chaveRascunho } from "@/lib/rascunho";
 import { useMapaParaResponder } from "@/components/mapa/useMapaParaResponder";
 import type { Respostas } from "@/lib/mapa/calculo";
 import { enviarAnamnese, MOTIVO_TAREFA_ACOLHIMENTO } from "@/lib/acolhimento";
+import { RelatorioDoMapaDoAluno } from "@/components/aluno/RelatorioDoMapaDoAluno";
+import { LeituraPosturalDoAluno } from "@/components/aluno/LeituraPosturalDoAluno";
 
 /**
  * O acolhimento M.A.P.A.® do Método ARKE: desde 01/12/2026, é o Mapa ARKE
@@ -41,12 +43,17 @@ import { enviarAnamnese, MOTIVO_TAREFA_ACOLHIMENTO } from "@/lib/acolhimento";
  *   olha a anamnese concluída, e a dele continua legível onde era lida.
  * - Se o Mapa foi gravado e o consentimento não (a conexão caiu entre os
  *   dois), a volta a esta tela pede só a autorização.
+ * - Concluído, o aluno não é levado direto para a home: antes vê o Relatório
+ *   do Mapa e a oferta da leitura postural no celular ("Fazer agora" ou
+ *   "Agora não"). Quem pula faz depois, em "Seu Mapa" (Evolução).
  */
 export default function Onboarding() {
   const { alunoId, organization, metodoArkeAtivo, rolesLoaded, anamneseCompleta, refreshAluno } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [consentimentoAceito, setConsentimentoAceito] = useState(false);
+  const [concluido, setConcluido] = useState(false);
+  const [pulouLeitura, setPulouLeitura] = useState(false);
   const simulado = emPerfilSimulado();
   const mapa = useMapaParaResponder({ alunoId, organizationId: organization?.id, completo: true });
 
@@ -102,8 +109,9 @@ export default function Onboarding() {
               description: "Seu mentor da ArkeFit já recebeu o seu Mapa e vai montar o seu primeiro treino.",
             },
       );
+      // Antes do refresh: com o acolhimento concluído, o portão abaixo mandaria o aluno para a home.
+      setConcluido(true);
       await refreshAluno();
-      navigate("/app", { replace: true });
     },
     onError: (error: Error) => {
       toast({ title: "Não foi possível enviar", description: error.message, variant: "destructive" });
@@ -113,8 +121,40 @@ export default function Onboarding() {
   // Este acolhimento é a experiência do Método ARKE. Quem chegar aqui sem o
   // Método (ou já tiver concluído) volta ao app, sem disparar a tarefa. Depois
   // de todos os hooks, para o número de hooks não mudar entre renderizações.
-  if (rolesLoaded && alunoId && (!metodoArkeAtivo || anamneseCompleta)) {
+  if (rolesLoaded && alunoId && !concluido && (!metodoArkeAtivo || anamneseCompleta)) {
     return <Navigate to="/app" replace />;
+  }
+
+  if (concluido) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Card className="w-full max-w-2xl">
+          <CardHeader>
+            <div className="flex flex-wrap items-center gap-2 text-primary">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              <span className="text-xs font-semibold uppercase tracking-wide">M.A.P.A.® — Descobrir</span>
+              <SeloMetodoArke className="ml-auto" />
+            </div>
+            <CardTitle className="mt-3">Tudo pronto!</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Seu mentor da ArkeFit já recebeu o seu Mapa e vai montar o seu primeiro treino. Enquanto isso, veja o relatório do seu Mapa: ele fica
+              sempre em Evolução, no cartão Seu Mapa.
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {alunoId && <RelatorioDoMapaDoAluno alunoId={alunoId} />}
+            {!pulouLeitura && (
+              <div className="rounded-lg border border-border p-3">
+                <LeituraPosturalDoAluno onPular={() => setPulouLeitura(true)} />
+              </div>
+            )}
+            <Button className="w-full" onClick={() => navigate("/app", { replace: true })}>
+              Ir para o início
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   const caixaConsentimento = (

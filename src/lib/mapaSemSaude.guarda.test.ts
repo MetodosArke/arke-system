@@ -105,7 +105,7 @@ describe("Mapa ARKE: nenhuma resposta de saúde fora de mapa_respostas", () => {
       const ramo = corpo.split(/\n {4}or /).find((r) => r.includes("atende_saude")) ?? "";
       expect(ramo, `${tabela}: atende_saude sem excluir o Método`).toMatch(/not exists[\s\S]*aluno_no_metodo/);
     }
-    const ficha = ler(RAIZ, "src", "components", "admin", "AlunoPerfilSheet.tsx");
+    const ficha = ler(RAIZ, "src", "components", "admin", "FichaDoAluno.tsx");
     expect(ficha).toMatch(/<MapaDoAluno[^>]*veSaude=\{veSaude && !doMetodo\}/);
   });
 });

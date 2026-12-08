@@ -22,6 +22,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { CartaoAssinatura } from "@/components/pagamento/CartaoAssinatura";
 import { PagamentosAcademia } from "@/components/pagamento/PagamentosAcademia";
 import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
+import { InterruptorDeAvisos } from "@/components/aluno/InterruptorDeAvisos";
 import { EnderecoAluno } from "@/components/pagamento/EnderecoAluno";
 import { formatarDataBR } from "@/lib/dataBrasilia";
 import { exigirGravacao } from "@/lib/gravacao";
@@ -289,6 +290,8 @@ export default function AlunoPerfil() {
           </CardContent>
         </Card>
       )}
+
+      <InterruptorDeAvisos />
 
       {avaliacoes.length > 0 && (
         <Card>

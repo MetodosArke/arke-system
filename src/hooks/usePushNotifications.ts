@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { mensagemDeErroEdge } from "@/lib/erroEdge";
 import { useAuth } from "@/contexts/AuthContext";
 import { emPerfilSimulado } from "@/lib/impersonation";
+import { avisosDesligadosNesteAparelho } from "@/lib/avisosDoAluno";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -143,6 +144,8 @@ export function usePushNotifications() {
     // Na simulação, o aparelho é da ArkeFit: registrá-lo para a pessoa
     // simulada fazia os avisos dela chegarem aqui (até 06/10/2026).
     if (emPerfilSimulado()) return;
+    // Quem desligou os avisos pelo Perfil não é religado sozinho: a permissão do navegador continua dada.
+    if (avisosDesligadosNesteAparelho(user.id)) return;
 
     const isInIframe = (() => {
       try {

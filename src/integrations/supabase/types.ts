@@ -11994,6 +11994,16 @@ export type Database = {
         }[]
       }
       girar_token_catraca: { Args: { _catraca_id: string }; Returns: string }
+      gravar_autoleitura_do_aluno: {
+        Args: {
+          _achados: Json
+          _medidas: Json
+          _pontos: Json
+          _silhueta: Json
+          _versao_regra: string
+        }
+        Returns: string
+      }
       gravar_autoleitura_preconsulta: {
         Args: {
           _achados: Json

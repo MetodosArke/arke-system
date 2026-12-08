@@ -47,7 +47,7 @@ const TELAS = [
   "src/pages/admin/AdminFinanceiro.tsx",
   "src/pages/admin/AdminOrganizacao.tsx",
   "src/pages/admin/AdminAlunos.tsx",
-  "src/components/admin/AlunoPerfilSheet.tsx",
+  "src/components/admin/FichaDoAluno.tsx",
   "src/components/pagamento/CobrancasAvulsas.tsx",
   "src/components/admin/ReciboComprovanteDialog.tsx",
   "src/components/admin/onboarding/EtapaRecebimentos.tsx",
@@ -59,9 +59,9 @@ const TELAS = [
 /** Telas que não renderizam o selo porque aparecem sempre dentro de outra que renderiza. */
 const DENTRO_DE: Record<string, { pai: string[]; motivo: string }> = {
   "src/components/admin/NotasFiscaisPainel.tsx": { pai: ["src/pages/admin/AdminFinanceiro.tsx"], motivo: "aba Notas fiscais do Financeiro, que mostra o selo no topo" },
-  "src/components/pagamento/CicloAssinatura.tsx": { pai: ["src/components/admin/AlunoPerfilSheet.tsx"], motivo: "bloco de cobrança da ficha do aluno" },
+  "src/components/pagamento/CicloAssinatura.tsx": { pai: ["src/components/admin/FichaDoAluno.tsx"], motivo: "bloco de cobrança da ficha do aluno" },
   "src/components/admin/SituacaoAluno.tsx": {
-    pai: ["src/components/admin/AlunoPerfilSheet.tsx", "src/pages/admin/AdminAlunos.tsx"],
+    pai: ["src/components/admin/FichaDoAluno.tsx", "src/pages/admin/AdminAlunos.tsx"],
     motivo: "a situação pausa e retoma a mensalidade, na ficha e na lista de alunos",
   },
 };

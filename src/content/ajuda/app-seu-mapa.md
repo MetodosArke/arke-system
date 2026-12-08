@@ -12,6 +12,11 @@ A faixa de idade sai da sua data de nascimento, sem perguntar. Se você já tem 
 
 Em [Evolução](/app/evolucao), o cartão **Seu Mapa** mostra os seus pontos fortes, o que fortalecer e o sinal que você quer notar primeiro. Não há nota nem ranking.
 
+No Método ARKE, o cartão traz também:
+
+- **Relatório do Mapa (PDF)**: o seu Índice de Equilíbrio, as suas 3 prioridades, as medidas da avaliação física e a postura (quando houver) e o plano de 30, 60 e 90 dias. Toque em **Imprimir ou salvar em PDF** para baixar. O relatório também abre ao terminar o acolhimento.
+- **Fazer a leitura postural**: quatro fotos tiradas no seu celular, com altura, peso e sexo opcionais para a estimativa do corpo. As fotos são lidas no aparelho e não saem dele: o seu mentor recebe só os pontos do corpo e as medidas. Se você tocou em **Agora não** no acolhimento, é por aqui que faz depois.
+
 ## Quem vê as suas respostas
 
 Você e quem acompanha a sua saúde na academia (o professor, a nutricionista e a gestão; no Método ARKE, também o seu mentor). A recepção vê só que o Mapa foi feito.

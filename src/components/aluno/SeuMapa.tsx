@@ -2,6 +2,10 @@ import { Link } from "react-router-dom";
 import { Compass } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
+import { RelatorioDoMapaDoAluno } from "@/components/aluno/RelatorioDoMapaDoAluno";
+import { LeituraPosturalDoAluno } from "@/components/aluno/LeituraPosturalDoAluno";
+import { useAuth } from "@/contexts/AuthContext";
+import { temRelatorioDoMapaNoApp } from "@/lib/planoAluno";
 import { useMapasDoAluno, useRespostasDoMapa } from "@/components/mapa/consultasMapa";
 import { PERGUNTAS, ROTULO_PILAR } from "@/lib/mapa/conteudo";
 import { calcularMapa, mapaParaOAluno } from "@/lib/mapa/calculo";
@@ -9,12 +13,16 @@ import { formatarDataBR } from "@/lib/dataBrasilia";
 
 /**
  * "Seu Mapa", em Evolução: os pilares fortes e os para fortalecer, sem número
- * de gravidade, e o sinal que o aluno escolheu notar primeiro.
+ * de gravidade, e o sinal que o aluno escolheu notar primeiro. No Método, soma
+ * o Relatório do Mapa (PDF) e a leitura postural no celular, para quem pulou
+ * no acolhimento. O Free fica como está.
  */
 export default function SeuMapa({ alunoId }: { alunoId: string }) {
   const mapas = useMapasDoAluno(alunoId);
   const ultimo = mapas.data?.[0] ?? null;
   const respostas = useRespostasDoMapa(ultimo?.id);
+  const { planoAluno } = useAuth();
+  const noMetodo = temRelatorioDoMapaNoApp(planoAluno);
 
   if (mapas.isLoading || (ultimo && respostas.isLoading)) return null;
   if (mapas.error || respostas.error) {
@@ -41,6 +49,12 @@ export default function SeuMapa({ alunoId }: { alunoId: string }) {
         {fortalecer.length > 0 && <p>Para fortalecer: {fortalecer.map((p) => ROTULO_PILAR[p]).join(", ")}.</p>}
         {sinal && <p>O sinal que você quer notar primeiro: {sinal.toLowerCase()}.</p>}
         <p className="text-xs text-muted-foreground">Mapa de {formatarDataBR(ultimo.respondido_em)}. A equipe usa as suas respostas para montar o acompanhamento.</p>
+        {noMetodo && (
+          <div className="space-y-3 border-t pt-3">
+            <RelatorioDoMapaDoAluno alunoId={alunoId} />
+            <LeituraPosturalDoAluno />
+          </div>
+        )}
       </div>
     );
   })();

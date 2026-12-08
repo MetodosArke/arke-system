@@ -106,6 +106,7 @@ const AdminTreinos = paginaPreguicosa(() => import("@/pages/admin/AdminTreinos")
 const AdminDietas = paginaPreguicosa(() => import("@/pages/admin/AdminDietas"));
 const AdminRetencao = paginaPreguicosa(() => import("@/pages/admin/AdminRetencao"));
 const AdminRonda = paginaPreguicosa(() => import("@/pages/admin/AdminRonda"));
+const AdminFichaAluno = paginaPreguicosa(() => import("@/pages/admin/AdminFichaAluno"));
 const AdminImportarAlunos = paginaPreguicosa(() => import("@/pages/admin/AdminImportarAlunos"));
 const AdminOnboarding = paginaPreguicosa(() => import("@/pages/admin/AdminOnboarding"));
 const AdminCatracas = paginaPreguicosa(() => import("@/pages/admin/AdminCatracas"));
@@ -381,6 +382,8 @@ const App = () => (
                 <Route path="funil" element={<AdminFunil />} />
                 <Route path="alunos" element={<AdminAlunos />} />
                 <Route path="alunos/importar" element={<AdminImportarAlunos />} />
+                {/* A ficha do aluno (antes, a aba lateral): tela própria, com o botão Voltar. */}
+                <Route path="alunos/:alunoId" element={<AdminFichaAluno />} />
                 <Route path="financeiro" element={<AdminFinanceiro />} />
                 <Route path="loja" element={<AdminLoja />} />
                 <Route path="equipe" element={<AdminEquipe />} />
