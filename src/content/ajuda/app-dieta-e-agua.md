@@ -20,7 +20,7 @@ O guia é longo? Toque em **Recolher** para fechar a lista e em **Ver alimentos*
 
 ## Água
 
-O diário de água registra os copos do dia contra a sua meta. A meta pode ser ajustada por você, em **Perfil → Meta de Água Diária**, ou pela equipe.
+O cartão **Água de hoje**, no topo da Dieta, registra a água do dia contra a sua meta, com os botões **+200 ml**, **+300 ml** e **+500 ml**. Ele aparece mesmo antes de a sua dieta ser publicada. A meta pode ser ajustada por você, em **Perfil → Meta de Água Diária**, ou pela equipe.
 
 ## Chat com a nutricionista
 

@@ -8,9 +8,17 @@ Ao começar, você concorda que a academia use as suas respostas, incluindo as d
 
 A faixa de idade sai da sua data de nascimento, sem perguntar. Se você já tem um Mapa recente menor (por exemplo, quando entra no Método ARKE), aparecem só as perguntas que faltam. O Mapa que você respondeu antes de se matricular, pelo link ou na academia, fica com a equipe de vendas: depois da matrícula, você faz o seu pelo app.
 
+## O treino sugerido
+
+Se você ainda não tem treino, ao terminar o Mapa você já recebe um **treino sugerido** em [Treino](/app/treinos), para não ficar parado. Ele é montado a partir das suas respostas (os dias, o tempo e as dores que você contou), com exercícios simples de adaptação, e vale por 4 semanas. Você não precisa seguir à risca: para personalizar, toque em **Personalizar meu treino** e fale com o seu professor (no Método ARKE, com o seu mentor).
+
+Se o Mapa mostrar algo que pede uma conversa antes (gestação ou pós-parto, cirurgia recente, coração, dor forte ou um movimento que precisa de orientação), o treino não é montado sozinho: a equipe é avisada e monta o seu treino com você.
+
 ## Seu Mapa
 
 Em [Evolução](/app/evolucao), o cartão **Seu Mapa** mostra os seus pontos fortes, o que fortalecer e o sinal que você quer notar primeiro. Não há nota nem ranking.
+
+Em **O hábito da semana**, cada ponto para fortalecer traz dois hábitos pequenos. Escolha um e toque em **Fiz hoje** nos dias em que fizer; o cartão conta os dias da semana. Só você vê os seus hábitos.
 
 No Método ARKE, o cartão traz também:
 

@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { CanalMentor, PrescritoPor } from "@/components/aluno/MeuMentor";
 import ControleDieta from "@/components/aluno/ControleDieta";
+import { AguaDeHoje } from "@/components/aluno/AguaDeHoje";
 
 interface ItemSnapshot {
   alimento: string;
@@ -81,6 +82,16 @@ export default function AlunoDieta() {
         .eq("data", HOJE)
         .maybeSingle();
       return data;
+    },
+    enabled: !!alunoId,
+  });
+
+  const { data: metaAguaMl = 2000 } = useQuery({
+    queryKey: ["aluno-meta-agua", alunoId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("alunos").select("meta_agua_ml").eq("id", alunoId!).single();
+      if (error) throw error;
+      return data.meta_agua_ml;
     },
     enabled: !!alunoId,
   });
@@ -170,6 +181,10 @@ export default function AlunoDieta() {
         <h1 className="text-xl font-bold">Minha Dieta</h1>
       </div>
 
+      {alunoId && organization && (
+        <AguaDeHoje alunoId={alunoId} organizationId={organization.id} aguaMl={habitoHoje?.agua_ml ?? 0} metaAguaMl={metaAguaMl} />
+      )}
+
       {isLoading && <p className="text-sm text-muted-foreground">Carregando...</p>}
 
       {erroDieta && !dieta && (
@@ -193,6 +208,7 @@ export default function AlunoDieta() {
       {dieta && (
         <ControleDieta
           dietaId={dieta.id}
+          aguaDeHojeMl={habitoHoje?.agua_ml ?? 0}
           refeicoes={refeicoes.map((r) => ({ ordem: r.ordem, nome: r.nome_refeicao, horario: r.horario_sugerido }))}
           depoisDoCalendario={
         <>

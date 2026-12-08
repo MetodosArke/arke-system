@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { RelatorioDoMapaDoAluno } from "@/components/aluno/RelatorioDoMapaDoAluno";
 import { LeituraPosturalDoAluno } from "@/components/aluno/LeituraPosturalDoAluno";
+import { HabitosDoMapa } from "@/components/aluno/HabitosDoMapa";
 import { useAuth } from "@/contexts/AuthContext";
 import { temRelatorioDoMapaNoApp } from "@/lib/planoAluno";
 import { useMapasDoAluno, useRespostasDoMapa } from "@/components/mapa/consultasMapa";
@@ -21,7 +22,7 @@ export default function SeuMapa({ alunoId }: { alunoId: string }) {
   const mapas = useMapasDoAluno(alunoId);
   const ultimo = mapas.data?.[0] ?? null;
   const respostas = useRespostasDoMapa(ultimo?.id);
-  const { planoAluno } = useAuth();
+  const { planoAluno, organization } = useAuth();
   const noMetodo = temRelatorioDoMapaNoApp(planoAluno);
 
   if (mapas.isLoading || (ultimo && respostas.isLoading)) return null;
@@ -48,6 +49,7 @@ export default function SeuMapa({ alunoId }: { alunoId: string }) {
         {fortes.length > 0 && <p>Seus pontos fortes: {fortes.map((p) => ROTULO_PILAR[p]).join(", ")}.</p>}
         {fortalecer.length > 0 && <p>Para fortalecer: {fortalecer.map((p) => ROTULO_PILAR[p]).join(", ")}.</p>}
         {sinal && <p>O sinal que você quer notar primeiro: {sinal.toLowerCase()}.</p>}
+        {organization && <HabitosDoMapa alunoId={alunoId} organizationId={organization.id} prioridades={fortalecer} />}
         <p className="text-xs text-muted-foreground">Mapa de {formatarDataBR(ultimo.respondido_em)}. A equipe usa as suas respostas para montar o acompanhamento.</p>
         {noMetodo && (
           <div className="space-y-3 border-t pt-3">

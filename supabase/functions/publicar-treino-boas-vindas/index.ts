@@ -1,6 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { servir } from "../_shared/servir.ts";
 import { resumoDoErro } from "../_shared/resumoDoErro.ts";
+import { diaBrasilia, hojeBrasilia } from "../_shared/data.ts";
+import { sugerirTreino, TITULO_TREINO_SUGERIDO } from "./fluxo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,17 +16,13 @@ const jsonResponse = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-// Resolve o "app vazio" do primeiro acesso: chamada pelo próprio aluno
-// (Onboarding.tsx) logo após concluir a anamnese M.A.P.A.®, OU pelo
-// staff em lote logo após uma importação (AdminImportarAlunos.tsx,
-// payload { aluno_id }) — pra quem vem de um sistema antigo já ter uma
-// rotina no primeiro dia, sem depender do aluno passar pelo onboarding
-// sozinho. Publica um treino inicial genérico (modelo "Adaptação A",
-// já semeado em toda organização — ver seed_templates_treino_padrao).
-// Usa service_role porque nem aluno nem, no caso do import, o registro
-// em nome de outra pessoa tem (ou deve ter) permissão de INSERT direto
-// em `treinos` — só via publicar_treino, que já resolve o snapshot
-// imutável.
+// Resolve o "app vazio" do primeiro acesso: chamada pelo próprio aluno logo
+// depois do Mapa (AlunoMapa no Free, Onboarding no Método), OU pela equipe em
+// lote depois de uma importação (AdminImportarAlunos.tsx, payload { aluno_id }).
+// Com Mapa, publica o treino sugerido montado por regra (fluxo.ts, aprovado
+// pelo Jean em 08/12/2026), ou avisa a equipe quando o Mapa pede conversa
+// antes. Sem Mapa (importação), o modelo "Adaptação A" da academia, como antes.
+// Usa service_role: nem o aluno nem a importação publicam treino direto.
 servir("publicar-treino-boas-vindas", async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -113,14 +111,6 @@ servir("publicar-treino-boas-vindas", async (req: Request) => {
       aluno = alunoProprio;
     }
 
-    // No Método ARKE o primeiro treino é do mentor da ArkeFit, que prescreve
-    // depois de ler a anamnese. O modelo genérico da academia não entra: o
-    // banco o recusaria (só a equipe da ArkeFit com CREF publica treino de
-    // aluno do Método), e o acolhimento terminaria com um erro no console.
-    if (aluno.metodo_arke_status === "ativo") {
-      return jsonResponse({ published: false, reason: "metodo_arke" });
-    }
-
     // Idempotente: se já existe treino ativo (ex.: o professor já
     // publicou algo, ou o aluno recarregou a tela), não sobrepõe nada.
     const { data: treinoExistente, error: treinoExistenteError } = await adminClient
@@ -136,6 +126,112 @@ servir("publicar-treino-boas-vindas", async (req: Request) => {
     }
     if (treinoExistente) {
       return jsonResponse({ published: false, reason: "already_has_active_treino" });
+    }
+
+    // O treino sugerido (08/12/2026): montado por regra a partir do último
+    // Mapa do aluno (fluxo.ts). Vale também para o Método: o banco deixa só
+    // este treino, sem pessoa, nascer sem o CREF (definir_dono_da_prescricao),
+    // e ele não avança a fase; o resto continua com o mentor.
+    const { data: ultimoMapa, error: mapaError } = await adminClient
+      .from("mapas")
+      .select("id")
+      .eq("aluno_id", aluno.id)
+      .order("respondido_em", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (mapaError) {
+      console.error("Error loading mapa", resumoDoErro(mapaError));
+      return jsonResponse({ error: "Erro ao carregar o Mapa do aluno." }, 500);
+    }
+    if (ultimoMapa) {
+      const { data: resp, error: respError } = await adminClient
+        .from("mapa_respostas")
+        .select("respostas")
+        .eq("mapa_id", ultimoMapa.id)
+        .maybeSingle();
+      if (respError) {
+        console.error("Error loading mapa_respostas", resumoDoErro(respError));
+        return jsonResponse({ error: "Erro ao carregar o Mapa do aluno." }, 500);
+      }
+      const sugestao = sugerirTreino((resp?.respostas ?? {}) as Record<string, number[] | string>);
+      if (sugestao.tipo === "orientacao") {
+        // O motivo não diz a condição: a tarefa é de saúde, mas o texto é neutro.
+        const { error: tarefaError } = await adminClient.from("tarefas").insert({
+          organization_id: aluno.organization_id,
+          aluno_id: aluno.id,
+          motivo: "O Mapa pede uma conversa antes do primeiro treino: monte o treino com o aluno.",
+          prioridade: "alta",
+          sla_prazo: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
+          origem_evento: `treino_sugerido:${aluno.id}`,
+          tipo: "dor",
+        });
+        if (tarefaError && tarefaError.code !== "23505") {
+          console.error("Error creating tarefa", resumoDoErro(tarefaError));
+          return jsonResponse({ error: "Erro ao avisar a equipe." }, 500);
+        }
+        return jsonResponse({ published: false, reason: "precisa_orientacao" });
+      }
+
+      const nomes = [...new Set(sugestao.itens.map((i) => i.nome))];
+      const { data: acervo, error: acervoError } = await adminClient
+        .from("exercicios_biblioteca")
+        .select("id, nome, grupo_muscular, grupos_musculares, equipamento, video_url, descricao_execucao, gif_url")
+        .is("organization_id", null)
+        .in("nome", nomes);
+      if (acervoError) {
+        console.error("Error loading acervo", resumoDoErro(acervoError));
+        return jsonResponse({ error: "Erro ao carregar o acervo." }, 500);
+      }
+      const porNome = new Map((acervo ?? []).map((e) => [e.nome, e]));
+      // O mesmo formato do snapshot de publicar_treino_do_zero.
+      const snapshot = sugestao.itens
+        .filter((i) => porNome.has(i.nome))
+        .map((i, n) => {
+          const e = porNome.get(i.nome)!;
+          return {
+            ordem: n,
+            divisao: i.divisao,
+            nome_exercicio: e.nome,
+            grupo_muscular: e.grupos_musculares?.length ? e.grupos_musculares : [e.grupo_muscular],
+            equipamento: e.equipamento,
+            exercicio_id: e.id,
+            series: i.series,
+            repeticoes: i.repeticoes,
+            descanso_seg: i.descanso_seg,
+            series_detalhe: null,
+            observacoes: i.observacoes,
+            video_url: e.video_url,
+            descricao_execucao: e.descricao_execucao,
+            gif_url: e.gif_url,
+          };
+        });
+      if (snapshot.length > 0) {
+        const { data: treino, error: treinoError } = await adminClient
+          .from("treinos")
+          .insert({
+            organization_id: aluno.organization_id,
+            aluno_id: aluno.id,
+            modelo_id: null,
+            titulo: TITULO_TREINO_SUGERIDO,
+            snapshot_conteudo: snapshot,
+            publicado_por: null,
+            validade_inicio: hojeBrasilia(),
+            validade_fim: diaBrasilia(28),
+          })
+          .select("id")
+          .single();
+        if (treinoError) {
+          console.error("Error publishing treino sugerido", resumoDoErro(treinoError));
+          return jsonResponse({ error: "Erro ao publicar o treino sugerido." }, 500);
+        }
+        return jsonResponse({ published: true, treino_id: treino.id, sugerido: true });
+      }
+    }
+
+    // Sem Mapa (a importação em lote): o modelo genérico da academia, como
+    // antes. No Método, o banco o recusaria; quem prescreve é o mentor.
+    if (aluno.metodo_arke_status === "ativo") {
+      return jsonResponse({ published: false, reason: "metodo_arke" });
     }
 
     const { data: modelo, error: modeloError } = await adminClient

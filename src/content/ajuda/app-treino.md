@@ -1,4 +1,4 @@
-O seu treino fica em **Treino**, no menu.
+O seu treino fica em **Treino**, no menu. Se ele aparece como **treino sugerido**, foi montado a partir do seu Mapa para você começar: veja o artigo **Seu Mapa ARKE**.
 
 ![O treino do dia, com cada série.](/ajuda/telas/app-treino.jpg)
 
