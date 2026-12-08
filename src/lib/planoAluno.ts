@@ -62,6 +62,14 @@ export function temNutricaoNoPlano(plano: PlanoAluno): boolean {
   return plano !== "free";
 }
 
+/**
+ * O Relatório do Mapa e a leitura postural no celular, dentro do app, são do
+ * Método: o mentor da ArkeFit acompanha. O Free segue sem eles.
+ */
+export function temRelatorioDoMapaNoApp(plano: PlanoAluno): boolean {
+  return plano !== "free";
+}
+
 /** Ordem na Caixa de Mensagens: o Elite fura a fila, o Integrado vem antes do Free. */
 export function prioridadeDoPlano(plano: string | null | undefined): number {
   return plano === "elite" ? 2 : plano === "integrado" ? 1 : 0;

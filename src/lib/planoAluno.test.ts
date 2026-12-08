@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { acessoPelaSituacao, planoDoAluno, prioridadeDoPlano, situacaoDoTexto, temNutricaoNoPlano } from "./planoAluno";
+import { acessoPelaSituacao, planoDoAluno, prioridadeDoPlano, situacaoDoTexto, temNutricaoNoPlano, temRelatorioDoMapaNoApp } from "./planoAluno";
 
 describe("planoDoAluno", () => {
   it("quem não está no Método é Free, mesmo com nível gravado", () => {
@@ -67,5 +67,13 @@ describe("acessoPelaSituacao", () => {
     expect(acessoPelaSituacao("inadimplente", "2026-09-22T11:00:00Z", agora)).toEqual({ liberado: true, diasRestantes: 5 });
     expect(acessoPelaSituacao("inadimplente", "2026-09-18T13:00:00Z", agora)).toEqual({ liberado: true, diasRestantes: 2 });
     expect(acessoPelaSituacao("inadimplente", "2026-09-17T11:00:00Z", agora).liberado).toBe(false);
+  });
+});
+
+describe("temRelatorioDoMapaNoApp", () => {
+  it("o Relatório do Mapa no app é do Método; o Free fica como está", () => {
+    expect(temRelatorioDoMapaNoApp("integrado")).toBe(true);
+    expect(temRelatorioDoMapaNoApp("elite")).toBe(true);
+    expect(temRelatorioDoMapaNoApp("free")).toBe(false);
   });
 });

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { QuestionarioMapa } from "@/components/mapa/QuestionarioMapa";
 import { chaveRascunho } from "@/lib/rascunho";
+import SeuMapa from "@/components/aluno/SeuMapa";
 import { useMapaParaResponder } from "@/components/mapa/useMapaParaResponder";
 import type { Respostas } from "@/lib/mapa/calculo";
 
@@ -43,6 +44,15 @@ export default function AlunoMapa() {
     return (
       <div className="p-4">
         <ErroAoCarregar oQue="o seu Mapa" onTentarDeNovo={mapa.tentarDeNovo} />
+      </div>
+    );
+  }
+
+  // No Método, o Mapa já respondido e em dia mostra o cartão com o relatório e a leitura postural, e não as perguntas de novo.
+  if (metodoArkeAtivo && mapa.jaRespondido && alunoId) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-4 p-4">
+        <SeuMapa alunoId={alunoId} />
       </div>
     );
   }
