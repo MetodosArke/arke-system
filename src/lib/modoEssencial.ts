@@ -46,6 +46,8 @@ export const NO_MODO_ESSENCIAL: Record<string, SituacaoNoModoEssencial> = {
   // Buscar o aluno, a situação, a matrícula de quem está no balcão, a
   // mensalidade e a avulsa, o atestado, o PAR-Q, a digital e o rosto: tudo pela lista e pela ficha.
   alunos: "continua",
+  // A ficha do aluno: o balcão abre por ela a situação, a matrícula e a mensalidade.
+  "alunos/:alunoId": "continua",
   // O check-in pelo QR Code.
   "checkin-qr": "continua",
   // Liberar a catraca e o check-in do visitante do Wellhub e do TotalPass.

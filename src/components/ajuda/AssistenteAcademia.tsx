@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { AlunoPerfilSheet } from "@/components/admin/AlunoPerfilSheet";
 import { AvaliarAtendimento } from "@/components/ajuda/AvaliarAtendimento";
 import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
 import { CircleHelp, MessageSquareText, RefreshCw, Send, Sparkles } from "lucide-react";
@@ -71,7 +70,7 @@ export function AssistenteAcademia({ base }: { base: string }) {
   const [aluno, setAluno] = useState("");
   const [resultado, setResultado] = useState<{ pergunta: string; aluno: string; dados: Resposta } | null>(null);
   const [retorno, setRetorno] = useState<"resolveu" | "chamar" | "chamado" | null>(null);
-  const [alunoAberto, setAlunoAberto] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const orgId = organization?.id ?? null;
   const daEquipe = !!orgId && !!organizationRole && PAPEIS_EQUIPE.includes(organizationRole);
@@ -304,7 +303,7 @@ export function AssistenteAcademia({ base }: { base: string }) {
                       </>
                     )}
                     <div className="flex flex-wrap gap-2 pt-1">
-                      <Button size="sm" variant="outline" onClick={() => setAlunoAberto(a.id)}>
+                      <Button size="sm" variant="outline" onClick={() => navigate(`/admin/alunos/${a.id}`)}>
                         Abrir a ficha
                       </Button>
                       {a.cobranca?.invoice_url && (
@@ -424,7 +423,6 @@ export function AssistenteAcademia({ base }: { base: string }) {
           </div>
         )}
       </CardContent>
-      <AlunoPerfilSheet alunoId={alunoAberto} onOpenChange={(open) => !open && setAlunoAberto(null)} />
     </Card>
   );
 }

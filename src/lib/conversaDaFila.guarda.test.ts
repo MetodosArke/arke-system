@@ -29,7 +29,7 @@ const ler = (caminho: string) => readFileSync(join(SRC, caminho), "utf8");
 
 /** Onde a equipe abre o chat do aluno, e por que pode. */
 const TELAS_DO_CHAT_DA_EQUIPE: Record<string, string> = {
-  "components/admin/AlunoPerfilSheet.tsx": "a ficha: desativa os chats do Método e a nutrição de quem não atende a saúde",
+  "components/admin/FichaDoAluno.tsx": "a ficha: desativa os chats do Método e a nutrição de quem não atende a saúde",
   "pages/admin/AdminMensagens.tsx": "a caixa: get_caixa_mensagens pelo RLS e o canal pelo papel",
   "components/admin/ConversaDaFila.tsx": "a fila: só com os canais de canaisDaConversaComAluno()",
   "pages/superadmin/SuperAdminMentoria.tsx": "a Mentoria: a conversa do Método, pelo RLS de mensagens_mentor",

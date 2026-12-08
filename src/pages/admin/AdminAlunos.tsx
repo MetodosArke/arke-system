@@ -34,7 +34,6 @@ import { useToast } from "@/hooks/use-toast";
 import type { Enums } from "@/integrations/supabase/types";
 import { ReciboComprovanteDialog, type ReciboData } from "@/components/admin/ReciboComprovanteDialog";
 import { AvaliacaoFisicaDialog } from "@/components/admin/AvaliacaoFisicaDialog";
-import { AlunoPerfilSheet } from "@/components/admin/AlunoPerfilSheet";
 import { ImprimirTreinoDialog, type ExercicioSnapshotImpressao, type TreinoImpressao } from "@/components/admin/ImprimirTreinoDialog";
 import { abrirWhatsAppAtivacao } from "@/lib/whatsappAtivacao";
 import { ConvitePrimeiroAcesso } from "@/components/admin/ConvitePrimeiroAcesso";
@@ -128,7 +127,6 @@ export default function AdminAlunos() {
   const [alunoExcluir, setAlunoExcluir] = useState<AlunoRow | null>(null);
   const [enviandoWhatsApp, setEnviandoWhatsApp] = useState<string | null>(null);
   const [alunoAvaliacao, setAlunoAvaliacao] = useState<AlunoRow | null>(null);
-  const [alunoPerfilId, setAlunoPerfilId] = useState<string | null>(null);
   const [impressaoTreino, setImpressaoTreino] = useState<{ alunoNome: string; treino: TreinoImpressao } | null>(null);
   const [carregandoImpressao, setCarregandoImpressao] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
@@ -584,7 +582,7 @@ export default function AdminAlunos() {
                       <button
                         type="button"
                         className="hover:underline underline-offset-2 text-left"
-                        onClick={() => setAlunoPerfilId(aluno.id)}
+                        onClick={() => navigate(`/admin/alunos/${aluno.id}`)}
                       >
                         {aluno.full_name}
                       </button>
@@ -907,7 +905,6 @@ export default function AdminAlunos() {
         onSuccess={() => void queryClient.invalidateQueries({ queryKey: ["admin-alunos", organization?.id] })}
       />
 
-      <AlunoPerfilSheet alunoId={alunoPerfilId} onOpenChange={(open) => !open && setAlunoPerfilId(null)} />
 
       <ImprimirTreinoDialog
         open={!!impressaoTreino}

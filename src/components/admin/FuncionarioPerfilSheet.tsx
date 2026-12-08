@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { porLotes } from "@/lib/paginar";
@@ -14,7 +15,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Phone, ClipboardList, AlertTriangle, Dumbbell, UtensilsCrossed, Ruler, Pencil, Power, UserX, CheckCircle2, CalendarClock, Trash2, Plus } from "lucide-react";
 import { Bloco, formatarData } from "@/components/admin/perfilSheetHelpers";
-import { AlunoPerfilSheet } from "@/components/admin/AlunoPerfilSheet";
 import { useToast } from "@/hooks/use-toast";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 
@@ -100,7 +100,7 @@ export function FuncionarioPerfilSheet({
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const ehVoceMesmo = membro?.user_id === user?.id;
-  const [alunoAbertoId, setAlunoAbertoId] = useState<string | null>(null);
+  const navigate = useNavigate();
   const [horariosAberto, setHorariosAberto] = useState(false);
   const [novoDia, setNovoDia] = useState("1");
   const [novoInicio, setNovoInicio] = useState("08:00");
@@ -390,7 +390,7 @@ export function FuncionarioPerfilSheet({
                             <button
                               type="button"
                               className="text-primary hover:underline"
-                              onClick={() => setAlunoAbertoId(t.aluno_id)}
+                              onClick={() => navigate(`/admin/alunos/${t.aluno_id}`)}
                             >
                               {nomeAluno(t.aluno_id)}
                             </button>
@@ -427,7 +427,7 @@ export function FuncionarioPerfilSheet({
                                     <button
                                       type="button"
                                       className="text-primary hover:underline"
-                                      onClick={() => item.alunoId && setAlunoAbertoId(item.alunoId)}
+                                      onClick={() => item.alunoId && navigate(`/admin/alunos/${item.alunoId}`)}
                                     >
                                       {nome}
                                     </button>
@@ -450,8 +450,6 @@ export function FuncionarioPerfilSheet({
         )}
       </SheetContent>
     </Sheet>
-
-    <AlunoPerfilSheet alunoId={alunoAbertoId} onOpenChange={(open) => !open && setAlunoAbertoId(null)} />
 
     <Dialog open={horariosAberto} onOpenChange={setHorariosAberto}>
       <DialogContent>

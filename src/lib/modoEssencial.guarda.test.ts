@@ -38,7 +38,7 @@ function rotasDoAdminNoApp(): string[] {
 const recepcao = (tipoOrganizacao = "academia"): ContextoPainel => ({ tipoOrganizacao, especialidade: null, papel: "recepcao", adminArke: false });
 
 /** O que continua no modo essencial: o atendimento individual do aluno no balcão. */
-const CONTINUA = ["", "dashboard", "alunos", "checkin-qr", "catracas", "mensagens", "agenda", "perfil", "ajuda", "ajuda/:slug"];
+const CONTINUA = ["", "dashboard", "alunos", "alunos/:alunoId", "checkin-qr", "catracas", "mensagens", "agenda", "perfil", "ajuda", "ajuda/:slug"];
 
 describe("modo essencial: toda rota do painel classificada", () => {
   it("toda rota de /admin do App.tsx está na lista, e a lista não tem rota velha", () => {

@@ -84,6 +84,7 @@ export const ROTAS_DO_PAINEL: Record<string, Regra> = {
   ronda: RONDA,
   alunos: EQUIPE,
   "alunos/importar": GESTAO,
+  "alunos/:alunoId": EQUIPE, // a ficha do aluno; o que cada papel vê nela é do RLS e da própria tela
   financeiro: GESTAO,
   equipe: GESTAO,
   treinos: PRESCREVE_TREINO,

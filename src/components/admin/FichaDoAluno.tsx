@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { mensagemDeErroEdge } from "@/lib/erroEdge";
 import { useAuth } from "@/contexts/AuthContext";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dumbbell, UtensilsCrossed, Phone, Cake, Ruler, ClipboardList, AlertTriangle, Printer, MessageCircle, Wallet, FlaskConical, Route, Fingerprint, Target, History, FileSignature, Sparkles, ShieldCheck, Receipt, MapPin, Compass } from "lucide-react";
+import { ArrowLeft, Dumbbell, UtensilsCrossed, Phone, Cake, Ruler, ClipboardList, AlertTriangle, Printer, MessageCircle, Wallet, FlaskConical, Route, Fingerprint, Target, History, FileSignature, Sparkles, ShieldCheck, Receipt, MapPin, Compass } from "lucide-react";
 import { ImprimirTreinoDialog, type ExercicioSnapshotImpressao } from "@/components/admin/ImprimirTreinoDialog";
 import { Bloco, formatarData } from "@/components/admin/perfilSheetHelpers";
 import { ChatPanel } from "@/components/chat/ChatPanel";
@@ -98,17 +97,12 @@ const TAREFA_TIPO_LABEL: Record<string, string> = {
   ajuste_plano: "Ajustar o plano (Check de Rota)",
 };
 
-// Painel lateral com o perfil completo do aluno — aberto clicando no nome
-// dele em qualquer lista (gestor, professor ou nutricionista). Reúne dados
-// que hoje ficam espalhados em telas e dialogs separados, num só lugar de
-// consulta rápida, com atalho direto para prescrever treino/dieta.
-export function AlunoPerfilSheet({
-  alunoId,
-  onOpenChange,
-}: {
-  alunoId: string | null;
-  onOpenChange: (open: boolean) => void;
-}) {
+// A ficha completa do aluno, em tela própria (`/admin/alunos/:alunoId`, antes
+// uma aba lateral) — aberta clicando no nome dele em qualquer lista (gestor,
+// professor ou nutricionista). Reúne dados que ficam espalhados em telas e
+// dialogs separados, num só lugar de consulta, com atalho direto para
+// prescrever treino/dieta. O "Voltar" leva de volta a quem abriu a ficha.
+export function FichaDoAluno({ alunoId, onVoltar }: { alunoId: string; onVoltar: () => void }) {
   const navigate = useNavigate();
   const { organization, organizationRole, hasRole } = useAuth();
   const { toast } = useToast();
@@ -366,27 +360,32 @@ export function AlunoPerfilSheet({
   const pendenciasVisiveis = (perfil?.tarefasAbertas ?? []).filter((t) => veSaude || !TAREFAS_DE_SAUDE.has(t.tipo));
 
   const irPrescrever = (destino: "treinos" | "dietas") => {
-    if (!alunoId) return;
-    onOpenChange(false);
-    navigate(`/admin/${destino}`, { state: { alunoId } });
+    navigate(destino === "treinos" ? "/admin/treinos" : "/admin/dietas", { state: { alunoId } });
   };
 
   return (
-    <Sheet open={!!alunoId} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
-        {isLoading && <p className="text-sm text-muted-foreground">Carregando perfil...</p>}
+    <div className="mx-auto w-full max-w-2xl pb-8">
+      <Button variant="ghost" size="sm" className="mb-3 -ml-2" onClick={onVoltar}>
+        <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden="true" /> Voltar
+      </Button>
+      <div>
+        {isLoading && (
+          <p className="text-sm text-muted-foreground" role="status">
+            Carregando perfil...
+          </p>
+        )}
         {erroPerfil && !perfil && (
           <ErroAoCarregar oQue="a ficha do aluno" onTentarDeNovo={() => void recarregarPerfil()} tentando={recarregandoPerfil} />
         )}
         {perfil && (
           <>
-            <SheetHeader className="text-left space-y-2">
-              <SheetTitle className="flex items-center gap-2 flex-wrap">
+            <header className="text-left space-y-2">
+              <h1 className="flex items-center gap-2 flex-wrap text-lg font-semibold">
                 {perfil.profile?.full_name ?? "Aluno"}
                 {perfil.aluno.anonimizado_em && (
                   <Badge variant="secondary" className="text-[10px]">Anonimizado</Badge>
                 )}
-              </SheetTitle>
+              </h1>
               <div className="flex flex-wrap gap-1.5">
                 <Badge variant={plano === "free" ? "outline" : "secondary"}>{ROTULO_PLANO[plano]}</Badge>
                 {plano !== "free" && (
@@ -414,7 +413,7 @@ export function AlunoPerfilSheet({
                       `volta prevista ${new Date(`${perfil.aluno.situacao_academia_retorno}T12:00:00`).toLocaleDateString("pt-BR")}`}
                   </p>
                 )}
-            </SheetHeader>
+            </header>
 
             {veDinheiro && organization?.tipo !== "profissional_autonomo" && !perfil.aluno.anonimizado_em && (
               <div className="mt-4 space-y-1">
@@ -946,7 +945,7 @@ export function AlunoPerfilSheet({
             </Dialog>
           </>
         )}
-      </SheetContent>
-    </Sheet>
+      </div>
+    </div>
   );
 }
