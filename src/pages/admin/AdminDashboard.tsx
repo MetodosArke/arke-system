@@ -60,6 +60,7 @@ import {
 } from "lucide-react";
 import type { Tables, Enums } from "@/integrations/supabase/types";
 import { atendeSaude } from "@/lib/acessoPainel";
+import { podePrescrever } from "@/lib/prescricaoPermitida";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { PRIORIDADE_LABEL, STATUS_LABEL, TIPO_LABEL } from "@/lib/rotulosTarefa";
 import { DetalheDaTarefa } from "@/components/admin/DetalheDaTarefa";
@@ -184,12 +185,13 @@ const FILTRO_STATUS_OPCOES: Status[] = ["aberta", "em_andamento", "aguardando"];
 
 export default function AdminDashboard() {
   const { organization, user, organizationRole, hasRole } = useAuth();
-  const veSaude = atendeSaude({
+  const contexto = {
     tipoOrganizacao: organization?.tipo,
     especialidade: organization?.especialidadeProfissional,
     papel: organizationRole,
     adminArke: hasRole("admin_arke"),
-  });
+  };
+  const veSaude = atendeSaude(contexto);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -608,7 +610,10 @@ export default function AdminDashboard() {
                         </Button>
                       )}
                       {tarefa.aluno_id &&
-                        ACOES_RAPIDAS[tarefa.tipo].map((acao) => (
+                        // O botão leva à tela de prescrever: só para quem a abre (o professor não abre Dietas, a nutricionista não abre Treinos, a recepção nenhuma das duas).
+                        ACOES_RAPIDAS[tarefa.tipo]
+                          .filter((acao) => podePrescrever(acao, contexto))
+                          .map((acao) => (
                           <Button
                             key={acao}
                             size="sm"
