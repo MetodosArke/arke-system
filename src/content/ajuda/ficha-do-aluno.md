@@ -1,6 +1,6 @@
-Clique no nome de um aluno em [Alunos & Prescrições](/admin/alunos) para abrir a ficha. Ela reúne tudo o que a equipe precisa saber dele, em blocos. Cada papel vê os blocos do seu trabalho (veja **O que cada papel vê**, abaixo).
+Clique no nome de um aluno em [Alunos & Prescrições](/admin/alunos) para abrir a ficha. Ela abre numa tela própria, e o botão **Voltar**, no alto, leva você de volta a onde estava (a lista, a fila de atendimento, a equipe ou o assistente). A ficha tem endereço próprio, que dá para guardar nos favoritos. Ela reúne tudo o que a equipe precisa saber dele, em blocos. Cada papel vê os blocos do seu trabalho (veja **O que cada papel vê**, abaixo).
 
-![A ficha do aluno, aberta a partir da lista.](/ajuda/telas/ficha.jpg)
+![A ficha do aluno, em tela própria, aberta a partir da lista.](/ajuda/telas/ficha.jpg)
 
 ## Os blocos
 
