@@ -129,9 +129,15 @@ No cartão **Vender o Método ARKE**, a ArkeFit vende o Método ela mesma, sem e
 - **ArkeFit — Método online (sem academia)**: o aluno não tem vínculo com academia e treina onde quiser. A assinatura sai na conta Asaas da ArkeFit, sem divisão: a ArkeFit fica com o valor inteiro.
 - **Uma academia parceira**: o aluno é dela, e o repasse negociado com a academia vale como sempre. Academia sem repasse negociado aparece desabilitada, porque não cobra o Método.
 
-Digite o CPF, o nível (Integrado ou Elite) e o valor mensal, que por enquanto não tem tabela. O aluno que já está na academia é achado pelo CPF. Quem ainda não está precisa também do nome, do e-mail e da data de nascimento: ele é cadastrado e recebe o convite para criar a senha. Ao vender, a adesão é registrada, a assinatura é criada com a primeira cobrança vencendo no dia, e o aluno entra na [carteira do mentor](ajuda:vm-mentoria). Se a assinatura falhar (o Asaas fora do ar, por exemplo), a adesão já vale: venda de novo com os mesmos dados, e nada duplica.
+Digite o CPF, o nível (Integrado ou Elite) e o valor mensal. O preço base é R$ 97 o Integrado e R$ 129 o Elite; a academia parceira pode ter outro, negociado na Precificação dela. O aluno que já está na academia é achado pelo CPF. Quem ainda não está precisa também do nome, do e-mail e da data de nascimento: ele é cadastrado e recebe o convite para criar a senha. Ao vender, a adesão é registrada, a assinatura é criada com a primeira cobrança vencendo no dia, e o aluno entra na [carteira do mentor](ajuda:vm-mentoria). Se a assinatura falhar (o Asaas fora do ar, por exemplo), a adesão já vale: venda de novo com os mesmos dados, e nada duplica.
 
 Vendem os sócios e o nível **Comercial**, com a verificação em duas etapas. Os termos do aluno são os mesmos de sempre. A venda direta ainda não gera nota fiscal no CNPJ da ArkeFit.
+
+## Link de assinatura do Método
+
+Para quem quer assinar sozinho, mande **app.arkefit.com.br/#/metodo**. A pessoa escolhe o Integrado ou o Elite, preenche nome, e-mail, celular, CPF e data de nascimento, aceita os termos e recebe na hora o link da primeira mensalidade (PIX, boleto ou cartão, no Asaas). A senha do app chega no e-mail, como na matrícula. Ela entra no Método online (sem academia), com a assinatura inteira na conta da ArkeFit, e cai na [carteira do mentor](ajuda:vm-mentoria).
+
+O preço do link é o da Precificação da organização **ArkeFit — Método online**: R$ 97 e R$ 129 de base. Mudou lá, muda no link. Quem já assinou continua no valor da assinatura dele.
 
 ## Privacidade
 

@@ -22,6 +22,9 @@ verify_jwt = false
 [functions.matricula-publica]
 verify_jwt = false
 
+[functions.metodo-assinar]
+verify_jwt = false
+
 [functions.primeiro-acesso]
 verify_jwt = false
 

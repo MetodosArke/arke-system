@@ -1458,3 +1458,11 @@ O conteúdo foi aprovado pelo Jean sem mudança, pelo PDF "Treino sugerido e há
   - outro título sem CREF continua recusado;
   - os exercícios novos entram no acervo.
 - **A água do dia, achada na conferência antes do merge.** A Próxima Ação "Registrar água" levava para a Dieta, mas lá a água só existia no calendário de adesão, e só para quem tinha dieta publicada: o aluno sem dieta não tinha onde registrar. Agora o cartão **Água de hoje** fica fixo no topo da Dieta e grava em `registro_habito`, de onde a home e a pontuação leem. O calendário abre o dia de hoje com o maior valor entre os dois, para salvar o dia não apagar a água do cartão.
+
+## Preço base do Método e o link de assinatura (08/12/2026)
+
+- **Preço base:** R$ 97 o Integrado e R$ 129 o Elite, decidido pelo André. Mora na sugestão de varejo de cada nível (`planos_atacado.valor_sugerido_varejo`), que toda academia recebe na Precificação e pode mudar na negociação. A sugestão já estava em 97 e 129 em produção, mudada pela tela; a migration só a fixa no repositório. Quem ainda estava no base antigo (119 e 199, nunca mexido) passou para o novo; assinatura viva não muda, porque o valor dela fica travado em `aluno_assinaturas` e no Asaas. Por que não uma tabela nova: a Precificação por academia já era o preço editável.
+- **O link (`/#/metodo`, função `metodo-assinar`):** cadastro na organização do Método direto, adesão ativa e assinatura no Asaas, sem split, e a resposta traz o link da primeira cobrança. O preço vem da Precificação do Método online, lido no servidor. As travas são as da matrícula pública (limite por IP, Turnstile, CPF, nascimento, aceite), e a conta nasce sem senha. A criação da conta saiu de `matricula-publica` para `_shared/entradaPublica.ts`, usada pelas duas.
+- **Por que a adesão vale antes do pagamento:** é o mesmo da venda pela Visão Master. Quem não paga cai em `atrasada` pelo webhook e no bloqueio de sempre.
+- **Asaas falhou:** a conta recém-criada é desfeita, para a pessoa tentar de novo com o mesmo e-mail.
+- Ainda sem link por academia parceira (não há nenhuma marcada como parceira).

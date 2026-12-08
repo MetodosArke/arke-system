@@ -60,6 +60,7 @@ const SuperAdminLayout = paginaPreguicosa(() =>
 const ResetPassword = paginaPreguicosa(() => import("@/pages/auth/ResetPassword"));
 const DefinirSenha = paginaPreguicosa(() => import("@/pages/auth/DefinirSenha"));
 const PublicMatricula = paginaPreguicosa(() => import("@/pages/public/PublicMatricula"));
+const AssinarMetodo = paginaPreguicosa(() => import("@/pages/public/AssinarMetodo"));
 const PrimeiroAcesso = paginaPreguicosa(() => import("@/pages/public/PrimeiroAcesso"));
 const PararContatoSite = paginaPreguicosa(() => import("@/pages/public/PararContatoSite"));
 const PesquisaMercado = paginaPreguicosa(() => import("@/pages/public/PesquisaMercado"));
@@ -271,6 +272,8 @@ const App = () => (
 
               {/* Auto-matrícula pública por slug da academia (sem login) */}
               <Route path="/p/:slug" element={<PublicMatricula />} />
+              {/* A assinatura do Método ARKE pelo link (cadastro + primeira mensalidade) */}
+              <Route path="/metodo" element={<AssinarMetodo />} />
               {/* Primeiro acesso de quem a academia já cadastrou (QR Code da recepção) */}
               <Route path="/p/:slug/primeiro-acesso" element={<PrimeiroAcesso />} />
               {/* Tela de entrar com a marca da academia: o link que ela divulga e o app instalado */}
