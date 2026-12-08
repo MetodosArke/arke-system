@@ -129,6 +129,7 @@ function Nav() {
           <MarcaArkeFit brilho decorativo className="h-7 w-auto" />
         </Ancora>
         <div className="hidden items-center gap-7 text-sm text-foreground/65 md:flex">
+          <Ancora para="diferente" className="transition-colors hover:text-foreground">Por que ArkeFit</Ancora>
           <Ancora para="como-funciona" className="transition-colors hover:text-foreground">Como funciona</Ancora>
           <Ancora para="recursos" className="transition-colors hover:text-foreground">Recursos</Ancora>
           <Ancora para="metodo" className="transition-colors hover:text-foreground">Método ARKE</Ancora>
@@ -254,7 +255,7 @@ function Hero() {
         <div>
           <Aparecer>
             <Selo>
-              <Sparkles className="h-3.5 w-3.5" aria-hidden /> Retenção e cobrança para academias
+              <Sparkles className="h-3.5 w-3.5" aria-hidden /> Metodologia, equipe e tecnologia para academias
             </Selo>
           </Aparecer>
           <Aparecer atraso={0.05}>
@@ -266,8 +267,8 @@ function Hero() {
           </Aparecer>
           <Aparecer atraso={0.12}>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/65">
-              O ArkeFit percebe quando ele começa a parar e põe cada sinal na fila certa, com prazo e responsável. A mensalidade cai sozinha no
-              cartão.
+              O ArkeFit não é só mais um sistema de gestão. Ele percebe quando o aluno começa a parar e põe cada sinal na fila certa, com prazo e
+              responsável. E, quando a academia quer ir além, soma uma metodologia própria e uma equipe de mentores e nutricionistas da ArkeFit.
             </p>
           </Aparecer>
           <Aparecer atraso={0.18}>
@@ -431,6 +432,71 @@ function FaixaAcademia() {
             Todo mês, alguns alunos começam a parar. <span className="lp-gradiente">O ArkeFit mostra quem são.</span>
           </p>
         </Aparecer>
+      </div>
+    </section>
+  );
+}
+
+// ——— Mais que um sistema de gestão ———
+
+const PILARES: [typeof Wallet, string, string][] = [
+  [Target, "Metodologia", "Um caminho com começo, meio e evolução: M.A.P.A.®, B.A.S.E.®, R.O.T.A.®, A.P.E.X.® e L.E.G.A.D.O.®."],
+  [HeartPulse, "Equipe", "Mentores e nutricionistas da ArkeFit acompanham à distância o aluno que compra o Método, sem pesar na sua equipe."],
+  [Smartphone, "Tecnologia", "Painel da academia, app do aluno, cobrança, catraca e nota fiscal, ligados no mesmo lugar."],
+];
+
+/** O que o ArkeFit faz além da gestão. Cada item existe no sistema publicado. */
+const ALEM_DA_GESTAO: [typeof Wallet, string, string][] = [
+  [ListChecks, "Mapa de entrada", "Um questionário que mostra os 8 pilares do aluno e gera um relatório para ele, já no primeiro acesso."],
+  [Sparkles, "Leitura postural pelo celular", "Fotos de frente e de perfil viram uma triagem de postura com desenho. As fotos não saem do aparelho."],
+  [UserX, "Ronda diária", "A lista de quem contatar hoje, entre alunos e interessados, com o texto pronto para a recepção."],
+  [CalendarClock, "Mentoria com agenda", "Pré-consulta, check-in semanal e um score do aluno, com o mentor atribuído pela menor carga."],
+  [FileText, "Dieta da nutricionista", "A nutricionista importa a dieta do PDF e o aluno a vê no app."],
+  [MessageCircle, "Central de Ajuda com assistente", "Ajuda dentro de cada tela, e um assistente que responde sobre o sistema."],
+  [Building2, "Academia parceira", "Um dia de avaliações na sua academia; quem compra o Método rende comissão recorrente para ela."],
+  [ShieldCheck, "Saúde com acesso restrito", "Dor, anamnese e dieta só para quem atende o aluno. A recepção não vê."],
+];
+
+function Diferente() {
+  return (
+    <section id="diferente" className="scroll-mt-20 py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <Aparecer>
+          <Selo>Por que ArkeFit</Selo>
+          <h2 className="mt-5 max-w-3xl text-3xl font-bold text-foreground sm:text-4xl">
+            Não é só mais um sistema de gestão. <span className="text-foreground/65">É método, gente e tecnologia juntos.</span>
+          </h2>
+        </Aparecer>
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          {PILARES.map(([Icone, titulo, texto], i) => (
+            <Aparecer key={titulo} atraso={i * 0.06} className="h-full">
+              <div className="h-full rounded-3xl border border-primary/20 bg-primary/[0.04] p-6">
+                <span className="inline-flex rounded-xl bg-primary/10 p-2.5 ring-1 ring-primary/20">
+                  <Icone className="h-5 w-5 text-primary" aria-hidden />
+                </span>
+                <h3 className="mt-4 text-xl font-bold text-foreground">{titulo}</h3>
+                <p className="mt-2 text-foreground/70">{texto}</p>
+              </div>
+            </Aparecer>
+          ))}
+        </div>
+        <Aparecer>
+          <h3 className="mt-16 text-xl font-bold text-foreground">O que vem além da gestão</h3>
+        </Aparecer>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {ALEM_DA_GESTAO.map(([Icone, titulo, texto], i) => (
+            <Aparecer key={titulo} atraso={(i % 4) * 0.05} className="h-full">
+              <div
+                onPointerMove={acompanharPonteiro}
+                className="lp-cartao h-full rounded-2xl border border-white/10 bg-white/[0.025] p-4 transition-colors hover:border-primary/30 sm:p-5"
+              >
+                <Icone className="h-5 w-5 text-primary" aria-hidden />
+                <h4 className="mt-3 font-bold text-foreground">{titulo}</h4>
+                <p className="mt-1 text-sm text-foreground/65">{texto}</p>
+              </div>
+            </Aparecer>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -900,6 +966,10 @@ function Fundadores() {
 // ——— Perguntas ———
 
 const PERGUNTAS: [string, string][] = [
+  [
+    "O ArkeFit é só mais um sistema de gestão?",
+    "Não. A gestão (cobrança, catraca, nota fiscal, app) vem em todo plano, e por cima dela vêm a fila de retenção, o Mapa de entrada, a leitura postural e a ronda diária. Quem quer ir além vende o Método ARKE, com a metodologia e a equipe de mentores e nutricionistas da ArkeFit.",
+  ],
   ["Preciso trocar de catraca?", "Control iD, Topdata, Toletus, Intelbras e Hikvision funcionam com o ArkeFit, com digital, cartão e, nos modelos com leitor facial, o rosto. O modelo exato é conferido na implantação, e outras marcas são avaliadas e integradas conforme o equipamento."],
   [
     "Como trago os alunos do sistema que uso hoje?",
@@ -1124,9 +1194,9 @@ function Rodape() {
   );
 }
 
-const TITULO = "ArkeFit — Retenção e cobrança automática para academias";
+const TITULO = "ArkeFit — Metodologia, equipe e tecnologia para academias";
 const DESCRICAO =
-  "Sinais de evasão viram tarefas com prazo e responsável, e a cobrança automática no cartão tira a inadimplência do esquecimento. Com app do aluno, catraca e nota fiscal.";
+  "Mais que um sistema de gestão: sinais de evasão viram tarefas com prazo e responsável, a cobrança é automática e a academia pode somar o Método ARKE, com mentores e nutricionistas da ArkeFit.";
 
 /** A página de vendas, na raiz de arkefit.com.br para quem chega de fora. */
 export default function Landing() {
@@ -1155,6 +1225,7 @@ export default function Landing() {
         <Hero />
         <Numeros />
         <FaixaAcademia />
+        <Diferente />
         <Jornada />
         <PorDentro />
         <Recursos />

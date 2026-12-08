@@ -1393,3 +1393,17 @@ Os artigos Mapa ARKE (o link público), Leitura postural (a autoleitura), Comerc
 - **Defeito plantado:** tirar a comparação dos achados em `leitura.ts` derrubou o teste "recusa achado que a regra não dá, achado a menos e faixa trocada"; desfeito.
 - **O check:** `npm run check` sem erro (tipos; lint com 0 erros e 143 avisos, um a mais que antes, o `react-refresh` do `CameraComTimer`; 65 funções sem erro de tipo no Deno; 0 vulnerabilidades no app e no Gateway).
 - **A suíte inteira** (`npx vitest run`, com um worker só: a máquina tem 4 GB e os workers em paralelo trocavam memória): 270 arquivos, 2.183 testes. Dois falharam e foram corrigidos e rodados de novo: `ajuda/catalogo` (o artigo Comercial, da Visão Master, ligava para o artigo Leitura postural, que é da academia; o link saiu) e `repasseParceira.guarda` (lia as migrations sem normalizar a quebra de linha e falhava em checkout com CRLF, no Windows; agora normaliza). Os testes novos: `mapa/autoleitura.test.ts` (8), `PreviaDoMapa.test.tsx` (4) e `autoleituraPostural.guarda.test.ts` (12).
+
+## Ajustes de uso de 07/12/2026: app do aluno do Método, ficha em tela própria, rotas e site (08/12/2026)
+
+**Por quê.** O responsável usou o sistema e anotou o que faltava. Daí saíram as prioridades: o cadastro do Método pelo link sem mentor (resolvido à parte, em `metodo-arke.md`, "O mentor é atribuído sozinho"), o app do aluno do Método, as abas laterais e as rotas. O site ficou por último.
+
+- **App do aluno do Método.**
+  - O botão de ativar os avisos fica visível (`CartaoDosAvisos`, `InterruptorDeAvisos`).
+  - O relatório do Mapa fica disponível desde o primeiro acesso (`temRelatorioDoMapaNoApp`).
+  - A autoleitura postural entra no acolhimento e em "Seu Mapa". A gravação é pela RPC `gravar_autoleitura_do_aluno` (`20261497010000`): o aluno vem do `auth.uid()`, com o Método ativo; a sessão simulada é recusada; as conferências são as da pré-consulta (sem foto, versão da regra, chaves e formato dos pontos).
+- **A ficha do aluno vira tela própria** em `/admin/alunos/:alunoId`, com o botão Voltar. As outras 12 abas laterais ficam para as próximas rodadas.
+- **Rotas e destinos.** `rotasDestinos.guarda` confere cada destino (menu, botões, Próxima Ação, push e e-mail) contra as rotas que existem e contra o acesso do perfil. A guarda achou um defeito: os botões Prescrever da fila apareciam para todos os papéis. Agora só aparecem para quem pode prescrever (`podePrescrever`).
+- **Site.** A página passa a dizer o que o ArkeFit é além da gestão: o selo e o título viram "Metodologia, equipe e tecnologia para academias". Entra a seção "Por que ArkeFit", com três pilares (metodologia, equipe e tecnologia) e oito recursos que vão além da gestão: Mapa, leitura postural, Ronda diária, mentoria com agenda, dieta do PDF, Central com assistente, academia parceira e saúde com acesso restrito. Entra também a pergunta "É só mais um sistema de gestão?". A estimativa da composição corporal ficou fora, porque o interruptor dela segue desligado até a calibração.
+
+**Conferido:** a migration `20261497010000` aplicada em produção, com o histórico renovado (última versão `20261497010000`). Os tipos gerados não mudaram. O índice da Central já estava em dia, e `assistente-academia` foi publicado. Na suíte, 285 arquivos e 2.304 testes antes do site; depois do site, `tsc` limpo e as guardas de rotas, acessibilidade e números com 76 testes verdes.
