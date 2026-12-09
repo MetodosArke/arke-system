@@ -30,6 +30,8 @@ import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { bibliotecaDoEscopo, exercicioDoEscopo, type EscopoPrescricao } from "@/components/prescricao/escopo";
 import { TreinoDoZero } from "@/components/prescricao/TreinoDoZero";
 import { SugerirPeloMapa } from "@/components/prescricao/SugerirPeloMapa";
+import { AprovacoesDoCoordenador } from "@/components/prescricao/AprovacoesDoCoordenador";
+import { LIMITE_MUDANCA, mudancaDaFicha } from "@/lib/fichaPeloMapa";
 import { SugestaoProgressao } from "@/components/prescricao/SugestaoProgressao";
 import { doresDoUltimoMapa } from "@/components/mapa/consultasMapa";
 import { itensDoSnapshot, itensParaPublicar, problemaDoTreinoDoZero, type ItemDoZero } from "@/lib/treinoDoZero";
@@ -175,6 +177,8 @@ export function PrescricaoTreino({
   // só para este aluno (09/10/2026).
   const [origem, setOrigem] = useState<"modelo" | "zero">("modelo");
   const [itensDoZero, setItensDoZero] = useState<ItemDoZero[]>([]);
+  // A ficha que veio do Mapa: a base para medir quanto o professor mudou (regra do coordenador).
+  const [fichaSugerida, setFichaSugerida] = useState<ItemDoZero[] | null>(null);
   // Editar o treino já publicado (10/11/2026): o conteúdo vai para o editor do
   // zero, e publicar gera uma versão nova; a anterior fica inativa no histórico.
   const [editando, setEditando] = useState<{ id: string; titulo: string } | null>(null);
@@ -386,17 +390,47 @@ export function PrescricaoTreino({
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["modelo-treino-exercicios", modeloSelecionado] }),
   });
 
+  const organizacaoDaAcademia = escopo.tipo === "academia" ? escopo.organizationId : null;
+  const coordenacao = useQuery({
+    queryKey: ["coordenacao-treino", organizacaoDaAcademia, user?.id ?? null],
+    enabled: !!organizacaoDaAcademia && !!user?.id,
+    queryFn: async () => {
+      const [tem, eu] = await Promise.all([
+        supabase.rpc("academia_tem_coordenador", { _organization_id: organizacaoDaAcademia! }),
+        supabase.from("organization_members").select("role, coordenador").eq("organization_id", organizacaoDaAcademia!).eq("user_id", user!.id).maybeSingle(),
+      ]);
+      if (tem.error) throw tem.error;
+      if (eu.error) throw eu.error;
+      // Quem decide (o coordenador e a gestão) publica direto.
+      const decide = eu.data?.role === "gestor" || !!eu.data?.coordenador;
+      return { regraValendo: tem.data === true && !decide, decide };
+    },
+  });
+  const mudancaAtual = fichaSugerida ? mudancaDaFicha(fichaSugerida, itensDoZero) : 0;
+  const vaiAoCoordenador = origem === "zero" && !!coordenacao.data?.regraValendo && mudancaAtual > LIMITE_MUDANCA;
+
   const publicar = useMutation({
     mutationFn: async (
       dados: { aluno: string; titulo: string; validadeFim: string; substitui?: string } & (
         | { origem: "modelo"; modelo: string }
-        | { origem: "zero"; itens: ItemDoZero[] }
+        | { origem: "zero"; itens: ItemDoZero[]; aoCoordenador?: number }
       )
     ) => {
       if (dados.origem === "zero") {
         if (!dados.aluno || !dados.titulo) throw new Error("Preencha aluno e título");
         const problema = problemaDoTreinoDoZero(dados.itens);
         if (problema) throw new Error(problema);
+        if (dados.aoCoordenador !== undefined) {
+          const { error } = await supabase.rpc("pedir_aprovacao_treino", {
+            _aluno_id: dados.aluno,
+            _titulo: dados.titulo,
+            _itens: itensParaPublicar(dados.itens),
+            _mudanca: Math.round(dados.aoCoordenador * 1000) / 1000,
+            _validade_fim: dados.validadeFim || undefined,
+          });
+          if (error) throw error;
+          return;
+        }
         const { error } = await supabase.rpc("publicar_treino_do_zero", {
           _aluno_id: dados.aluno,
           _titulo: dados.titulo,
@@ -420,9 +454,12 @@ export function PrescricaoTreino({
       if (error) throw error;
     },
     onSuccess: (_, dados) => {
+      const aoCoordenador = dados.origem === "zero" && dados.aoCoordenador !== undefined;
       toast({
-        title: dados.substitui ? "Treino atualizado!" : "Treino publicado!",
-        description: dados.substitui
+        title: aoCoordenador ? "Ficha enviada ao coordenador" : dados.substitui ? "Treino atualizado!" : "Treino publicado!",
+        description: aoCoordenador
+          ? "Ela mudou mais de 40% da sugerida pelo Mapa. O aluno recebe assim que o coordenador aprovar."
+          : dados.substitui
           ? "A versão nova já está com o aluno; a anterior ficou no histórico, como inativa."
           : "O snapshot foi congelado e já está disponível para o aluno.",
       });
@@ -430,6 +467,8 @@ export function PrescricaoTreino({
       setTituloPublicar("");
       setValidadeFim("");
       if (dados.origem === "zero") {
+        setFichaSugerida(null);
+        void queryClient.invalidateQueries({ queryKey: ["aprovacoes-treino"] });
         setItensDoZero([]);
         descartarTreinoDoZero();
       }
@@ -448,7 +487,15 @@ export function PrescricaoTreino({
   const publicarAgora = () =>
     publicar.mutate(
       origem === "zero"
-        ? { origem, aluno: alunoPublicar, itens: itensDoZero, titulo: tituloPublicar, validadeFim, substitui: editando?.id }
+        ? {
+            origem,
+            aluno: alunoPublicar,
+            itens: itensDoZero,
+            titulo: tituloPublicar,
+            validadeFim,
+            substitui: editando?.id,
+            ...(vaiAoCoordenador ? { aoCoordenador: mudancaAtual } : {}),
+          }
         : { origem, aluno: alunoPublicar, modelo: modeloPublicar, titulo: tituloPublicar, validadeFim }
     );
 
@@ -664,6 +711,9 @@ export function PrescricaoTreino({
         </TabsContent>
 
         <TabsContent value="publicar">
+          {organizacaoDaAcademia && coordenacao.data && (
+            <AprovacoesDoCoordenador organizationId={organizacaoDaAcademia} podeDecidir={coordenacao.data.decide} alunos={alunos} />
+          )}
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-base">Publicar treino</CardTitle>
@@ -763,7 +813,10 @@ export function PrescricaoTreino({
                       alunoId={alunoPublicar}
                       primeiroTreinoEm={historico.length ? historico[historico.length - 1].created_at : null}
                       exercicios={bibliotecaExercicios}
-                      onAplicar={setItensDoZero}
+                      onAplicar={(itens) => {
+                        setItensDoZero(itens);
+                        setFichaSugerida(itens);
+                      }}
                     />
                   )}
                   <TreinoDoZero

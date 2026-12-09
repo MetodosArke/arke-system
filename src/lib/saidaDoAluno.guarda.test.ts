@@ -89,6 +89,7 @@ function tabelasComAluno(): Set<string> {
  */
 const FICAM: Record<string, string> = {
   aluno_habitos: "só o pilar, o número do hábito escolhido e as datas marcadas, sem texto; com o aluno anonimizado não identifica ninguém, e a exclusão apaga pela cascata",
+  treino_aprovacoes: "a ficha pedida ao coordenador (exercícios e séries, sem texto de saúde); com o aluno anonimizado não identifica ninguém, e a exclusão apaga pela cascata",
   comissoes_parceira: "registro financeiro da comissão paga à parceira (Módulo Parceiro); não leva nome nem saúde, só o id do aluno, que já fica anonimizado",
   aluno_assinaturas: "registro financeiro do Método, guardado pelo prazo legal",
   aluno_matriculas_academia: "registro financeiro do plano da academia",

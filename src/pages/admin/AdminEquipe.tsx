@@ -39,6 +39,8 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 interface MembroRow {
+  id: string;
+  coordenador: boolean;
   user_id: string;
   role: string;
   status: string;
@@ -68,7 +70,7 @@ export default function AdminEquipe() {
     queryFn: async () => {
       const { data: membros, error } = await supabase
         .from("organization_members")
-        .select("user_id, role, status")
+        .select("id, user_id, role, status, coordenador")
         .eq("organization_id", organization!.id)
         .in("role", ["gestor", "professor", "nutricionista", "recepcao"])
         .order("role");
@@ -104,6 +106,19 @@ export default function AdminEquipe() {
     },
     onError: (error: Error) =>
       toast({ title: "Erro ao atualizar status", description: error.message, variant: "destructive" }),
+  });
+
+  // O coordenador aprova a ficha que mudou mais de 40% da sugerida pelo Mapa (09/12/2026).
+  const alternarCoordenador = useMutation({
+    mutationFn: async (membro: MembroRow) => {
+      const { error } = await supabase.rpc("definir_coordenador", { _member_id: membro.id, _coordenador: !membro.coordenador });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: "Coordenador atualizado." });
+      invalidarEquipe();
+    },
+    onError: (error: Error) => toast({ title: "Erro ao definir o coordenador", description: error.message, variant: "destructive" }),
   });
 
   const remover = useMutation({
@@ -169,7 +184,21 @@ export default function AdminEquipe() {
                       </button>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{PAPEL_LABEL[membro.role] ?? membro.role}</Badge>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <Badge variant="secondary">{PAPEL_LABEL[membro.role] ?? membro.role}</Badge>
+                        {membro.coordenador && <Badge>Coordenador</Badge>}
+                        {membro.role === "professor" && membro.status === "active" && (
+                          <Button
+                            variant="link"
+                            size="sm"
+                            className="h-6 px-1 text-xs"
+                            disabled={alternarCoordenador.isPending}
+                            onClick={() => alternarCoordenador.mutate(membro)}
+                          >
+                            {membro.coordenador ? "Tirar coordenador" : "Tornar coordenador"}
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <Badge variant={membro.status === "active" ? "default" : "outline"}>
@@ -298,19 +327,19 @@ export default function AdminEquipe() {
         onOpenChange={(open) => !open && setPerfilAberto(null)}
         onEditar={(membro) => {
           setPerfilAberto(null);
-          setEditando(membro);
+          setEditando(membro as MembroRow);
         }}
         onInativar={(membro) => {
           setPerfilAberto(null);
           if (membro.status === "active") {
-            setInativando(membro);
+            setInativando(membro as MembroRow);
           } else {
-            alternarStatus.mutate(membro);
+            alternarStatus.mutate(membro as MembroRow);
           }
         }}
         onRemover={(membro) => {
           setPerfilAberto(null);
-          setRemovendo(membro);
+          setRemovendo(membro as MembroRow);
         }}
       />
     </div>

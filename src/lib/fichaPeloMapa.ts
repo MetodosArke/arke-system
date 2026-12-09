@@ -38,3 +38,28 @@ export function semanasDeTreino(primeiroTreinoEm: string | null | undefined, ago
   const dias = (agora.getTime() - new Date(primeiroTreinoEm).getTime()) / 86_400_000;
   return Math.max(0, Math.floor(dias / 7));
 }
+
+/** Acima disto, a ficha que partiu do Mapa vai ao coordenador (a regra do EcoMQV, com o nosso número). */
+export const LIMITE_MUDANCA = 0.4;
+
+type ItemComparado = Pick<ItemDoZero, "exercicio_id" | "divisao" | "series_lista">;
+const chaveItem = (i: ItemComparado) => `${i.divisao}|${i.exercicio_id}`;
+const formaSeries = (i: ItemComparado) => i.series_lista.map((s) => `${s.reps}/${s.descanso_seg}`).join(",");
+
+/**
+ * Quanto a ficha final mudou da sugerida pelo Mapa, de 0 a 1: cada exercício
+ * tirado, trocado de dia ou com séries diferentes conta um, e cada exercício
+ * novo também; dividido pelo tamanho da sugerida.
+ */
+export function mudancaDaFicha(sugerida: ItemComparado[], final: ItemComparado[]): number {
+  if (sugerida.length === 0) return 0;
+  const finais = new Map(final.map((i) => [chaveItem(i), i]));
+  let mudou = 0;
+  for (const s of sugerida) {
+    const f = finais.get(chaveItem(s));
+    if (!f || formaSeries(f) !== formaSeries(s)) mudou++;
+  }
+  const chavesSugeridas = new Set(sugerida.map(chaveItem));
+  mudou += final.filter((f) => !chavesSugeridas.has(chaveItem(f))).length;
+  return Math.min(1, mudou / sugerida.length);
+}
