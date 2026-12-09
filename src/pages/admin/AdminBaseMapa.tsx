@@ -17,7 +17,7 @@ import { ROTULO_PILAR, TEXTO_PERFIL } from "@/lib/mapa/conteudo";
 import { baseDoMapa, DIAS_NOVO_MAPA, type BaseDoMapa, type MapaDoAluno } from "@/lib/mapa/baseDoMapa";
 
 const FAIXAS: Faixa[] = ["em_dia", "atencao", "prioridade", "cuidado"];
-const COR_FAIXA: Record<Faixa, string> = { em_dia: "bg-success", atencao: "bg-primary", prioridade: "bg-warning", cuidado: "bg-destructive" };
+const COR_FAIXA: Record<Faixa, string> = { em_dia: "bg-success", atencao: "bg-primary/40", prioridade: "bg-warning", cuidado: "bg-destructive" };
 
 type Dados = { base: BaseDoMapa; ativos: number };
 

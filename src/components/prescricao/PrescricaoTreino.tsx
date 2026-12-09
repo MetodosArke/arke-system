@@ -473,7 +473,8 @@ export function PrescricaoTreino({
         descartarTreinoDoZero();
       }
       void queryClient.invalidateQueries({ queryKey: ["treinos-historico", alunoPublicar] });
-      aoPublicar?.();
+      // Ficha que foi ao coordenador não foi publicada: fica na tela, com o pedido no topo da aba.
+      if (!aoCoordenador) aoPublicar?.();
     },
     onError: (error: Error) => toast({ title: "Erro ao publicar", description: error.message, variant: "destructive" }),
   });
@@ -916,7 +917,7 @@ export function PrescricaoTreino({
               </div>
               {rodape === "embutido" && (
                 <Button className="w-full" disabled={!podePublicar} onClick={publicarAgora}>
-                  {publicar.isPending ? "Publicando..." : "Publicar treino"}
+                  {publicar.isPending ? "Enviando..." : vaiAoCoordenador ? "Enviar ao coordenador" : "Publicar treino"}
                 </Button>
               )}
             </CardContent>
@@ -1010,7 +1011,7 @@ export function PrescricaoTreino({
               disabled={!podePublicar}
               onClick={publicarAgora}
             >
-              {publicar.isPending ? "Publicando..." : "Salvar e Publicar B.A.S.E.®"}
+              {publicar.isPending ? "Enviando..." : vaiAoCoordenador ? "Enviar ao coordenador" : "Salvar e Publicar B.A.S.E.®"}
             </Button>
           </div>
         </div>
