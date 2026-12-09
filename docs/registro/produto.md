@@ -1473,7 +1473,7 @@ O conteúdo foi aprovado pelo Jean sem mudança, pelo PDF "Treino sugerido e há
 - **Onde aparece:** no editor do professor, em **Começar do zero**, o quadro **Ficha pelo Mapa** (`SugerirPeloMapa`) enche a lista. O professor ajusta e publica com o registro dele. Só o primeiro treino do aluno novo sai sozinho, como decidido em 08/12.
 - **A fase** sai do tempo desde o primeiro treino (até 4 semanas Adaptação, até 12 Base). O perfil põe teto: Recomeço e Vitalidade na Base, Cuidado Especial na Adaptação.
 - **Sem migration:** a ficha usa só exercícios que o acervo já tem. O que faltar no acervo volta listado e não entra.
-- **Fica para depois:** a regra do EcoMQV de "mudança acima de 40% só com o coordenador". O ArkeFit não tem o papel de coordenador hoje, e criar um papel novo é decisão.
+- **Fica para depois:** a regra do EcoMQV de "mudança acima de 40% só com o coordenador". O ArkeFit não tem o papel de coordenador hoje, e criar um papel novo é decisão. Superado em 09/12/2026: o coordenador entrou (seção abaixo).
 - **Já existia:** o aviso de ficha vencida e de ficha com mais de 90 dias está na Minha Carteira (PR #478).
 
 ## Base pelo Mapa: o BI por perfil (08/12/2026)
