@@ -1482,4 +1482,4 @@ O conteúdo foi aprovado pelo Jean sem mudança, pelo PDF "Treino sugerido e há
 - **A regra** mora em `src/lib/mapa/baseDoMapa.ts`, pura e com teste. A tela lê pelo RLS de quem pede, sem função nova e sem migration.
 - **Só a gestão:** a tela junta respostas de saúde (sempre em número). A recepção não vê saúde.
 - **Item 2 já existia:** a Minha Carteira (PR #478) já tinha o perfil e o "Como atender".
-- **Fica para depois:** mandar uma lista direto para a Ronda como campanha. Hoje o nome leva à ficha.
+- **As listas na Ronda (decidido no mesmo dia):** o botão **Levar à Ronda** chama `levar_base_mapa_a_ronda` (migration `20261500010000`). A função é `security definer`, só para o gestor, e confere se o aluno é da academia. Usa o índice único da Ronda (dia, fase, aluno), então a lista repetida não duplica. As fases: indicação vira `indicacao`, ajuste vira `risco` e Mapa com mais de 90 dias vira `renovacao`. A `check_rota` ficou de fora porque é ligada a um marco do Mapa. Conferido em transação desfeita: o gestor levou 3 alunos, a repetição levou 0, e a recepção e a lista desconhecida foram recusadas.
