@@ -1,9 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { invalidarRonda } from "@/lib/rondaDiaria";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { respostasDosMapas } from "@/components/mapa/consultasMapa";
 import { hojeBrasilia } from "@/lib/dataBrasilia";
@@ -111,13 +114,50 @@ function Barra({ rotulo, total, de }: { rotulo: string; total: number; de: numbe
   );
 }
 
-function Lista({ titulo, vazio, itens }: { titulo: string; vazio: string; itens: { alunoId: string; nome: string; extra?: string }[] }) {
+type ChaveLista = "indicam" | "ajuste" | "novo_mapa";
+
+function Lista({
+  titulo,
+  vazio,
+  itens,
+  lista,
+}: {
+  titulo: string;
+  vazio: string;
+  itens: { alunoId: string; nome: string; extra?: string }[];
+  lista: ChaveLista;
+}) {
+  const { organization } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  // A lista vira itens da Ronda de hoje; quem já está nela hoje, na mesma fase, não repete.
+  const levar = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const { data, error } = await supabase.rpc("levar_base_mapa_a_ronda", {
+        _organization_id: organization!.id,
+        _lista: lista,
+        _alunos: ids,
+      });
+      if (error) throw error;
+      return data ?? 0;
+    },
+    onSuccess: (n) => {
+      invalidarRonda(queryClient);
+      toast({ title: n ? `${n} ${n === 1 ? "aluno entrou" : "alunos entraram"} na Ronda de hoje` : "Todos já estavam na Ronda de hoje" });
+    },
+    onError: (e: Error) => toast({ title: "Não foi possível levar à Ronda", description: e.message, variant: "destructive" }),
+  });
   return (
     <Card>
-      <CardHeader className="pb-2">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
         <CardTitle className="text-base">
           {titulo} <span className="text-sm font-normal text-muted-foreground">({itens.length})</span>
         </CardTitle>
+        {itens.length > 0 && (
+          <Button size="sm" variant="outline" disabled={levar.isPending} onClick={() => levar.mutate(itens.slice(0, 500).map((i) => i.alunoId))}>
+            {levar.isPending ? "Levando…" : "Levar à Ronda"}
+          </Button>
+        )}
       </CardHeader>
       <CardContent>
         {itens.length === 0 ? (
@@ -209,12 +249,13 @@ function Conteudo({ base, ativos }: Dados) {
         </CardContent>
       </Card>
       <div className="grid gap-4 lg:grid-cols-3">
-        <Lista titulo="Tendem a indicar" vazio="Ninguém com indicação no último Check de Rota." itens={base.listas.indicam} />
-        <Lista titulo="Pedem ajuste" vazio="Ninguém com plano de ajuste no último Check de Rota." itens={base.listas.pedemAjuste} />
+        <Lista titulo="Tendem a indicar" vazio="Ninguém com indicação no último Check de Rota." itens={base.listas.indicam} lista="indicam" />
+        <Lista titulo="Pedem ajuste" vazio="Ninguém com plano de ajuste no último Check de Rota." itens={base.listas.pedemAjuste} lista="ajuste" />
         <Lista
           titulo={`Mapa com mais de ${DIAS_NOVO_MAPA} dias`}
           vazio="Todos os Mapas estão em dia."
           itens={base.listas.refazerMapa.map((r) => ({ ...r, extra: `${r.dias} dias` }))}
+          lista="novo_mapa"
         />
       </div>
     </>

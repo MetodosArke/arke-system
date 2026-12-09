@@ -12339,6 +12339,10 @@ export type Database = {
         Args: { _aluno_id: string }
         Returns: string
       }
+      levar_base_mapa_a_ronda: {
+        Args: { _alunos: string[]; _lista: string; _organization_id: string }
+        Returns: number
+      }
       liberar_progressao_aluno: {
         Args: { _aluno_id: string; _observacao?: string }
         Returns: undefined

@@ -41,6 +41,6 @@ Em **Inteligência → Base pelo Mapa**, a gestão vê a academia pelo Mapa ARKE
 - **Perfil principal**: quantos alunos em cada perfil (Recomeço, Rotina Intensa, Cuidado Especial, Equilíbrio, Alta Performance, Vitalidade). Serve para escolher aulas, horários e campanhas.
 - **Dores por região**: de quem relatou dor, onde dói. Ajuda a decidir o que reforçar na equipe e no acervo.
 - **Os 8 pilares por faixa**: em cada pilar, quantos estão em dia, em atenção, em prioridade ou em cuidado especial.
-- **As listas**: quem **tende a indicar** (o último Check de Rota terminou em indicação), quem **pede ajuste** (terminou em plano de ajuste) e quem tem o **Mapa com mais de 90 dias**, que pede um novo. O nome leva à ficha do aluno.
+- **As listas**: quem **tende a indicar** (o último Check de Rota terminou em indicação), quem **pede ajuste** (terminou em plano de ajuste) e quem tem o **Mapa com mais de 90 dias**, que pede um novo. O nome leva à ficha do aluno, e o botão **Levar à Ronda** põe a lista inteira na Ronda de hoje: quem tende a indicar entra como **Indicação**, quem pede ajuste como **Risco** e o Mapa antigo como **Renovação**. O motivo aparece sem dado de saúde, porque a recepção também trabalha a Ronda. Quem já está na Ronda de hoje, na mesma fase, não repete.
 
 Só a gestão abre esta tela, porque ela junta respostas de saúde, sempre em número. Ninguém vê a resposta de um aluno por aqui. O aluno do Método só entra se a academia puder ver o Mapa dele.
