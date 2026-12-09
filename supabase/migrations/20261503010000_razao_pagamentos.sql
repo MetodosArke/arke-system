@@ -51,6 +51,22 @@ create table public.razao_falhas (
 comment on table public.razao_falhas is
   'Lançamento que falhou. A cobrança seguiu (o razão é espelho); a conciliação aponta o furo. Só o servidor lê e grava.';
 
+create table public.razao_conciliacoes (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid references public.organizations(id) on delete restrict,
+  dia date not null,
+  movimentos_provedor integer not null default 0,
+  cobrancas_conferidas integer not null default 0,
+  diferencas jsonb not null default '[]'::jsonb,
+  situacao text not null check (situacao in ('ok', 'com_diferenca', 'erro')),
+  executada_em timestamptz not null default now()
+);
+comment on table public.razao_conciliacoes is
+  'Conciliação diária do razão com o extrato de cada conta Asaas (organization_id nulo = a da ArkeFit). Grava o asaas-reconciliar.';
+create index idx_razao_conciliacoes_org_dia on public.razao_conciliacoes (organization_id, dia desc);
+alter table public.razao_conciliacoes enable row level security;
+revoke all on public.razao_conciliacoes from anon, authenticated;
+
 alter table public.razao_contas enable row level security;
 alter table public.razao_lancamentos enable row level security;
 alter table public.razao_falhas enable row level security;

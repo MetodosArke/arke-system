@@ -20,6 +20,7 @@ import {
   type PagamentoAsaas,
 } from "./fluxo.ts";
 import { chaveCombinaComAmbiente } from "../nfse-emitir/fluxo.ts";
+import { centavosAsaas, compararExtrato, type MovimentoExtrato } from "./razao.ts";
 import { servir } from "../_shared/servir.ts";
 import { resumoDoErro } from "../_shared/resumoDoErro.ts";
 
@@ -267,6 +268,72 @@ async function varrerConta(
   return { naoConferidas, orfas };
 }
 
+// Razão de pagamentos (degrau 1, spec 2026-12-09-razao-pagamentos): confere o
+// extrato de ontem desta conta Asaas contra o razão e grava razao_conciliacoes.
+// Falha aqui não entra em ctx.falhas: o razão ainda é espelho, e não pode
+// disparar o alarme da reconciliação que está no ar. A falha fica na própria linha.
+// ponytail: o total por cobrança vem dos últimos 60 dias de extrato; cobrança com
+// movimento mais antigo que isso pode dar diferença falsa. Backoffice (degrau 3) refina.
+type LinhaExtrato = { value: number; type: string; paymentId?: string | null };
+const TABELAS_DO_RAZAO = ["mensalidades", "cobrancas_avulsas", "pagamentos", "cobrancas_b2b"] as const;
+
+async function conciliarRazao(admin: SupabaseClient, conta: ContaDaVarredura, gateway: { api: string; chave: string }) {
+  const organizationId = conta.nome === "academia" ? conta.organizationId : null;
+  const ontem = diaBrasilia(-1);
+  try {
+    const doDiaBruto = await listarTodas<LinhaExtrato>(gateway.api, gateway.chave, `/financialTransactions?startDate=${ontem}&finishDate=${ontem}`);
+    const doDia: MovimentoExtrato[] = doDiaBruto.map((l) => ({ paymentId: l.paymentId ?? null, tipo: l.type, centavos: centavosAsaas(l.value) }));
+    const ids = [...new Set(doDia.map((m) => m.paymentId).filter((x): x is string => !!x))];
+
+    const totalNoExtrato = new Map<string, number>();
+    const saldoNoRazao = new Map<string, number>();
+    if (ids.length > 0) {
+      const janela = await listarTodas<LinhaExtrato>(gateway.api, gateway.chave, `/financialTransactions?startDate=${diaBrasilia(-60)}&finishDate=${ontem}`);
+      for (const l of janela) {
+        if (l.paymentId && ids.includes(l.paymentId)) totalNoExtrato.set(l.paymentId, (totalNoExtrato.get(l.paymentId) ?? 0) + centavosAsaas(l.value));
+      }
+      // asaas_payment_id → (tabela, id) da cobrança, em lotes de 200.
+      const origem = new Map<string, string>();
+      for (const tabela of TABELAS_DO_RAZAO) {
+        for (let i = 0; i < ids.length; i += 200) {
+          const { data, error } = await admin.from(tabela).select("id, asaas_payment_id").in("asaas_payment_id", ids.slice(i, i + 200));
+          if (error) throw new Error(`${tabela}: ${error.code ?? "erro"}`);
+          for (const c of data ?? []) origem.set(c.id as string, c.asaas_payment_id as string);
+        }
+      }
+      const origemIds = [...origem.keys()];
+      for (let i = 0; i < origemIds.length; i += 200) {
+        let consulta = admin
+          .from("razao_lancamentos")
+          .select("origem_id, valor_centavos, razao_contas!inner(tipo, organization_id)")
+          .in("origem_id", origemIds.slice(i, i + 200))
+          .eq("razao_contas.tipo", "saldo_provedor");
+        consulta = organizationId ? consulta.eq("razao_contas.organization_id", organizationId) : consulta.is("razao_contas.organization_id", null);
+        const { data, error } = await consulta;
+        if (error) throw new Error(`razao_lancamentos: ${error.code ?? "erro"}`);
+        for (const l of data ?? []) {
+          const pid = origem.get(l.origem_id as string)!;
+          saldoNoRazao.set(pid, (saldoNoRazao.get(pid) ?? 0) + Number(l.valor_centavos));
+        }
+      }
+    }
+
+    const r = compararExtrato(doDia, totalNoExtrato, saldoNoRazao);
+    const { error } = await admin.from("razao_conciliacoes").insert({
+      organization_id: organizationId,
+      dia: ontem,
+      movimentos_provedor: doDia.length,
+      cobrancas_conferidas: ids.length,
+      diferencas: r.diferencas,
+      situacao: r.ok ? "ok" : "com_diferenca",
+    });
+    if (error) console.error("razao_conciliacoes", resumoDoErro(error));
+  } catch (e) {
+    console.error("Conciliação do razão", resumoDoErro(e));
+    await admin.from("razao_conciliacoes").insert({ organization_id: organizationId, dia: ontem, situacao: "erro" });
+  }
+}
+
 servir("asaas-reconciliar", async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
@@ -360,6 +427,7 @@ servir("asaas-reconciliar", async (req: Request) => {
       const r = await varrerConta(ctx, { nome: "arkefit" }, { api, chave }, abertas, conhecidas, inicio);
       naoConferidas += r.naoConferidas;
       orfas.push(...r.orfas);
+      await conciliarRazao(admin, { nome: "arkefit" }, { api, chave });
 
       // 3. A conta de cada academia que cobra na própria conta (ou já cobrou:
       //    o webhook registrado fica, e a cobrança antiga ainda pode ser
@@ -386,6 +454,7 @@ servir("asaas-reconciliar", async (req: Request) => {
           const ra = await varrerConta(ctx, { nome: "academia", organizationId }, { api, chave: chaveAcademia }, abertas, conhecidas, inicio);
           naoConferidas += ra.naoConferidas;
           orfas.push(...ra.orfas);
+          await conciliarRazao(admin, { nome: "academia", organizationId }, { api, chave: chaveAcademia });
         } catch (e) {
           ctx.falhas.push(`conta da academia ${organizationId}: ${e instanceof Error ? e.message : String(e)}`);
         }

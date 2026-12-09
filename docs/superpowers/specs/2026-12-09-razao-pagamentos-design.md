@@ -93,6 +93,14 @@ O `asaas-reconciliar` já roda e já percorre a conta da ArkeFit e a de cada aca
 2. Somar por cobrança e comparar com os lançamentos de `saldo_provedor` e `taxas_provedor` daquela conta no mesmo dia de liquidação.
 3. Gravar `razao_conciliacoes` e abrir uma tarefa por diferença.
 
+**Ajustes de 09/12, na execução:**
+- A comparação é **por cobrança**, não por dia. O cartão cai no extrato dias depois do pagamento, então o mesmo dia nos dois lados daria diferença falsa.
+- No degrau 1, as diferenças ficam só em `razao_conciliacoes`. A tarefa para a área Financeiro entra com o backoffice (degrau 3), porque as contas da ArkeFit não têm `organization_id` e a fila de tarefas pede um.
+- Formato do extrato conferido no sandbox:
+  - os campos `paymentId`, `type`, `value`, `splitId` e `invoiceId`;
+  - o split sai da conta da ArkeFit como `INTERNAL_TRANSFER_DEBIT`, ligado à cobrança;
+  - a taxa de nota fiscal (`INVOICE_FEE`) vem sem cobrança ligada e é tratada como fora do escopo. Lançá-la como despesa da ArkeFit entra no próximo incremento.
+
 A conciliação **não lança sozinha**. O ajuste é um lançamento `ajuste_conciliacao`, feito por uma função que só a área Financeiro da ArkeFit chama, com as duas etapas e um motivo.
 
 Movimentos do extrato que não são cobrança (transferência para o banco, tarifa de saque) aparecem como diferença "sem origem". A transferência para o banco é registrada como D `transferencias` / C `saldo_provedor`, e a conta `transferencias` entra no próximo incremento. No degrau 1 ela fica marcada como "fora do escopo" na conciliação, sem abrir tarefa.
