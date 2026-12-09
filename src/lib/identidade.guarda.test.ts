@@ -207,7 +207,10 @@ describe("cobrança no perfil simulado", () => {
 // outra pessoa ficava com a conta, e a matrícula que outra academia fizesse
 // depois para a pessoa de verdade se ligava a ela pelo CPF.
 describe("a matrícula pública só com o e-mail provado (pré-sequestro de conta)", () => {
-  const f = ler(FUNCOES, "matricula-publica", "index.ts");
+  // A criação da conta mora em _shared/entradaPublica.ts desde 08/12/2026, usada pela
+  // matrícula pública e pela assinatura do Método pelo link.
+  const m = ler(FUNCOES, "matricula-publica", "index.ts");
+  const f = ler(FUNCOES, "_shared", "entradaPublica.ts");
   const criar = f.slice(f.indexOf("auth.admin.createUser("), f.indexOf("if (createError || !created.user)"));
 
   it("a conta nasce sem senha, sem o e-mail confirmado e marcada como da matrícula pública", () => {
@@ -217,23 +220,29 @@ describe("a matrícula pública só com o e-mail provado (pré-sequestro de cont
     expect(criar).toMatch(/app_metadata: \{ origem: ORIGEM_MATRICULA_PUBLICA \}/);
     expect(ORIGEM_MATRICULA_PUBLICA).toBe("matricula_publica");
     // Nenhum outro jeito de dar senha ou confirmar o e-mail por conta própria.
-    expect(f).not.toMatch(/email_confirm\s*:\s*true/);
-    expect(f).not.toMatch(/updateUserById\(/);
-    expect(f).not.toMatch(/senhaEstaVazada|pwnedpasswords/);
+    for (const t of [f, m, ler(FUNCOES, "metodo-assinar", "index.ts")]) {
+      expect(t).not.toMatch(/email_confirm\s*:\s*true/);
+      expect(t).not.toMatch(/updateUserById\(/);
+      expect(t).not.toMatch(/senhaEstaVazada|pwnedpasswords/);
+    }
+    // As duas entradas criam a conta só por aqui.
+    expect(m).not.toMatch(/auth\.admin\.createUser\(/);
+    expect(ler(FUNCOES, "metodo-assinar", "index.ts")).not.toMatch(/auth\.admin\.createUser\(/);
   });
 
   it("o link de criar a senha sai pelo caminho do primeiro acesso, depois da matrícula gravada", () => {
     expect(f).toMatch(
-      /auth\.resetPasswordForEmail\(email, \{\s+redirectTo: linkDoApp\(Deno\.env\.get\("SITE_URL"\), ROTA_DEFINIR_SENHA\),?\s+\}\)/,
+      /auth\.resetPasswordForEmail\(d\.email, \{\s+redirectTo: linkDoApp\(siteUrl, ROTA_DEFINIR_SENHA\),?\s+\}\)/,
     );
+    for (const t of [m, ler(FUNCOES, "metodo-assinar", "index.ts")]) expect(t).toMatch(/\}, Deno\.env\.get\("SITE_URL"\)\);/);
     expect(ROTA_DEFINIR_SENHA).toBe("/auth/definir-senha");
-    expect(f.indexOf('from("alunos").insert(')).toBeLessThan(f.indexOf("auth.resetPasswordForEmail("));
-    expect(f).toMatch(/return jsonResponse\(\{ ok: true, email_enviado: !envioError \}\)/);
+    expect(f.indexOf('from("alunos")')).toBeLessThan(f.indexOf("auth.resetPasswordForEmail("));
+    expect(m).toMatch(/return jsonResponse\(\{ ok: true, email_enviado: conta\.emailEnviado \}\)/);
   });
 
   it("a tela antiga, que manda a senha, é recusada antes de criar a conta", () => {
-    expect(f.indexOf("if (veioDaTelaAntiga(payload)) return jsonResponse({ error: TELA_ANTIGA }, 400);")).toBeGreaterThan(-1);
-    expect(f.indexOf("veioDaTelaAntiga(payload)")).toBeLessThan(f.indexOf("auth.admin.createUser("));
+    expect(m.indexOf("if (veioDaTelaAntiga(payload)) return jsonResponse({ error: TELA_ANTIGA }, 400);")).toBeGreaterThan(-1);
+    expect(m.indexOf("veioDaTelaAntiga(payload)")).toBeLessThan(m.indexOf("criarContaDeAluno("));
     expect(veioDaTelaAntiga({ email: "a@b.c", password: "123456" })).toBe(true);
     expect(veioDaTelaAntiga({ email: "a@b.c" })).toBe(false);
     expect(veioDaTelaAntiga({ email: "a@b.c", password: "" })).toBe(false);
@@ -241,7 +250,7 @@ describe("a matrícula pública só com o e-mail provado (pré-sequestro de cont
   });
 
   it("o e-mail que já tem conta continua recusado com 409", () => {
-    expect(f).toMatch(/if \(contaJaExiste\(createError\)\) return jsonResponse\(\{ error: CONTA_JA_EXISTE \}, 409\);/);
+    expect(f).toMatch(/if \(contaJaExiste\(createError\)\) return \{ erro: CONTA_JA_EXISTE, status: 409 \};/);
     expect(contaJaExiste({ code: "email_exists", message: "x" })).toBe(true);
     expect(contaJaExiste({ message: "A user with this email address has already been registered" })).toBe(true);
     expect(contaJaExiste({ code: "unexpected_failure", message: "Database error" })).toBe(false);

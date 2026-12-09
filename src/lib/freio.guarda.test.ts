@@ -31,6 +31,7 @@ const SEM_FREIO: Record<string, string> = {
   "assistente-academia": "freio próprio no banco (perguntas por pessoa e por academia)",
   "anonimizar-aluno": "só cancela cobranças de um aluno, uma vez",
   "excluir-aluno": "só cancela cobranças de um aluno, uma vez",
+  "metodo-assinar": "pública: o limite por IP e o Turnstile da matrícula pública, uma assinatura por conta nova",
   "encerramento-organizacao": "só cancela cobranças da academia que se encerra",
 };
 
