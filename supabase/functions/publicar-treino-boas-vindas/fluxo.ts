@@ -72,10 +72,58 @@ function marcadas(r: Respostas, n: number): number[] {
   return Array.isArray(v) ? v : [];
 }
 
-const OBS_SERIES = "A partir da 3ª semana, faça 3 séries. Pare com 3 a 4 repetições sobrando.";
+// ── O banco de fichas (08/12/2026) ──────────────────────────────────────────
+// A mesma regra serve às três fases da jornada de treino e aos perfis do Mapa:
+// o Método ARKE (as fases) com a leitura por perfil (a visão do Pierre), em
+// conteúdo nosso. Começa pequeno e cresce: cada fase e cada perfil é uma linha.
 
-function forca(nome: string, divisao: ItemSugerido["divisao"]): ItemSugerido {
-  return { nome, divisao, series: 2, repeticoes: "12 a 15", descanso_seg: 75, observacoes: OBS_SERIES };
+export type FaseTreino = "adaptacao" | "base" | "evolucao";
+export type PerfilTreino = "cuidado_especial" | "recomeco" | "rotina_intensa" | "equilibrio" | "vitalidade" | "alta_performance";
+
+export const NOME_FASE: Record<FaseTreino, string> = { adaptacao: "Adaptação", base: "Base", evolucao: "Evolução" };
+
+/** Séries, repetições, descanso e a orientação de cada fase (ACSM 2009/2026). */
+const FASES: Record<FaseTreino, { series: number; repeticoes: string; descanso: number; obs: string }> = {
+  adaptacao: { series: 2, repeticoes: "12 a 15", descanso: 75, obs: "A partir da 3ª semana, faça 3 séries. Pare com 3 a 4 repetições sobrando." },
+  base: { series: 3, repeticoes: "10 a 12", descanso: 90, obs: "Pare com 2 a 3 repetições sobrando. Subiu as repetições com folga, aumente a carga." },
+  evolucao: { series: 4, repeticoes: "8 a 10", descanso: 120, obs: "Pare com 1 a 2 repetições sobrando. Anote a carga e tente superar na semana seguinte." },
+};
+
+/**
+ * O que cada perfil muda na ficha. Recomeço e Cuidado Especial não passam da
+ * Base sem o professor decidir; Rotina Intensa ganha treino mais curto e
+ * descanso menor; Alta Performance, um exercício a mais; Vitalidade, o
+ * equilíbrio e a repetição mais alta.
+ */
+const PERFIS_TREINO: Record<PerfilTreino, { exercicios: number; descanso: number; teto: FaseTreino | null; linha: string | null }> = {
+  cuidado_especial: { exercicios: -1, descanso: 15, teto: "adaptacao", linha: "Progressão lenta: confira com o professor a cada semana." },
+  recomeco: { exercicios: 0, descanso: 0, teto: "base", linha: "A constância vale mais que a carga nesta fase." },
+  rotina_intensa: { exercicios: -1, descanso: -15, teto: null, linha: "Treino curto e completo: dá para fazer nos dias corridos." },
+  equilibrio: { exercicios: 0, descanso: 0, teto: null, linha: null },
+  vitalidade: { exercicios: 0, descanso: 0, teto: "base", linha: "Equilíbrio e força para o dia a dia vêm antes da carga." },
+  alta_performance: { exercicios: 1, descanso: 0, teto: null, linha: null },
+};
+
+const ORDEM_FASES: FaseTreino[] = ["adaptacao", "base", "evolucao"];
+
+/** A fase pelo tempo de treino: até 4 semanas Adaptação, até 12 Base, depois Evolução. */
+export function faseDasSemanas(semanas: number): FaseTreino {
+  return semanas < 4 ? "adaptacao" : semanas < 12 ? "base" : "evolucao";
+}
+
+/** A fase que vale, com o teto do perfil. */
+export function faseComTeto(fase: FaseTreino, perfil: PerfilTreino | null): FaseTreino {
+  const teto = perfil ? PERFIS_TREINO[perfil].teto : null;
+  if (!teto) return fase;
+  return ORDEM_FASES.indexOf(fase) > ORDEM_FASES.indexOf(teto) ? teto : fase;
+}
+
+function forca(nome: string, divisao: ItemSugerido["divisao"], fase: FaseTreino, perfil: PerfilTreino | null): ItemSugerido {
+  const f = FASES[fase];
+  let repeticoes = f.repeticoes;
+  if (perfil === "vitalidade" && fase !== "adaptacao") repeticoes = "10 a 12";
+  const descanso = Math.max(45, f.descanso + (perfil ? PERFIS_TREINO[perfil].descanso : 0));
+  return { nome, divisao, series: f.series, repeticoes, descanso_seg: descanso, observacoes: f.obs };
 }
 
 function escolher(lista: Exercicio[], quantos: number, dor: Set<Regiao>): string[] {
@@ -98,7 +146,12 @@ function aerobio(dor: Set<Regiao>): string | null {
 }
 
 /** Monta a sugestão a partir das respostas do Mapa (os índices das opções). */
-export function sugerirTreino(r: Respostas): Sugestao {
+export function sugerirTreino(
+  r: Respostas,
+  opcoes: { fase?: FaseTreino; perfil?: PerfilTreino | null } = {},
+): Sugestao {
+  const perfil = opcoes.perfil ?? null;
+  const fase = faseComTeto(opcoes.fase ?? "adaptacao", perfil);
   const condicoes = marcadas(r, 25);
   const dorNivel = marcadas(r, 23)[0] ?? 0;
   // Coração (2), gestação ou pós-parto (5), cirurgia recente (6), dor forte e
@@ -117,26 +170,33 @@ export function sugerirTreino(r: Respostas): Sugestao {
 
   const dias = marcadas(r, 12)[0] ?? 0; // 0: 1 a 2; 1: 3; 2: 4; 3: 5 ou mais
   const tempo = marcadas(r, 13)[0] ?? 1; // sem a pergunta (Essencial): 30 a 45 min
-  const quantos = [4, 5, 6, 7][tempo] ?? 5;
+  const quantos = Math.min(7, Math.max(3, ([4, 5, 6, 7][tempo] ?? 5) + (perfil ? PERFIS_TREINO[perfil].exercicios : 0)));
 
+  // Na Evolução, quem treina 4 ou mais dias divide em três: superior, inferior e o corpo todo.
   const divisoes: [ItemSugerido["divisao"], Exercicio[]][] =
-    dias === 0 ? [["A", CORPO_A]] : dias === 1 ? [["A", CORPO_A], ["B", CORPO_B]] : [["A", SUPERIOR], ["B", INFERIOR]];
+    dias === 0 ? [["A", CORPO_A]]
+    : dias === 1 ? [["A", CORPO_A], ["B", CORPO_B]]
+    : fase === "evolucao" ? [["A", SUPERIOR], ["B", INFERIOR], ["C", CORPO_B]]
+    : [["A", SUPERIOR], ["B", INFERIOR]];
 
   const cardio = aerobio(dor);
   const itens: ItemSugerido[] = [];
   for (const [div, lista] of divisoes) {
     itens.push({ nome: MOBILIDADE, divisao: div, series: 1, repeticoes: "5 min", descanso_seg: 0, observacoes: "Aquecimento: 5 min de cardio leve e mobilidade." });
-    for (const nome of escolher(lista, quantos, dor)) itens.push(forca(nome, div));
+    for (const nome of escolher(lista, quantos, dor)) itens.push(forca(nome, div, fase, perfil));
     if (cardio) itens.push({ nome: cardio, divisao: div, series: 1, repeticoes: "10 a 20 min", descanso_seg: 0, observacoes: "Em ritmo de conversa." });
   }
-  if (dias === 3) {
+  if (dias === 3 && fase !== "evolucao") {
     itens.push({ nome: MOBILIDADE, divisao: "C", series: 1, repeticoes: "10 min", descanso_seg: 0, observacoes: null });
     if (cardio) itens.push({ nome: cardio, divisao: "C", series: 1, repeticoes: "20 a 30 min", descanso_seg: 0, observacoes: "Em ritmo de conversa." });
   }
 
   const linhas: string[] = [];
   if (dias === 1) linhas.push("Alterne A, B e A nesta semana, e B, A e B na próxima.");
-  if (dias >= 2) linhas.push("Faça A e B duas vezes na semana cada um." + (dias === 3 ? " O C é o dia de aeróbio e mobilidade." : ""));
+  if (dias >= 2 && fase === "evolucao") linhas.push("Faça A, B e C em sequência, recomeçando do A.");
+  else if (dias >= 2) linhas.push("Faça A e B duas vezes na semana cada um." + (dias === 3 ? " O C é o dia de aeróbio e mobilidade." : ""));
+  const linhaPerfil = perfil ? PERFIS_TREINO[perfil].linha : null;
+  if (linhaPerfil) linhas.push(linhaPerfil);
   if (dorNivel > 0) {
     const onde = [...dor].map((d) => NOME_REGIAO[d]).join(", ");
     linhas.push(`Você relatou dor${onde ? ` em ${onde}` : ""}: fale com o seu mentor antes de aumentar a carga.`);

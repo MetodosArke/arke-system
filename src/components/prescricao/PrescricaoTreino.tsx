@@ -29,6 +29,7 @@ import { formatarDataBR } from "@/lib/dataBrasilia";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { bibliotecaDoEscopo, exercicioDoEscopo, type EscopoPrescricao } from "@/components/prescricao/escopo";
 import { TreinoDoZero } from "@/components/prescricao/TreinoDoZero";
+import { SugerirPeloMapa } from "@/components/prescricao/SugerirPeloMapa";
 import { SugestaoProgressao } from "@/components/prescricao/SugestaoProgressao";
 import { doresDoUltimoMapa } from "@/components/mapa/consultasMapa";
 import { itensDoSnapshot, itensParaPublicar, problemaDoTreinoDoZero, type ItemDoZero } from "@/lib/treinoDoZero";
@@ -756,6 +757,14 @@ export function PrescricaoTreino({
                         </Button>
                       </div>
                     </div>
+                  )}
+                  {alunoPublicar && (
+                    <SugerirPeloMapa
+                      alunoId={alunoPublicar}
+                      primeiroTreinoEm={historico.length ? historico[historico.length - 1].created_at : null}
+                      exercicios={bibliotecaExercicios}
+                      onAplicar={setItensDoZero}
+                    />
                   )}
                   <TreinoDoZero
                     itens={itensDoZero}

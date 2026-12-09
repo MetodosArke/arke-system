@@ -46,6 +46,16 @@ Quando o aluno marca "Senti dor" no fim do treino, a progressão fica suspensa a
 
 Para um treino feito só para um aluno, não precisa criar modelo. Em **Começar do zero**, monte os exercícios ali mesmo, como num modelo: a divisão, o exercício do acervo, as séries, como executar e a observação para o aluno. Depois publique. O treino não vira modelo e não entra na biblioteca.
 
+### Ficha pelo Mapa
+
+Se o aluno respondeu o Mapa ARKE, aparece o quadro **Ficha pelo Mapa**, com o perfil dele e a fase sugerida pelo tempo de treino:
+
+- **Adaptação** (até 4 semanas): 2 séries de 12 a 15, descanso de 75 s;
+- **Base** (até 12 semanas): 3 séries de 10 a 12, descanso de 90 s;
+- **Evolução** (depois disso): 4 séries de 8 a 10, descanso de 2 min, e quem treina 4 dias ou mais ganha a divisão A, B e C.
+
+O perfil ajusta a ficha. **Rotina Intensa** recebe um exercício a menos e descanso menor. **Alta Performance** recebe um a mais. **Recomeço** e **Vitalidade** param na Base, e **Cuidado Especial** fica na Adaptação, até você decidir outra fase. A dor relatada no Mapa troca o exercício que carrega a região. Toque em **Sugerir pelo Mapa**: a ficha enche a lista, você ajusta o que quiser e publica como sempre. Se o Mapa pede avaliação antes (saúde ou dor forte), nada é sugerido.
+
 Cada exercício vem do acervo, para o aluno ver o GIF. Se o exercício ainda não está lá, cadastre antes em **Acervo de Exercícios**. Se você sair da tela antes de publicar, a lista fica guardada nesta sessão, e a tela oferece restaurar.
 
 ## A ficha publicada não muda sozinha
