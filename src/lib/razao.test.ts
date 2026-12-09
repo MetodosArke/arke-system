@@ -61,4 +61,11 @@ describe("razão", () => {
     const c: Cobranca = { ...base, origem: "pagamentos", conta: "arkefit", valor: 129, taxa: 0, liquidoAcademia: 80, repasseArke: 40 };
     expect(() => pernas(c, "confirmada")).toThrow(/split/);
   });
+  it("dinheiro numa matrícula da conta ArkeFit: sem split, ciclo fecha", () => {
+    const c: Cobranca = { ...base, conta: "arkefit", foraDoProvedor: true, liquidoAcademia: 120, repasseArke: 30 };
+    const tudo = [...pernas(c, "emitida"), ...pernas(c, "confirmada")];
+    expect(tudo.every((x) => x.dono === "academia")).toBe(true);
+    expect(tudo.find((x) => x.tipo === "caixa_fora_provedor")?.centavos).toBe(15000);
+    expect(tudo.filter((x) => x.tipo === "a_receber").reduce((s, x) => s + x.centavos, 0)).toBe(0);
+  });
 });

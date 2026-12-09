@@ -56,6 +56,21 @@ export function pernas(c: Cobranca, e: Evento): Perna[] {
     ]);
   }
 
+  // Pago fora do Asaas (dinheiro, maquininha): sem split nem taxa, seja qual for a conta da matrícula.
+  if (c.foraDoProvedor) {
+    if (e === "taxa_ajuste") return [];
+    if (e === "emitida") {
+      return [
+        { dono: "academia", tipo: "a_receber", centavos: V },
+        { dono: "academia", tipo: receita(c.origem), centavos: -V },
+      ];
+    }
+    return [
+      { dono: "academia", tipo: "caixa_fora_provedor", centavos: V },
+      { dono: "academia", tipo: "a_receber", centavos: -V },
+    ];
+  }
+
   if (c.conta === "arkefit") {
     // Split: a ArkeFit fica com o repasse menos a taxa; a academia recebe o líquido na carteira dela.
     const L = centavos(c.liquidoAcademia);
@@ -87,12 +102,6 @@ export function pernas(c: Cobranca, e: Evento): Perna[] {
     return [
       { dono: "academia", tipo: "taxas_provedor", centavos: T },
       { dono: "academia", tipo: "saldo_provedor", centavos: -T },
-    ];
-  }
-  if (c.foraDoProvedor) {
-    return [
-      { dono: "academia", tipo: "caixa_fora_provedor", centavos: V },
-      { dono: "academia", tipo: "a_receber", centavos: -V },
     ];
   }
   return sem0([
