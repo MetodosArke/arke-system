@@ -1,4 +1,4 @@
-import { HandCoins, Handshake, Home, Users, UsersRound, Building2, ClipboardList, BarChart3, DoorOpen, CalendarDays, Dumbbell, UtensilsCrossed, Sparkles, DollarSign, Plug, MessageCircle, Megaphone, QrCode, Filter, CalendarCheck, HeartHandshake, ShoppingBag, Footprints, Briefcase } from "lucide-react";
+import { HandCoins, Handshake, Home, Users, UsersRound, Building2, ClipboardList, BarChart3, DoorOpen, CalendarDays, Dumbbell, UtensilsCrossed, Sparkles, DollarSign, Plug, MessageCircle, Megaphone, QrCode, Filter, CalendarCheck, HeartHandshake, ShoppingBag, Footprints, Briefcase, Compass } from "lucide-react";
 
 /**
  * O menu do painel da academia. Mora fora do componente para o teste conferir,
@@ -73,6 +73,7 @@ export function buildSections({
       items: [
         { icon: BarChart3, label: "Gestão 360°", path: "/admin/gestao-360" },
         { icon: CalendarCheck, label: "Resumo da semana", path: "/admin/relatorio-semanal" },
+        { icon: Compass, label: "Base pelo Mapa", path: "/admin/base-mapa" },
         // A prestacao de contas do BPO. Sem ela a academia paga por um servico
         // que, do lado dela, nao aparece em lugar nenhum.
         { icon: HeartHandshake, label: "Acompanhamento ARKE", path: "/admin/acompanhamento" },

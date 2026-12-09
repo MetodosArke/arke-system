@@ -1475,3 +1475,11 @@ O conteúdo foi aprovado pelo Jean sem mudança, pelo PDF "Treino sugerido e há
 - **Sem migration:** a ficha usa só exercícios que o acervo já tem. O que faltar no acervo volta listado e não entra.
 - **Fica para depois:** a regra do EcoMQV de "mudança acima de 40% só com o coordenador". O ArkeFit não tem o papel de coordenador hoje, e criar um papel novo é decisão.
 - **Já existia:** o aviso de ficha vencida e de ficha com mais de 90 dias está na Minha Carteira (PR #478).
+
+## Base pelo Mapa: o BI por perfil (08/12/2026)
+
+- **O que é:** a tela **Inteligência → Base pelo Mapa** (`/admin/base-mapa`, `AdminBaseMapa`). Mostra o perfil principal, as dores por região, os 8 pilares por faixa e três listas: tendem a indicar, pedem ajuste (os dois pelo último Check de Rota) e Mapa com mais de 90 dias. É a peça 4 do mapa EcoMQV × ArkeFit.
+- **A regra** mora em `src/lib/mapa/baseDoMapa.ts`, pura e com teste. A tela lê pelo RLS de quem pede, sem função nova e sem migration.
+- **Só a gestão:** a tela junta respostas de saúde (sempre em número). A recepção não vê saúde.
+- **Item 2 já existia:** a Minha Carteira (PR #478) já tinha o perfil e o "Como atender".
+- **Fica para depois:** mandar uma lista direto para a Ronda como campanha. Hoje o nome leva à ficha.

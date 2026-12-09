@@ -93,6 +93,7 @@ export const ROTAS_DO_PAINEL: Record<string, Regra> = {
   treinos: PRESCREVE_TREINO,
   dietas: PRESCREVE_DIETA,
   retencao: GESTAO,
+  "base-mapa": GESTAO, // junta respostas de saúde (em número): só a gestão
   "gestao-360": GESTAO,
   "relatorio-semanal": GESTAO,
   acompanhamento: GESTAO,

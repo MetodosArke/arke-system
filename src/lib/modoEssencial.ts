@@ -78,6 +78,7 @@ export const NO_MODO_ESSENCIAL: Record<string, SituacaoNoModoEssencial> = {
   "relatorio-semanal": "pausada",
   acompanhamento: "pausada",
   retencao: "pausada",
+  "base-mapa": "pausada",
   financeiro: "pausada",
   equipe: "pausada",
   organizacao: "pausada",
