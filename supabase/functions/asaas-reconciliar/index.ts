@@ -20,7 +20,8 @@ import {
   type PagamentoAsaas,
 } from "./fluxo.ts";
 import { chaveCombinaComAmbiente } from "../nfse-emitir/fluxo.ts";
-import { centavosAsaas, compararExtrato, type MovimentoExtrato } from "./razao.ts";
+import { compararExtrato } from "./razao.ts";
+import { provedorAsaas } from "../_shared/pagamentos/asaas.ts";
 import { servir } from "../_shared/servir.ts";
 import { resumoDoErro } from "../_shared/resumoDoErro.ts";
 
@@ -274,23 +275,21 @@ async function varrerConta(
 // disparar o alarme da reconciliação que está no ar. A falha fica na própria linha.
 // ponytail: o total por cobrança vem dos últimos 60 dias de extrato; cobrança com
 // movimento mais antigo que isso pode dar diferença falsa. Backoffice (degrau 3) refina.
-type LinhaExtrato = { value: number; type: string; paymentId?: string | null };
 const TABELAS_DO_RAZAO = ["mensalidades", "cobrancas_avulsas", "pagamentos", "cobrancas_b2b"] as const;
 
 async function conciliarRazao(admin: SupabaseClient, conta: ContaDaVarredura, gateway: { api: string; chave: string }) {
   const organizationId = conta.nome === "academia" ? conta.organizationId : null;
   const ontem = diaBrasilia(-1);
   try {
-    const doDiaBruto = await listarTodas<LinhaExtrato>(gateway.api, gateway.chave, `/financialTransactions?startDate=${ontem}&finishDate=${ontem}`);
-    const doDia: MovimentoExtrato[] = doDiaBruto.map((l) => ({ paymentId: l.paymentId ?? null, tipo: l.type, centavos: centavosAsaas(l.value) }));
+    const provedor = provedorAsaas(gateway);
+    const doDia = await provedor.extrato(ontem, ontem);
     const ids = [...new Set(doDia.map((m) => m.paymentId).filter((x): x is string => !!x))];
 
     const totalNoExtrato = new Map<string, number>();
     const saldoNoRazao = new Map<string, number>();
     if (ids.length > 0) {
-      const janela = await listarTodas<LinhaExtrato>(gateway.api, gateway.chave, `/financialTransactions?startDate=${diaBrasilia(-60)}&finishDate=${ontem}`);
-      for (const l of janela) {
-        if (l.paymentId && ids.includes(l.paymentId)) totalNoExtrato.set(l.paymentId, (totalNoExtrato.get(l.paymentId) ?? 0) + centavosAsaas(l.value));
+      for (const l of await provedor.extrato(diaBrasilia(-60), ontem)) {
+        if (l.paymentId && ids.includes(l.paymentId)) totalNoExtrato.set(l.paymentId, (totalNoExtrato.get(l.paymentId) ?? 0) + l.centavos);
       }
       // asaas_payment_id → (tabela, id) da cobrança, em lotes de 200.
       const origem = new Map<string, string>();
