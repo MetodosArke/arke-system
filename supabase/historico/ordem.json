@@ -921,6 +921,11 @@
       "arquivo": "supabase/migrations/20261501010000_coordenador_aprova_treino.sql"
     },
     {
+      "versao": "20261209011042",
+      "nome": "balanco_academia",
+      "arquivo": "supabase/migrations/20261502010000_balanco_academia.sql"
+    },
+    {
       "versao": "20261211010000",
       "nome": "rodada5_documentos_legais",
       "arquivo": "supabase/migrations/20261211010000_rodada5_documentos_legais.sql"

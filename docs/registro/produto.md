@@ -1491,3 +1491,11 @@ O conteúdo foi aprovado pelo Jean sem mudança, pelo PDF "Treino sugerido e há
 - **A regra:** `mudancaDaFicha()` (`src/lib/fichaPeloMapa.ts`, com teste) mede o quanto a ficha final se afasta da sugerida. Acima de `LIMITE_MUDANCA` (0,4), com coordenador na academia, o professor comum envia por `pedir_aprovacao_treino` em vez de publicar. `decidir_aprovacao_treino` aprova e publica pelo `publicar_treino_do_zero` como quem aprovou, ou recusa com motivo. Fica um pedido pendente por aluno (índice único parcial). `treino_aprovacoes` só se lê pelo RLS (gestor ou professor da academia, com as duas etapas) e só se grava pelas funções. Fica na saída do aluno como histórico (`saidaDoAluno.guarda`).
 - **Fora:** a ficha montada sem a sugestão do Mapa não passa pela regra, porque não há base para medir.
 - **Conferido:** em transação desfeita, o professor pediu, o pedido repetido para o mesmo aluno foi recusado, o coordenador aprovou e o treino saiu publicado, a recusa guardou o motivo, e a recepção e o professor de outra academia foram recusados. Tipos e 66 testes de guarda passaram. A tela não foi provada no navegador.
+
+## 09/12/2026 — Balanço da academia, opcional
+
+- **Por quê:** peça financeira do mapa EcoMQV × ArkeFit. O André pediu que ficasse opcional para não travar a implantação.
+- **Modelo:** tabela `balanco_academia` (migration `20261502010000`), com um retrato por academia e data. Só o gestor lê e grava, com uma regra por operação e as duas etapas como regra restritiva. Os valores são informados pela gestão, nunca inventados.
+- **Regra:** `resumoDoBalanco()` (`src/lib/balanco.ts`, com teste) calcula o patrimônio, a liquidez e a leitura em frases fixas. Sem IA: o texto explica e não opina. O assistente com IA para a DRE ficou de fora até haver pedido real, porque a leitura fixa resolve o caso.
+- **Onde:** um cartão na Gestão 360, depois do DRE, e na implantação, fora das etapas e do "Liberar o app".
+- **Conferido:** em transação desfeita, o gestor gravou e leu 1 balanço, e a recepção leu 0 e teve a gravação recusada. Tipos e 127 testes passaram. A tela não foi provada no navegador.
