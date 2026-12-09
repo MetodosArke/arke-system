@@ -1,6 +1,6 @@
 {
   "explicacao": "Ordem e texto das migrations que construíram o banco de produção. Ver supabase/historico/README.md.",
-  "gerado_em": "2026-12-08",
+  "gerado_em": "2026-12-09",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
   "ultima_versao": "20261498010000",
@@ -909,6 +909,11 @@
       "versao": "20261208205734",
       "nome": "metodo_preco_base_e_link",
       "arquivo": "supabase/migrations/20261499010000_metodo_preco_base_e_link.sql"
+    },
+    {
+      "versao": "20261209000859",
+      "nome": "base_mapa_na_ronda",
+      "arquivo": "supabase/migrations/20261500010000_base_mapa_na_ronda.sql"
     },
     {
       "versao": "20261211010000",
