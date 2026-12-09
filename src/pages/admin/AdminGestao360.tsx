@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { todasAsLinhas } from "@/lib/paginar";
+import { BalancoAcademia } from "@/components/admin/BalancoAcademia";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -492,6 +493,8 @@ export default function AdminGestao360() {
           </div>
         </CardContent>
       </Card>
+
+      {organization?.id && <BalancoAcademia organizationId={organization.id} />}
 
       <Card>
         <CardHeader className="pb-2">

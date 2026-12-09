@@ -18,6 +18,7 @@ import { EtapaEquipe } from "@/components/admin/onboarding/EtapaEquipe";
 import { EtapaAlunos } from "@/components/admin/onboarding/EtapaAlunos";
 import { EtapaContrato } from "@/components/admin/onboarding/EtapaContrato";
 import { ParceriaAutonomo } from "@/components/admin/ParceriaAutonomo";
+import { BalancoAcademia } from "@/components/admin/BalancoAcademia";
 import { SuporteBotao } from "@/components/admin/onboarding/SuporteBotao";
 import { AssistenteImplantacao, EvasaoAnterior, Lancamento, PrimeiraEntrada } from "@/components/admin/onboarding/PosConfiguracao";
 import { chaveImplantacao, useImplantacaoAcademia } from "@/hooks/useImplantacaoAcademia";
@@ -214,6 +215,9 @@ export default function AdminOnboarding() {
           </Button>
         </div>
       )}
+
+      {/* Opcional: fora das etapas e do "Liberar o app", para nunca travar a implantação. */}
+      {organizationRole === "gestor" && organization?.id && <BalancoAcademia organizationId={organization.id} />}
 
       {imp.implantacao && (
         <>

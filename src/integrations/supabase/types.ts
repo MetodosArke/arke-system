@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.17"
+    PostgrestVersion: "14.5"
   }
   graphql_public: {
     Tables: {
@@ -2176,6 +2176,70 @@ export type Database = {
           },
           {
             foreignKeyName: "avisos_ao_aluno_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      balanco_academia: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          caixa_bancos: number
+          contas_a_pagar: number
+          contas_a_receber: number
+          data_referencia: string
+          emprestimos_curto: number
+          emprestimos_longo: number
+          equipamentos: number
+          id: string
+          organization_id: string
+          outras_dividas: number
+          outros_ativos: number
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          caixa_bancos?: number
+          contas_a_pagar?: number
+          contas_a_receber?: number
+          data_referencia?: string
+          emprestimos_curto?: number
+          emprestimos_longo?: number
+          equipamentos?: number
+          id?: string
+          organization_id: string
+          outras_dividas?: number
+          outros_ativos?: number
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          caixa_bancos?: number
+          contas_a_pagar?: number
+          contas_a_receber?: number
+          data_referencia?: string
+          emprestimos_curto?: number
+          emprestimos_longo?: number
+          equipamentos?: number
+          id?: string
+          organization_id?: string
+          outras_dividas?: number
+          outros_ativos?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "balanco_academia_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "balanco_academia_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"

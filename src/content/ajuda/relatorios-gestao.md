@@ -44,3 +44,7 @@ Em **Inteligência → Base pelo Mapa**, a gestão vê a academia pelo Mapa ARKE
 - **As listas**: quem **tende a indicar** (o último Check de Rota terminou em indicação), quem **pede ajuste** (terminou em plano de ajuste) e quem tem o **Mapa com mais de 90 dias**, que pede um novo. O nome leva à ficha do aluno, e o botão **Levar à Ronda** põe a lista inteira na Ronda de hoje: quem tende a indicar entra como **Indicação**, quem pede ajuste como **Risco** e o Mapa antigo como **Renovação**. O motivo aparece sem dado de saúde, porque a recepção também trabalha a Ronda. Quem já está na Ronda de hoje, na mesma fase, não repete.
 
 Só a gestão abre esta tela, porque ela junta respostas de saúde, sempre em número. Ninguém vê a resposta de um aluno por aqui. O aluno do Método só entra se a academia puder ver o Mapa dele.
+
+## Balanço da academia (opcional)
+
+Na **Gestão 360**, logo depois do DRE, e também na tela de implantação, a gestão pode informar o que a academia tem (caixa, valores a receber, equipamentos) e o que deve (contas, empréstimos). A tela calcula o patrimônio e a liquidez de curto prazo e explica cada número em uma frase. É opcional e não trava a implantação. Cada dia salvo fica como um retrato, e só a gestão vê.
