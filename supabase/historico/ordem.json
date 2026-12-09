@@ -906,6 +906,11 @@
       "arquivo": "supabase/historico/20260923102435_sentinela_sugestoes.sql"
     },
     {
+      "versao": "20261208205734",
+      "nome": "metodo_preco_base_e_link",
+      "arquivo": "supabase/migrations/20261499010000_metodo_preco_base_e_link.sql"
+    },
+    {
       "versao": "20261211010000",
       "nome": "rodada5_documentos_legais",
       "arquivo": "supabase/migrations/20261211010000_rodada5_documentos_legais.sql"
