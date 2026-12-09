@@ -32,3 +32,7 @@ O nome e o e-mail de login são da conta da pessoa, e não só do vínculo com a
 Para ter um segundo gestor na academia, fale com a ArkeFit.
 
 > Quando alguém sai da equipe, inative no mesmo dia. É o que impede um ex-funcionário de continuar vendo dados de alunos.
+
+## Coordenador
+
+Na lista da equipe, a gestão pode **Tornar coordenador** um professor ativo (e tirar depois). O coordenador aprova as fichas de treino que mudaram mais de 40% da sugestão do Mapa. A troca fica na auditoria.

@@ -7012,6 +7012,7 @@ export type Database = {
       }
       organization_members: {
         Row: {
+          coordenador: boolean
           created_at: string
           id: string
           organization_id: string
@@ -7021,6 +7022,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          coordenador?: boolean
           created_at?: string
           id?: string
           organization_id: string
@@ -7029,6 +7031,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          coordenador?: boolean
           created_at?: string
           id?: string
           organization_id?: string
@@ -9612,6 +9615,90 @@ export type Database = {
         }
         Relationships: []
       }
+      treino_aprovacoes: {
+        Row: {
+          aluno_id: string
+          decidido_em: string | null
+          decidido_por: string | null
+          id: string
+          itens: NonNullable<Json>
+          motivo: string | null
+          mudanca: number
+          organization_id: string
+          pedido_em: string
+          pedido_por: string
+          status: string
+          titulo: string
+          treino_id: string | null
+          validade_fim: string | null
+          validade_inicio: string
+        }
+        ComputedFields: never
+        Insert: {
+          aluno_id: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          id?: string
+          itens: NonNullable<Json>
+          motivo?: string | null
+          mudanca: number
+          organization_id: string
+          pedido_em?: string
+          pedido_por: string
+          status?: string
+          titulo: string
+          treino_id?: string | null
+          validade_fim?: string | null
+          validade_inicio?: string
+        }
+        Update: {
+          aluno_id?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          id?: string
+          itens?: NonNullable<Json>
+          motivo?: string | null
+          mudanca?: number
+          organization_id?: string
+          pedido_em?: string
+          pedido_por?: string
+          status?: string
+          titulo?: string
+          treino_id?: string | null
+          validade_fim?: string | null
+          validade_inicio?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "treino_aprovacoes_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treino_aprovacoes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "treino_aprovacoes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treino_aprovacoes_treino_id_fkey"
+            columns: ["treino_id"]
+            isOneToOne: false
+            referencedRelation: "treinos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       treino_calendario: {
         Row: {
           aluno_id: string
@@ -10300,6 +10387,10 @@ export type Database = {
         Returns: undefined
       }
       academia_tem_catraca: { Args: { _org: string }; Returns: boolean }
+      academia_tem_coordenador: {
+        Args: { _organization_id: string }
+        Returns: boolean
+      }
       academia_tem_nutricionista: {
         Args: { _organization_id: string }
         Returns: boolean
@@ -10962,6 +11053,10 @@ export type Database = {
           ultimo_acesso: string
         }[]
       }
+      decidir_aprovacao_treino: {
+        Args: { _aprovar: boolean; _id: string; _motivo?: string }
+        Returns: string
+      }
       definir_agente_comercial: {
         Args: { _agenda_url: string; _ativo: boolean }
         Returns: undefined
@@ -10992,6 +11087,10 @@ export type Database = {
       }
       definir_comissao_parceira: {
         Args: { _organization_id: string; _percentual: number }
+        Returns: undefined
+      }
+      definir_coordenador: {
+        Args: { _coordenador: boolean; _member_id: string }
         Returns: undefined
       }
       definir_dia_checkin_semanal: {
@@ -12659,6 +12758,17 @@ export type Database = {
         }[]
       }
       parceria_ativa: { Args: { _organization_id: string }; Returns: boolean }
+      pedir_aprovacao_treino: {
+        Args: {
+          _aluno_id: string
+          _itens: Json
+          _mudanca: number
+          _titulo: string
+          _validade_fim?: string
+          _validade_inicio?: string
+        }
+        Returns: string
+      }
       perguntas_do_mapa: { Args: { _tamanho: string }; Returns: number[] }
       pesquisa_satisfacao_do_aluno: {
         Args: { _aluno_id: string }

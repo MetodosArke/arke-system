@@ -69,3 +69,7 @@ Para ajustar o treino que o aluno já está fazendo, use **Editar** na linha do 
 Na ficha do aluno há a opção de imprimir o treino, por divisão e por série, na impressora de recibo da recepção.
 
 > Aluno com PAR-Q com "sim" e sem atestado conferido não consegue registrar o treino no app até a academia conferir o atestado. Veja [Contrato de matrícula, PAR-Q e atestado](ajuda:documentos-da-matricula).
+
+## Quando a academia tem coordenador
+
+Se a gestão marcou um professor como **coordenador** (em Equipe), a ficha que começou pela sugestão do Mapa e mudou mais de 40% dela vai para o coordenador antes de chegar ao aluno. O professor vê o aviso "Ficha enviada ao coordenador" e acompanha o pedido no topo da aba Publicar. O coordenador e a gestão veem ali as fichas esperando: **Aprovar e publicar** entrega o treino ao aluno; **Recusar** pede um motivo, que o professor lê. Ficha que mudou pouco, ou montada sem a sugestão do Mapa, publica direto. O coordenador e a gestão publicam sempre direto.
