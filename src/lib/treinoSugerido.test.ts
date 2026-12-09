@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOBILIDADE, nomesDoAcervo, sugerirTreino } from "../../supabase/functions/publicar-treino-boas-vindas/fluxo";
+import { MOBILIDADE, faseComTeto, faseDasSemanas, nomesDoAcervo, sugerirTreino } from "../../supabase/functions/publicar-treino-boas-vindas/fluxo";
 
 const forca = (s: ReturnType<typeof sugerirTreino>, div: string) =>
   s.tipo === "treino" ? s.itens.filter((i) => i.divisao === div && i.series === 2).map((i) => i.nome) : [];
@@ -53,5 +53,43 @@ describe("treino sugerido (regras do Jean, 08/12/2026)", () => {
       const s = sugerirTreino({ "12": [dias], "13": [tempo], "23": [2], "24": [regiao] });
       if (s.tipo === "treino") for (const i of s.itens) expect(lista.has(i.nome)).toBe(true);
     }
+  });
+});
+
+describe("banco de fichas por fase e perfil (08/12/2026)", () => {
+  const fichas = (s: ReturnType<typeof sugerirTreino>) => (s.tipo === "treino" ? s.itens.filter((i) => i.nome !== MOBILIDADE && i.series > 1) : []);
+
+  it("a fase sai do tempo de treino", () => {
+    expect([0, 3, 4, 11, 12, 40].map(faseDasSemanas)).toEqual(["adaptacao", "adaptacao", "base", "base", "evolucao", "evolucao"]);
+  });
+
+  it("Base: 3 séries de 10 a 12; Evolução: 4 de 8 a 10, e quem treina 4 dias ganha o C", () => {
+    const base = fichas(sugerirTreino({ "12": [2] }, { fase: "base" }));
+    expect(base.every((i) => i.series === 3 && i.repeticoes === "10 a 12")).toBe(true);
+    const evo = sugerirTreino({ "12": [2] }, { fase: "evolucao" });
+    expect(fichas(evo).every((i) => i.series === 4 && i.repeticoes === "8 a 10")).toBe(true);
+    expect(new Set(fichas(evo).map((i) => i.divisao))).toEqual(new Set(["A", "B", "C"]));
+  });
+
+  it("Recomeço e Vitalidade não passam da Base; Cuidado Especial fica na Adaptação", () => {
+    expect(faseComTeto("evolucao", "recomeco")).toBe("base");
+    expect(faseComTeto("evolucao", "vitalidade")).toBe("base");
+    expect(faseComTeto("base", "cuidado_especial")).toBe("adaptacao");
+    expect(faseComTeto("evolucao", "alta_performance")).toBe("evolucao");
+    expect(faseComTeto("evolucao", null)).toBe("evolucao");
+  });
+
+  it("Rotina Intensa: um exercício a menos e descanso menor; Alta Performance: um a mais", () => {
+    const r = { "12": [0], "13": [1] };
+    const padrao = fichas(sugerirTreino(r, { fase: "base" }));
+    const intensa = fichas(sugerirTreino(r, { fase: "base", perfil: "rotina_intensa" }));
+    const alta = fichas(sugerirTreino(r, { fase: "base", perfil: "alta_performance" }));
+    expect(intensa).toHaveLength(padrao.length - 1);
+    expect(intensa[0].descanso_seg).toBeLessThan(padrao[0].descanso_seg);
+    expect(alta).toHaveLength(padrao.length + 1);
+  });
+
+  it("sem fase nem perfil, a ficha é a do primeiro treino de sempre", () => {
+    expect(sugerirTreino({ "12": [1] })).toEqual(sugerirTreino({ "12": [1] }, { fase: "adaptacao", perfil: null }));
   });
 });

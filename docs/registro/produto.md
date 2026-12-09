@@ -1466,3 +1466,12 @@ O conteúdo foi aprovado pelo Jean sem mudança, pelo PDF "Treino sugerido e há
 - **Por que a adesão vale antes do pagamento:** é o mesmo da venda pela Visão Master. Quem não paga cai em `atrasada` pelo webhook e no bloqueio de sempre.
 - **Asaas falhou:** a conta recém-criada é desfeita, para a pessoa tentar de novo com o mesmo e-mail.
 - Ainda sem link por academia parceira (não há nenhuma marcada como parceira).
+
+## Banco de fichas pelo Mapa (08/12/2026)
+
+- **O que é:** a regra do treino sugerido virou um banco por fase (Adaptação, Base, Evolução) e por perfil do Mapa: o Método ARKE nas fases e a leitura por perfil, a visão do Pierre, com conteúdo nosso. O André pediu para começar com o que já temos e crescer com o tempo: cada fase e cada perfil é uma linha em `publicar-treino-boas-vindas/fluxo.ts`.
+- **Onde aparece:** no editor do professor, em **Começar do zero**, o quadro **Ficha pelo Mapa** (`SugerirPeloMapa`) enche a lista. O professor ajusta e publica com o registro dele. Só o primeiro treino do aluno novo sai sozinho, como decidido em 08/12.
+- **A fase** sai do tempo desde o primeiro treino (até 4 semanas Adaptação, até 12 Base). O perfil põe teto: Recomeço e Vitalidade na Base, Cuidado Especial na Adaptação.
+- **Sem migration:** a ficha usa só exercícios que o acervo já tem. O que faltar no acervo volta listado e não entra.
+- **Fica para depois:** a regra do EcoMQV de "mudança acima de 40% só com o coordenador". O ArkeFit não tem o papel de coordenador hoje, e criar um papel novo é decisão.
+- **Já existia:** o aviso de ficha vencida e de ficha com mais de 90 dias está na Minha Carteira (PR #478).
