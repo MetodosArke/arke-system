@@ -383,5 +383,9 @@
 .vm-sidebar button:not(.vm-item) { color: hsl(var(--vm-sidebar-texto)); }
 .vm-sidebar button:not(.vm-item):hover { color: hsl(var(--vm-sidebar-forte)); background: hsl(var(--vm-sidebar-hover)); }
 .vm-sidebar path.fill-foreground { fill: hsl(var(--vm-sidebar-forte)); }
+/* Texto comum dentro do menu (o nome da academia, o "com tecnologia
+   ArkeFit"): no tema claro o --foreground é escuro e sumia no grafite. */
+.vm-sidebar .text-foreground { color: hsl(var(--vm-sidebar-forte)); }
+.vm-sidebar .text-muted-foreground { color: hsl(var(--vm-sidebar-rotulo)); }
 .vm-icone { background: hsl(var(--vm-icone-fundo)); color: hsl(var(--vm-icone)); }
 .vm-numero { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
