@@ -65,10 +65,8 @@ function SidebarNav({
   collapsed,
   onCollapse,
   onNavigate,
-  visualNovo = false,
 }: {
   collapsed: boolean;
-  visualNovo?: boolean;
   onCollapse?: () => void;
   onNavigate?: () => void;
 }) {
@@ -86,13 +84,13 @@ function SidebarNav({
 
   return (
     <>
-      <div className={cn("flex items-center justify-between border-b border-border p-4", visualNovo && "vm-linha")}>
+      <div className="vm-linha flex items-center justify-between border-b p-4">
         {!collapsed && (
           <div className="space-y-1.5">
             <h1>
               <MarcaArkeFit className="h-6 w-auto" />
             </h1>
-            <span className={cn("inline-flex items-center gap-1 rounded-full border border-primary/30 px-2 py-0.5 text-[11px] font-medium text-primary", visualNovo && "vm-selo")}>
+            <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 px-2 py-0.5 text-[11px] font-medium text-primary">
               <Shield className="h-3 w-3" aria-hidden /> Visão Master
             </span>
           </div>
@@ -115,7 +113,7 @@ function SidebarNav({
         {secoes.map((section) => (
           <div key={section.label} className="space-y-1">
             {!collapsed && (
-              <p className={cn("px-3 pt-1 text-[10px] font-semibold uppercase tracking-wider", visualNovo ? "vm-rotulo" : "text-muted-foreground/70")}>
+              <p className="px-3 pt-1 vm-rotulo text-[10px] font-semibold uppercase tracking-wider">
                 {section.label}
               </p>
             )}
@@ -131,12 +129,7 @@ function SidebarNav({
                   title={collapsed ? item.label : undefined}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
-                    visualNovo
-                      ? "vm-item"
-                      : isActive
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    "vm-item flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all"
                   )}
                 >
                   <item.icon className="h-5 w-5 shrink-0" />
@@ -148,19 +141,17 @@ function SidebarNav({
         ))}
       </nav>
 
-      <div className={cn("border-t border-border p-2 space-y-1", visualNovo && "vm-linha")}>
+      <div className="vm-linha border-t p-2 space-y-1">
         {/* O próprio cadastro, para qualquer nível: quem não é sócio não abre a
             tela da Equipe, e este é o caminho até os próprios dados. */}
         {!collapsed && <BotaoMeuCadastro className="w-full justify-start" />}
         <button
           onClick={() => handleNav("/superadmin/ajuda")}
+          aria-current={location.pathname.startsWith("/superadmin/ajuda") ? "page" : undefined}
           title={collapsed ? "Ajuda" : undefined}
           className={cn(
-            "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-            location.pathname.startsWith("/superadmin/ajuda")
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground"
-          )}
+            "vm-item flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
+                  )}
         >
           <CircleHelp className="h-5 w-5 shrink-0" />
           {!collapsed && <span>Ajuda</span>}
@@ -178,18 +169,17 @@ function SidebarNav({
   );
 }
 
-export function SuperAdminSidebarDesktop({ visualNovo = false }: { visualNovo?: boolean }) {
+export function SuperAdminSidebarDesktop() {
   const { collapsed, toggle } = useAdminSidebar();
 
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 hidden md:flex h-full flex-col border-r border-border bg-card transition-all duration-300 no-print",
-        collapsed ? "w-16" : "w-64",
-        visualNovo && "vm-sidebar"
+        "fixed left-0 top-0 z-40 hidden md:flex h-full flex-col vm-sidebar border-r transition-all duration-300 no-print",
+        collapsed ? "w-16" : "w-64"
       )}
     >
-      <SidebarNav collapsed={collapsed} onCollapse={toggle} visualNovo={visualNovo} />
+      <SidebarNav collapsed={collapsed} onCollapse={toggle} />
     </aside>
   );
 }
@@ -204,7 +194,7 @@ export function SuperAdminSidebarMobile() {
           <Menu className="h-5 w-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="p-0 w-72 flex flex-col">
+      <SheetContent side="left" className="vm-sidebar p-0 w-72 flex flex-col">
         <SidebarNav collapsed={false} onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>

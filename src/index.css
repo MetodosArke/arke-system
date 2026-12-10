@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -166,7 +166,6 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Cormorant Garamond', 'Montserrat', serif;
     font-weight: 600;
   }
 }
@@ -318,38 +317,44 @@
   }
 }
 
-/* Visual "Grafite & Ouro" (prévia de 10/12/2026), só na Visão Geral da Visão
-   Master: a classe .visual-master entra no layout quando a rota é /superadmin.
-   Se aprovado, os tokens sobem para o :root e valem no sistema todo. */
-.visual-master {
+/* Visual "Grafite & Ouro" (10/12/2026): menu lateral grafite com o item
+   ativo marcado por uma barra dourada, fundo gelo, cartões leves e títulos
+   em Plus Jakarta Sans. O dourado fica para a marca, o botão principal, o
+   item ativo e o destaque dos gráficos. */
+:root {
   --background: 210 40% 98%;
-  --vm-sidebar: 225 14% 8%;
-  --vm-sidebar-texto: 218 11% 70%;
-  --vm-sidebar-rotulo: 218 10% 60%;
+  --vm-sidebar: 222 14% 15%;
+  --vm-sidebar-texto: 218 14% 76%;
+  --vm-sidebar-rotulo: 218 10% 64%;
   --vm-sidebar-forte: 0 0% 100%;
-  --vm-sidebar-linha: 0 0% 100% / 0.08;
-  --vm-sidebar-hover: 0 0% 100% / 0.05;
-  --vm-ouro: 43 74% 52%;
+  --vm-sidebar-linha: 0 0% 100% / 0.09;
+  --vm-sidebar-hover: 0 0% 100% / 0.07;
+  --vm-ouro: 43 74% 54%;
   --vm-icone-fundo: 210 40% 96%;
   --vm-icone: 215 19% 35%;
   --vm-linha: 222 47% 11% / 0.07;
 }
-.dark .visual-master {
+.dark {
   --background: 0 0% 6%;
-  --vm-sidebar: 0 0% 3.5%;
+  --vm-sidebar: 0 0% 9.5%;
   --vm-icone-fundo: 0 0% 13%;
   --vm-icone: 40 10% 75%;
   --vm-linha: 0 0% 100% / 0.07;
 }
-.visual-master h1, .visual-master h2, .visual-master h3,
-.visual-master h4, .visual-master h5, .visual-master h6 {
-  font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, sans-serif;
-  letter-spacing: -0.01em;
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
 }
-.visual-master main .rounded-lg.border.bg-card {
-  border-color: hsl(var(--vm-linha));
-  border-radius: 0.875rem;
-  box-shadow: 0 1px 3px rgb(15 23 42 / 0.04), 0 1px 2px rgb(15 23 42 / 0.03);
+/* Em components, para a borda de destaque que a tela passa (border-primary,
+   border-destructive) continuar valendo por cima. */
+@layer components {
+  .rounded-lg.border.bg-card {
+    border-color: hsl(var(--vm-linha));
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 3px rgb(15 23 42 / 0.04), 0 1px 2px rgb(15 23 42 / 0.03);
+  }
 }
 .vm-sidebar {
   background: hsl(var(--vm-sidebar));
@@ -366,8 +371,10 @@
   border-radius: 0 3px 3px 0; background: hsl(var(--vm-ouro));
 }
 .vm-item[aria-current="page"] svg { color: hsl(var(--vm-ouro)); }
-.vm-sidebar .vm-selo { color: hsl(var(--vm-ouro)); border-color: hsl(var(--vm-ouro) / 0.35); }
+.vm-sidebar .text-primary { color: hsl(var(--vm-ouro)); }
+.vm-sidebar .border-primary\/30 { border-color: hsl(var(--vm-ouro) / 0.35); }
 .vm-sidebar button:not(.vm-item) { color: hsl(var(--vm-sidebar-texto)); }
+.vm-sidebar button:not(.vm-item):hover { color: hsl(var(--vm-sidebar-forte)); background: hsl(var(--vm-sidebar-hover)); }
+.vm-sidebar path.fill-foreground { fill: hsl(var(--vm-sidebar-forte)); }
 .vm-icone { background: hsl(var(--vm-icone-fundo)); color: hsl(var(--vm-icone)); }
 .vm-numero { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.vm-sidebar path.fill-foreground { fill: hsl(var(--vm-sidebar-forte)); }
