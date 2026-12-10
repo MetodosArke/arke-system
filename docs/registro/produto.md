@@ -1499,3 +1499,19 @@ O conteúdo foi aprovado pelo Jean sem mudança, pelo PDF "Treino sugerido e há
 - **Regra:** `resumoDoBalanco()` (`src/lib/balanco.ts`, com teste) calcula o patrimônio, a liquidez e a leitura em frases fixas. Sem IA: o texto explica e não opina. O assistente com IA para a DRE ficou de fora até haver pedido real, porque a leitura fixa resolve o caso.
 - **Onde:** um cartão na Gestão 360, depois do DRE, e na implantação, fora das etapas e do "Liberar o app".
 - **Conferido:** em transação desfeita, o gestor gravou e leu 1 balanço, e a recepção leu 0 e teve a gravação recusada. Tipos e 127 testes passaram. A tela não foi provada no navegador.
+
+## Visual "Grafite & Ouro" e a Visão Master sem contas de teste (10/12/2026)
+
+**Visual.** O sistema estava todo dourado: o item ativo do menu era um bloco mostarda, e os ícones dos indicadores também, e com tudo dourado nada se destacava. O dourado agora fica para a marca, o botão principal, o item ativo e o destaque dos gráficos.
+- **Menu lateral grafite** nos três menus (Visão Master, painel da academia e app), com o item ativo marcado por uma barra dourada de 3px (`.vm-item[aria-current="page"]`). O primeiro grafite, quase preto, ficou escuro demais; ele foi clareado para `222 14% 15%`.
+- **Fundo gelo**, cartões com borda quase invisível e sombra difusa (em `@layer components`, para a borda de destaque de cada tela continuar valendo por cima).
+- **Títulos em Plus Jakarta Sans**, a mesma da página de vendas, no lugar da Cormorant Garamond.
+- Na Visão Geral da Visão Master, a simulação de perfil virou um seletor no cabeçalho, os indicadores ganharam número grande com algarismos alinhados, e o MRR virou área dourada sobre barras grafite.
+- Aprovado primeiro só na Visão Geral, pela prévia da Vercel, e depois estendido ao sistema todo.
+
+**Contas de teste fora dos números.** A Academia Teste Will / Jean e a Will Almeida entraram na marca `ficticia`, junto da Ponto Alto e da Homologação. O Funil de Conversão, os sinais do funil e a Adoção da Metodologia passaram a pular as fictícias, como o topo e a fila global já faziam. A Gestão de Tenants recebe a marca e esconde essas contas por padrão, com o interruptor "Exibir contas demo/teste". O simulador de perfil continua mostrando todas.
+- **O MRR de R$ 129,90 era teste.** Vinha de uma matrícula de teste do Jean na Methodos Vitae, ativa desde 03/10, com as 4 mensalidades canceladas e nenhuma paga. A foto diária do MRR guarda só o total, sem dizer de qual academia veio. Como até 10/12 não entrou dinheiro real na plataforma (nenhum pagamento confirmado, nenhuma assinatura ativa, nenhuma cobrança B2B), as fotos até essa data foram zeradas. A matrícula é encerrada pelo produto.
+- **O gráfico começa no primeiro mês com foto do MRR.** Os meses anteriores, em R$ 0, desenhavam uma queda que não aconteceu.
+- **Nomes:** Check-ins R.O.T.A.® (o M.A.P.A. é a anamnese), MRR Alunos (B2C) e Mensalidades atrasadas na Gestão de Tenants, para não confundir com o MRR Global e a inadimplência B2B do topo, e "de X organizações reais" no card de academias.
+
+Conferido: migration `20261504010000` em transação desfeita, com 4 fictícias, 2 organizações reais e soma das fotos do MRR em R$ 0; tipos e lint sem erro.

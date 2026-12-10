@@ -36,10 +36,10 @@ const SEM_RESPONSAVEL = "sem";
 
 function Numero({ rotulo, valor, detalhe }: { rotulo: string; valor: string | number; detalhe?: string }) {
   return (
-    <div className="rounded-lg border bg-card px-4 py-3">
-      <p className="text-xs text-muted-foreground">{rotulo}</p>
-      <p className="text-2xl font-semibold tabular-nums">{valor}</p>
-      {detalhe && <p className="text-[11px] text-muted-foreground">{detalhe}</p>}
+    <div className="rounded-lg border bg-card px-5 py-4">
+      <p className="text-xs font-medium text-muted-foreground">{rotulo}</p>
+      <p className="vm-numero mt-1 text-[1.625rem] font-bold leading-tight">{valor}</p>
+      {detalhe && <p className="mt-1 text-[11px] text-muted-foreground">{detalhe}</p>}
     </div>
   );
 }
@@ -299,11 +299,11 @@ export default function SuperAdminComercial() {
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar nome, academia, cidade…"
             aria-label="Buscar no pipeline"
-            className="pl-8"
+            className="h-9 pl-8"
           />
         </div>
         <Select value={responsavel} onValueChange={setResponsavel}>
-          <SelectTrigger className="w-48" aria-label="Filtrar por responsável">
+          <SelectTrigger className="h-9 w-auto min-w-[12rem]" aria-label="Filtrar por responsável">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -317,7 +317,7 @@ export default function SuperAdminComercial() {
           </SelectContent>
         </Select>
         <Select value={faixa} onValueChange={setFaixa}>
-          <SelectTrigger className="w-40" aria-label="Filtrar por temperatura">
+          <SelectTrigger className="h-9 w-auto min-w-[10.5rem]" aria-label="Filtrar por temperatura">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

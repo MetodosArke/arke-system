@@ -12137,6 +12137,7 @@ export type Database = {
           assinaturas_atrasadas: number
           cnpj_cpf: string
           created_at: string
+          ficticia: boolean
           gestor_email: string
           mrr_organizacao: number
           nome: string

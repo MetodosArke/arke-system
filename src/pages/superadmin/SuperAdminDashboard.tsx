@@ -7,6 +7,7 @@ import { mensagemDeErroEdge } from "@/lib/erroEdge";
 import { useTrialDias } from "@/lib/trial";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -208,6 +209,8 @@ type Tenant = {
   telefone: string | null;
   trial_vencimento: string | null;
   gestor_email: string | null;
+  /** Demonstração ou teste: fora dos números da plataforma. */
+  ficticia?: boolean;
 };
 
 type CobrancaB2b = Tables<"cobrancas_b2b">;
@@ -379,19 +382,27 @@ export default function SuperAdminDashboard() {
   // numa base grande, misturar as duas na mesma tabela sem esse corte
   // rápido torna a tela inútil para gestão de carteira em escala.
   const [filtroCarteira, setFiltroCarteira] = useState<"ativos" | "inativos" | "todos">("ativos");
+  // As contas de demonstração e teste ficam fora da carteira por padrão, como
+  // ficam fora dos números do topo; o interruptor traz de volta para inspecionar.
+  const [exibirTeste, setExibirTeste] = useState(false);
+  const tenantsDaCarteira = useMemo(
+    () => (exibirTeste ? tenants : tenants.filter((t) => !t.ficticia)),
+    [tenants, exibirTeste]
+  );
+  const contasDeTeste = useMemo(() => tenants.filter((t) => t.ficticia).length, [tenants]);
 
   const contadoresCarteira = useMemo(
     () => ({
-      ativos: tenants.filter((t) => STATUS_ATIVOS.has(t.status)).length,
-      inativos: tenants.filter((t) => STATUS_INATIVOS.has(t.status)).length,
-      todos: tenants.length,
+      ativos: tenantsDaCarteira.filter((t) => STATUS_ATIVOS.has(t.status)).length,
+      inativos: tenantsDaCarteira.filter((t) => STATUS_INATIVOS.has(t.status)).length,
+      todos: tenantsDaCarteira.length,
     }),
-    [tenants]
+    [tenantsDaCarteira]
   );
 
   const tenantsFiltrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-    return tenants.filter((t) => {
+    return tenantsDaCarteira.filter((t) => {
       const bateBusca =
         !termo || t.nome.toLowerCase().includes(termo) || t.slug.toLowerCase().includes(termo);
       const bateTipo = filtroTipo === "todos" || t.tipo === filtroTipo;
@@ -402,7 +413,7 @@ export default function SuperAdminDashboard() {
         (filtroCarteira === "inativos" && STATUS_INATIVOS.has(t.status));
       return bateBusca && bateTipo && bateStatus && bateCarteira;
     });
-  }, [tenants, busca, filtroTipo, filtroStatus, filtroCarteira]);
+  }, [tenantsDaCarteira, busca, filtroTipo, filtroStatus, filtroCarteira]);
 
   // ---- Onboarding Assistido: "+ Nova Organização" ----
   const [modalNovaOrgAberto, setModalNovaOrgAberto] = useState(false);
@@ -771,7 +782,7 @@ export default function SuperAdminDashboard() {
           label="Academias ativas"
           para="#carteira"
           value={overview ? `${overview.academias_ativas}` : "—"}
-          sublabel={overview ? `${overview.academias_total} academias no total` : undefined}
+          sublabel={overview ? `de ${overview.academias_total} organizações reais` : undefined}
         />
         <StatTile
           icon={Users}
@@ -788,7 +799,7 @@ export default function SuperAdminDashboard() {
         />
         <StatTile
           icon={Activity}
-          label="Check-ins M.A.P.A.®"
+          label="Check-ins R.O.T.A.®"
           para="/superadmin/engajamento"
           value={overview ? `${overview.checkins_mapa_total}` : "—"}
           sublabel="Total processado"
@@ -889,6 +900,12 @@ export default function SuperAdminDashboard() {
                 ))}
               </SelectContent>
             </Select>
+            {contasDeTeste > 0 && (
+              <label className="flex items-center gap-2 text-xs text-muted-foreground whitespace-nowrap">
+                <Switch checked={exibirTeste} onCheckedChange={setExibirTeste} aria-label="Exibir contas demo/teste" />
+                Exibir contas demo/teste ({contasDeTeste})
+              </label>
+            )}
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -899,8 +916,8 @@ export default function SuperAdminDashboard() {
                   <th className="p-3">Academia</th>
                   <th className="p-3">Tipo</th>
                   <th className="p-3">Alunos</th>
-                  {financeiro && <th className="p-3">MRR</th>}
-                  {financeiro && <th className="p-3">Atrasadas</th>}
+                  {financeiro && <th className="p-3">MRR Alunos (B2C)</th>}
+                  {financeiro && <th className="p-3">Mensalidades atrasadas</th>}
                   <th className="p-3">Plano master</th>
                   <th className="p-3">Status</th>
                   <th className="p-3">Última Atividade</th>
@@ -934,6 +951,11 @@ export default function SuperAdminDashboard() {
                       >
                         <p className="font-medium">{tenant.nome}</p>
                       </button>
+                      {tenant.ficticia && (
+                        <Badge variant="secondary" className="ml-2 align-middle text-[10px]">
+                          demo/teste
+                        </Badge>
+                      )}
                       <p className="text-xs text-muted-foreground">/{tenant.slug}</p>
                     </td>
                     <td className="p-3">

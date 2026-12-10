@@ -67,7 +67,7 @@ function VariacaoBadge({ atual, anterior }: { atual: number; anterior: number | 
 export function ReceitaHistoricoCard() {
   const [meses, setMeses] = useState<number>(12);
 
-  const { data: serie = [], isLoading, error } = useQuery({
+  const { data: serieCompleta = [], isLoading, error } = useQuery({
     queryKey: ["superadmin-receita-historica", meses],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_superadmin_receita_historica", { _meses: meses });
@@ -75,6 +75,14 @@ export function ReceitaHistoricoCard() {
       return (data ?? []) as PontoHistorico[];
     },
   });
+
+  // O gráfico começa no primeiro mês com dado (a foto diária do MRR ou receita
+  // recebida): os meses vazios do começo, em R$ 0, desenhavam uma queda que
+  // não aconteceu.
+  const serie = useMemo(() => {
+    const inicio = serieCompleta.findIndex((p) => p.mrr_contratado !== null || Number(p.receita_total) > 0);
+    return inicio === -1 ? serieCompleta.slice(-1) : serieCompleta.slice(inicio);
+  }, [serieCompleta]);
 
   const dadosGrafico = useMemo(
     () =>
@@ -210,9 +218,8 @@ export function ReceitaHistoricoCard() {
             )}
 
             <p className="text-[11px] text-muted-foreground">
-              O MRR contratado é capturado por um snapshot diário automático e só existe a partir de hoje — meses
-              anteriores aparecem sem a linha porque o sistema não guardava esse retrato antes. A receita recebida,
-              essa sim, é histórica e vem das cobranças reais.
+              O gráfico começa no primeiro mês com dado. Contas de demonstração e de teste ficam
+              fora destes números.
             </p>
           </>
         )}
