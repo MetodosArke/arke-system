@@ -161,7 +161,7 @@ export function TreinoDoZero<T extends ExercicioDoAcervo>({
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs text-muted-foreground">Escolha no acervo (filtre por grupo e equipamento)</Label>
+          <Label className="text-xs text-muted-foreground">Escolha no acervo (filtre por grupo, equipamento e local)</Label>
           <SeletorExercicio exercicios={exercicios} selecionadoId={novo.exercicio_id} onSelect={escolher} />
           {escolhido && <p className="text-sm font-medium">Escolhido: {escolhido.nome}</p>}
         </div>
