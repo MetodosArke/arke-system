@@ -248,7 +248,7 @@ export default function AdminFunil() {
           </SelectContent>
         </Select>
         <Select value={origem} onValueChange={setOrigem}>
-          <SelectTrigger className="w-48" aria-label="Filtrar por origem">
+          <SelectTrigger className="h-9 w-auto min-w-[12rem]" aria-label="Filtrar por origem">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -271,7 +271,7 @@ export default function AdminFunil() {
         {ETAPAS.map((etapa, i) => {
           const daEtapa = leads.filter((l) => l.etapa === etapa.id);
           return (
-            <section key={etapa.id} className="min-w-[15rem] w-60 shrink-0 snap-start space-y-2" aria-label={etapa.titulo}>
+            <section key={etapa.id} className="min-w-[15rem] w-60 shrink-0 snap-start space-y-2 rounded-2xl bg-foreground/[0.035] p-2.5" aria-label={etapa.titulo}>
               <h2 className="text-sm font-semibold flex items-center justify-between px-1">
                 {etapa.titulo} <span className="text-xs text-muted-foreground font-normal">{daEtapa.length}</span>
               </h2>

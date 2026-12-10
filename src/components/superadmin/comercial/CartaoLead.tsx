@@ -1,7 +1,7 @@
 import { forwardRef, type HTMLAttributes } from "react";
 import { ArrowRightLeft, Bot, Mail, MessageCircle, Pencil, ScanLine } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ETAPAS, leticiaCuidando, motivoSemAcionar, rotuloFrente, rotuloInteresse, tempoNaEtapa, tituloDoLead, type ConfigLeticia } from "@/lib/crmComercial";
+import { ETAPAS, corOrigem, leticiaCuidando, motivoSemAcionar, rotuloFrente, rotuloInteresse, rotuloOrigem, tempoNaEtapa, tituloDoLead, type ConfigLeticia } from "@/lib/crmComercial";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,7 +11,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { TagOrigem } from "./TagOrigem";
 import { TagTemperatura } from "./TagTemperatura";
 import { dataHora, mensagensEnviadas, motivoParou } from "./leticia";
 import type { LeadComercial } from "./tipos";
@@ -102,8 +101,8 @@ export const CartaoLead = forwardRef<HTMLElement, Props>(function CartaoLead(
       ref={ref}
       aria-label={titulo}
       className={cn(
-        "space-y-2 rounded-lg border bg-card p-3 text-card-foreground shadow-sm transition-colors",
-        "cursor-grab select-none hover:border-primary/40 active:cursor-grabbing",
+        "group space-y-2 rounded-lg border border-transparent bg-card p-3 text-card-foreground shadow-sm transition-all hover:shadow-md",
+        "cursor-grab select-none active:cursor-grabbing",
         fantasma && "opacity-40",
         flutuando && "rotate-1 cursor-grabbing border-primary/60 shadow-xl",
         className,
@@ -118,17 +117,18 @@ export const CartaoLead = forwardRef<HTMLElement, Props>(function CartaoLead(
         >
           {titulo}
         </button>
-        <TagOrigem origem={lead.origem} />
-      </div>
-      <div className="flex flex-wrap items-center gap-1">
-        <span className="rounded-full border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">{rotuloFrente(lead.frente ?? "academia")}</span>
         <TagTemperatura temperatura={lead.temperatura} />
-        {lead.responsavel_nome && <span className="truncate text-[11px] text-muted-foreground">· {lead.responsavel_nome}</span>}
       </div>
-
-      {((naAcademia && lead.nome) || local) && (
-        <p className="truncate text-xs text-muted-foreground">{[naAcademia ? lead.nome : null, local].filter(Boolean).join(" · ")}</p>
-      )}
+      {/* Uma etiqueta só (a temperatura); o canal vira um ponto colorido com o
+          nome escrito, e o resto vai numa linha cinza. */}
+      <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+        <span className={cn("h-2 w-2 shrink-0 rounded-full", corOrigem(lead.origem))} aria-hidden />
+        <span className="truncate">
+          {[rotuloOrigem(lead.origem), rotuloFrente(lead.frente ?? "academia"), naAcademia ? lead.nome : null, local, lead.responsavel_nome]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      </p>
       {interesse && <p className="text-[11px] text-muted-foreground">Interesse: {interesse}</p>}
       {lead.status === "perdido" && lead.motivo_perda && (
         <p className="text-[11px] text-muted-foreground">
@@ -156,7 +156,9 @@ export const CartaoLead = forwardRef<HTMLElement, Props>(function CartaoLead(
         <span className="ml-1 text-[11px] text-muted-foreground" title="Tempo nesta etapa">
           {tempoNaEtapa(lead.status_desde)}
         </span>
-        <div className="ml-auto flex items-center">
+        {/* No computador as ações aparecem ao passar o mouse (ou ao focar pelo
+            teclado); no celular, sem mouse, ficam sempre à mostra. */}
+        <div className="ml-auto flex items-center transition-opacity md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={`Mover ${titulo} para outra etapa`}>

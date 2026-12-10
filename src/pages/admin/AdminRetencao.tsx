@@ -23,12 +23,12 @@ function StatTile({ icon: Icon, label, value }: { icon: typeof Users; label: str
   return (
     <Card>
       <CardContent className="p-4 flex items-center gap-3">
-        <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-          <Icon className="h-4.5 w-4.5 text-primary" />
+        <div className="vm-icone h-9 w-9 rounded-lg flex items-center justify-center shrink-0">
+          <Icon className="h-4.5 w-4.5" aria-hidden />
         </div>
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground truncate">{label}</p>
-          <p className="text-xl font-bold">{value}</p>
+          <p className="text-xs font-medium text-muted-foreground truncate">{label}</p>
+          <p className="vm-numero text-2xl font-bold">{value}</p>
         </div>
       </CardContent>
     </Card>

@@ -272,7 +272,7 @@ describe("cada função do mapa confere a área no banco", () => {
     const outraArea = definicao.replace("acesso_arkefit('carteira')", "acesso_arkefit('suporte')");
     expect(problemaNaConferencia("rpc:get_superadmin_tenants", "carteira", outraArea)).toMatch(/não confere a área carteira/);
     // O texto antigo (só o superadmin) não serve à carteira: o Suporte ficaria de fora.
-    const antiga = ultimaDefinicao("get_superadmin_tenants", textos.filter((t) => !t.includes("Os níveis da equipe da ArkeFit, lote 4")));
+    const antiga = ultimaDefinicao("get_superadmin_tenants", textos.filter((t) => !t.includes("Os níveis da equipe da ArkeFit, lote 4") && !t.includes("Visão Master sem as contas de teste")));
     expect(problemaNaConferencia("rpc:get_superadmin_tenants", "carteira", antiga)).toMatch(/não confere/);
   });
 });

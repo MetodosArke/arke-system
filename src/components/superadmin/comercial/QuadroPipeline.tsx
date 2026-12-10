@@ -64,7 +64,7 @@ function Coluna({
       <div
         ref={setNodeRef}
         className={cn(
-          "flex min-h-[8rem] flex-1 flex-col gap-2 rounded-xl border border-dashed border-transparent bg-muted/40 p-2 transition-colors",
+          "flex min-h-[8rem] flex-1 flex-col gap-2 rounded-2xl border border-dashed border-transparent bg-foreground/[0.035] p-2.5 transition-colors",
           isOver && !origem && "border-primary/60 bg-primary/10",
         )}
       >

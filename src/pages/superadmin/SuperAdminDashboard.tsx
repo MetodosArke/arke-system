@@ -7,6 +7,7 @@ import { mensagemDeErroEdge } from "@/lib/erroEdge";
 import { useTrialDias } from "@/lib/trial";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -118,15 +119,17 @@ function StatTile({
 }) {
   const navigate = useNavigate();
   const cartao = (
-    <Card className={para ? "h-full transition-colors group-hover:border-primary/50" : undefined}>
-      <CardContent className="p-4 flex items-center gap-3">
-        <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-          <Icon className="h-4.5 w-4.5 text-primary" />
+    <Card className={para ? "h-full transition-all group-hover:-translate-y-0.5 group-hover:shadow-md" : "h-full"}>
+      <CardContent className="p-5 space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-xs font-medium text-muted-foreground leading-tight">{label}</p>
+          <span className="vm-icone h-8 w-8 rounded-lg flex items-center justify-center shrink-0">
+            <Icon className="h-4 w-4" aria-hidden />
+          </span>
         </div>
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground truncate">{label}</p>
-          <p className="text-lg font-bold truncate">{value}</p>
-          {sublabel && <p className="text-[11px] text-muted-foreground truncate">{sublabel}</p>}
+          <p className="vm-numero text-[1.625rem] leading-none font-bold truncate">{value}</p>
+          {sublabel && <p className="mt-1.5 text-[11px] text-muted-foreground truncate">{sublabel}</p>}
         </div>
       </CardContent>
     </Card>
@@ -206,6 +209,8 @@ type Tenant = {
   telefone: string | null;
   trial_vencimento: string | null;
   gestor_email: string | null;
+  /** Demonstração ou teste: fora dos números da plataforma. */
+  ficticia?: boolean;
 };
 
 type CobrancaB2b = Tables<"cobrancas_b2b">;
@@ -377,19 +382,27 @@ export default function SuperAdminDashboard() {
   // numa base grande, misturar as duas na mesma tabela sem esse corte
   // rápido torna a tela inútil para gestão de carteira em escala.
   const [filtroCarteira, setFiltroCarteira] = useState<"ativos" | "inativos" | "todos">("ativos");
+  // As contas de demonstração e teste ficam fora da carteira por padrão, como
+  // ficam fora dos números do topo; o interruptor traz de volta para inspecionar.
+  const [exibirTeste, setExibirTeste] = useState(false);
+  const tenantsDaCarteira = useMemo(
+    () => (exibirTeste ? tenants : tenants.filter((t) => !t.ficticia)),
+    [tenants, exibirTeste]
+  );
+  const contasDeTeste = useMemo(() => tenants.filter((t) => t.ficticia).length, [tenants]);
 
   const contadoresCarteira = useMemo(
     () => ({
-      ativos: tenants.filter((t) => STATUS_ATIVOS.has(t.status)).length,
-      inativos: tenants.filter((t) => STATUS_INATIVOS.has(t.status)).length,
-      todos: tenants.length,
+      ativos: tenantsDaCarteira.filter((t) => STATUS_ATIVOS.has(t.status)).length,
+      inativos: tenantsDaCarteira.filter((t) => STATUS_INATIVOS.has(t.status)).length,
+      todos: tenantsDaCarteira.length,
     }),
-    [tenants]
+    [tenantsDaCarteira]
   );
 
   const tenantsFiltrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-    return tenants.filter((t) => {
+    return tenantsDaCarteira.filter((t) => {
       const bateBusca =
         !termo || t.nome.toLowerCase().includes(termo) || t.slug.toLowerCase().includes(termo);
       const bateTipo = filtroTipo === "todos" || t.tipo === filtroTipo;
@@ -400,7 +413,7 @@ export default function SuperAdminDashboard() {
         (filtroCarteira === "inativos" && STATUS_INATIVOS.has(t.status));
       return bateBusca && bateTipo && bateStatus && bateCarteira;
     });
-  }, [tenants, busca, filtroTipo, filtroStatus, filtroCarteira]);
+  }, [tenantsDaCarteira, busca, filtroTipo, filtroStatus, filtroCarteira]);
 
   // ---- Onboarding Assistido: "+ Nova Organização" ----
   const [modalNovaOrgAberto, setModalNovaOrgAberto] = useState(false);
@@ -648,88 +661,89 @@ export default function SuperAdminDashboard() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Shield className="h-5 w-5 text-primary" />
-        <h1 className="text-xl font-bold">Visão Master ArkeFit</h1>
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-2.5">
+          <span className="vm-icone h-9 w-9 rounded-lg flex items-center justify-center shrink-0">
+            <Shield className="h-4.5 w-4.5" aria-hidden />
+          </span>
+          <div>
+            <h1 className="text-xl font-bold leading-tight">Visão Master ArkeFit</h1>
+            <p className="text-xs text-muted-foreground">A plataforma inteira, num relance.</p>
+          </div>
+        </div>
+
+        {socio && (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Select
+              value={categoriaAtiva ? `${categoriaAtiva}|${destinoAtivo}` : undefined}
+              onValueChange={(v) => {
+                const c = CATEGORIAS_SIMULACAO.find((x) => `${x.categoria}|${x.destino}` === v);
+                if (c) escolherCategoria(c.categoria, c.destino);
+              }}
+            >
+              <SelectTrigger className="sm:w-52 h-9" aria-label="Simular a visão de um perfil">
+                <span className="flex items-center gap-2 truncate">
+                  <UserCog className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <SelectValue placeholder="Simular perfil" />
+                </span>
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORIAS_SIMULACAO.map((c) => (
+                  <SelectItem key={c.label} value={`${c.categoria}|${c.destino}`}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {categoriaAtiva && !(erroPerfisSimulaveis && perfisSimulaveis.length === 0) && (
+              <>
+                <Select value={vinculoSelecionado ?? undefined} onValueChange={setVinculoSelecionado}>
+                  <SelectTrigger className="sm:w-64 h-9">
+                    <SelectValue placeholder="Escolha o usuário real" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {opcoesCategoria.length === 0 && (
+                      <div className="px-3 py-2 text-xs text-muted-foreground">
+                        Nenhum usuário cadastrado nessa categoria ainda.
+                      </div>
+                    )}
+                    {opcoesCategoria.map((p) => (
+                      <SelectItem key={chaveVinculo(p)} value={chaveVinculo(p)}>
+                        {p.full_name || p.email} — {p.organizacao_nome}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button size="sm" className="h-9" disabled={!perfilSelecionado || simulando} onClick={() => void simular()}>
+                  {simulando ? "Entrando..." : "Simular"}
+                </Button>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
-      {socio && (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <UserCog className="h-4 w-4" /> Simulação de Visão de Perfil
-          </CardTitle>
-          <p className="text-xs text-muted-foreground">
-            Entre com a sessão de um usuário real já cadastrado para testar e validar o frontend
-            exatamente como cada perfil enxerga.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            {CATEGORIAS_SIMULACAO.map((c) => (
-              <button
-                key={c.label}
-                type="button"
-                onClick={() => escolherCategoria(c.categoria, c.destino)}
-                className={cn(
-                  "flex flex-col items-center gap-1.5 rounded-lg border-2 border-border p-3 text-center text-xs font-medium transition-colors hover:border-primary hover:bg-primary/5",
-                  categoriaAtiva === c.categoria && destinoAtivo === c.destino && "border-primary bg-primary/5"
-                )}
-              >
-                <c.icon className="h-5 w-5 text-primary" />
-                {c.label}
-              </button>
-            ))}
-          </div>
+      {socio && categoriaAtiva === "studio" && (
+        <p className="text-[11px] text-muted-foreground lg:text-right">
+          Studios têm turmas de horário fixo e capacidade limitada — a simulação entra direto na Agenda (Grade
+          Semanal), a tela própria desse tipo de negócio.
+        </p>
+      )}
 
-          {categoriaAtiva === "studio" && (
-            <p className="text-[11px] text-muted-foreground">
-              Studios têm turmas de horário fixo e capacidade limitada — a simulação entra direto na
-              Agenda (Grade Semanal), a tela própria desse tipo de negócio.
-            </p>
-          )}
-
-          {/* As opções de cada categoria filtram a mesma consulta: com ela
-              falhando, a lista sairia vazia e diria "Nenhum usuário cadastrado". */}
-          {categoriaAtiva && erroPerfisSimulaveis && perfisSimulaveis.length === 0 && (
-            <ErroAoCarregar
-              oQue="os perfis para simular"
-              onTentarDeNovo={() => void recarregarPerfisSimulaveis()}
-              tentando={recarregandoPerfisSimulaveis}
-            />
-          )}
-
-          {categoriaAtiva && !(erroPerfisSimulaveis && perfisSimulaveis.length === 0) && (
-            <div className="flex flex-col sm:flex-row gap-2">
-              <Select value={vinculoSelecionado ?? undefined} onValueChange={setVinculoSelecionado}>
-                <SelectTrigger className="flex-1">
-                  <SelectValue placeholder="Selecione um usuário real para simular" />
-                </SelectTrigger>
-                <SelectContent>
-                  {opcoesCategoria.length === 0 && (
-                    <div className="px-3 py-2 text-xs text-muted-foreground">
-                      Nenhum usuário cadastrado nessa categoria ainda.
-                    </div>
-                  )}
-                  {opcoesCategoria.map((p) => (
-                    <SelectItem key={chaveVinculo(p)} value={chaveVinculo(p)}>
-                      {p.full_name || p.email} — {p.organizacao_nome}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button disabled={!perfilSelecionado || simulando} onClick={() => void simular()}>
-                {simulando ? "Entrando..." : "Simular"}
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {/* As opções de cada categoria filtram a mesma consulta: com ela
+          falhando, a lista sairia vazia e diria "Nenhum usuário cadastrado". */}
+      {socio && categoriaAtiva && erroPerfisSimulaveis && perfisSimulaveis.length === 0 && (
+        <ErroAoCarregar
+          oQue="os perfis para simular"
+          onTentarDeNovo={() => void recarregarPerfisSimulaveis()}
+          tentando={recarregandoPerfisSimulaveis}
+        />
       )}
 
       {financeiro && (
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <StatTile
           icon={TrendingUp}
           label="MRR Global"
@@ -768,7 +782,7 @@ export default function SuperAdminDashboard() {
           label="Academias ativas"
           para="#carteira"
           value={overview ? `${overview.academias_ativas}` : "—"}
-          sublabel={overview ? `${overview.academias_total} academias no total` : undefined}
+          sublabel={overview ? `de ${overview.academias_total} organizações reais` : undefined}
         />
         <StatTile
           icon={Users}
@@ -785,7 +799,7 @@ export default function SuperAdminDashboard() {
         />
         <StatTile
           icon={Activity}
-          label="Check-ins M.A.P.A.®"
+          label="Check-ins R.O.T.A.®"
           para="/superadmin/engajamento"
           value={overview ? `${overview.checkins_mapa_total}` : "—"}
           sublabel="Total processado"
@@ -886,6 +900,12 @@ export default function SuperAdminDashboard() {
                 ))}
               </SelectContent>
             </Select>
+            {contasDeTeste > 0 && (
+              <label className="flex items-center gap-2 text-xs text-muted-foreground whitespace-nowrap">
+                <Switch checked={exibirTeste} onCheckedChange={setExibirTeste} aria-label="Exibir contas demo/teste" />
+                Exibir contas demo/teste ({contasDeTeste})
+              </label>
+            )}
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -896,8 +916,8 @@ export default function SuperAdminDashboard() {
                   <th className="p-3">Academia</th>
                   <th className="p-3">Tipo</th>
                   <th className="p-3">Alunos</th>
-                  {financeiro && <th className="p-3">MRR</th>}
-                  {financeiro && <th className="p-3">Atrasadas</th>}
+                  {financeiro && <th className="p-3">MRR Alunos (B2C)</th>}
+                  {financeiro && <th className="p-3">Mensalidades atrasadas</th>}
                   <th className="p-3">Plano master</th>
                   <th className="p-3">Status</th>
                   <th className="p-3">Última Atividade</th>
@@ -931,6 +951,11 @@ export default function SuperAdminDashboard() {
                       >
                         <p className="font-medium">{tenant.nome}</p>
                       </button>
+                      {tenant.ficticia && (
+                        <Badge variant="secondary" className="ml-2 align-middle text-[10px]">
+                          demo/teste
+                        </Badge>
+                      )}
                       <p className="text-xs text-muted-foreground">/{tenant.slug}</p>
                     </td>
                     <td className="p-3">

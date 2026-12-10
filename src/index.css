@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -166,7 +166,6 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Cormorant Garamond', 'Montserrat', serif;
     font-weight: 600;
   }
 }
@@ -317,3 +316,72 @@
     justify-content: space-between;
   }
 }
+
+/* Visual "Grafite & Ouro" (10/12/2026): menu lateral grafite com o item
+   ativo marcado por uma barra dourada, fundo gelo, cartões leves e títulos
+   em Plus Jakarta Sans. O dourado fica para a marca, o botão principal, o
+   item ativo e o destaque dos gráficos. */
+:root {
+  --background: 210 40% 98%;
+  --vm-sidebar: 240 3% 23%; /* #3A3A3E, cinza neutro, sem azul */
+  --vm-sidebar-texto: 240 6% 90%; /* #E4E4E7 */
+  --vm-sidebar-rotulo: 240 5% 68%; /* #A1A1AA clareado 3 pontos: 4,5:1 no texto pequeno */
+  --vm-sidebar-forte: 0 0% 100%;
+  --vm-sidebar-linha: 0 0% 100% / 0.10;
+  --vm-sidebar-hover: 0 0% 100% / 0.09;
+  --vm-ouro: 45 93% 47%; /* #EAB308 */
+  --vm-icone-fundo: 210 40% 96%;
+  --vm-icone: 215 19% 35%;
+  --vm-linha: 222 47% 11% / 0.07;
+}
+.dark {
+  --background: 0 0% 6%;
+  --vm-sidebar: 0 0% 9.5%;
+  --vm-icone-fundo: 0 0% 13%;
+  --vm-icone: 40 10% 75%;
+  --vm-linha: 0 0% 100% / 0.07;
+}
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+}
+/* Em components, para a borda de destaque que a tela passa (border-primary,
+   border-destructive) continuar valendo por cima. */
+@layer components {
+  .rounded-lg.border.bg-card {
+    border-color: hsl(var(--vm-linha));
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 3px rgb(15 23 42 / 0.04), 0 1px 2px rgb(15 23 42 / 0.03);
+  }
+}
+.vm-sidebar {
+  background: hsl(var(--vm-sidebar));
+  color: hsl(var(--vm-sidebar-texto));
+  border-color: hsl(var(--vm-sidebar-linha)) !important;
+}
+.vm-sidebar, .vm-sidebar nav { scrollbar-width: thin; scrollbar-color: hsl(var(--vm-sidebar-texto) / 0.35) transparent; }
+.vm-sidebar ::-webkit-scrollbar { width: 6px; }
+.vm-sidebar ::-webkit-scrollbar-track { background: transparent; }
+.vm-sidebar ::-webkit-scrollbar-thumb { background: hsl(var(--vm-sidebar-texto) / 0.35); border-radius: 3px; }
+/* O "Meu cadastro" do rodapé vem com o botão de contorno (fundo branco): no
+   menu ele fica transparente, igual à Ajuda e ao Sair. */
+.vm-sidebar button:not(.vm-item) { background: transparent; border-color: transparent; box-shadow: none; }
+.vm-sidebar .vm-linha { border-color: hsl(var(--vm-sidebar-linha)); }
+.vm-sidebar .vm-rotulo { color: hsl(var(--vm-sidebar-rotulo)); }
+.vm-item { color: hsl(var(--vm-sidebar-texto)); position: relative; }
+.vm-item:hover { background: hsl(var(--vm-sidebar-hover)); color: hsl(var(--vm-sidebar-forte)); }
+.vm-item[aria-current="page"] { background: hsl(var(--vm-sidebar-hover)); color: hsl(var(--vm-sidebar-forte)); font-weight: 600; }
+.vm-item[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 0.5rem; bottom: 0.5rem; width: 3px;
+  border-radius: 0 3px 3px 0; background: hsl(var(--vm-ouro));
+}
+.vm-item[aria-current="page"] svg { color: hsl(var(--vm-ouro)); }
+.vm-sidebar .text-primary { color: hsl(var(--vm-ouro)); }
+.vm-sidebar .border-primary\/30 { border-color: hsl(var(--vm-ouro) / 0.35); }
+.vm-sidebar button:not(.vm-item) { color: hsl(var(--vm-sidebar-texto)); }
+.vm-sidebar button:not(.vm-item):hover { color: hsl(var(--vm-sidebar-forte)); background: hsl(var(--vm-sidebar-hover)); }
+.vm-sidebar path.fill-foreground { fill: hsl(var(--vm-sidebar-forte)); }
+.vm-icone { background: hsl(var(--vm-icone-fundo)); color: hsl(var(--vm-icone)); }
+.vm-numero { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
