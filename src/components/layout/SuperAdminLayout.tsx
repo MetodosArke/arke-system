@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { CarregandoPagina } from "@/components/CarregandoPagina";
 import { FronteiraDaTela } from "@/components/ErrorBoundary";
 import { AvisoRotinas } from "@/components/superadmin/SaudeRotinas";
@@ -31,10 +31,20 @@ function SuperAdminLayoutInner() {
   const { theme, toggleTheme } = useTheme();
   const { collapsed } = useAdminSidebar();
   const location = useLocation();
+  // Prévia do visual "Grafite & Ouro" (10/12/2026), só na Visão Geral.
+  const visualNovo = location.pathname === "/superadmin";
+  useEffect(() => {
+    if (!visualNovo || document.getElementById("fonte-visual-master")) return;
+    const fonte = document.createElement("link");
+    fonte.id = "fonte-visual-master";
+    fonte.rel = "stylesheet";
+    fonte.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap";
+    document.head.appendChild(fonte);
+  }, [visualNovo]);
 
   return (
-    <div className="flex min-h-screen bg-background overflow-x-hidden">
-      <SuperAdminSidebarDesktop />
+    <div className={cn("flex min-h-screen bg-background overflow-x-hidden", visualNovo && "visual-master")}>
+      <SuperAdminSidebarDesktop visualNovo={visualNovo} />
       <div
         className={cn(
           "flex flex-1 flex-col min-w-0 transition-all duration-300",

@@ -317,3 +317,57 @@
     justify-content: space-between;
   }
 }
+
+/* Visual "Grafite & Ouro" (prévia de 10/12/2026), só na Visão Geral da Visão
+   Master: a classe .visual-master entra no layout quando a rota é /superadmin.
+   Se aprovado, os tokens sobem para o :root e valem no sistema todo. */
+.visual-master {
+  --background: 210 40% 98%;
+  --vm-sidebar: 225 14% 8%;
+  --vm-sidebar-texto: 218 11% 70%;
+  --vm-sidebar-rotulo: 218 10% 60%;
+  --vm-sidebar-forte: 0 0% 100%;
+  --vm-sidebar-linha: 0 0% 100% / 0.08;
+  --vm-sidebar-hover: 0 0% 100% / 0.05;
+  --vm-ouro: 43 74% 52%;
+  --vm-icone-fundo: 210 40% 96%;
+  --vm-icone: 215 19% 35%;
+  --vm-linha: 222 47% 11% / 0.07;
+}
+.dark .visual-master {
+  --background: 0 0% 6%;
+  --vm-sidebar: 0 0% 3.5%;
+  --vm-icone-fundo: 0 0% 13%;
+  --vm-icone: 40 10% 75%;
+  --vm-linha: 0 0% 100% / 0.07;
+}
+.visual-master h1, .visual-master h2, .visual-master h3,
+.visual-master h4, .visual-master h5, .visual-master h6 {
+  font-family: 'Plus Jakarta Sans', 'Montserrat', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+.visual-master main .rounded-lg.border.bg-card {
+  border-color: hsl(var(--vm-linha));
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.04), 0 1px 2px rgb(15 23 42 / 0.03);
+}
+.vm-sidebar {
+  background: hsl(var(--vm-sidebar));
+  color: hsl(var(--vm-sidebar-texto));
+  border-color: hsl(var(--vm-sidebar-linha)) !important;
+}
+.vm-sidebar .vm-linha { border-color: hsl(var(--vm-sidebar-linha)); }
+.vm-sidebar .vm-rotulo { color: hsl(var(--vm-sidebar-rotulo)); }
+.vm-item { color: hsl(var(--vm-sidebar-texto)); position: relative; }
+.vm-item:hover { background: hsl(var(--vm-sidebar-hover)); color: hsl(var(--vm-sidebar-forte)); }
+.vm-item[aria-current="page"] { background: hsl(var(--vm-sidebar-hover)); color: hsl(var(--vm-sidebar-forte)); font-weight: 600; }
+.vm-item[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 0.5rem; bottom: 0.5rem; width: 3px;
+  border-radius: 0 3px 3px 0; background: hsl(var(--vm-ouro));
+}
+.vm-item[aria-current="page"] svg { color: hsl(var(--vm-ouro)); }
+.vm-sidebar .vm-selo { color: hsl(var(--vm-ouro)); border-color: hsl(var(--vm-ouro) / 0.35); }
+.vm-sidebar button:not(.vm-item) { color: hsl(var(--vm-sidebar-texto)); }
+.vm-icone { background: hsl(var(--vm-icone-fundo)); color: hsl(var(--vm-icone)); }
+.vm-numero { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.vm-sidebar path.fill-foreground { fill: hsl(var(--vm-sidebar-forte)); }
