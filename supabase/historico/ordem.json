@@ -1,9 +1,9 @@
 {
   "explicacao": "Ordem e texto das migrations que construíram o banco de produção. Ver supabase/historico/README.md.",
-  "gerado_em": "2026-12-09",
+  "gerado_em": "2026-12-10",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261498010000",
+  "ultima_versao": "20261504010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -2039,6 +2039,11 @@
       "versao": "20261498010000",
       "nome": "treino_sugerido_e_habitos",
       "arquivo": "supabase/migrations/20261498010000_treino_sugerido_e_habitos.sql"
+    },
+    {
+      "versao": "20261504010000",
+      "nome": "visao_master_contas_teste",
+      "arquivo": "supabase/migrations/20261504010000_visao_master_contas_teste.sql"
     }
   ],
   "fora_da_ordem": [
