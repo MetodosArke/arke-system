@@ -64,7 +64,7 @@ describe("Mapa ARKE: nenhuma resposta de saúde fora de mapa_respostas", () => {
       const lista = new RegExp(`when '${t}' then array\\[([^\\]]+)\\]`).exec(def)?.[1].split(",").map((n) => Number(n.trim()));
       expect(lista, t).toEqual(perguntasDoTamanho(t).map((p) => p.n));
     }
-    expect(def).toMatch(/when 'completo' then array\(select generate_series\(1, 40\)\)/);
+    expect(def).toMatch(/when 'completo' then array\(select generate_series\(1, 42\)\)/);
   });
 
   it("só consultasMapa.ts lê mapa_respostas; as telas da equipe pedem as respostas com veSaude", () => {

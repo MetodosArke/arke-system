@@ -12,7 +12,7 @@ Um modelo é uma ficha pronta para reaproveitar. Crie em **Novo modelo**, adicio
 
 Para cada exercício:
 
-1. Escolha no acervo, filtrando por grupo muscular e equipamento, ou digite um nome novo.
+1. Escolha no acervo, filtrando por grupo muscular, equipamento e local (academia, casa só com o corpo, casa com acessórios, studio ou box), ou digite um nome novo.
 2. Escolha a **divisão** (A a J). Cada divisão é um treino do aluno: A na segunda, B na terça, e assim por diante.
 3. Defina as **séries**. Quando todas são iguais, basta uma linha (por exemplo, 3 × 12 com 60 s de descanso). Quando mudam, detalhe série a série: repetições, descanso e técnica (drop-set, rest-pause, bi-set, isometria ou até a falha). O aluno vê cada série no app.
 
@@ -54,7 +54,7 @@ Se o aluno respondeu o Mapa ARKE, aparece o quadro **Ficha pelo Mapa**, com o pe
 - **Base** (até 12 semanas): 3 séries de 10 a 12, descanso de 90 s;
 - **Evolução** (depois disso): 4 séries de 8 a 10, descanso de 2 min, e quem treina 4 dias ou mais ganha a divisão A, B e C.
 
-O perfil ajusta a ficha. **Rotina Intensa** recebe um exercício a menos e descanso menor. **Alta Performance** recebe um a mais. **Recomeço** e **Vitalidade** param na Base, e **Cuidado Especial** fica na Adaptação, até você decidir outra fase. A dor relatada no Mapa troca o exercício que carrega a região. Toque em **Sugerir pelo Mapa**: a ficha enche a lista, você ajusta o que quiser e publica como sempre. Se o Mapa pede avaliação antes (saúde ou dor forte), nada é sugerido.
+O perfil ajusta a ficha. **Rotina Intensa** recebe um exercício a menos e descanso menor. **Alta Performance** recebe um a mais. **Recomeço** e **Vitalidade** param na Base, e **Cuidado Especial** fica na Adaptação, até você decidir outra fase. A dor relatada no Mapa troca o exercício que carrega a região, e o local de treino troca o exercício de máquina pelo equivalente de casa, studio ou box (com mais de um local marcado, vale o mais equipado). Toque em **Sugerir pelo Mapa**: a ficha enche a lista, você ajusta o que quiser e publica como sempre. Se o Mapa pede avaliação antes (saúde ou dor forte), nada é sugerido.
 
 Cada exercício vem do acervo, para o aluno ver o GIF. Se o exercício ainda não está lá, cadastre antes em **Acervo de Exercícios**. Se você sair da tela antes de publicar, a lista fica guardada nesta sessão, e a tela oferece restaurar.
 

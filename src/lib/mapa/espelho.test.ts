@@ -28,7 +28,7 @@ describe("o espelho do conteúdo na edge function", () => {
 });
 
 describe("o pedido do link", () => {
-  const essencial = { 1: [2], 4: [3, 0], 9: [1], 12: [1], 15: [1], 18: [1], 23: [0], 28: [1], 33: [1], 37: [0] };
+  const essencial = { 1: [2], 4: [3, 0], 9: [1], 12: [1], 41: [0], 15: [1], 18: [1], 23: [0], 28: [1], 33: [1], 37: [0] };
   const pedido = (extra: Record<string, unknown> = {}) => ({ slug: "ponto-alto", nome: " Ana  Lima ", telefone: "(11) 98888-7777", respostas: essencial, ...extra });
 
   it("o caminho e a conquista saem da pergunta 4, não do navegador", () => {

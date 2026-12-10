@@ -12,7 +12,7 @@ Os números do alto e o quadro seguem a aba aberta, e o lead novo nasce na frent
 
 ## O link do Mapa ARKE (pessoa física)
 
-Na aba **Pessoa física**, o botão **Copiar link do Mapa** copia o endereço público do Mapa ARKE do Método online (`app.arkefit.com.br/#/mapa/arkefit-metodo-online`). Acrescente `?origem=instagram` (ou outro nome) no fim para saber de onde veio cada pessoa. Quem responde (nome, telefone e as 10 perguntas da versão Essencial, com o aceite pelo botão **Começar**) entra aqui como lead novo da frente pessoa física, com o canal **Mapa ARKE** e a origem no detalhe, e entra na próxima Ronda da ArkeFit como lead novo.
+Na aba **Pessoa física**, o botão **Copiar link do Mapa** copia o endereço público do Mapa ARKE do Método online (`app.arkefit.com.br/#/mapa/arkefit-metodo-online`). Acrescente `?origem=instagram` (ou outro nome) no fim para saber de onde veio cada pessoa. Quem responde (nome, telefone e as 11 perguntas da versão Essencial, com o aceite pelo botão **Começar**) entra aqui como lead novo da frente pessoa física, com o canal **Mapa ARKE** e a origem no detalhe, e entra na próxima Ronda da ArkeFit como lead novo.
 
 Ao lado, **Mostrar QR Code** abre o mesmo link em QR, em tela cheia e legível de longe, com o endereço embaixo: quem está na frente lê com o próprio celular e responde ali.
 

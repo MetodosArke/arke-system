@@ -10,7 +10,7 @@ A faixa de idade sai da sua data de nascimento, sem perguntar. Se você já tem 
 
 ## O treino sugerido
 
-Se você ainda não tem treino, ao terminar o Mapa você já recebe um **treino sugerido** em [Treino](/app/treinos), para não ficar parado. Ele é montado a partir das suas respostas (os dias, o tempo e as dores que você contou), com exercícios simples de adaptação, e vale por 4 semanas. Você não precisa seguir à risca: para personalizar, toque em **Personalizar meu treino** e fale com o seu professor (no Método ARKE, com o seu mentor).
+Se você ainda não tem treino, ao terminar o Mapa você já recebe um **treino sugerido** em [Treino](/app/treinos), para não ficar parado. Ele é montado a partir das suas respostas (os dias, o tempo, onde você treina e as dores que você contou), com exercícios simples de adaptação, e vale por 4 semanas. Você não precisa seguir à risca: para personalizar, toque em **Personalizar meu treino** e fale com o seu professor (no Método ARKE, com o seu mentor).
 
 Se o Mapa mostrar algo que pede uma conversa antes (gestação ou pós-parto, cirurgia recente, coração, dor forte ou um movimento que precisa de orientação), o treino não é montado sozinho: a equipe é avisada e monta o seu treino com você.
 
