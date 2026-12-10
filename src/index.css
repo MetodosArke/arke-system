@@ -323,7 +323,7 @@
    item ativo e o destaque dos gráficos. */
 :root {
   --background: 210 40% 98%;
-  --vm-sidebar: 222 14% 15%;
+  --vm-sidebar: 219 23% 22%; /* #2B3444 */
   --vm-sidebar-texto: 218 14% 76%;
   --vm-sidebar-rotulo: 218 10% 64%;
   --vm-sidebar-forte: 0 0% 100%;
@@ -361,6 +361,13 @@
   color: hsl(var(--vm-sidebar-texto));
   border-color: hsl(var(--vm-sidebar-linha)) !important;
 }
+.vm-sidebar, .vm-sidebar nav { scrollbar-width: thin; scrollbar-color: hsl(var(--vm-sidebar-texto) / 0.35) transparent; }
+.vm-sidebar ::-webkit-scrollbar { width: 6px; }
+.vm-sidebar ::-webkit-scrollbar-track { background: transparent; }
+.vm-sidebar ::-webkit-scrollbar-thumb { background: hsl(var(--vm-sidebar-texto) / 0.35); border-radius: 3px; }
+/* O "Meu cadastro" do rodapé vem com o botão de contorno (fundo branco): no
+   menu ele fica transparente, igual à Ajuda e ao Sair. */
+.vm-sidebar button:not(.vm-item) { background: transparent; border-color: transparent; box-shadow: none; }
 .vm-sidebar .vm-linha { border-color: hsl(var(--vm-sidebar-linha)); }
 .vm-sidebar .vm-rotulo { color: hsl(var(--vm-sidebar-rotulo)); }
 .vm-item { color: hsl(var(--vm-sidebar-texto)); position: relative; }

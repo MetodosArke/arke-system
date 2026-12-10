@@ -1515,3 +1515,6 @@ O conteúdo foi aprovado pelo Jean sem mudança, pelo PDF "Treino sugerido e há
 - **Nomes:** Check-ins R.O.T.A.® (o M.A.P.A. é a anamnese), MRR Alunos (B2C) e Mensalidades atrasadas na Gestão de Tenants, para não confundir com o MRR Global e a inadimplência B2B do topo, e "de X organizações reais" no card de academias.
 
 Conferido: migration `20261504010000` em transação desfeita, com 4 fictícias, 2 organizações reais e soma das fotos do MRR em R$ 0; tipos e lint sem erro.
+- **Pipeline com menos tela aberta.** O formulário "Vender o Método" virou um botão ao lado de "Adicionar lead" e abre numa janela. Os dados de cadastro (nome, e-mail, nascimento e telefone) só aparecem quando o CPF não é achado na organização, ou quando a venda nasce de um lead ganho, que já traz esses dados. O selo do Asaas continua no Pipeline, logo abaixo dos 4 indicadores, com o mesmo texto.
+- **Menu lateral:** o fundo foi clareado para #2B3444; o "Meu cadastro" ficou transparente como a Ajuda e o Sair; e a barra de rolagem ficou fina e escura.
+- **A matrícula de teste do Jean** foi encerrada direto no banco a pedido do André (`cancelada`, com o motivo gravado), porque a tela não tem a opção de encerrar matrícula. Ela não tinha assinatura no Asaas, e as 4 mensalidades já estavam canceladas.

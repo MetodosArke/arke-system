@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { HeartHandshake } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { mensagemDeErroEdge } from "@/lib/erroEdge";
@@ -10,7 +9,6 @@ import { hojeBrasilia } from "@/lib/dataBrasilia";
 import { reais } from "@/lib/numeros";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,6 +57,12 @@ export function VenderMetodo({
     email: inicial?.email ?? "",
   }));
   const campo = (k: keyof Venda) => (e: React.ChangeEvent<HTMLInputElement>) => setVenda((v) => ({ ...v, [k]: e.target.value }));
+  // Os dados de cadastro (nome, e-mail, nascimento, telefone) só aparecem quando
+  // o CPF não é achado na organização escolhida (10/12/2026), ou quando a venda
+  // nasce de um lead ganho, que já traz esses dados.
+  const [naoEncontrado, setNaoEncontrado] = useState(false);
+  useEffect(() => setNaoEncontrado(false), [venda.cpf, venda.organizacao]);
+  const mostrarCadastro = naoEncontrado || !!inicial;
 
   const organizacoes = useQuery({
     queryKey: ["venda-metodo-organizacoes"],
@@ -96,8 +100,10 @@ export function VenderMetodo({
       // Quem ainda não está na academia (ou é aluno direto novo) é cadastrado antes.
       if (error?.code === "P0002") {
         const problemaNascimento = erroDataNascimento(v.nascimento, hojeBrasilia());
-        if (problemaNascimento) throw new Error(`O aluno não está nesta academia; para cadastrar: ${problemaNascimento}`);
-        if (!v.nome.trim() || !v.email.trim()) throw new Error("O aluno não está nesta academia: preencha o nome e o e-mail para cadastrar.");
+        const faltaDado = !!problemaNascimento || !v.nome.trim() || !v.email.trim();
+        if (faltaDado) setNaoEncontrado(true);
+        if (problemaNascimento) throw new Error(`CPF não encontrado: preencha os dados para cadastrar o aluno. ${problemaNascimento}`);
+        if (!v.nome.trim() || !v.email.trim()) throw new Error("CPF não encontrado: preencha o nome e o e-mail para cadastrar o aluno.");
         const { error: erroCadastro } = await supabase.functions.invoke("convidar-membro", {
           body: {
             email: v.email.trim(),
@@ -144,17 +150,11 @@ export function VenderMetodo({
   });
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base flex items-center gap-2">
-          <HeartHandshake className="h-4 w-4 text-primary" aria-hidden /> Vender o Método ARKE
-        </CardTitle>
+    <div className="space-y-3">
         <p className="text-xs text-muted-foreground">
           Para o aluno sem academia, escolha <b>ArkeFit — Método online</b>: a ArkeFit fica com o valor inteiro. Para o aluno de
           academia parceira, escolha a academia: o repasse dela vale como sempre. O aluno já matriculado é achado pelo CPF.
         </p>
-      </CardHeader>
-      <CardContent className="space-y-3">
         {organizacoes.error && (
           <ErroAoCarregar oQue="as academias" onTentarDeNovo={() => void organizacoes.refetch()} tentando={organizacoes.isFetching} />
         )}
@@ -197,8 +197,12 @@ export function VenderMetodo({
             </label>
           </div>
         </div>
+        {mostrarCadastro && (
+        <>
         <p className="text-xs text-muted-foreground">
-          Se o aluno ainda não estiver {escolhida?.metodo_direto ? "cadastrado" : "nesta academia"}, preencha também os dados para o cadastro:
+          {naoEncontrado
+            ? `CPF não encontrado ${escolhida?.metodo_direto ? "entre os alunos" : "nesta academia"}: preencha os dados para o cadastro.`
+            : `Se o aluno ainda não estiver ${escolhida?.metodo_direto ? "cadastrado" : "nesta academia"}, estes dados vão para o cadastro:`}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -218,6 +222,8 @@ export function VenderMetodo({
             <Input id="vm-tel" inputMode="tel" value={venda.telefone} onChange={campo("telefone")} />
           </div>
         </div>
+        </>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <p className="text-sm">
             {Number(venda.valor.replace(",", ".")) > 0 ? <>Assinatura mensal de <b>{reais(Number(venda.valor.replace(",", ".")))}</b>, a primeira vencendo hoje.</> : " "}
@@ -227,7 +233,6 @@ export function VenderMetodo({
           </Button>
         </div>
         <PrestadorPagamentos />
-      </CardContent>
-    </Card>
+    </div>
   );
 }
