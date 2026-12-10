@@ -2,9 +2,11 @@ O **Mapa ARKE** é o questionário de entrada. Toda pessoa que chega (aluno novo
 
 ## Os três tamanhos
 
-- **Essencial**, com 10 perguntas: o link público e o balcão.
-- **Padrão**, com 15: o aluno pelo app, salvo outra escolha da academia.
-- **Completo**, com 40: o aluno do Método ARKE.
+- **Essencial**, com 11 perguntas: o link público e o balcão.
+- **Padrão**, com 17: o aluno pelo app, salvo outra escolha da academia.
+- **Completo**, com 42: o aluno do Método ARKE.
+
+Todos perguntam **onde a pessoa vai treinar** (academia, em casa só com o corpo, em casa com acessórios, studio ou box). Na Padrão e no Completo, quem marca casa com acessórios diz quais tem. O treino sugerido sai para o local marcado.
 
 Um contém o outro. O aluno que já tem um Mapa recente menor (por exemplo, a Padrão, e depois entrou no Método) vê, no app, só as perguntas que faltam.
 
@@ -41,7 +43,7 @@ O relatório tem uma ideia por página quando impresso em A4 (de 5 a 7 páginas 
 - **o convite para a sessão estratégica**: se a academia vende o Método ARKE, ele cita o Método; se não vende, o acompanhamento com a equipe; no lead comercial, o Método direto da ArkeFit. O aluno que já está no Método não recebe o convite;
 - no fim, como anexo, **as respostas da própria pessoa**, por bloco.
 
-O Mapa curto (Essencial, o do balcão e do link) sai sem a Roda e sem o número de cada pilar: com 10 perguntas, a faixa de cada pilar sai exagerada. Ele tem a capa, as prioridades, a postura, o plano e o convite.
+O Mapa curto (Essencial, o do balcão e do link) sai sem a Roda e sem o número de cada pilar: com 11 perguntas, a faixa de cada pilar sai exagerada. Ele tem a capa, as prioridades, a postura, o plano e o convite.
 
 O relatório **não leva** os perfis de atendimento nem os pontos para conversar: são leitura da equipe, e ficam só na tela. O rodapé final diz que é uma triagem e não um diagnóstico, que não substitui avaliação médica e que não promete resultado.
 

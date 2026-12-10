@@ -18,9 +18,14 @@ export function perguntaRespondida(p: Pergunta, r: Respostas): boolean {
 /**
  * Perguntas que só aparecem conforme outra: a 24 ("Onde?") some quando a 23
  * ("Você sente alguma dor?") é "Não". Sem isso, quem não sente dor era obrigado
- * a marcar uma região e gravava um dado de saúde falso.
+ * a marcar uma região e gravava um dado de saúde falso. A 42 (acessórios) só
+ * aparece para quem marcou "Em casa, com acessórios" na 41.
  */
 export function perguntaVisivel(p: Pergunta, r: Respostas): boolean {
+  if (p.n === 42) {
+    const onde = r["41"];
+    return Array.isArray(onde) && onde.includes(2);
+  }
   if (p.n === 24) {
     const dor = r["23"];
     return !(Array.isArray(dor) && dor.length === 1 && dor[0] === 0);

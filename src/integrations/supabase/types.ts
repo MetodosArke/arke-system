@@ -4133,6 +4133,7 @@ export type Database = {
           grupo_muscular: string
           grupos_musculares: string[]
           id: string
+          locais: string[]
           nome: string
           observacoes: string | null
           organization_id: string | null
@@ -4154,6 +4155,7 @@ export type Database = {
           grupo_muscular: string
           grupos_musculares?: string[]
           id?: string
+          locais?: string[]
           nome: string
           observacoes?: string | null
           organization_id?: string | null
@@ -4174,6 +4176,7 @@ export type Database = {
           grupo_muscular?: string
           grupos_musculares?: string[]
           id?: string
+          locais?: string[]
           nome?: string
           observacoes?: string | null
           organization_id?: string | null

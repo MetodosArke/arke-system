@@ -126,7 +126,7 @@ export function PrescricaoTreino({
       const { data, error } = await supabase
         .from("exercicios_biblioteca")
         .select(
-          "id, nome, grupo_muscular, grupos_musculares, equipamento, organization_id, ativo, series_padrao, repeticoes_padrao, descanso_padrao_seg, video_url, descricao_execucao, gif_url, gif_masculino_url, gif_feminino_url"
+          "id, nome, grupo_muscular, grupos_musculares, equipamento, organization_id, ativo, series_padrao, repeticoes_padrao, descanso_padrao_seg, video_url, descricao_execucao, gif_url, gif_masculino_url, gif_feminino_url, locais"
         )
         .order("grupo_muscular")
         .order("nome");
@@ -666,7 +666,7 @@ export function PrescricaoTreino({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-muted-foreground">Escolha no acervo (filtre por grupo e equipamento)</Label>
+                    <Label className="text-xs text-muted-foreground">Escolha no acervo (filtre por grupo, equipamento e local)</Label>
                     <SeletorExercicio exercicios={bibliotecaExercicios} selecionadoId={exercicioBibliotecaId} onSelect={(ex) => aplicarExercicioBiblioteca(ex.id)} />
                   </div>
 

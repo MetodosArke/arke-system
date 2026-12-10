@@ -5,20 +5,20 @@ import { calcularMapa, calcularPilares, doresDoMapa, faixaDoValor, mapaParaOAlun
 const r = (o: Record<number, number[] | string>): Respostas => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v]));
 
 describe("o conteúdo", () => {
-  it("40 perguntas, numeradas de 1 a 40, sem repetir", () => {
-    expect(PERGUNTAS.map((p) => p.n)).toEqual(Array.from({ length: 40 }, (_, i) => i + 1));
+  it("42 perguntas, numeradas de 1 a 42, sem repetir", () => {
+    expect([...PERGUNTAS.map((p) => p.n)].sort((a, b) => a - b)).toEqual(Array.from({ length: 42 }, (_, i) => i + 1));
   });
 
-  it("Essencial 10, Padrão 15, Completo 40, e uma contém a outra", () => {
+  it("Essencial 11, Padrão 17, Completo 42, e uma contém a outra", () => {
     const e = perguntasDoTamanho("essencial").map((p) => p.n);
     const p = perguntasDoTamanho("padrao").map((q) => q.n);
     const c = perguntasDoTamanho("completo").map((q) => q.n);
-    expect(e).toEqual([1, 4, 9, 12, 15, 18, 23, 28, 33, 37]);
-    expect(p).toHaveLength(15);
-    expect(c).toHaveLength(40);
+    expect(e).toEqual([1, 4, 9, 12, 41, 15, 18, 23, 28, 33, 37]);
+    expect(p).toHaveLength(17);
+    expect(c).toHaveLength(42);
     expect(e.every((n) => p.includes(n))).toBe(true);
     expect(p.every((n) => c.includes(n))).toBe(true);
-    expect(new Set(c).size).toBe(40);
+    expect(new Set(c).size).toBe(42);
   });
 
   it("as perguntas de saúde são as da especificação, e a 23 está na Essencial", () => {

@@ -6,7 +6,7 @@ import { AlternarModelo } from "@/components/acervo/ModeloExercicio";
 import { useModeloExercicio } from "@/hooks/useModeloExercicio";
 import { escolherMidiaExercicio, type MidiasDoExercicio } from "@/lib/modeloExercicio";
 import { useListasAcervo } from "@/hooks/useListasAcervo";
-import { filtrarExercicios, gruposDe, type ExercicioBusca } from "@/lib/buscaExercicios";
+import { LOCAIS_TREINO, filtrarExercicios, gruposDe, type ExercicioBusca } from "@/lib/buscaExercicios";
 import { cn } from "@/lib/utils";
 
 export type ExercicioSelecionavel = ExercicioBusca & MidiasDoExercicio;
@@ -15,7 +15,7 @@ const LIMITE = 60;
 
 /**
  * Escolha do exercício na prescrição: filtros rápidos (grupo + equipamento +
- * texto) e a miniatura de cada um, para o treinador confirmar visualmente qual
+ * local + texto) e a miniatura de cada um, para o treinador confirmar visualmente qual
  * é antes de inserir — trazido do app original. Antes era uma lista de nomes
  * num combobox.
  */
@@ -32,14 +32,15 @@ export function SeletorExercicio<T extends ExercicioSelecionavel>({
   const [texto, setTexto] = useState("");
   const [grupo, setGrupo] = useState<string | null>(null);
   const [equipamento, setEquipamento] = useState<string | null>(null);
+  const [local, setLocal] = useState<string | null>(null);
 
-  const encontrados = filtrarExercicios(exercicios, { texto, grupo, equipamento });
+  const encontrados = filtrarExercicios(exercicios, { texto, grupo, equipamento, local });
   const { preferencia: modeloPreferido } = useModeloExercicio();
   const temModelos = exercicios.some((ex) => escolherMidiaExercicio(ex, null).temOsDois);
 
   return (
     <div className="space-y-2">
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <Input placeholder="Buscar exercício" aria-label="Buscar exercício" value={texto} onChange={(e) => setTexto(e.target.value)} />
         <Select value={grupo ?? "todos"} onValueChange={(v) => setGrupo(v === "todos" ? null : v)}>
           <SelectTrigger aria-label="Grupo muscular">
@@ -63,6 +64,19 @@ export function SeletorExercicio<T extends ExercicioSelecionavel>({
             {equipamentos.map((e) => (
               <SelectItem key={e} value={e}>
                 {e}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={local ?? "todos"} onValueChange={(v) => setLocal(v === "todos" ? null : v)}>
+          <SelectTrigger aria-label="Local de treino">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todos">Todos os locais</SelectItem>
+            {LOCAIS_TREINO.map((l) => (
+              <SelectItem key={l.valor} value={l.valor}>
+                {l.rotulo}
               </SelectItem>
             ))}
           </SelectContent>
