@@ -320,3 +320,13 @@ O Jean pediu que o aluno veja, a cada Mapa novo, o que melhorou de um para o out
 - **A página** entra logo depois da capa quando há Mapa anterior, no painel (ficha do aluno) e no app. Com um dos dois Mapas no Essencial, sai sem número por pilar, pelo mesmo motivo da Roda.
 - **Ficou de fora** da maquete: as duas Rodas sobrepostas (as barras de antes e agora dizem o mesmo) e o resumo do corpo, que já está na página das medidas.
 - **Conferido:** 4 testes da regra e 3 do relatório; o teste dos ganhos falhou na primeira versão, porque o sono e a energia mudam pela mesma pergunta e a resposta aparecia duas vezes.
+
+## Avisos do dia a dia (11/12/2026)
+
+O André marcou a 1ª consulta com o Jean e não recebeu aviso. Não era defeito: o único aviso de consulta era o D-3 da pré-consulta, que roda às 10h, e a consulta foi marcada às 17h50 para o dia seguinte. A decisão: toda comunicação entre a equipe (mentor ou academia) e o aluno tem aviso.
+
+- **O que já tinha:** o chat (treino, dieta, mentor, academia), o comunicado, a pré-consulta D-3, a cobrança, a retenção e o resumo semanal.
+- **O que entrou** (`20261506010000`): para o aluno, a consulta marcada, remarcada ou cancelada (também por e-mail, com dia e hora), o treino e a dieta publicados, a avaliação física lançada, a aula cancelada e a vaga confirmada ao sair da lista de espera; para o mentor (ou os sócios, sem mentor), a pré-consulta respondida e o check-in da semana.
+- **Como:** cada gatilho põe o acontecimento na fila `avisos_pendentes` (RLS sem regra, só do servidor), e a função `avisar`, chamada pelo cron a cada minuto, reserva antes de enviar (`reservar_avisos_pendentes`, menos um aviso é melhor que dois). Quem fez a ação não recebe o aviso dela. O aviso com mais de 6 horas na fila não sai, e o enviado some da fila em 30 dias.
+- **Tela bloqueada:** o texto (`supabase/functions/avisar/regras.ts`) não traz nome, hora nem saúde; o detalhe da consulta vai no e-mail.
+- **Conferido:** em transação desfeita, avaliação, consulta remarcada, cancelada e marcada entraram uma vez cada, o treino reativado entrou, a reserva levou os 6 e a fila ficou vazia; nenhuma das funções novas executa para `authenticated`. 4 testes das regras.

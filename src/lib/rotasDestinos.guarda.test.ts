@@ -162,6 +162,7 @@ describe("cada perfil só é levado a uma área onde entra", () => {
     "alertar-rotinas": ["superadmin"],
     "asaas-conta-academia": ["superadmin"],
     "assistente-academia": ["superadmin"], // o chamado vai ao Suporte
+    avisar: ["app", "superadmin"], // o aluno; e o mentor (pré-consulta, check-in)
     "aviso-cobranca-atrasada": ["app"],
     "aviso-preconsulta": ["app"],
     "aviso-retencao-aluno": ["app"],

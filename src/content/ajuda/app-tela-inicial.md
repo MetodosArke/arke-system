@@ -40,6 +40,8 @@ Embaixo de cada conversa, o botão **Ativar avisos** pede ao celular a permissã
 
 Se você fica 3 dias sem treinar, o app manda um lembrete ("Como está sendo seguir seu plano?"), e com 5 dias manda outro, que abre o treino do dia. Conta o treino registrado no app e a passagem pela catraca. Sem os avisos ativados, o lembrete vai por e-mail. Para não receber estes lembretes, desligue **Lembretes de treino** no seu Perfil.
 
+O app também avisa, na hora, quando a equipe faz algo para você: o treino novo ou a dieta nova publicados, a avaliação física lançada, a aula cancelada pela academia ou a vaga confirmada ao sair da lista de espera e, no Método ARKE, a consulta marcada, remarcada ou cancelada (esta também por e-mail, com o dia e a hora). O aviso não diz o detalhe, que fica no app. O que você mesmo faz não gera aviso para você.
+
 > No iPhone, o aviso só funciona com o app adicionado à tela de início: no Safari, toque em Compartilhar e em **Adicionar à Tela de Início**, e abra o app por lá. Se você negou a permissão, libere nas configurações do navegador ou do celular (permissões ou notificações deste site) e escolha Permitir.
 
 ## Progresso Semanal

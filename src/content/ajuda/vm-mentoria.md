@@ -33,6 +33,7 @@ Cada aluno do Método nasce com a agenda dele: a **1ª consulta** (o diagnóstic
 - Sete dias antes da data prevista (a 1ª, na hora), nasce o chamado **Marcar a consulta**, com prazo.
 - **Marcar a consulta**: a data, a hora e o link da chamada. O chamado passa a aguardar a consulta, e o aluno vê o próximo marco no app. **Remarcar** troca a data.
 - Três dias antes, o aluno recebe o aviso no celular e por e-mail e o pedido da **pré-consulta** (peso, a leitura postural opcional e 5 perguntas). **Ver pré-consulta** mostra o que ele preencheu e o que ficou em branco. Faltando 1 dia sem nada preenchido, nasce o chamado amarelo **Pré-consulta pendente**.
+- Ao marcar, remarcar ou cancelar a consulta, o aluno recebe na hora um aviso no celular e um e-mail com o dia e a hora. E o mentor recebe um aviso no celular quando o aluno responde a pré-consulta ou envia o check-in da semana (sem mentor marcado, vão para os sócios). O aviso não traz nome nem resposta: o toque abre a Mentoria.
 - **Registrar**: consulta feita, com o resumo e o próximo passo, ou o aluno faltou. O registro fecha o chamado e agenda a próxima consulta da jornada; a falta prevê a mesma consulta para 2 dias depois.
 
 A academia não vê a agenda, a pré-consulta nem o check-in semanal.

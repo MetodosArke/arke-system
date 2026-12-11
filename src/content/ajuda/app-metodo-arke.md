@@ -49,7 +49,7 @@ A jornada tem a 1ª consulta (o diagnóstico), as revisões de 30 e 60 dias, a t
 
 ## Prepare a sua consulta (a pré-consulta)
 
-Três dias antes de cada consulta marcada, você recebe um aviso no celular e por e-mail, e a tela inicial mostra **Prepare a sua consulta**. São três itens, em poucos minutos:
+Quando o seu mentor marca, remarca ou cancela uma consulta, você recebe um aviso no celular e um e-mail com o dia e a hora. Três dias antes de cada consulta marcada, você recebe um aviso no celular e por e-mail, e a tela inicial mostra **Prepare a sua consulta**. São três itens, em poucos minutos:
 
 1. **o seu peso** (e a cintura, se quiser);
 2. **a leitura postural** no próprio celular, opcional: as fotos são lidas no aparelho e não saem dele; vão ao mentor só os pontos do corpo e as medidas;
