@@ -107,6 +107,25 @@ describe("o relatório do Mapa para a pessoa", () => {
     expect(estilo).toMatch(/emitido em \d{2}\/\d{2}\/\d{4}.*não diagnóstico/);
   });
 
+  it("a partir do 2º Mapa, a página Sua evolução com o antes e agora; sem anterior, não aparece", () => {
+    const anterior = { respostas: { ...respostas, "15": [0], "18": [0] }, respondidoEm: "2026-09-01", tamanho: "completo" };
+    wrap(<RelatorioDoMapa respostas={{ ...respostas, "15": [3] }} tamanho="completo" academia="Ponto Alto" anterior={{ ...anterior, respostas: { ...respostas, "15": [3], "18": [3] } }} open onOpenChange={() => {}} />);
+    expect(screen.queryByText("Sua evolução")).toBeTruthy();
+    expect(screen.getByText(/Do Mapa de 01\/09\/2026/)).toBeTruthy();
+  });
+
+  it("os ganhos com a resposta antes e agora", () => {
+    wrap(<RelatorioDoMapa respostas={{ ...respostas, "15": [0] }} tamanho="completo" academia="Ponto Alto" anterior={{ respostas, respondidoEm: "2026-09-01" }} open onOpenChange={() => {}} />);
+    expect(screen.getByText("Seus maiores ganhos")).toBeTruthy();
+    expect(screen.getAllByText("Exausto(a)").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Descansado(a)").length).toBeGreaterThan(0);
+  });
+
+  it("no Mapa curto, sem anterior, sem página de evolução", () => {
+    wrap(<RelatorioDoMapa respostas={respostas} tamanho="essencial" academia="Ponto Alto" open onOpenChange={() => {}} />);
+    expect(screen.queryByText("Sua evolução")).toBeNull();
+  });
+
   it("no Mapa curto, sem a Roda e sem número por pilar; com capa e plano", () => {
     wrap(<RelatorioDoMapa respostas={respostas} tamanho="essencial" academia="Ponto Alto" open onOpenChange={() => {}} />);
     expect(screen.getByText("Índice de Equilíbrio")).toBeTruthy();

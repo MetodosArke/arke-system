@@ -5,6 +5,7 @@ import { ROTULO_FAIXA, calcularMapa, type Faixa, type Respostas } from "@/lib/ma
 import { GraficoPilares } from "@/components/mapa/GraficoPilares";
 import { FAIXAS_DO_EQUILIBRIO, LINHA_DO_INDICE, SEM_RESPOSTA, equilibrioDoPilar } from "@/lib/mapa/guia";
 import { RelatorioDoMapa, type AlvoDaLeitura } from "@/components/mapa/RelatorioDoMapa";
+import type { MapaAnterior } from "@/lib/mapa/evolucao";
 import type { ChamadaDoRelatorio } from "@/lib/mapa/relatorio";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -112,6 +113,7 @@ export function ResultadoMapa({
   academia = "ArkeFit",
   alvoLeitura,
   chamada,
+  anterior,
 }: {
   respostas: Respostas;
   indiceAnterior?: number | null;
@@ -125,6 +127,8 @@ export function ResultadoMapa({
   alvoLeitura?: AlvoDaLeitura;
   /** O fecho do relatório: o Método pela academia, o direto da ArkeFit, ou nenhum (quem já está no Método). */
   chamada?: ChamadaDoRelatorio;
+  /** O Mapa anterior, para a página de evolução do relatório. */
+  anterior?: MapaAnterior | null;
 }) {
   const [relatorioAberto, setRelatorioAberto] = useState(false);
   return (
@@ -142,6 +146,7 @@ export function ResultadoMapa({
           respondidoEm={respondidoEm}
           alvoLeitura={alvoLeitura}
           chamada={chamada}
+          anterior={anterior}
           open={relatorioAberto}
           onOpenChange={setRelatorioAberto}
         />
