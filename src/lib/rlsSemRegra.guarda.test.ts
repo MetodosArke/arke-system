@@ -22,6 +22,7 @@ import { arquivosDaReconstrucao, lerTexto } from "../../scripts/migracao/rotinas
 const SEM_REGRA: Record<string, string> = {
   alertas_catracas: "o \"já avisei\" do alerta de catraca fora do ar; só as funções do alerta leem e gravam (20261251)",
   alertas_rotinas: "o \"já avisei\" do alerta de rotinas, tabela da plataforma; só a service role da edge function (20261204)",
+  avisos_pendentes: "a fila dos avisos do dia a dia; só os gatilhos (security definer) e a função avisar, pela service role (20261506)",
   asaas_webhook_academia: "o hash do token do webhook da conta da academia; só a service role (20261391)",
   comissoes_parceira:
     "cada comissão da academia parceira, registro de dinheiro; o gatilho de pagamentos grava, e a parceira e o Sócio leem pelas funções security definer (20261486)",
