@@ -34,6 +34,8 @@ Os 8 Pilares também aparecem num gráfico de círculo, a **Roda do Equilíbrio*
 
 Abaixo do resultado, o botão **Relatório do Mapa (PDF)** abre o documento que vai para a própria pessoa: para o interessado, é o resultado do Mapa que ele leva para casa, e a porta para o acompanhamento; para o aluno, a entrega do Mapa dele. Toque em **Imprimir ou salvar em PDF** e escolha a impressora ou "Salvar como PDF". O relatório é montado no próprio aparelho, sem passar por outro serviço. O botão aparece só para quem vê o resultado, na ficha do aluno e no Mapa do interessado no Funil.
 
+Quando o aluno já tem dois Mapas, o relatório ganha a página **Sua evolução**, logo depois da capa: o Índice antes e agora, o equilíbrio de cada pilar nos dois Mapas (sem número quando um deles é o Essencial), os até 3 pilares que mais subiram, com a resposta que mudou, e o que ainda pede cuidado. É a comparação das respostas da pessoa, não um exame.
+
 O relatório tem uma ideia por página quando impresso em A4 (de 5 a 7 páginas no Completo, menos no Essencial), e todas as páginas levam no rodapé a data de emissão, a versão do cálculo e o aviso de que é uma triagem:
 - **a capa**, escura com o dourado da marca: "Mapa ARKE", o nome da pessoa e da academia, a data em que o Mapa foi respondido, o **Índice de Equilíbrio** com a linha que o explica (a média dos 8 pilares da rotina, hábitos e não um exame de saúde; os pilares sem resposta não entram; a versão do cálculo), o **objetivo** (o caminho), a **Primeira Conquista** e uma frase que mostra que a equipe entendeu a rotina da pessoa, sem nome de perfil;
 - **a Roda do Equilíbrio**, com a legenda, e **as 3 prioridades**, cada uma com o porquê (o equilíbrio do pilar, de 0 a 100, e por que ele importa) e o primeiro passo seguro;

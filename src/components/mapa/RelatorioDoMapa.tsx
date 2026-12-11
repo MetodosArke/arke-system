@@ -13,6 +13,7 @@ import { calcularMapa, type Respostas } from "@/lib/mapa/calculo";
 import { RODAPE_LEITURA, ROTULO_VISTA, VISTAS, type Achado, type LeituraVista, type Vista } from "@/lib/leituraPostural";
 import { formatarDataBR, hojeBrasilia } from "@/lib/dataBrasilia";
 import { decimal } from "@/lib/numeros";
+import { compararMapas, type MapaAnterior } from "@/lib/mapa/evolucao";
 import { LINHA_DO_INDICE, equilibrioDoPilar, respostasPorBloco } from "@/lib/mapa/guia";
 import {
   O_QUE_TRABALHAR,
@@ -172,6 +173,86 @@ function SecaoPostura({ leitura }: { leitura: LeituraDoRelatorio }) {
   );
 }
 
+/** A página "Sua evolução", a partir do 2º Mapa: o Índice antes e agora, os pilares, os ganhos e o que ainda pede cuidado. */
+function SecaoEvolucao({ anterior, respostas, respondidoEm, curto }: { anterior: MapaAnterior; respostas: Respostas; respondidoEm?: string; curto: boolean }) {
+  const e = compararMapas(anterior.respostas, respostas);
+  const semNumero = curto || anterior.tamanho === "essencial";
+  const diferenca = e.indiceAntes != null && e.indiceAgora != null ? e.indiceAgora - e.indiceAntes : null;
+  return (
+    <section className="relatorio-pagina space-y-5">
+      <header className="space-y-1">
+        <h2 className="text-2xl">Sua evolução</h2>
+        <p className="text-sm text-muted-foreground">
+          Do Mapa de {formatarDataBR(anterior.respondidoEm)}
+          {respondidoEm ? ` ao Mapa de ${formatarDataBR(respondidoEm)}` : ""}.
+        </p>
+      </header>
+      <div className="flex flex-wrap items-center gap-6">
+        <p className="text-center">
+          <span className="block text-xs text-muted-foreground">Antes</span>
+          <span className="text-5xl font-bold tabular-nums">{e.indiceAntes ?? "—"}</span>
+        </p>
+        <span className="text-2xl text-muted-foreground" aria-hidden="true">
+          →
+        </span>
+        <p className="text-center">
+          <span className="block text-xs text-muted-foreground">Agora</span>
+          <span className="text-5xl font-bold tabular-nums text-primary">{e.indiceAgora ?? "—"}</span>
+        </p>
+        {diferenca != null && (
+          <p className="text-sm">
+            <span className="font-semibold">{diferenca > 0 ? `+${diferenca} pontos` : diferenca === 0 ? "Igual" : `${diferenca} pontos`}</span> no Índice de Equilíbrio
+          </p>
+        )}
+      </div>
+      {!semNumero && e.pilares.length > 0 && (
+        <ul className="space-y-2">
+          {e.pilares.map((p) => (
+            <li key={p.pilar} className="grid grid-cols-[10rem_1fr_3rem] items-center gap-3 text-xs" style={{ breakInside: "avoid" }}>
+              <span>{ROTULO_PILAR[p.pilar]}</span>
+              <span className="relative h-3 rounded-full bg-muted" role="img" aria-label={`de ${p.antes} para ${p.agora}`}>
+                <span className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${p.agora}%` }} />
+                <span className="absolute inset-y-0 left-0 rounded-full bg-foreground/30" style={{ width: `${Math.min(p.antes, p.agora)}%` }} />
+              </span>
+              <span className={p.diferenca > 0 ? "text-success" : "text-muted-foreground"}>{p.diferenca > 0 ? `+${p.diferenca}` : p.diferenca === 0 ? "=" : p.diferenca}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {e.ganhos.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-lg">Seus maiores ganhos</h3>
+          <ol className="space-y-3">
+            {e.ganhos.map((g, i) => (
+              <li key={g.pilar} className="space-y-1 border-l-2 border-primary pl-4" style={{ breakInside: "avoid" }}>
+                <p className="font-semibold">
+                  {i + 1}. {ROTULO_PILAR[g.pilar]}
+                  {!semNumero && ` · +${g.diferenca}`}
+                </p>
+                {g.pergunta && (
+                  <p className="text-sm">
+                    <span className="text-muted-foreground">{g.pergunta}</span> Antes: <span className="font-semibold">{g.respostaAntes}</span> → Agora:{" "}
+                    <span className="font-semibold">{g.respostaAgora}</span>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {e.paraCuidar.length > 0 && (
+        <p className="rounded-lg bg-muted p-4 text-sm">
+          <span className="font-semibold">Ainda pra cuidar:</span> {e.paraCuidar.map((p) => ROTULO_PILAR[p]).join(", ")}. É por aqui que o próximo ciclo começa.
+        </p>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Comparação entre as respostas dos seus dois Mapas. É a sua percepção da rotina, não um exame de saúde, e não é promessa de resultado.
+      </p>
+    </section>
+  );
+}
+
+
 /**
  * O Relatório do Mapa para a própria pessoa (decisões de 01/12/2026): o único
  * PDF do Mapa, a isca de venda para o lead e a entrega para o aluno. Uma ideia
@@ -193,6 +274,7 @@ export function RelatorioDoMapa({
   respondidoEm,
   alvoLeitura,
   chamada,
+  anterior,
   open,
   onOpenChange,
 }: {
@@ -204,6 +286,8 @@ export function RelatorioDoMapa({
   alvoLeitura?: AlvoDaLeitura;
   /** O convite: sem, o relatório sai sem convite (quem já está no Método). */
   chamada?: ChamadaDoRelatorio;
+  /** O Mapa anterior da pessoa: com ele, entra a página "Sua evolução". */
+  anterior?: MapaAnterior | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -264,6 +348,8 @@ export function RelatorioDoMapa({
             )}
             <blockquote className="border-l-2 border-capa-destaque pl-4 text-lg italic leading-relaxed">{fraseDaCapa(m.perfis)}</blockquote>
           </section>
+
+          {anterior && <SecaoEvolucao anterior={anterior} respostas={respostas} respondidoEm={respondidoEm} curto={curto} />}
 
           <section className="relatorio-pagina space-y-4">
             {!curto && <h2 className="text-2xl">Sua Roda do Equilíbrio</h2>}

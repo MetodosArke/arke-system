@@ -311,3 +311,12 @@ O cadastro do Método direto pelo link "não aparecia em lugar nenhum". O aluno 
 - **A regra** (`20261496010000`): ao entrar no Método sem mentor, o aluno recebe o mentor ativo com menos carga, em alunos equivalentes, pelo peso do nível e com desempate por quem recebeu aluno há mais tempo. A trava `trg_zz_mentor_automatico` roda depois da `trg_proteger_mentor_do_aluno`, pela ordem alfabética. Quando alguém passa a atender como mentor, os alunos sem mentor são distribuídos (`distribuir_alunos_sem_mentor_interno`), e o Sócio também pode distribuir (`distribuir_alunos_sem_mentor`).
 - **De passagem, a Methodos Vitae:** as 4 mensalidades do aluno do Jean foram apagadas no Asaas e marcadas como canceladas pelo webhook, e a assinatura foi cancelada. O aluno segue ativo, sem cobrança.
 - **Conferido:** em transação desfeita, os 6 alunos sem mentor passaram a ter mentor quando alguém virou mentor, e um aluno novo recebeu o mentor na entrada. As 85 guardas passaram.
+
+## Sua evolução no Relatório do Mapa (11/12/2026)
+
+O Jean pediu que o aluno veja, a cada Mapa novo, o que melhorou de um para o outro, e não só peso e medida: o sono, a disposição, com o ganho em destaque. Até aqui o relatório trazia só o último Mapa, e o antes/depois existia só nas medidas da avaliação física e no "(antes: N)" da ficha, que só a equipe vê. A maquete foi aprovada no mesmo dia.
+
+- **A regra** (`src/lib/mapa/evolucao.ts`, `compararMapas`): o Índice antes e agora, o equilíbrio dos pilares com resposta nos dois Mapas, os até 3 que mais subiram, cada um com a primeira pergunta de opção única do pilar cuja resposta mudou, e o que não subiu ou segue como prioridade. Compara só respostas: é percepção, e o texto diz que não é exame nem promessa.
+- **A página** entra logo depois da capa quando há Mapa anterior, no painel (ficha do aluno) e no app. Com um dos dois Mapas no Essencial, sai sem número por pilar, pelo mesmo motivo da Roda.
+- **Ficou de fora** da maquete: as duas Rodas sobrepostas (as barras de antes e agora dizem o mesmo) e o resumo do corpo, que já está na página das medidas.
+- **Conferido:** 4 testes da regra e 3 do relatório; o teste dos ganhos falhou na primeira versão, porque o sono e a energia mudam pela mesma pergunta e a resposta aparecia duas vezes.

@@ -19,6 +19,8 @@ export function RelatorioDoMapaDoAluno({ alunoId }: { alunoId: string }) {
   const mapas = useMapasDoAluno(alunoId);
   const ultimo = mapas.data?.[0] ?? null;
   const respostas = useRespostasDoMapa(ultimo?.id);
+  const anterior = mapas.data?.[1] ?? null;
+  const respostasAnteriores = useRespostasDoMapa(anterior?.id);
   const [aberto, setAberto] = useState(false);
 
   if (mapas.error || respostas.error) {
@@ -39,6 +41,7 @@ export function RelatorioDoMapaDoAluno({ alunoId }: { alunoId: string }) {
           nome={profile?.full_name ?? undefined}
           respondidoEm={ultimo.respondido_em}
           alvoLeitura={{ aluno_id: alunoId }}
+          anterior={anterior && respostasAnteriores.data ? { respostas: respostasAnteriores.data, respondidoEm: anterior.respondido_em, tamanho: anterior.tamanho } : null}
           open={aberto}
           onOpenChange={setAberto}
         />
