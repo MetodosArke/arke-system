@@ -146,3 +146,34 @@ describe("adaptador do Asaas — B2B", async () => {
     expect(r).toEqual({ ok: false, erro: "Asaas: valor inválido" });
   });
 });
+
+describe("adaptador do Asaas — cartão na assinatura", async () => {
+  const { ligarCartaoNaAssinatura } = await import("../../supabase/functions/_shared/pagamentos/cartao");
+  const dados = {
+    creditCard: { holderName: "A", number: "4444", expiryMonth: "12", expiryYear: "2030", ccv: "123" },
+    creditCardHolderInfo: { name: "A", email: "a@x", cpfCnpj: "1", postalCode: "1", addressNumber: "1", phone: "1", mobilePhone: "1" },
+    remoteIp: "1.1.1.1",
+  };
+
+  it("tipo primeiro, depois o cartão", async () => {
+    const p = asaasFalso([{ corpo: { billingType: "UNDEFINED" } }, { corpo: {} }, { corpo: { creditCard: { creditCardBrand: "VISA" } } }]);
+    expect(await ligarCartaoNaAssinatura(conexao.api, conexao.chave, "sub1", dados)).toEqual({ ok: true, bandeira: "visa" });
+    expect(p.map((x) => `${x.init.method} ${x.url.replace(conexao.api, "")}`)).toEqual([
+      "GET /subscriptions/sub1",
+      "PUT /subscriptions/sub1",
+      "PUT /subscriptions/sub1/creditCard",
+    ]);
+  });
+
+  it("cartão recusado desfaz a troca de tipo que fizemos", async () => {
+    const p = asaasFalso([{ corpo: { billingType: "BOLETO" } }, { corpo: {} }, { status: 400, corpo: { errors: [{ description: "recusado" }] } }, { corpo: {} }]);
+    expect(await ligarCartaoNaAssinatura(conexao.api, conexao.chave, "sub1", dados)).toMatchObject({ ok: false, status: 422 });
+    expect(JSON.parse(String(p[3].init.body))).toEqual({ billingType: "BOLETO", updatePendingPayments: true });
+  });
+
+  it("troca de cartão recusada não mexe no tipo (já era cartão)", async () => {
+    const p = asaasFalso([{ corpo: { billingType: "CREDIT_CARD" } }, { status: 400, corpo: { errors: [{ description: "Troca em andamento" }] } }]);
+    expect(await ligarCartaoNaAssinatura(conexao.api, conexao.chave, "sub1", dados)).toMatchObject({ ok: false, status: 409 });
+    expect(p).toHaveLength(2);
+  });
+});

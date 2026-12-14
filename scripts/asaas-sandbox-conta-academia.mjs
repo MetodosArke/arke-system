@@ -33,7 +33,7 @@ import { gerarTokenWebhook, registrarWebhookNaConta, removerWebhook, urlDoWebhoo
 import { criarAssinaturaDoPlano, obterOuCriarCustomer, assinaturaAtivaNoAsaas } from "../supabase/functions/academia-criar-matricula/fluxo.ts";
 import { emitirCobrancaAvulsa, cobrancaPorReferencia, cancelarCobranca } from "../supabase/functions/asaas-cobranca-avulsa/fluxo.ts";
 import { alterarValorAssinatura, pausarAssinatura, retomarAssinatura, cancelarAssinatura } from "../supabase/functions/asaas-assinatura-ciclo/fluxo.ts";
-import { ligarCartaoNaAssinatura } from "../supabase/functions/asaas-cartao-assinatura/fluxo.ts";
+import { ligarCartaoNaAssinatura } from "../supabase/functions/_shared/pagamentos/cartao.ts";
 import { garantirCliente } from "../supabase/functions/nfse-emitir/fluxo.ts";
 import { listarTodas, origemDaReferencia, origensDaConta } from "../supabase/functions/asaas-reconciliar/fluxo.ts";
 import { documentosDaSubconta, criarOuAdotarSubconta } from "../supabase/functions/asaas-conta-academia/fluxo.ts";

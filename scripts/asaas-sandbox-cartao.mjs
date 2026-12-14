@@ -6,7 +6,7 @@
 //
 // Só aceita chave de sandbox ($aact_hmlg_), para nunca criar cliente ou
 // assinatura na conta de produção por engano. Apaga tudo o que cria.
-import { ligarCartaoNaAssinatura } from "../supabase/functions/asaas-cartao-assinatura/fluxo.ts";
+import { ligarCartaoNaAssinatura } from "../supabase/functions/_shared/pagamentos/cartao.ts";
 
 const API = "https://api-sandbox.asaas.com/v3";
 const CHAVE = process.env.ASAAS_SANDBOX_KEY ?? "";
