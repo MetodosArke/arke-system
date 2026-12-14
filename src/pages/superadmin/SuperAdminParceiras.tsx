@@ -138,7 +138,7 @@ function AbaParceiras({ parceiras, socio }: { parceiras: ReturnType<typeof useQu
         </CardHeader>
         <CardContent className="grid gap-2 sm:grid-cols-4">
           <div className="space-y-1">
-            <Label htmlFor="parc-nome">Academia</Label>
+            <Label htmlFor="parc-nome">Academia ou personal</Label>
             <Input id="parc-nome" value={nova.nome} onChange={(e) => setNova((v) => ({ ...v, nome: e.target.value }))} />
           </div>
           <div className="space-y-1">
@@ -162,7 +162,7 @@ function AbaParceiras({ parceiras, socio }: { parceiras: ReturnType<typeof useQu
       )}
       {parceiras.error && <ErroAoCarregar oQue="as parceiras" onTentarDeNovo={() => void parceiras.refetch()} tentando={parceiras.isFetching} />}
       {!parceiras.isLoading && !parceiras.error && (parceiras.data ?? []).length === 0 && (
-        <p className="text-sm text-muted-foreground">Nenhuma academia parceira ainda.</p>
+        <p className="text-sm text-muted-foreground">Nenhuma parceira ainda. A parceira pode ser uma academia ou um personal (pessoa física, com CPF).</p>
       )}
       {(parceiras.data ?? []).map((p) => {
         const pendencia = pendenciaDaParceira({

@@ -67,7 +67,7 @@ describe("o aceite do Mapa ARKE", () => {
   it("a linha do dia diz que a parceira vê o nome e a adesão, e nada de saúde", () => {
     expect(LINHA_ACEITE_MAPA_DIA.startsWith(LINHA_ACEITE_MAPA)).toBe(true);
     const linha = linhaDoAceiteDoDia("ArkeFit", "Academia Bairro");
-    expect(linha).toMatch(/A Academia Bairro, onde você está sendo avaliado, verá só o seu nome/);
+    expect(linha).toMatch(/Academia Bairro, parceira da ArkeFit nesta avaliação, verá só o seu nome/);
     expect(linha).toMatch(/se você aderiu ao Método ARKE; as respostas e a postura ficam só com a ArkeFit\.$/);
   });
 });
