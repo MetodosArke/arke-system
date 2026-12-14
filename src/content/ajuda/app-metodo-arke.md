@@ -19,6 +19,7 @@ Ao entrar no Método, o app começa pelo acolhimento M.A.P.A.®, que é o seu **
 
 - Na primeira tela, você lê e marca o consentimento para tratar os seus dados de saúde, que nomeia a equipe de mentoria da ArkeFit, e toca em **Começar**. É uma autorização só, para o Mapa inteiro.
 - Se você já tem um Mapa recente (a Padrão, que fez na academia pelo app), aparecem só as perguntas que faltam para o Completo.
+- Se você fez o Mapa pelo link antes de comprar o Método (até 90 dias), as respostas que você já deu vêm preenchidas: você responde só o que falta.
 - Se você sair no meio, as respostas ficam guardadas neste aparelho enquanto o app estiver aberto: ao tocar em **Começar** de novo, o app pergunta se você quer continuar de onde parou.
 - Ao concluir, o seu mentor da ArkeFit recebe o Mapa e monta o seu primeiro treino. Na tela seguinte, você pode abrir o **Relatório do Mapa** e fazer, se quiser, a **leitura postural** no próprio celular (**Fazer agora** ou **Agora não**; as fotos são lidas no aparelho e não saem dele: vão ao mentor só os pontos do corpo e as medidas). Quem pula faz depois, em [Evolução](/app/evolucao), no cartão **Seu Mapa**.
 - Se a sua mensalidade está vencida, o app mostra primeiro a cobrança; o acolhimento vem depois do pagamento.

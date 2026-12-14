@@ -330,3 +330,15 @@ O André marcou a 1ª consulta com o Jean e não recebeu aviso. Não era defeito
 - **Como:** cada gatilho põe o acontecimento na fila `avisos_pendentes` (RLS sem regra, só do servidor), e a função `avisar`, chamada pelo cron a cada minuto, reserva antes de enviar (`reservar_avisos_pendentes`, menos um aviso é melhor que dois). Quem fez a ação não recebe o aviso dela. O aviso com mais de 6 horas na fila não sai, e o enviado some da fila em 30 dias.
 - **Tela bloqueada:** o texto (`supabase/functions/avisar/regras.ts`) não traz nome, hora nem saúde; o detalhe da consulta vai no e-mail.
 - **Conferido:** em transação desfeita, avaliação, consulta remarcada, cancelada e marcada entraram uma vez cada, o treino reativado entrou, a reserva levou os 6 e a fila ficou vazia; nenhuma das funções novas executa para `authenticated`. 4 testes das regras.
+
+## O Mapa do lead preenche o Mapa do aluno (14/12/2026)
+
+Pedido do responsável: o aluno não responde duas vezes a mesma coisa. Quem fazia o Mapa pelo link e depois comprava o Método respondia as 40 perguntas do acolhimento do zero, porque desde 01/12 o Mapa do lead não acompanha a matrícula.
+
+- **Como ficou:** quando o app abre o Mapa (a tela do Mapa e o acolhimento do Método, pelo mesmo `useMapaParaResponder`) e a pessoa não tem Mapa próprio recente, ele pergunta ao banco pelo Mapa de lead dela (`respostas_do_meu_mapa_de_lead`, migration `20261509010000`) e começa com aquelas respostas, filtradas às perguntas do tamanho pedido. Ela vê só o que falta e envia como aluna, com o aceite do app (`responder_mapa`).
+- *Por quê preencher e não ligar:* ligar o Mapa do lead ao aluno (a função que saiu em 01/12) passaria dado de saúde para a ficha sem a pessoa, com o aceite de interessado. Preenchendo, nada é copiado por trás: é a própria pessoa que reenvia, como aluna, e o Mapa do lead continua no Funil.
+- **Quem é "a própria pessoa"**, por dois caminhos: o lead comercial que a venda do Método ligou ao aluno (`leads_comerciais.aluno_id`), que cobre o link do Método direto e o dia do parceiro; ou o lead com o mesmo e-mail da conta, só com o e-mail confirmado. *Por quê não o telefone:* o Mapa do link pede nome e telefone, e qualquer um digita o telefone de outra pessoa; quem pusesse no perfil o telefone de alguém leria as respostas de saúde dela. Só Mapas de até 90 dias e ainda sem aluno.
+- *Limite que fica:* o interessado do Funil da academia (link da academia ou balcão) só é achado se deixou o e-mail, e o link não pede e-mail. Se valer a pena, o próximo passo é um campo de e-mail opcional no link do Mapa.
+- Uma falha na consulta não prende ninguém: o Mapa começa vazio, como antes.
+
+Conferido: em transação desfeita contra produção, como `authenticated`: a pessoa com o e-mail do lead recebe 1 Mapa; o mesmo Mapa com 91 dias, 0; outra pessoa, 0; `anon` sem EXECUTE. Pelo vínculo da venda (o Mapa do lead comercial, sem e-mail): com `aluno_id` da pessoa, 1; sem o vínculo, 0.

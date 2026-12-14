@@ -13289,6 +13289,13 @@ export type Database = {
         }
         Returns: string
       }
+      respostas_do_meu_mapa_de_lead: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          respondido_em: string
+          respostas: Json
+        }[]
+      }
       responder_mapa: {
         Args: {
           _aluno_id: string

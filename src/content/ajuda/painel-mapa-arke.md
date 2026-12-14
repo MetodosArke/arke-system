@@ -10,7 +10,7 @@ Todos perguntam **onde a pessoa vai treinar** (academia, em casa só com o corpo
 
 Um contém o outro. O aluno que já tem um Mapa recente menor (por exemplo, a Padrão, e depois entrou no Método) vê, no app, só as perguntas que faltam.
 
-O Mapa do interessado (pelo link ou no balcão) fica com o interessado, no Funil e na Ronda: ele serve para a venda e não acompanha a matrícula. Quem se matricula faz o Mapa dele pelo app.
+O Mapa do interessado (pelo link ou no balcão) fica com o interessado, no Funil e na Ronda: ele serve para a venda e não acompanha a matrícula. Quem se matricula faz o Mapa dele pelo app. Se o interessado deixou o mesmo e-mail da conta dele, o app começa com as respostas que ele já deu (até 90 dias), e ele responde só o que falta.
 
 ## O aceite é o botão "Começar"
 
