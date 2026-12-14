@@ -1529,3 +1529,17 @@ Conferido: migration `20261504010000` em transação desfeita, com 4 fictícias,
 - **Fora:** o local não é editável na tela do acervo. Exercício global novo nasce sem local, e por isso aparece em todos os filtros.
 - **Conferido:** a migration rodou em transação desfeita, com 281 exercícios globais, nenhum sem local e todos os nomes da ficha sugerida presentes no acervo. Os testes do Mapa e do treino sugerido passaram: 142, com 6 novos de local.
 - **Os 15 sem GIF (10/12):** os exercícios antigos que não tinham imagem (elíptico, esteira, bicicleta, mobilidade, puxada e remada com elástico, entre outros) ganharam o GIF da mesma pasta do Drive. São 27 imagens: a abdução na máquina, a panturrilha sentado e o agachamento isométrico na parede só têm o modelo masculino na pasta. A gravação foi um update direto nas URLs, sem migration, como no envio das imagens dos 120. Conferido: nenhum exercício global ficou sem imagem.
+
+## Fluxo do aluno: os achados que sobraram (14/12/2026)
+
+O responsável mandou fazer tudo o que restava da revisão de 30/11/2026. Antes, conferi no código: os achados 1 a 5, 10 e 11 já estavam resolvidos pelas decisões de 01/12 (seções acima), então ficaram cinco.
+
+- **Achado 8, a tela da senha:** dizia "Bem-vindo(a) à ArkeFit" e "Validando seu convite..." até para quem se matriculou sozinho, na página com a marca da academia. Agora é "Bem-vindo(a)!" com o nome da academia embaixo (a ArkeFit só quando não há vínculo) e "Validando o seu link...". *Por quê sem "à {academia}":* o artigo depende do nome ("ao Studio", "à Ponto Alto"), e o nome numa linha própria evita a concordância errada.
+- **Achado 9, o aceite em dois momentos:** ficou como está, como a revisão sugeria; o artigo do primeiro acesso diz que quem se matriculou pelo link já aceitou no formulário.
+- **Achado 12, "academia" no link do Mapa:** "a equipe" no lugar de "a academia" no subtítulo, no recado do menor (também na função `mapa-publico`, que devolve o mesmo texto) e "fale com quem te enviou" no link inativo. Assim serve ao Método direto e ao dia do parceiro.
+- **Achados 6 e 7, a Ronda ganhou duas fases** (migration `20261508010000`):
+  - **Sem plano**, em Vendas e renovação: o aluno sem nenhuma matrícula em plano, no 1º, 3º e 7º dia do cadastro, só na academia que tem plano ativo. *Por quê marcos e não todo dia:* a academia que cobra uma parte por fora teria o mesmo aluno na Ronda para sempre; três lembretes bastam, e a ficha continua mostrando a falta.
+  - **Sem treino**, em Fidelização: o aluno sem treino ativo, no 2º, 5º e 10º dia, para o professor de referência (sem ele, a Ronda geral), fora do aluno do Método (o treino é do mentor). O pausado fica de fora.
+  - Os dois scripts padrão entram na mesma migration. A função de geração é a de `20261473010000` com os dois blocos novos; a regra de quem vê não muda (o professor vê os itens dele e os gerais).
+
+Conferido: a migration numa transação desfeita contra produção. Hoje ninguém cai num marco (0 itens novos, 16 candidatos sem treino e 2 sem plano em qualquer dia). Com a data de cadastro de três alunos recuada dentro da transação: o Free sem treino no 2º dia entrou (1), o do Método sem treino ficou de fora (0), o sem plano no 3º dia entrou com o motivo "Cadastrado há 3 dias, sem plano nem mensalidade", e gerar de novo criou 0 (sem repetição). Os 2 scripts padrão gravados; `authenticated` continua sem EXECUTE na geração.

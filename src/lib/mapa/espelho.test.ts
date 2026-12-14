@@ -41,7 +41,7 @@ describe("o pedido do link", () => {
   it("menor de 18 encerra com o recado do responsável", () => {
     expect(validarMapaPublico(pedido({ respostas: { ...essencial, 1: [0] } }))).toEqual({
       ok: false,
-      erro: "Responda na academia, com o seu responsável.",
+      erro: "Responda junto com a equipe, com o seu responsável.",
       menor: true,
     });
   });

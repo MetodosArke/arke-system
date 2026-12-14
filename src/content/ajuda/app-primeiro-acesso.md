@@ -44,4 +44,4 @@ Na tela de entrada, toque em **Esqueceu a senha?** e digite o seu e-mail. O link
 
 ## Os primeiros passos
 
-Na primeira vez, o app pede para você aceitar os termos de uso e a política de privacidade e, se a academia usa, assinar o contrato de matrícula e responder o questionário de saúde (PAR-Q). Leva poucos minutos. Veja [Contrato, PAR-Q e atestado](ajuda:app-documentos).
+Na primeira vez, o app pede para você aceitar os termos de uso e a política de privacidade (quem se matriculou pelo link da academia já aceitou no formulário e não vê essa tela de novo) e, se a academia usa, assinar o contrato de matrícula e responder o questionário de saúde (PAR-Q). Leva poucos minutos. Veja [Contrato, PAR-Q e atestado](ajuda:app-documentos).
