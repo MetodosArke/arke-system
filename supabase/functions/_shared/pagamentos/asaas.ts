@@ -31,7 +31,9 @@ export async function chamarAsaas<T>(
       signal: AbortSignal.timeout(prazoMs),
     });
   } catch (e) {
-    throw new FalhaIndefinida(e instanceof Error ? e.name : "falha de rede");
+    // Só o nome do erro (TimeoutError, TypeError); DOMException não é Error em todo runtime.
+    const nome = (e as { name?: unknown } | null)?.name;
+    throw new FalhaIndefinida(typeof nome === "string" && nome ? nome : "falha de rede");
   }
   let json: unknown = {};
   try {
