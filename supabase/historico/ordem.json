@@ -3,7 +3,7 @@
   "gerado_em": "2026-12-14",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261508010000",
+  "ultima_versao": "20261509010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -2064,6 +2064,11 @@
       "versao": "20261508010000",
       "nome": "ronda_sem_plano_sem_treino",
       "arquivo": "supabase/migrations/20261508010000_ronda_sem_plano_sem_treino.sql"
+    },
+    {
+      "versao": "20261509010000",
+      "nome": "mapa_do_lead_preenche_o_do_aluno",
+      "arquivo": "supabase/migrations/20261509010000_mapa_do_lead_preenche_o_do_aluno.sql"
     }
   ],
   "fora_da_ordem": [
