@@ -209,7 +209,7 @@ export default function MapaPublico() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Compass className="h-5 w-5 text-primary" aria-hidden="true" /> Mapa ARKE{academia.data ? ` · ${academia.data.nome}` : ""}
-            {dia.data ? ` na ${dia.data.parceira}` : ""}
+            {dia.data ? ` com ${dia.data.parceira}` : ""}
           </CardTitle>
           <p className="text-sm text-muted-foreground">Onze perguntas rápidas para a academia entender o que você busca e como te acompanhar.</p>
         </CardHeader>

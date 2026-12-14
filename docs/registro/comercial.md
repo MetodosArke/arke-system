@@ -353,3 +353,11 @@ As migrations `20261474010000` a `20261477010000` foram aplicadas com autorizaç
 ## Método como cortesia, para teste (03/12/2026)
 
 A venda do Método na Visão Master ganhou "Cortesia, sem cobrança (para teste)". O aluno é cadastrado e o Método é ativado pela mesma `aderir_metodo_pela_arkefit`, mas a assinatura no Asaas não é criada. Funciona porque o plano sai da ativação e do nível (`plano_do_aluno`), e não da assinatura. Pedido do responsável, para dois testadores. Conferido: `tsc` e os testes da pasta da Visão Master.
+
+## Personal como parceiro (14/12/2026)
+
+O Jean vai oferecer a parceria a um grupo de personais (pessoa física): o personal indica, a ArkeFit atende e ele ganha a comissão recorrente, como a academia parceira.
+
+- **O que já servia:** a parceira é uma organização, a conta própria no Asaas aceita CPF (o autônomo, com a data de nascimento), o repasse por PIX aceita chave CPF, o recibo da pessoa física já estava em Ganhos e o link do dia de avaliações não vence com a data.
+- **O que mudou:** a linha do aceite do Mapa pelo link do dia dizia "A {parceira}, onde você está sendo avaliado", que só serve para academia. A linha nova ("{parceira}, parceira da {academia} nesta avaliação, verá só...") serve aos dois; a versão subiu para `2026-12-14.dia`, com o hash em `20261507010000`. O título do Mapa passou de "na {parceira}" para "com {parceira}", e o cadastro diz "Academia ou personal".
+- **Conferido:** o teste do hash (`consentimentoMapa.test.ts`) bate o texto com a linha da migration; o banco devolve a versão nova e o hash dela.
