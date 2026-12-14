@@ -6,7 +6,7 @@ Quando você ainda não tem Mapa, a tela inicial mostra **Faça o seu Mapa ARKE*
 
 Ao começar, você concorda que a academia use as suas respostas, incluindo as de saúde, para montar o seu acompanhamento e entrar em contato. Essa frase aparece logo acima do botão, e o sistema guarda quando você tocou nele.
 
-A faixa de idade sai da sua data de nascimento, sem perguntar. Se você já tem um Mapa recente menor (por exemplo, quando entra no Método ARKE), aparecem só as perguntas que faltam. O Mapa que você respondeu antes de se matricular, pelo link ou na academia, fica com a equipe de vendas: depois da matrícula, você faz o seu pelo app.
+A faixa de idade sai da sua data de nascimento, sem perguntar. Se você já tem um Mapa recente menor (por exemplo, quando entra no Método ARKE), aparecem só as perguntas que faltam. Se você respondeu o Mapa antes de se matricular nos últimos 90 dias, pelo link do Método ARKE ou de um parceiro (ou com o mesmo e-mail da sua conta), o app já começa com as suas respostas: você confere e responde só o que falta.
 
 ## O treino sugerido
 

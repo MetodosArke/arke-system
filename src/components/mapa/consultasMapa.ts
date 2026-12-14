@@ -67,6 +67,23 @@ export function useRespostasDoMapa(mapaId: string | null | undefined, ligado = t
 }
 
 /**
+ * O Mapa que a própria pessoa fez como lead (pelo link ou no balcão), dos
+ * últimos 90 dias, achado pelo e-mail confirmado da conta (20261509010000).
+ * Serve só para começar o Mapa do app com as respostas que ela já deu.
+ */
+export function useMeuMapaDeLead(ligado: boolean) {
+  return useQuery({
+    queryKey: ["meu-mapa-de-lead"],
+    enabled: ligado,
+    queryFn: async (): Promise<Respostas | null> => {
+      const { data, error } = await supabase.rpc("respostas_do_meu_mapa_de_lead");
+      if (error) throw error;
+      return (data?.[0]?.respostas as Respostas | undefined) ?? null;
+    },
+  });
+}
+
+/**
  * O Mapa do lead da pessoa física (o link do Método direto), para a ficha do
  * Pipeline da Visão Master: o RLS abre só à área Comercial (20261478).
  */

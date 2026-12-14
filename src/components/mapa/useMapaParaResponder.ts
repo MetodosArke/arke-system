@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useMapasDoAluno, useRespostasDoMapa } from "@/components/mapa/consultasMapa";
+import { useMapasDoAluno, useMeuMapaDeLead, useRespostasDoMapa } from "@/components/mapa/consultasMapa";
 import { useMensalidadesConfirmadas } from "@/components/app/consultasMensalidade";
 import { faixaDaIdade, perguntasDoTamanho, type Tamanho } from "@/lib/mapa/conteudo";
 import { caminhoEConquista, primeiroCheckDoMapa, type Respostas } from "@/lib/mapa/calculo";
@@ -19,6 +19,9 @@ import { mensagemDoBanco } from "@/lib/erroDoBanco";
  * - O tamanho é o da academia (Padrão, salvo outra escolha); no Método, o
  *   Completo.
  * - Quem tem um Mapa recente menor vê só as perguntas que faltam ("completar").
+ * - Quem não tem Mapa recente, mas fez o Mapa como lead nos últimos 90 dias
+ *   (o mesmo e-mail), começa com aquelas respostas e vê só o que falta
+ *   (14/12/2026). Envia como aluno, com o aceite do app.
  * - A faixa de idade sai da data de nascimento, sem perguntar.
  */
 export function useMapaParaResponder(o: { alunoId: string | null; organizationId: string | null | undefined; completo: boolean }) {
@@ -57,6 +60,14 @@ export function useMapaParaResponder(o: { alunoId: string | null; organizationId
   const recente = !!ultimo && (pendente === null || pendente === "completar");
   const anteriores = useRespostasDoMapa(ultimo?.id, recente);
   const completar = pendente === "completar" && !!anteriores.data;
+  // Sem Mapa próprio recente: as respostas que a pessoa deu como lead. Uma
+  // falha aqui não prende ninguém: o Mapa só começa vazio, como antes.
+  const doLead = useMeuMapaDeLead(pendente === "fazer");
+  const respostasDoLead = useMemo(() => {
+    if (pendente !== "fazer" || !doLead.data) return {};
+    const deste = new Set(perguntasDoTamanho(tamanho).map((p) => String(p.n)));
+    return Object.fromEntries(Object.entries(doLead.data).filter(([n]) => deste.has(n)));
+  }, [pendente, doLead.data, tamanho]);
   /** O último Mapa já é deste tamanho, recente e com as respostas guardadas. */
   const jaRespondido = pendente === null && !!ultimo && ultimo.tamanho === tamanho && !!anteriores.data;
 
@@ -66,8 +77,8 @@ export function useMapaParaResponder(o: { alunoId: string | null; organizationId
   }, [contexto.data?.nascimento, hoje]);
 
   const iniciais: Respostas = useMemo(
-    () => ({ ...(completar ? (anteriores.data ?? {}) : {}), ...(faixa != null ? { "1": [faixa] } : {}) }),
-    [completar, anteriores.data, faixa],
+    () => ({ ...respostasDoLead, ...(completar ? (anteriores.data ?? {}) : {}), ...(faixa != null ? { "1": [faixa] } : {}) }),
+    [respostasDoLead, completar, anteriores.data, faixa],
   );
   const perguntas = perguntasDoTamanho(tamanho).filter((p) => !(String(p.n) in iniciais));
 
@@ -88,7 +99,7 @@ export function useMapaParaResponder(o: { alunoId: string | null; organizationId
     void queryClient.invalidateQueries({ queryKey: ["mapas-do-aluno", o.alunoId] });
   }
 
-  const carregando = contexto.isLoading || mapas.isLoading || confirmadas.isLoading || (recente && anteriores.isLoading);
+  const carregando = contexto.isLoading || mapas.isLoading || confirmadas.isLoading || (recente && anteriores.isLoading) || (pendente === "fazer" && doLead.isLoading);
   const erro = contexto.error || mapas.error || confirmadas.error || anteriores.error;
   const tentarDeNovo = () => {
     void contexto.refetch();
