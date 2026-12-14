@@ -296,6 +296,7 @@ language sql stable security invoker set search_path = public as $$
     cross join ini
     left join public.organizations o on o.id = k.organization_id
     left join public.razao_lancamentos l on l.conta_id = k.id
+   where (select public.acesso_arkefit('financeiro'))
    group by k.id, o.nome, k.organization_id, k.tipo, k.natureza, k.recurso
    order by o.nome nulls first, k.tipo
 $$;

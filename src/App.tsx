@@ -124,6 +124,7 @@ const SuperAdminConfiguracoes = paginaPreguicosa(() => import("@/pages/superadmi
 const SuperAdminAcervo = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminAcervo"));
 const SuperAdminAuditoria = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminAuditoria"));
 const SuperAdminWebhooks = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminWebhooks"));
+const SuperAdminFinanceiro = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminFinanceiro"));
 const SuperAdminMentoria = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminMentoria"));
 const SuperAdminEquipamentos = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminEquipamentos"));
 const SuperAdminVigia = paginaPreguicosa(() => import("@/pages/superadmin/SuperAdminVigia"));
@@ -431,6 +432,7 @@ const App = () => (
                 <Route path="engajamento" element={<SuperAdminEngajamento />} />
                 <Route path="acervo" element={<SuperAdminAcervo />} />
                 <Route path="auditoria" element={<SuperAdminAuditoria />} />
+                <Route path="financeiro" element={<SuperAdminFinanceiro />} />
                 <Route path="webhooks" element={<SuperAdminWebhooks />} />
                 <Route path="mentoria" element={<SuperAdminMentoria />} />
                 <Route path="mentoria/aluno/:alunoId" element={<SuperAdminFichaAluno />} />

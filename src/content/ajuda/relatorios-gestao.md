@@ -45,6 +45,14 @@ Em **Inteligência → Base pelo Mapa**, a gestão vê a academia pelo Mapa ARKE
 
 Só a gestão abre esta tela, porque ela junta respostas de saúde, sempre em número. Ninguém vê a resposta de um aluno por aqui. O aluno do Método só entra se a academia puder ver o Mapa dele.
 
+## Extrato conciliado: o dinheiro bate com o Asaas?
+
+Na Gestão 360°, logo abaixo do balanço, aparece o **Extrato conciliado** assim que a academia tem cobranças pelo sistema. Só a gestão vê.
+
+- Mostra o saldo de cada conta da academia no registro da ArkeFit: o que entrou, as taxas do Asaas e o que foi transferido para o banco.
+- Todo dia cedo, a ArkeFit confere esse registro com o extrato da sua conta no Asaas. A linha de baixo diz a data da última conferência e se **bate**.
+- Se aparecer **com diferença**, você não precisa fazer nada: a equipe financeira da ArkeFit recebe a pendência e resolve com o Asaas. Se quiser saber o andamento, fale com o suporte.
+
 ## Balanço da academia (opcional)
 
 Na **Gestão 360**, logo depois do DRE, e também na tela de implantação, a gestão pode informar o que a academia tem (caixa, valores a receber, equipamentos) e o que deve (contas, empréstimos). A tela calcula o patrimônio e a liquidez de curto prazo e explica cada número em uma frase. É opcional e não trava a implantação. Cada dia salvo fica como um retrato, e só a gestão vê.

@@ -832,3 +832,30 @@ Branch `razao-pagamentos`, construída sem subir: nada aplicado, publicado ou me
 - **A coluna** `organizations.provedor_pagamento` (`20261510010000`, não aplicada) aceita só `asaas`. A função do Super Admin que troca o provedor e o `provedorDa(org)` ficam para quando houver o segundo provedor: hoje não há para onde trocar.
 
 **Conferido:** testes do adaptador com Asaas falso 18, da taxa 13, da saída 38 e a guarda nova 3 (com `access_token` plantado num arquivo novo, reprovou). Sandbox: `b2b-valor`, `implantacao`, `cartao` e `anonimizar` passaram; `conta` parou na criação de subconta (403), que a ArkeFit não usa. `npm run check` sem erro (Task 3) e a suíte inteira com 2.376 testes em 294 arquivos, no fim da Task 10.
+
+## Motor de pagamentos, degrau 3: o backoffice financeiro (14/12/2026)
+
+Branch `razao-pagamentos`, sem subir: a migration `20261510020000` não foi aplicada, e nenhuma função foi publicada. Spec em `docs/superpowers/specs/2026-12-14-backoffice-financeiro-design.md`.
+
+- **Por quê:** o razão já registrava e conciliava, mas ninguém via nem agia. Toda diferença ficava num JSON em `razao_conciliacoes`. O degrau 3 dá à área Financeiro o ciclo completo (princípio 4), e é a base que os degraus 4 e 5 exigem.
+- **Pendências numa tabela própria** (`razao_pendencias`), e não em `tarefas`. A conta da ArkeFit não tem organização, e a recepção não pode ver o que é do Financeiro. Os tipos são diferença, movimento sem origem, falha de lançamento e chargeback. Uma pendência aberta por referência, por índice parcial, e a que volta depois de fechada reabre.
+- **Movimento sem cobrança:** a transferência para o banco e as tarifas (`*_FEE`) viram lançamento (`razao_lancar_movimento`), sem duplicar pelo id do movimento no Asaas. Movimento de tipo desconhecido, ou tarifa sem id, vira pendência "sem origem": não se lança às cegas. Acabou o "fora do escopo".
+- **Chargeback:** o webhook abre a disputa na contestação e fecha na reversão a favor (`traduzirAviso` ganhou `disputa`). Não mexe no razão: o dinheiro anda pelo `estornada`, como antes.
+- **Ajuste:** só pelo `razao_pendencia_fechar` com o desfecho "ajustado". O ajuste lança o saldo no provedor contra `ajustes_conciliacao` e fecha a pendência na mesma transação, com auditoria.
+- **Telas:**
+  - na Visão Master, Financeiro, com as abas Pendências, Saldos e Fechamento do mês (o CSV para o contador sai pelo `baixarCsv`, que já protege contra fórmula injetada);
+  - na Gestão 360, o Extrato conciliado, com o artigo atualizado em `relatorios-gestao.md`.
+- **Defeitos que apareceram no caminho:**
+  - o `lerReais` não aceita sinal, e o ajuste pode ser negativo (`centavosDoAjuste`);
+  - revogar o EXECUTE do PUBLIC tirava o acesso de `authenticated` às RPCs da tela;
+  - a guarda do webhook exigiu o `exigir()` na chamada nova.
+- **Ficou de fora** (ponytail): o aviso por e-mail da pendência nova (o painel basta enquanto é uma pessoa no Financeiro) e os feriados no prazo (só pula fim de semana).
+
+**Conferido:**
+- **Banco** (degraus 1 e 3 juntos, em transação desfeita):
+  - 2 pendências abertas, e repetir abre 0;
+  - a transferência gera 2 pernas que somam 0 e não repete;
+  - a disputa abre uma vez e fecha como "resolvido no provedor";
+  - quem não é do Financeiro leva 42501, e "ajustado" sem valor leva 22023;
+  - o ajuste gera 2 pernas que somam 0, e o balancete inteiro soma 0.
+- **Testes:** conciliação 10, balancete 5 e adaptador do Asaas.

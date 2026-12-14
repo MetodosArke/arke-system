@@ -39,6 +39,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      razao_pendencias: {
+        Row: {
+          acao: string | null
+          centavos: number
+          conciliacao_id: string | null
+          criada_em: string
+          desfecho: string | null
+          desfecho_texto: string | null
+          fechada_em: string | null
+          id: string
+          motivo: string
+          organization_id: string | null
+          prazo: string
+          proxima_checagem: string | null
+          referencia: string
+          responsavel: string | null
+          tipo: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       academia_evasao_anterior: {
         Row: {
           alunos_inicio: number
@@ -10382,6 +10404,29 @@ export type Database = {
       }
     }
     Views: {
+      razao_extrato_academia: {
+        Row: {
+          organization_id: string | null
+          saldo_centavos: number | null
+          situacao: string | null
+          tipo: string | null
+          ultima_conciliacao: string | null
+        }
+        Relationships: []
+      }
+      razao_saldos: {
+        Row: {
+          conta_id: string | null
+          natureza: string | null
+          organization_id: string | null
+          organizacao: string | null
+          provedor: string | null
+          recurso: string | null
+          saldo_centavos: number | null
+          tipo: string | null
+        }
+        Relationships: []
+      }
       org_churn_metrics: {
         Row: {
           alunos_fase_apex: number | null
@@ -10404,6 +10449,29 @@ export type Database = {
       }
     }
     Functions: {
+      razao_balancete: {
+        Args: { _mes: string }
+        Returns: {
+          conta_id: string
+          creditos: number
+          debitos: number
+          natureza: string
+          organization_id: string | null
+          organizacao: string | null
+          recurso: string
+          saldo_final: number
+          saldo_inicial: number
+          tipo: string
+        }[]
+      }
+      razao_pendencia_assumir: {
+        Args: { _acao: string; _pendencia: string; _prazo: string }
+        Returns: undefined
+      }
+      razao_pendencia_fechar: {
+        Args: { _ajuste_centavos?: number; _desfecho: string; _pendencia: string; _proxima_checagem?: string; _texto: string }
+        Returns: undefined
+      }
       abrir_chamado_da_consulta: {
         Args: { _consulta_id: string; _qualquer_data?: boolean }
         Returns: undefined
