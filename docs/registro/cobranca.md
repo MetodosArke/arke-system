@@ -819,3 +819,16 @@ A API não permite com segurança. Para cobrar de novo, o Asaas pede o cartão i
 - `npm run check` sem erro, com as 59 funções no `deno check`. `npm run ajuda:indice` regerou o índice do assistente, e `assistente-academia` precisa ser publicada.
 - `node scripts/migracao/rotinas.mjs --escrever`: 34 rotinas no roteiro de reconstrução.
 - **Não rodou:** o sandbox do Asaas, porque nenhum cenário cobre isto (a rotina não chama o Asaas) e não havia chave de sandbox nesta sessão; a corrente real e a tela, que dependem da migration e da função publicadas.
+
+## Motor de pagamentos, degrau 2: o adaptador do Asaas (14/12/2026)
+
+Branch `razao-pagamentos`, construída sem subir: nada aplicado, publicado ou mesclado. Plano em `docs/superpowers/plans/2026-12-09-interface-provedor.md`.
+
+- **Por quê:** o Asaas falhou várias vezes em dezembro (sandbox fora do ar, carteiras bloqueadas para split, subconta que não encerra). Para escolher um provedor mais confiável, ou ter dois, a conversa com a API de cobrança precisa morar num lugar só: `supabase/functions/_shared/pagamentos/`.
+- **O que migrou:** reconciliação e cobrança avulsa (Tasks 1 e 2), B2B — assinatura, avulsa e taxa de implantação (3 e 4), cartão na assinatura (6), a tradução do aviso do webhook, `traduzirAviso` (7), e a saída do aluno (8). Cada uma deixou de ter cliente HTTP próprio; os módulos de fluxo foram para `_shared/pagamentos/` (`b2b.ts`, `implantacao.ts`, `cartao.ts`).
+- **Mudança de comportamento, uma só:** a cobrança avulsa B2B procura o cliente da academia como a assinatura (por `org:<id>`, depois CNPJ, sem o removido). Antes adotava o primeiro da busca por CNPJ, mesmo removido.
+- **Defeito que apareceu:** o cliente do adaptador só lia o nome do erro de rede de um `Error`; o `DOMException` do prazo esgotado virava "falha de rede". O teste da saída pegou; corrigido no adaptador, para todos.
+- **A trava:** `provedorUnico.guarda` — o cabeçalho `access_token` do Asaas fora do adaptador reprova, salvo a lista do que falta, que só encolhe: a Task 5 (assinaturas com split) e a 9 (repasse da parceira) esperam o Asaas liberar as carteiras para split no sandbox; nota fiscal, conta e webhook da academia são exceções de cadastro.
+- **A coluna** `organizations.provedor_pagamento` (`20261510010000`, não aplicada) aceita só `asaas`. A função do Super Admin que troca o provedor e o `provedorDa(org)` ficam para quando houver o segundo provedor: hoje não há para onde trocar.
+
+**Conferido:** testes do adaptador com Asaas falso 18, da taxa 13, da saída 38 e a guarda nova 3 (com `access_token` plantado num arquivo novo, reprovou). Sandbox: `b2b-valor`, `implantacao`, `cartao` e `anonimizar` passaram; `conta` parou na criação de subconta (403), que a ArkeFit não usa. `npm run check` sem erro (Task 3) e a suíte inteira com 2.376 testes em 294 arquivos, no fim da Task 10.
