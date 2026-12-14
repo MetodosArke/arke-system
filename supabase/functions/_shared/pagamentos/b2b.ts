@@ -1,4 +1,5 @@
-import { dataBrasilia } from "../_shared/data.ts";
+import { dataBrasilia } from "../data.ts";
+import { chamarAsaas } from "./asaas.ts";
 // Mensalidade B2B recorrente: a assinatura no Asaas da academia com a ArkeFit.
 //
 // Antes cada mensalidade era emitida à mão na Visão Master
@@ -7,7 +8,7 @@ import { dataBrasilia } from "../_shared/data.ts";
 // disparava. A assinatura nasce quando a academia conclui o onboarding.
 //
 // Sem Deno nem Supabase, para ser exercitada contra o sandbox
-// (scripts/asaas-sandbox-conta.mjs).
+// (scripts/asaas-sandbox-conta.mjs). A chamada HTTP é a do adaptador (`./asaas.ts`).
 //
 // Idempotente pelos dois lados, na convenção dos prefixos: o customer é
 // procurado por `org:<id>` e depois pelo CNPJ; a assinatura por `b2b:<id>`
@@ -17,20 +18,8 @@ import { dataBrasilia } from "../_shared/data.ts";
 
 type ErrosAsaas = { errors?: { code?: string; description?: string }[] };
 
-async function chamar<T>(api: string, chave: string, metodo: string, caminho: string, corpo?: unknown) {
-  const resp = await fetch(api + caminho, {
-    signal: AbortSignal.timeout(20_000),
-    method: metodo,
-    headers: { "Content-Type": "application/json", access_token: chave, "User-Agent": "arke" },
-    body: corpo === undefined ? undefined : JSON.stringify(corpo),
-  });
-  let json = {} as T & ErrosAsaas;
-  try {
-    json = await resp.json();
-  } catch {
-    // sem corpo JSON
-  }
-  return { ok: resp.ok, status: resp.status, corpo: json };
+function chamar<T>(api: string, chave: string, metodo: string, caminho: string, corpo?: unknown) {
+  return chamarAsaas<T>({ api, chave }, metodo, caminho, corpo, 20_000);
 }
 
 function mensagem(corpo: ErrosAsaas, padrao: string) {
@@ -168,4 +157,40 @@ export async function alterarValorAssinaturaB2b(
   });
   if (!r.ok) return { ok: false, erro: mensagem(r.corpo as ErrosAsaas, "O Asaas não alterou o valor da assinatura.") };
   return { ok: true, pendentesAtualizadas: atualizar, vencidasNoValorAntigo: vencidas };
+}
+
+// ── Cobrança avulsa B2B (taxa de implantação, mensalidade à mão) ──────────
+//
+// Mesmo cliente da assinatura (`garantirClienteB2b`): antes a emissão avulsa
+// buscava só pelo CNPJ e adotava o primeiro, mesmo removido.
+
+export type ResultadoCobrancaB2b =
+  | { ok: true; customer: string; id: string; invoiceUrl: string | null; pixCopiaCola: string | null; pixQrCodeBase64: string | null }
+  | { ok: false; erro: string };
+
+export async function emitirCobrancaB2b(
+  api: string,
+  chave: string,
+  a: { customer: string; valor: number; vencimento: string; descricao: string; forma: string; orgId: string },
+): Promise<ResultadoCobrancaB2b> {
+  const criada = await chamar<{ id?: string; invoiceUrl?: string }>(api, chave, "POST", "/payments", {
+    customer: a.customer,
+    billingType: a.forma,
+    value: a.valor,
+    dueDate: a.vencimento,
+    description: a.descricao,
+    externalReference: `b2b:${a.orgId}`,
+  });
+  if (!criada.ok || !criada.corpo.id) return { ok: false, erro: mensagem(criada.corpo, "O Asaas não criou a cobrança.") };
+  let pixCopiaCola: string | null = null;
+  let pixQrCodeBase64: string | null = null;
+  if (a.forma === "PIX") {
+    // A cobrança já existe: QR que falha não desfaz nada, o link ainda paga.
+    const pix = await chamar<{ payload?: string; encodedImage?: string }>(api, chave, "GET", `/payments/${criada.corpo.id}/pixQrCode`).catch(() => null);
+    if (pix?.ok) {
+      pixCopiaCola = pix.corpo.payload ?? null;
+      pixQrCodeBase64 = pix.corpo.encodedImage ?? null;
+    }
+  }
+  return { ok: true, customer: a.customer, id: criada.corpo.id, invoiceUrl: criada.corpo.invoiceUrl ?? null, pixCopiaCola, pixQrCodeBase64 };
 }

@@ -11,7 +11,7 @@
 //   * completar o registro (buscarTaxaExistente) acha a taxa e nunca cria outra;
 //   * à vista vira uma cobrança só;
 //   * a validação barra parcela abaixo do mínimo do Asaas e data no passado.
-import { garantirClienteB2b } from "../supabase/functions/asaas-assinatura-b2b/fluxo.ts";
+import { garantirClienteB2b } from "../supabase/functions/_shared/pagamentos/b2b.ts";
 import { buscarTaxaExistente, emitirOuAdotarTaxa, validarTaxa } from "../supabase/functions/asaas-taxa-implantacao/fluxo.ts";
 
 const API = "https://api-sandbox.asaas.com/v3";

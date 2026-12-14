@@ -1,5 +1,5 @@
 // Exercita contra o SANDBOX do Asaas a mudança de valor da mensalidade B2B,
-// com o fluxo.ts real de asaas-assinatura-b2b, não uma cópia:
+// com o _shared/pagamentos/b2b.ts real, não uma cópia:
 //   - a assinatura nasce, e a consulta devolve valor, situação e vencimento;
 //   - sem cobrança vencida, o valor novo vale também para a cobrança do mês;
 //   - com cobrança vencida em aberto, ela fica no valor antigo e o novo vale
@@ -15,7 +15,7 @@ import {
   criarOuAdotarAssinaturaB2b,
   garantirClienteB2b,
   hojeBrasilia,
-} from "../supabase/functions/asaas-assinatura-b2b/fluxo.ts";
+} from "../supabase/functions/_shared/pagamentos/b2b.ts";
 
 const API = "https://api-sandbox.asaas.com/v3";
 const CHAVE = process.env.ASAAS_SANDBOX_KEY ?? "";

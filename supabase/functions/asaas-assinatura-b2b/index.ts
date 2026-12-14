@@ -7,7 +7,7 @@ import {
   criarOuAdotarAssinaturaB2b,
   garantirClienteB2b,
   hojeBrasilia,
-} from "./fluxo.ts";
+} from "../_shared/pagamentos/b2b.ts";
 import { ambienteAsaas } from "../_shared/asaas.ts";
 import { servir } from "../_shared/servir.ts";
 

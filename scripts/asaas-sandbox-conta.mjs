@@ -20,7 +20,7 @@ import {
   criarOuAdotarAssinaturaB2b,
   garantirClienteB2b,
   hojeBrasilia,
-} from "../supabase/functions/asaas-assinatura-b2b/fluxo.ts";
+} from "../supabase/functions/_shared/pagamentos/b2b.ts";
 
 const API = "https://api-sandbox.asaas.com/v3";
 const CHAVE = process.env.ASAAS_SANDBOX_KEY ?? "";

@@ -114,3 +114,35 @@ describe("adaptador do Asaas — vocabulário da ArkeFit", () => {
     expect(pedidos[0].url).toContain("/financialTransactions?startDate=2026-12-08&finishDate=2026-12-08&limit=100&offset=0");
   });
 });
+
+describe("adaptador do Asaas — B2B", async () => {
+  const { garantirClienteB2b, emitirCobrancaB2b } = await import("../../supabase/functions/_shared/pagamentos/b2b");
+  const cli = { orgId: "o1", nome: "Academia", cpfCnpj: "12345678000190", email: "g@x.com", telefone: "11999999999" };
+
+  it("cliente: pula o removido, acha pelo CNPJ e não cria outro", async () => {
+    const p = asaasFalso([{ corpo: { data: [{ id: "c0", deleted: true }] } }, { corpo: { data: [{ id: "c1" }] } }]);
+    expect(await garantirClienteB2b(conexao.api, conexao.chave, cli)).toEqual({ ok: true, id: "c1" });
+    expect(p.map((x) => x.init.method)).toEqual(["GET", "GET"]);
+  });
+
+  it("cliente: documento em branco não consulta (filtro vazio devolve a conta inteira)", async () => {
+    const p = asaasFalso([{ corpo: {} }]);
+    expect((await garantirClienteB2b(conexao.api, conexao.chave, { ...cli, cpfCnpj: "" })).ok).toBe(false);
+    expect(p).toHaveLength(0);
+  });
+
+  it("avulsa PIX: emite com b2b:<org> e traz o QR; QR que falha não desfaz", async () => {
+    const a = { customer: "c1", valor: 99.9, vencimento: "2026-12-14", descricao: "Implantação", forma: "PIX", orgId: "o1" };
+    let p = asaasFalso([{ corpo: { id: "pay1", invoiceUrl: "u" } }, { corpo: { payload: "copia", encodedImage: "img" } }]);
+    expect(await emitirCobrancaB2b(conexao.api, conexao.chave, a)).toMatchObject({ ok: true, id: "pay1", pixCopiaCola: "copia" });
+    expect(JSON.parse(String(p[0].init.body))).toMatchObject({ externalReference: "b2b:o1", value: 99.9, billingType: "PIX" });
+    p = asaasFalso([{ corpo: { id: "pay2" } }, { falha: true }]);
+    expect(await emitirCobrancaB2b(conexao.api, conexao.chave, a)).toMatchObject({ ok: true, id: "pay2", pixCopiaCola: null });
+  });
+
+  it("avulsa recusada devolve a mensagem do Asaas", async () => {
+    asaasFalso([{ status: 400, corpo: { errors: [{ description: "valor inválido" }] } }]);
+    const r = await emitirCobrancaB2b(conexao.api, conexao.chave, { customer: "c1", valor: 0, vencimento: "2026-12-14", descricao: "x", forma: "BOLETO", orgId: "o1" });
+    expect(r).toEqual({ ok: false, erro: "Asaas: valor inválido" });
+  });
+});
