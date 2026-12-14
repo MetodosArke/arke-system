@@ -90,7 +90,10 @@ servir("vigia", async (req: Request) => {
     }
 
     // ── 2. Análise por IA ──
-    const { data: quadro, error: erroQuadro } = await admin.rpc("vigia_quadro");
+    // O quadro leva ~0,2 s, mas estoura o tempo (57014) quando cai junto das
+    // outras rotinas do minuto. Uma segunda tentativa resolve; erro de outro tipo não repete.
+    let { data: quadro, error: erroQuadro } = await admin.rpc("vigia_quadro");
+    if (erroQuadro?.code === "57014") ({ data: quadro, error: erroQuadro } = await admin.rpc("vigia_quadro"));
     if (erroQuadro) {
       console.error("vigia: falha ao montar o quadro", erroQuadro.code);
       await registrarExecucao(admin, NOME, false, `vigia_quadro: ${erroQuadro.code}`);

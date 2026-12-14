@@ -266,3 +266,9 @@ A Letícia reconhecia o assunto "catraca" por Control iD, Topdata, Henry e Dimep
 - **Depois do merge,** publicar `agente-comercial`.
 
 **Em produção, em 09/10:** o `agente-comercial` foi publicado. Chamado como a rotina chama: sem token e com token inventado, 401; com o token do cofre e o interruptor desligado, 200 com 0 envios. A Letícia segue desligada até o link da agenda do Jean.
+
+## Vigia: segunda tentativa no tempo esgotado (14/12/2026)
+
+O Sentry acumulava 52 erros 500 do Vigia desde outubro (`EDGE-FUNCTIONS-4`), todos com `vigia_quadro: 57014` (tempo esgotado). Sozinho, o quadro leva cerca de 0,2 s (gateways 34 ms, rotinas 186 ms, capacidade 12 ms). As execuções lentas caem sempre no minuto 5 de cada hora, quando o Vigia, a análise, a Letícia e o `arke-avisar` disparam juntos. Por isso a correção é uma segunda tentativa só para o código 57014, e não reescrever a consulta. Qualquer outro erro continua indo direto ao registro e ao Sentry.
+
+Conferido: as três partes do quadro cronometradas em transação desfeita (234 ms no total), 10 execuções lentas do `arke-vigia` em 3 dias, todas no minuto 5, e `deno check` da função sem erro.
