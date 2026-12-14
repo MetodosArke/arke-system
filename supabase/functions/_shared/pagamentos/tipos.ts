@@ -19,6 +19,7 @@ export type Cobranca = {
 };
 
 export type MovimentoExtrato = {
+  id?: string;
   paymentId: string | null;
   tipo: string;
   centavos: number;

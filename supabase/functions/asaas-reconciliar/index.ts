@@ -318,15 +318,28 @@ async function conciliarRazao(admin: SupabaseClient, conta: ContaDaVarredura, ga
     }
 
     const r = compararExtrato(doDia, totalNoExtrato, saldoNoRazao);
-    const { error } = await admin.from("razao_conciliacoes").insert({
+    // Degrau 3: transferência e tarifa reconhecidas viram lançamento (sem duplicar pelo id do movimento).
+    for (const d of r.diferencas) {
+      if (d.motivo !== "movimento" || !d.categoria || !d.movimento) continue;
+      const { error: erroMov } = await admin.rpc("razao_lancar_movimento", {
+        p_org: organizationId, p_movimento: d.movimento, p_categoria: d.categoria, p_centavos: d.provedor, p_dia: ontem,
+      });
+      if (erroMov) console.error("razao_lancar_movimento", resumoDoErro(erroMov));
+    }
+    const { data: conciliacao, error } = await admin.from("razao_conciliacoes").insert({
       organization_id: organizationId,
       dia: ontem,
       movimentos_provedor: doDia.length,
       cobrancas_conferidas: ids.length,
       diferencas: r.diferencas,
       situacao: r.ok ? "ok" : "com_diferenca",
-    });
+    }).select("id").single();
     if (error) console.error("razao_conciliacoes", resumoDoErro(error));
+    // Cada diferença abre uma pendência para a área Financeiro (a repetida não duplica).
+    if (conciliacao) {
+      const { error: erroPend } = await admin.rpc("razao_abrir_pendencias", { p_conciliacao: conciliacao.id });
+      if (erroPend) console.error("razao_abrir_pendencias", resumoDoErro(erroPend));
+    }
   } catch (e) {
     console.error("Conciliação do razão", resumoDoErro(e));
     await admin.from("razao_conciliacoes").insert({ organization_id: organizationId, dia: ontem, situacao: "erro" });

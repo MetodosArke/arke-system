@@ -350,6 +350,11 @@ servir("asaas-webhook", async (req: Request) => {
     if (asaasPaymentId) {
       const aviso = traduzirAviso(tipoEvento);
       const novoStatus = aviso.situacao;
+      // Degrau 3: o chargeback abre (ou fecha) a pendência de disputa da área Financeiro.
+      // Não mexe no razão nem no status; se falhar, o Asaas reenvia o aviso e a pendência não se perde.
+      if (aviso.disputa) {
+        await exigir(admin.rpc("razao_disputa", { p_payment_id: asaasPaymentId, p_ganha: aviso.disputa === "ganha" }));
+      }
 
       // Cobrança B2B (ARKE cobrando a própria academia/studio, emitida via
       // asaas-emitir-cobranca-b2b) — id de pagamento nunca colide com o do

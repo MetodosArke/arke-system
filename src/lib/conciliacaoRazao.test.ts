@@ -13,10 +13,20 @@ describe("conciliação do razão com o extrato do Asaas", () => {
     expect(r).toEqual({ ok: true, diferencas: [] });
   });
 
-  it("transferência para o banco é fora do escopo e não reprova", () => {
-    const r = compararExtrato([{ paymentId: null, tipo: "TRANSFER", centavos: -10000 }], m([]), m([]));
+  it("transferência para o banco vira movimento lançado e não reprova", () => {
+    const r = compararExtrato([{ id: "t1", paymentId: null, tipo: "TRANSFER", centavos: -10000 }], m([]), m([]));
     expect(r.ok).toBe(true);
-    expect(r.diferencas[0].motivo).toBe("fora_do_escopo");
+    expect(r.diferencas[0]).toMatchObject({ motivo: "movimento", categoria: "transferencia", movimento: "t1" });
+  });
+
+  it("movimento sem cobrança e de tipo desconhecido reprova como sem origem", () => {
+    const r = compararExtrato([{ id: "x1", paymentId: null, tipo: "ALGO_NOVO", centavos: -500 }], m([]), m([]));
+    expect(r.ok).toBe(false);
+    expect(r.diferencas[0]).toMatchObject({ motivo: "sem_origem", tipo: "ALGO_NOVO" });
+  });
+
+  it("tarifa sem id do movimento não lança às cegas: vira sem origem", () => {
+    expect(compararExtrato([{ paymentId: null, tipo: "INVOICE_FEE", centavos: -50 }], m([]), m([])).diferencas[0].motivo).toBe("sem_origem");
   });
 
   it("valor diferente reprova com os dois lados", () => {
@@ -50,10 +60,10 @@ describe("conciliação do razão com o extrato do Asaas", () => {
       { paymentId: "p5", tipo: "PAYMENT_RECEIVED", centavos: 12900 },
       { paymentId: "p5", tipo: "PAYMENT_FEE", centavos: -199 },
       { paymentId: "p5", tipo: "INTERNAL_TRANSFER_DEBIT", centavos: -8000 },
-      { paymentId: null, tipo: "INVOICE_FEE", centavos: -50 },
+      { id: "f1", paymentId: null, tipo: "INVOICE_FEE", centavos: -50 },
     ];
     const r = compararExtrato(doDia, m([["p5", 4701]]), m([["p5", 4701]]));
     expect(r.ok).toBe(true);
-    expect(r.diferencas.map((d) => d.motivo)).toEqual(["fora_do_escopo"]);
+    expect(r.diferencas.map((d) => [d.motivo, d.categoria])).toEqual([["movimento", "tarifa"]]);
   });
 });

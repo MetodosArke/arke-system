@@ -9,23 +9,42 @@
  * saldo_provedor daquela conta Asaas) tem de bater com o total dela no extrato
  * até aquele dia.
  *
+ * Movimento sem cobrança: transferência e tarifa conhecidas viram lançamento
+ * (`categoria`, degrau 3, razao_lancar_movimento); o resto vira "sem_origem",
+ * que abre pendência para a área Financeiro.
+ *
  * ponytail: só confere do extrato para o razão. Cobrança confirmada no razão que
  * nunca apareceu no extrato não é detectada aqui; entra com o backoffice (degrau 3),
  * com uma janela de crédito por forma de pagamento.
  */
 
 export type MovimentoExtrato = {
+  /** O id do movimento no extrato; o lançamento de transferência e tarifa se repete por ele sem duplicar. */
+  id?: string;
   /** Cobrança do Asaas a que o movimento pertence; nulo em transferência, saque, tarifa avulsa. */
   paymentId: string | null;
   tipo: string;
   centavos: number;
 };
 
+export type Categoria = "transferencia" | "tarifa";
+
+/** Movimento sem cobrança que o razão sabe lançar; nulo = desconhecido (vira pendência). */
+export function categoriaDoMovimento(tipo: string): Categoria | null {
+  if (tipo === "TRANSFER" || tipo === "TRANSFER_REVERSAL") return "transferencia";
+  if (tipo.endsWith("_FEE")) return "tarifa";
+  return null;
+}
+
 export type Diferenca = {
   paymentId: string | null;
-  motivo: "falta_no_razao" | "valor_diverge" | "fora_do_escopo";
+  motivo: "falta_no_razao" | "valor_diverge" | "movimento" | "sem_origem";
   provedor: number;
   razao: number;
+  /** Só em movimento e sem_origem: o tipo no extrato, o id e a categoria reconhecida. */
+  tipo?: string;
+  movimento?: string;
+  categoria?: Categoria;
 };
 
 /** Valor do Asaas (reais, com sinal) → centavos. */
@@ -45,7 +64,10 @@ export function compararExtrato(
   const vistos = new Set<string>();
   for (const m of doDia) {
     if (!m.paymentId) {
-      diferencas.push({ paymentId: null, motivo: "fora_do_escopo", provedor: m.centavos, razao: 0 });
+      const categoria = categoriaDoMovimento(m.tipo);
+      diferencas.push(categoria && m.id
+        ? { paymentId: null, motivo: "movimento", provedor: m.centavos, razao: 0, tipo: m.tipo, movimento: m.id, categoria }
+        : { paymentId: null, motivo: "sem_origem", provedor: m.centavos, razao: 0, tipo: m.tipo, movimento: m.id });
       continue;
     }
     if (vistos.has(m.paymentId)) continue;
@@ -55,5 +77,5 @@ export function compararExtrato(
     if (razao === undefined) diferencas.push({ paymentId: m.paymentId, motivo: "falta_no_razao", provedor, razao: 0 });
     else if (razao !== provedor) diferencas.push({ paymentId: m.paymentId, motivo: "valor_diverge", provedor, razao });
   }
-  return { ok: diferencas.every((d) => d.motivo === "fora_do_escopo"), diferencas };
+  return { ok: diferencas.every((d) => d.motivo === "movimento"), diferencas };
 }

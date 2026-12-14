@@ -305,10 +305,20 @@ const SITUACAO_DO_EVENTO: Record<string, Exclude<Situacao, "pendente">> = {
   PAYMENT_DELETED: "cancelado",
 };
 const EVENTOS_EMITIDOS = new Set(["PAYMENT_CREATED", "PAYMENT_UPDATED"]);
+// Chargeback (degrau 3): a contestação abre a disputa; a reversão a favor fecha.
+const DISPUTA_DO_EVENTO: Record<string, "aberta" | "ganha"> = {
+  PAYMENT_CHARGEBACK_REQUESTED: "aberta",
+  PAYMENT_CHARGEBACK_DISPUTE: "aberta",
+  PAYMENT_AWAITING_CHARGEBACK_REVERSAL: "ganha",
+};
 
 /** O aviso do Asaas no vocabulário da ArkeFit. */
-export function traduzirAviso(evento: string): { situacao: Exclude<Situacao, "pendente"> | null; emitida: boolean } {
-  return { situacao: SITUACAO_DO_EVENTO[evento] ?? null, emitida: EVENTOS_EMITIDOS.has(evento) };
+export function traduzirAviso(evento: string): {
+  situacao: Exclude<Situacao, "pendente"> | null;
+  emitida: boolean;
+  disputa: "aberta" | "ganha" | null;
+} {
+  return { situacao: SITUACAO_DO_EVENTO[evento] ?? null, emitida: EVENTOS_EMITIDOS.has(evento), disputa: DISPUTA_DO_EVENTO[evento] ?? null };
 }
 
 export function provedorAsaas(c: ConexaoAsaas): Provedor {
@@ -327,11 +337,11 @@ export function provedorAsaas(c: ConexaoAsaas): Provedor {
       return p ? cobrancaDoAsaas(p) : null;
     },
     async extrato(de, ate) {
-      const linhas = await listarTodas<{ value: number; type: string; paymentId?: string | null }>(
+      const linhas = await listarTodas<{ id?: string; value: number; type: string; paymentId?: string | null }>(
         c,
         `/financialTransactions?startDate=${de}&finishDate=${ate}`,
       );
-      return linhas.map((l): MovimentoExtrato => ({ paymentId: l.paymentId ?? null, tipo: l.type, centavos: centavosDe(l.value) }));
+      return linhas.map((l): MovimentoExtrato => ({ id: l.id, paymentId: l.paymentId ?? null, tipo: l.type, centavos: centavosDe(l.value) }));
     },
   };
 }
