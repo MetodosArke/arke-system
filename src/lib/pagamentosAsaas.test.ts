@@ -177,3 +177,14 @@ describe("adaptador do Asaas — cartão na assinatura", async () => {
     expect(p).toHaveLength(2);
   });
 });
+
+describe("adaptador do Asaas — aviso do webhook", async () => {
+  const { traduzirAviso } = await import("../../supabase/functions/_shared/pagamentos/asaas");
+  it("traduz o evento; removida é cancelada, não estorno; criada só emite", () => {
+    expect(traduzirAviso("PAYMENT_RECEIVED")).toEqual({ situacao: "confirmado", emitida: false });
+    expect(traduzirAviso("PAYMENT_CHARGEBACK_REQUESTED").situacao).toBe("estornado");
+    expect(traduzirAviso("PAYMENT_DELETED").situacao).toBe("cancelado");
+    expect(traduzirAviso("PAYMENT_CREATED")).toEqual({ situacao: null, emitida: true });
+    expect(traduzirAviso("PAYMENT_ANTICIPATED")).toEqual({ situacao: null, emitida: false });
+  });
+});

@@ -289,6 +289,26 @@ export async function cancelarCobranca(api: string, chave: string, paymentId: st
   }
 }
 
+// Eventos de pagamento do Asaas (https://docs.asaas.com/docs/webhook-events).
+// Removida não é estorno: é o que o Asaas manda para cada pendente quando a
+// assinatura é cancelada; tratar como estorno bloqueava o aluno. Criada e
+// alterada só emitem a cobrança (a linha nasce `pendente`, para um atraso
+// perdido não deixar a cobrança sem registro) e não mudam a situação.
+const SITUACAO_DO_EVENTO: Record<string, Exclude<Situacao, "pendente">> = {
+  PAYMENT_CONFIRMED: "confirmado",
+  PAYMENT_RECEIVED: "confirmado",
+  PAYMENT_OVERDUE: "atrasado",
+  PAYMENT_REFUNDED: "estornado",
+  PAYMENT_CHARGEBACK_REQUESTED: "estornado",
+  PAYMENT_DELETED: "cancelado",
+};
+const EVENTOS_EMITIDOS = new Set(["PAYMENT_CREATED", "PAYMENT_UPDATED"]);
+
+/** O aviso do Asaas no vocabulário da ArkeFit. */
+export function traduzirAviso(evento: string): { situacao: Exclude<Situacao, "pendente"> | null; emitida: boolean } {
+  return { situacao: SITUACAO_DO_EVENTO[evento] ?? null, emitida: EVENTOS_EMITIDOS.has(evento) };
+}
+
 export function provedorAsaas(c: ConexaoAsaas): Provedor {
   return {
     nome: "asaas",
