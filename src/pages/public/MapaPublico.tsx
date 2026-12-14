@@ -133,9 +133,9 @@ export default function MapaPublico() {
     if (academia.error) return <ErroAoCarregar oQue="a academia" onTentarDeNovo={() => void academia.refetch()} />;
     if (dia.error) return <ErroAoCarregar oQue="o dia de avaliações" onTentarDeNovo={() => void dia.refetch()} />;
     if (codigoDia && !dia.data) return <p className="text-sm text-muted-foreground">Este dia de avaliações não está mais ativo. Fale com a equipe da ArkeFit.</p>;
-    if (!academia.data) return <p className="text-sm text-muted-foreground">Este link não está mais ativo. Fale com a academia.</p>;
+    if (!academia.data) return <p className="text-sm text-muted-foreground">Este link não está mais ativo. Fale com quem te enviou.</p>;
     const quem = quemRetorna(academia.data.nome, !!dia.data);
-    if (fim === "menor") return <p className="text-sm">Responda na academia, com o seu responsável.</p>;
+    if (fim === "menor") return <p className="text-sm">Responda junto com a equipe, com o seu responsável.</p>;
     if (fim === "convite") {
       return (
         <div className="space-y-3">
@@ -211,7 +211,7 @@ export default function MapaPublico() {
             <Compass className="h-5 w-5 text-primary" aria-hidden="true" /> Mapa ARKE{academia.data ? ` · ${academia.data.nome}` : ""}
             {dia.data ? ` com ${dia.data.parceira}` : ""}
           </CardTitle>
-          <p className="text-sm text-muted-foreground">Onze perguntas rápidas para a academia entender o que você busca e como te acompanhar.</p>
+          <p className="text-sm text-muted-foreground">Onze perguntas rápidas para a equipe entender o que você busca e como te acompanhar.</p>
         </CardHeader>
         <CardContent>{conteudo()}</CardContent>
       </Card>

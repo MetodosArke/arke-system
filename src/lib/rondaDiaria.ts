@@ -3,7 +3,7 @@
  * A geração dos itens mora no banco (`gerar_ronda_do_dia`); aqui ficam os
  * nomes das fases, as contas de data que a tela mostra e o texto do contato.
  * A lista de fases é a mesma do `check` de `ronda_itens.fase` (o Check de Rota
- * do Mapa ARKE entrou em 20261473010000).
+ * do Mapa ARKE entrou em 20261473010000; Sem plano e Sem treino, em 20261508010000).
  */
 import { dataBrasilia } from "./dataBrasilia";
 
@@ -15,19 +15,21 @@ export const FASES_RONDA = [
   "renovacao",
   "mensalidade_atrasada",
   "ex_aluno",
+  "sem_plano",
   "faltoso",
   "risco",
   "pos_venda",
   "aniversario",
   "retorno",
   "check_rota",
+  "sem_treino",
 ] as const;
 export type FaseRonda = (typeof FASES_RONDA)[number];
 
 export const GRUPOS_RONDA: { titulo: string; fases: FaseRonda[] }[] = [
   { titulo: "Interessados", fases: ["lead_novo", "experimental_amanha", "visitou_nao_fechou", "indicacao"] },
-  { titulo: "Vendas e renovação", fases: ["renovacao", "mensalidade_atrasada", "ex_aluno"] },
-  { titulo: "Fidelização", fases: ["faltoso", "risco", "pos_venda", "check_rota", "aniversario"] },
+  { titulo: "Vendas e renovação", fases: ["renovacao", "mensalidade_atrasada", "sem_plano", "ex_aluno"] },
+  { titulo: "Fidelização", fases: ["sem_treino", "faltoso", "risco", "pos_venda", "check_rota", "aniversario"] },
   { titulo: "Retornos", fases: ["retorno"] },
 ];
 
@@ -45,6 +47,8 @@ export const ROTULO_FASE: Record<FaseRonda, string> = {
   aniversario: "Aniversariantes",
   retorno: "Retornos de hoje",
   check_rota: "Check de Rota",
+  sem_plano: "Sem plano",
+  sem_treino: "Sem treino",
 };
 
 /** As consultas da Ronda têm chaves que começam por "ronda-" (uma chave por consulta); depois de gravar, todas recarregam. */

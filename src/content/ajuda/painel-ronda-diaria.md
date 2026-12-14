@@ -1,4 +1,4 @@
-A [Ronda Diária](/admin/ronda) é a lista de **com quem falar hoje**: interessados, renovações, mensalidades em aberto, faltosos, alunos em risco, pós-venda, aniversários e os retornos que você marcou. Ela nasce toda madrugada e fica no mesmo lugar o dia inteiro. No menu, ela fica logo depois do **Funil de Vendas**.
+A [Ronda Diária](/admin/ronda) é a lista de **com quem falar hoje**: interessados, renovações, mensalidades em aberto, alunos sem plano, alunos sem treino, faltosos, alunos em risco, pós-venda, aniversários e os retornos que você marcou. Ela nasce toda madrugada e fica no mesmo lugar o dia inteiro. No menu, ela fica logo depois do **Funil de Vendas**.
 
 ## Os números de hoje
 
@@ -19,10 +19,15 @@ No alto da aba **Hoje**:
 
 Quando o item veio de uma tarefa (mensalidade em aberto, faltoso, risco), registrar o contato também fecha a tarefa na fila de **Atendimento**, com o comentário como desfecho. É a mesma tarefa nas duas telas: fechar num lugar fecha no outro. A fila continua com todos os outros tipos de tarefa.
 
+## Sem plano e sem treino
+
+- **Sem plano** (em Vendas e renovação): o aluno cadastrado que ainda não tem matrícula em nenhum plano da academia, no 1º, no 3º e no 7º dia do cadastro. Acontece mais com quem se matriculou pelo link, que não escolhe plano. A mensalidade só nasce quando você abre a ficha dele e faz a matrícula no plano. Academia sem plano cadastrado no sistema não recebe esse item.
+- **Sem treino** (em Fidelização): o aluno sem nenhum treino ativo, no 2º, no 5º e no 10º dia do cadastro. Vai para o professor de referência; sem professor, para a Ronda geral. O aluno do Método fica fora: o treino dele é do mentor da ArkeFit.
+
 ## Quem vê o quê
 
 - **Gestão e recepção:** a Ronda da academia inteira, com filtro por professor. **Só os meus** mostra só os itens que são seus.
-- **Professor:** os alunos dele (faltosos, risco, pós-venda e aniversários) e os itens gerais. O professor de cada aluno se define na ficha do aluno, em **Professor de referência**. Quando o professor publica o primeiro treino de um aluno sem professor, ele vira o professor de referência.
+- **Professor:** os alunos dele (sem treino, faltosos, risco, pós-venda e aniversários) e os itens gerais. O professor de cada aluno se define na ficha do aluno, em **Professor de referência**. Quando o professor publica o primeiro treino de um aluno sem professor, ele vira o professor de referência.
 - Assuntos de saúde não entram na Ronda.
 - Aluno do Método: faltosos, risco e pós-venda ficam com o mentor da ArkeFit.
 
