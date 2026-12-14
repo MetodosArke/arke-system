@@ -1,3 +1,4 @@
+import { chamarAsaas, FalhaIndefinida } from "./asaas.ts";
 /**
  * Taxa de implantação: cobrança da ArkeFit à academia, à vista ou parcelada,
  * com valor e parcelamento de cada contrato. Sem Deno e sem Supabase, para
@@ -62,31 +63,10 @@ export type ParcelaAsaas = {
   status?: string;
 };
 
-type Resposta<T> = { ok: boolean; status: number; corpo: T & { errors?: { description?: string }[] } };
+export { FalhaIndefinida };
 
-/** Falha de rede ou tempo esgotado: o Asaas pode ter criado a cobrança. */
-export class FalhaIndefinida extends Error {}
-
-async function chamar<T>(api: string, chave: string, metodo: string, caminho: string, corpo?: unknown): Promise<Resposta<T>> {
-  let resp: Response;
-  try {
-    resp = await fetch(`${api}${caminho}`, {
-      method: metodo,
-      headers: { access_token: chave, "Content-Type": "application/json" },
-      body: corpo === undefined ? undefined : JSON.stringify(corpo),
-      signal: AbortSignal.timeout(20_000),
-    });
-  } catch (e) {
-    throw new FalhaIndefinida(e instanceof Error ? e.name : "falha de rede");
-  }
-  let json: unknown = {};
-  try {
-    json = await resp.json();
-  } catch {
-    // corpo vazio
-  }
-  return { ok: resp.ok, status: resp.status, corpo: json as Resposta<T>["corpo"] };
-}
+const chamar = <T>(api: string, chave: string, metodo: string, caminho: string, corpo?: unknown) =>
+  chamarAsaas<T>({ api, chave }, metodo, caminho, corpo, 20_000);
 
 const erroDoAsaas = (c: { errors?: { description?: string }[] }, padrao: string) =>
   c?.errors?.map((e) => e.description).filter(Boolean).join(" ") || padrao;

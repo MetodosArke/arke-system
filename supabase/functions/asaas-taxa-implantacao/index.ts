@@ -4,7 +4,7 @@ import { acessoArkefit } from "../_shared/acessoArkefit.ts";
 import { ambienteAsaas } from "../_shared/asaas.ts";
 import { hojeBrasilia } from "../_shared/data.ts";
 import { garantirClienteB2b } from "../_shared/pagamentos/b2b.ts";
-import { buscarTaxaExistente, emitirOuAdotarTaxa, FalhaIndefinida, linhasDasParcelas, resumoDaTaxa, validarTaxa, type TaxaNoAsaas } from "./fluxo.ts";
+import { buscarTaxaExistente, emitirOuAdotarTaxa, FalhaIndefinida, linhasDasParcelas, resumoDaTaxa, validarTaxa, type TaxaNoAsaas } from "../_shared/pagamentos/implantacao.ts";
 import { servir } from "../_shared/servir.ts";
 
 const corsHeaders = {
