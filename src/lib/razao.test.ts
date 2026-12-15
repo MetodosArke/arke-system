@@ -75,7 +75,7 @@ describe("razão", () => {
 });
 
 describe("o razão não trava a saída de uma academia", () => {
-  const sql = ["20261509020000_razao_pagamentos", "20261510020000_razao_backoffice"]
+  const sql = ["20261509020000_razao_pagamentos", "20261510020000_razao_backoffice", "20261511010000_razao_avulsa_nunca_por_fora"]
     .map((f) => readFileSync(`supabase/migrations/${f}.sql`, "utf8"))
     .join("\n");
 
@@ -83,8 +83,15 @@ describe("o razão não trava a saída de uma academia", () => {
     expect(sql).not.toMatch(/references\s+public\.organizations/i);
   });
 
+  // A versão que vale de razao_lancar é a da última migration que a recria.
+  const lancar = sql.slice(sql.lastIndexOf("create or replace function public.razao_lancar("));
+
   it("a cobrança de teste não entra na receita da ArkeFit", () => {
-    expect(sql).toContain("if v_trial and not v_ficticia then return; end if;");
-    expect(sql).toContain("where not (coalesce(v_ficticia, false) and x.dono = 'arkefit')");
+    expect(lancar).toContain("if v_trial and not v_ficticia then return; end if;");
+    expect(lancar).toContain("where not (coalesce(v_ficticia, false) and x.dono = 'arkefit')");
+  });
+
+  it("a avulsa, que nasce sem o id do Asaas, não é tomada por recebida por fora", () => {
+    expect(lancar).toContain("v_fora := p_tabela in ('mensalidades', 'pagamentos') and c.asaas_payment_id is null;");
   });
 });

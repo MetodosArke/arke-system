@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   graphql_public: {
     Tables: {
@@ -39,39 +39,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      razao_fechamentos: {
-        Row: {
-          fechado_em: string
-          fechado_por: string | null
-          mes: string
-          pendencias_abertas: number
-        }
-        Insert: never
-        Update: never
-        Relationships: []
-      }
-      razao_pendencias: {
-        Row: {
-          acao: string | null
-          centavos: number
-          conciliacao_id: string | null
-          criada_em: string
-          desfecho: string | null
-          desfecho_texto: string | null
-          fechada_em: string | null
-          id: string
-          motivo: string
-          organization_id: string | null
-          prazo: string
-          proxima_checagem: string | null
-          referencia: string
-          responsavel: string | null
-          tipo: string
-        }
-        Insert: never
-        Update: never
-        Relationships: []
-      }
       academia_evasao_anterior: {
         Row: {
           alunos_inicio: number
@@ -2209,6 +2176,52 @@ export type Database = {
           },
           {
             foreignKeyName: "avisos_ao_aluno_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      avisos_pendentes: {
+        Row: {
+          criado_em: string
+          enviado_em: string | null
+          id: string
+          organization_id: string
+          para_user_id: string
+          ref_id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          enviado_em?: string | null
+          id?: string
+          organization_id: string
+          para_user_id: string
+          ref_id: string
+          tipo: string
+        }
+        Update: {
+          criado_em?: string
+          enviado_em?: string | null
+          id?: string
+          organization_id?: string
+          para_user_id?: string
+          ref_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "avisos_pendentes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "org_churn_metrics"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "avisos_pendentes_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -7259,6 +7272,7 @@ export type Database = {
           onboarding_equipe_dispensada: boolean
           parceira: boolean
           plano_b2b: Database["public"]["Enums"]["plano_b2b"]
+          provedor_pagamento: string
           razao_social: string | null
           repasse_tipo: string
           repasse_valor: number | null
@@ -7317,6 +7331,7 @@ export type Database = {
           onboarding_equipe_dispensada?: boolean
           parceira?: boolean
           plano_b2b?: Database["public"]["Enums"]["plano_b2b"]
+          provedor_pagamento?: string
           razao_social?: string | null
           repasse_tipo?: string
           repasse_valor?: number | null
@@ -7374,6 +7389,7 @@ export type Database = {
           onboarding_equipe_dispensada?: boolean
           parceira?: boolean
           plano_b2b?: Database["public"]["Enums"]["plano_b2b"]
+          provedor_pagamento?: string
           razao_social?: string | null
           repasse_tipo?: string
           repasse_valor?: number | null
@@ -8078,6 +8094,245 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      razao_conciliacoes: {
+        Row: {
+          cobrancas_conferidas: number
+          dia: string
+          diferencas: NonNullable<Json>
+          executada_em: string
+          id: string
+          movimentos_provedor: number
+          organization_id: string | null
+          situacao: string
+        }
+        ComputedFields: never
+        Insert: {
+          cobrancas_conferidas?: number
+          dia: string
+          diferencas?: NonNullable<Json>
+          executada_em?: string
+          id?: string
+          movimentos_provedor?: number
+          organization_id?: string | null
+          situacao: string
+        }
+        Update: {
+          cobrancas_conferidas?: number
+          dia?: string
+          diferencas?: NonNullable<Json>
+          executada_em?: string
+          id?: string
+          movimentos_provedor?: number
+          organization_id?: string | null
+          situacao?: string
+        }
+        Relationships: []
+      }
+      razao_contas: {
+        Row: {
+          codigo_cosif: string | null
+          criado_em: string
+          id: string
+          natureza: string
+          organization_id: string | null
+          provedor: string | null
+          recurso: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo_cosif?: string | null
+          criado_em?: string
+          id?: string
+          natureza: string
+          organization_id?: string | null
+          provedor?: string | null
+          recurso: string
+          tipo: string
+        }
+        Update: {
+          codigo_cosif?: string | null
+          criado_em?: string
+          id?: string
+          natureza?: string
+          organization_id?: string | null
+          provedor?: string | null
+          recurso?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      razao_falhas: {
+        Row: {
+          criado_em: string
+          evento: string
+          id: string
+          origem_id: string
+          origem_tabela: string
+          sqlstate: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          evento: string
+          id?: string
+          origem_id: string
+          origem_tabela: string
+          sqlstate: string
+        }
+        Update: {
+          criado_em?: string
+          evento?: string
+          id?: string
+          origem_id?: string
+          origem_tabela?: string
+          sqlstate?: string
+        }
+        Relationships: []
+      }
+      razao_fechamentos: {
+        Row: {
+          fechado_em: string
+          fechado_por: string | null
+          mes: string
+          pendencias_abertas: number
+        }
+        ComputedFields: never
+        Insert: {
+          fechado_em?: string
+          fechado_por?: string | null
+          mes: string
+          pendencias_abertas?: number
+        }
+        Update: {
+          fechado_em?: string
+          fechado_por?: string | null
+          mes?: string
+          pendencias_abertas?: number
+        }
+        Relationships: []
+      }
+      razao_lancamentos: {
+        Row: {
+          competencia: string
+          conta_id: string
+          criado_em: string
+          evento: string
+          id: string
+          liquidado_em: string | null
+          origem_id: string
+          origem_tabela: string
+          provedor_ref: string | null
+          transacao_id: string
+          valor_centavos: number
+        }
+        ComputedFields: never
+        Insert: {
+          competencia: string
+          conta_id: string
+          criado_em?: string
+          evento: string
+          id?: string
+          liquidado_em?: string | null
+          origem_id: string
+          origem_tabela: string
+          provedor_ref?: string | null
+          transacao_id: string
+          valor_centavos: number
+        }
+        Update: {
+          competencia?: string
+          conta_id?: string
+          criado_em?: string
+          evento?: string
+          id?: string
+          liquidado_em?: string | null
+          origem_id?: string
+          origem_tabela?: string
+          provedor_ref?: string | null
+          transacao_id?: string
+          valor_centavos?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "razao_lancamentos_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "razao_contas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "razao_lancamentos_conta_id_fkey"
+            columns: ["conta_id"]
+            isOneToOne: false
+            referencedRelation: "razao_saldos"
+            referencedColumns: ["conta_id"]
+          },
+        ]
+      }
+      razao_pendencias: {
+        Row: {
+          acao: string | null
+          centavos: number
+          conciliacao_id: string | null
+          criada_em: string
+          desfecho: string | null
+          desfecho_texto: string | null
+          fechada_em: string | null
+          id: string
+          motivo: string
+          organization_id: string | null
+          prazo: string
+          proxima_checagem: string | null
+          referencia: string
+          responsavel: string | null
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          acao?: string | null
+          centavos?: number
+          conciliacao_id?: string | null
+          criada_em?: string
+          desfecho?: string | null
+          desfecho_texto?: string | null
+          fechada_em?: string | null
+          id?: string
+          motivo: string
+          organization_id?: string | null
+          prazo: string
+          proxima_checagem?: string | null
+          referencia: string
+          responsavel?: string | null
+          tipo: string
+        }
+        Update: {
+          acao?: string | null
+          centavos?: number
+          conciliacao_id?: string | null
+          criada_em?: string
+          desfecho?: string | null
+          desfecho_texto?: string | null
+          fechada_em?: string | null
+          id?: string
+          motivo?: string
+          organization_id?: string | null
+          prazo?: string
+          proxima_checagem?: string | null
+          referencia?: string
+          responsavel?: string | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "razao_pendencias_conciliacao_id_fkey"
+            columns: ["conciliacao_id"]
+            isOneToOne: false
+            referencedRelation: "razao_conciliacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reconciliacoes_asaas: {
         Row: {
@@ -10418,29 +10673,6 @@ export type Database = {
       }
     }
     Views: {
-      razao_extrato_academia: {
-        Row: {
-          organization_id: string | null
-          saldo_centavos: number | null
-          situacao: string | null
-          tipo: string | null
-          ultima_conciliacao: string | null
-        }
-        Relationships: []
-      }
-      razao_saldos: {
-        Row: {
-          conta_id: string | null
-          natureza: string | null
-          organization_id: string | null
-          organizacao: string | null
-          provedor: string | null
-          recurso: string | null
-          saldo_centavos: number | null
-          tipo: string | null
-        }
-        Relationships: []
-      }
       org_churn_metrics: {
         Row: {
           alunos_fase_apex: number | null
@@ -10461,35 +10693,33 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      razao_extrato_academia: {
+        Row: {
+          organization_id: string | null
+          saldo_centavos: number | null
+          situacao: string | null
+          tipo: string | null
+          ultima_conciliacao: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      razao_saldos: {
+        Row: {
+          conta_id: string | null
+          natureza: string | null
+          organizacao: string | null
+          organization_id: string | null
+          provedor: string | null
+          recurso: string | null
+          saldo_centavos: number | null
+          tipo: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
-      razao_balancete: {
-        Args: { _mes: string }
-        Returns: {
-          conta_id: string
-          creditos: number
-          debitos: number
-          natureza: string
-          organization_id: string | null
-          organizacao: string | null
-          recurso: string
-          saldo_final: number
-          saldo_inicial: number
-          tipo: string
-        }[]
-      }
-      razao_fechar_mes: {
-        Args: { _ciente?: boolean; _mes: string }
-        Returns: undefined
-      }
-      razao_pendencia_assumir: {
-        Args: { _acao: string; _pendencia: string; _prazo: string }
-        Returns: undefined
-      }
-      razao_pendencia_fechar: {
-        Args: { _ajuste_centavos?: number; _conta?: string; _desfecho: string; _pendencia: string; _proxima_checagem?: string; _texto: string }
-        Returns: undefined
-      }
       abrir_chamado_da_consulta: {
         Args: { _consulta_id: string; _qualquer_data?: boolean }
         Returns: undefined
@@ -10839,6 +11069,10 @@ export type Database = {
           _organization_id: string
         }
         Returns: string
+      }
+      avisar_mentor_do_aluno: {
+        Args: { _aluno: string; _org: string; _ref: string; _tipo: string }
+        Returns: undefined
       }
       briefing_semanal_organizacao: {
         Args: { _organization_id: string }
@@ -11391,6 +11625,10 @@ export type Database = {
       }
       encerrar_trial_metodo_arke: {
         Args: { _aluno_id: string }
+        Returns: undefined
+      }
+      enfileirar_aviso: {
+        Args: { _org: string; _para: string; _ref: string; _tipo: string }
         Returns: undefined
       }
       entregar_comandos_gateway: {
@@ -13068,6 +13306,95 @@ export type Database = {
         }
         Returns: string
       }
+      razao_abrir_pendencia: {
+        Args: {
+          p_centavos: number
+          p_conciliacao: string
+          p_motivo: string
+          p_org: string
+          p_prazo: string
+          p_referencia: string
+          p_tipo: string
+        }
+        Returns: undefined
+      }
+      razao_abrir_pendencias: {
+        Args: { p_conciliacao: string }
+        Returns: number
+      }
+      razao_balancete: {
+        Args: { _mes: string }
+        Returns: {
+          conta_id: string
+          creditos: number
+          debitos: number
+          natureza: string
+          organizacao: string
+          organization_id: string
+          recurso: string
+          saldo_final: number
+          saldo_inicial: number
+          tipo: string
+        }[]
+      }
+      razao_centavos: { Args: { v: number }; Returns: number }
+      razao_conta: { Args: { p_org: string; p_tipo: string }; Returns: string }
+      razao_disputa: {
+        Args: { p_ganha: boolean; p_payment_id: string }
+        Returns: undefined
+      }
+      razao_fechar_mes: {
+        Args: { _ciente?: boolean; _mes: string }
+        Returns: undefined
+      }
+      razao_lancar: {
+        Args: { p_evento: string; p_id: string; p_tabela: string }
+        Returns: undefined
+      }
+      razao_lancar_movimento: {
+        Args: {
+          p_categoria: string
+          p_centavos: number
+          p_dia: string
+          p_movimento: string
+          p_org: string
+        }
+        Returns: undefined
+      }
+      razao_pendencia_assumir: {
+        Args: { _acao: string; _pendencia: string; _prazo: string }
+        Returns: undefined
+      }
+      razao_pendencia_fechar: {
+        Args: {
+          _ajuste_centavos?: number
+          _conta?: string
+          _desfecho: string
+          _pendencia: string
+          _proxima_checagem?: string
+          _texto: string
+        }
+        Returns: undefined
+      }
+      razao_pernas: {
+        Args: {
+          p_confirmada_antes: boolean
+          p_conta: string
+          p_evento: string
+          p_fora: boolean
+          p_liquido: number
+          p_origem: string
+          p_repasse: number
+          p_taxa: number
+          p_valor: number
+        }
+        Returns: {
+          centavos: number
+          dono: string
+          tipo: string
+        }[]
+      }
+      razao_proximo_dia_util: { Args: { p_dia: string }; Returns: string }
       registrar_aceite: {
         Args: {
           _organization_id?: string
@@ -13323,6 +13650,18 @@ export type Database = {
         Args: { _consulta_id: string }
         Returns: boolean
       }
+      reservar_avisos_pendentes: {
+        Args: { _limite: number }
+        Returns: {
+          email: string
+          id: string
+          marcada_para: string
+          nome: string
+          para_user_id: string
+          ref_id: string
+          tipo: string
+        }[]
+      }
       reservar_mensagem_agente_comercial: {
         Args: { _etapa: string; _lead_id: string }
         Returns: string
@@ -13372,13 +13711,6 @@ export type Database = {
         }
         Returns: string
       }
-      respostas_do_meu_mapa_de_lead: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          respondido_em: string
-          respostas: Json
-        }[]
-      }
       responder_mapa: {
         Args: {
           _aluno_id: string
@@ -13413,6 +13745,13 @@ export type Database = {
         Returns: {
           nome: string
           user_id: string
+        }[]
+      }
+      respostas_do_meu_mapa_de_lead: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          respondido_em: string
+          respostas: Json
         }[]
       }
       retirar_acesso_equipe_arkefit: {
@@ -13588,6 +13927,7 @@ export type Database = {
           ultimo: string
         }[]
       }
+      usuario_do_aluno_para_aviso: { Args: { _aluno: string }; Returns: string }
       valor_mensal_b2b: { Args: { _organization_id: string }; Returns: number }
       valor_recontado_repasse: {
         Args: { _repasse_id: string }
