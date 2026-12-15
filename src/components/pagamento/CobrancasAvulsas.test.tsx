@@ -7,6 +7,7 @@ const linhas = vi.fn();
 let erroDaLeitura: { message: string } | null = null;
 const invoke = vi.fn();
 let papel: string | null = "gestor";
+let contaConectada: boolean | undefined = true;
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -19,11 +20,11 @@ vi.mock("@/integrations/supabase/client", () => ({
         }),
       }),
     }),
-    rpc: () => Promise.resolve({ data: [{ percentual: 2.99, fixa: 0.49 }], error: null }),
     functions: { invoke: (...a: unknown[]) => invoke(...a) },
   },
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ organizationRole: papel }) }));
+vi.mock("@/hooks/useContaDasCobrancas", () => ({ useCobrancaNaContaDaAcademia: () => ({ data: contaConectada }) }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("@/lib/dataBrasilia", () => ({ hojeBrasilia: () => "2026-09-24" }));
 
@@ -53,6 +54,7 @@ describe("CobrancasAvulsas", () => {
     linhas.mockReset();
     invoke.mockReset();
     papel = "gestor";
+    contaConectada = true;
     erroDaLeitura = null;
   });
 
@@ -92,20 +94,29 @@ describe("CobrancasAvulsas", () => {
     expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
   });
 
-  it("mostra quanto a academia recebe antes de emitir, e manda o valor lido do jeito brasileiro", async () => {
+  it("diz que a academia recebe o valor inteiro antes de emitir, e manda o valor lido do jeito brasileiro", async () => {
     linhas.mockReturnValue([]);
     invoke.mockResolvedValue({ data: { cobranca_id: "c2", invoice_url: "https://x" }, error: null });
     montar();
     fireEvent.click(await screen.findByRole("button", { name: /Nova cobrança/ }));
     fireEvent.change(screen.getByLabelText("Valor (R$)"), { target: { value: "80,00" } });
-    // 2,99% de 80 = 2,39 + 0,49 = 2,88 de taxa.
-    await waitFor(() => expect(document.body.textContent).toContain("a academia recebe R$"));
-    expect(document.body.textContent?.replace(/\u00a0/g, " ")).toContain("a academia recebe R$ 77,12");
+    await waitFor(() => expect(document.body.textContent).toContain("da academia, que recebe o valor inteiro"));
+    expect(document.body.textContent).not.toContain("taxa de processamento");
     fireEvent.click(screen.getByRole("button", { name: "Emitir cobrança" }));
     await waitFor(() =>
       expect(invoke).toHaveBeenCalledWith("asaas-cobranca-avulsa", {
         body: { acao: "criar", aluno_id: "aluno-1", tipo: "taxa_matricula", descricao: undefined, valor: 80, vencimento: undefined },
       }),
     );
+  });
+
+  it("sem a conta da academia conectada, avisa o caminho e não deixa emitir", async () => {
+    contaConectada = false;
+    linhas.mockReturnValue([]);
+    montar();
+    fireEvent.click(await screen.findByRole("button", { name: /Nova cobrança/ }));
+    fireEvent.change(screen.getByLabelText("Valor (R$)"), { target: { value: "80,00" } });
+    expect(document.body.textContent).toContain("conecta a conta Asaas da academia");
+    expect(screen.getByRole("button", { name: "Emitir cobrança" })).toBeDisabled();
   });
 });
