@@ -2,7 +2,6 @@
 
 Em [Configurações](/superadmin/configuracoes) ficam os números que valem para a plataforma inteira:
 
-- **Operação da cobrança** (a antiga taxa de processamento): percentual, valor fixo e **mínimo por cobrança** (hoje 2,99% + R$ 0,49, mínimo R$ 1,99). Compõe o preço do Método ARKE, que é serviço da ArkeFit: somada ao repasse negociado, cobre a operação da cobrança na conta da ArkeFit, onde o Asaas cobra a tarifa dele. Não é tarifa sobre o pagamento do aluno. A mensalidade e a avulsa da academia saem da conta dela, sem esta parcela; só a academia que ainda cobra mensalidade pela conta da ArkeFit a tem na mensalidade, até a passagem. Mudar vale para cobranças novas; assinaturas já criadas guardam a divisão do dia em que nasceram.
 - **Capacidade do banco**: o limite em MB contra o qual o ARKE avisa quando o banco enche (70% e 85%). Depois de cada mudança de plano do Supabase, atualize com o disco contratado.
 - **Taxa de implantação de referência**: o valor que vem preenchido na ficha de cada academia nova.
 - **Preços B2B** de tabela de cada plano, com o limite de alunos. Limite vazio é plano sem teto. A academia recebe o limite do plano quando entra nele; mudar o limite aqui vale para quem entrar depois. O Starter saiu de venda em 01/10/2026 e não tem mais preço de tabela.

@@ -1314,7 +1314,7 @@ O projeto do app no Sentry (`javascript-react`) recebia, semanas antes, erros do
 
 ## A esteira de auditoria para o Asaas: configuração, entradas que falham e a exportação (14/10/2026)
 
-**Por quê.** O contrato BaaS com o Asaas multa (nível 2, mínimo de R$ 50 mil) a entrega atrasada ou incompleta de "informações, logs, evidências" para auditoria, e o parecer jurídico de 13/10 recomendou uma esteira de auditoria: quem fez o quê, de qual IP e quando, pronta para exportar. A revisão de segurança de 13/10 achou duas lacunas.
+**Por quê.** O contrato BaaS com o Asaas multa (nível 2, mínimo de R$ 50 mil na minuta; R$ 5 mil no contrato assinado em 27/11/2026) a entrega atrasada ou incompleta de "informações, logs, evidências" para auditoria, e o parecer jurídico de 13/10 recomendou uma esteira de auditoria: quem fez o quê, de qual IP e quando, pronta para exportar. A revisão de segurança de 13/10 achou duas lacunas.
 
 **O que existia** (levantado antes de mexer):
 - **A trilha** (`auditoria_acoes_sensiveis`, 20261108010000): grava quem, sobre quem, quando e o quê, pelas funções do servidor e por gatilhos (`registrar_auditoria`, só a service role). Sem regra de escrita pela API e sem rotina que apague. Lida só pelo Sócio com as duas etapas (`has_role` exige `aal2`). A tela mostrava as 500 mais recentes, sem exportar.

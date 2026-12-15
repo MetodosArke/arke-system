@@ -421,7 +421,7 @@ describe("nível nunca grava user_roles: só o Sócio ganha papel", () => {
 
 // ── O dinheiro e a configuração (entrega 2) ────────────────────────────────
 
-const CHAVES_DO_FINANCEIRO = ["taxa_implantacao_referencia", "taxa_processamento_fixa", "taxa_processamento_minima", "taxa_processamento_percentual"];
+const CHAVES_DO_FINANCEIRO = ["taxa_implantacao_referencia"];
 const CHAVES_DO_COMERCIAL = ["agente_comercial_ativo", "agente_comercial_ia", "agente_comercial_outras_origens"];
 
 /** Os problemas das regras de `plataforma_config`. */
@@ -491,7 +491,7 @@ describe("o dinheiro: o Financeiro lê e grava pelas funções; a escrita direta
     expect(problemasDaConfiguracao(aberta).length).toBe(1);
     const outraChave = [
       ...textos,
-      `alter policy "leitura" on public.plataforma_config using ((select public.acesso_arkefit('socio')) or (chave in ('taxa_implantacao_referencia', 'taxa_processamento_fixa', 'taxa_processamento_minima', 'taxa_processamento_percentual', 'exigir_registro_metodo') and (select public.acesso_arkefit('financeiro'))));`,
+      `alter policy "leitura" on public.plataforma_config using ((select public.acesso_arkefit('socio')) or (chave in ('taxa_implantacao_referencia', 'exigir_registro_metodo') and (select public.acesso_arkefit('financeiro'))));`,
     ];
     expect(problemasDaConfiguracao(outraChave).length).toBe(1);
     const gravaFinanceiro = [...textos, `alter policy "alteração" on public.plataforma_config using ((select public.acesso_arkefit('financeiro')));`];

@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   contaDaLinha,
-  contaParaNovaCobranca,
-  divisaoDaCobranca,
 } from "../../supabase/functions/_shared/contaCobranca";
 import { clientePrecisaReativar, emitirCobrancaAvulsa, obterOuCriarCustomer } from "../../supabase/functions/asaas-cobranca-avulsa/fluxo";
 import { alterarValorAssinatura } from "../../supabase/functions/asaas-assinatura-ciclo/fluxo";
@@ -39,36 +37,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 const ALUNO = { alunoId: "11111111-1111-4111-8111-111111111111", nome: "Aluna", cpf: "52998224725", telefone: "11999990000" };
 
-describe("onde a cobrança nova nasce", () => {
-  it("o Método é sempre da conta da ArkeFit", () => {
-    expect(contaParaNovaCobranca("metodo", true)).toBe("arkefit");
-    expect(contaParaNovaCobranca("metodo", false)).toBe("arkefit");
-  });
-  it("a mensalidade e a avulsa seguem o modo, e o padrão é a conta da ArkeFit", () => {
-    expect(contaParaNovaCobranca("plano", true)).toBe("academia");
-    expect(contaParaNovaCobranca("avulsa", true)).toBe("academia");
-    expect(contaParaNovaCobranca("plano", false)).toBe("arkefit");
-    expect(contaParaNovaCobranca("avulsa", null)).toBe("arkefit");
-    expect(contaParaNovaCobranca("avulsa", undefined)).toBe("arkefit");
-  });
+describe("onde a cobrança mora", () => {
   it("a linha gravada decide a conta; o que não é 'academia' é a da ArkeFit, como sempre foi", () => {
     expect(contaDaLinha("academia")).toBe("academia");
     expect(contaDaLinha("arkefit")).toBe("arkefit");
     expect(contaDaLinha(null)).toBe("arkefit");
     expect(contaDaLinha("qualquer")).toBe("arkefit");
-  });
-});
-
-describe("a divisão", () => {
-  it("na conta da ArkeFit, a taxa fica com ela e o resto vai à carteira da academia em valor fixo", () => {
-    expect(divisaoDaCobranca("arkefit", 100, 3.48, "w-1")).toEqual({ repasse: 3.48, liquido: 96.52, split: [{ walletId: "w-1", fixedValue: 96.52 }] });
-  });
-  it("na conta da academia não há taxa da ArkeFit nem split", () => {
-    expect(divisaoDaCobranca("academia", 100, 3.48, "w-1")).toEqual({ repasse: 0, liquido: 100, split: null });
-  });
-  it("sem a taxa ou sem a carteira, a conta da ArkeFit recusa em vez de cobrar sem divisão", () => {
-    expect(divisaoDaCobranca("arkefit", 100, null, "w-1")).toHaveProperty("erro");
-    expect(divisaoDaCobranca("arkefit", 100, 3, null)).toHaveProperty("erro");
   });
 });
 

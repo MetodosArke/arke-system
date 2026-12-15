@@ -37,7 +37,6 @@ import { ligarCartaoNaAssinatura } from "../supabase/functions/_shared/pagamento
 import { garantirCliente } from "../supabase/functions/nfse-emitir/fluxo.ts";
 import { listarTodas, origemDaReferencia, origensDaConta } from "../supabase/functions/asaas-reconciliar/fluxo.ts";
 import { documentosDaSubconta, criarOuAdotarSubconta } from "../supabase/functions/asaas-conta-academia/fluxo.ts";
-import { divisaoDaCobranca } from "../supabase/functions/_shared/contaCobranca.ts";
 
 const API = "https://api-sandbox.asaas.com/v3";
 const CHAVE = process.env.ASAAS_SANDBOX_KEY ?? "";
@@ -109,14 +108,12 @@ try {
   conferir("com a cobrança na conta, a nota não desliga os avisos de novo", aposNota?.corpo.notificationDisabled === false);
 
   // ── 3. A mensalidade sem split ────────────────────────────────────────────
-  const divisao = divisaoDaCobranca("academia", 120, null, null);
-  conferir("na conta da academia: sem taxa, sem split, valor inteiro", divisao.repasse === 0 && divisao.liquido === 120 && divisao.split === null);
   const referencia = `plano:${alunoId}`;
   // 15 dias à frente: o Asaas recusa trocar o tipo com cobrança vencendo no dia (visto no sandbox:cartao).
   const criada = "id" in daCobranca
     ? await criarAssinaturaDoPlano(API, CHAVE, {
         customerId: daCobranca.id, valor: 120, periodicidade: "mensal", primeiroVencimento: diasDepois(15),
-        descricao: "Academia Sandbox — Plano mensal", referencia, split: divisao.split,
+        descricao: "Academia Sandbox — Plano mensal", referencia, split: null,
       })
     : { ok: false, erro: "sem cliente" };
   conferir("a mensalidade nasce na conta, sem split", criada.ok, criada.ok ? criada.assinatura.id : criada.erro);

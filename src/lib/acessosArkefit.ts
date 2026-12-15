@@ -322,7 +322,6 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   "rpc:definir_repasse_organizacao": { area: "financeiro" },
   "rpc:definir_repasse_por_nivel": { area: "financeiro" },
   "from:organization_planos_precificacao": { area: "financeiro", motivo: TABELA },
-  "rpc:arke_taxa_processamento_config": { area: "financeiro", motivo: "a taxa do gateway, um número da plataforma" },
   "from:planos_atacado": { area: "financeiro", motivo: TABELA },
   "rpc:situacao_cobranca_conta_academia": { area: "financeiro" },
   "fn:asaas-conta-academia": { area: "financeiro" },

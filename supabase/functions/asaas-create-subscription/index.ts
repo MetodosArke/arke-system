@@ -44,7 +44,7 @@ type CreateSubscriptionPayload = {
 
 // Cria a assinatura recorrente do aluno no Asaas, com split
 // automático: o valor cobrado do aluno é dividido entre o repasse de
-// atacado à ARKE (custo do nivel_atacado + taxa de processamento) e o valor líquido que
+// atacado à ARKE (o negociado com a academia; a tarifa do Asaas sai dele) e o valor líquido que
 // fica com a academia, via wallet_id configurada em `organizations`.
 servir("asaas-create-subscription", async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -274,7 +274,7 @@ servir("asaas-create-subscription", async (req: Request) => {
     if (valorLiquidoAcademia < 0) {
       return jsonResponse(
         {
-          error: `O valor cobrado (${Number(valor_cobrado).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}) é menor que o repasse ARKE (${valorRepasseArke.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}, já com a taxa de processamento).`,
+          error: `O valor cobrado (${Number(valor_cobrado).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}) é menor que o repasse ARKE (${valorRepasseArke.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}).`,
         },
         422
       );

@@ -904,3 +904,24 @@ Prévia aprovada pelo responsável em 15/12/2026. Na revisão da publicação ap
 - **Taxa de processamento zerada:** as três chaves (percentual, fixa e mínima) foram a zero em Configurações em 01/12/2026, por um sócio (auditoria). Com zero, a cobrança que sai da conta da ArkeFit com split é recusada pelo Asaas ("o valor total do split excede o valor a receber"). A academia com conta própria não é afetada. Decisão do responsável.
 
 **Conferido em produção:** carga inicial com 1.798 lançamentos, todos da demonstração, soma zero, 0 falhas, nenhuma conta da ArkeFit; nenhuma tabela do razão sem RLS. As 18 funções com o `verify_jwt` do `config.toml`, 401 sem credencial, e 13 delas chamadas com a sessão do gestor de testes até a validação. A conciliação, pelo comando da rotina: 200, situação "ok" contra o Asaas de produção. Cobrança no sandbox criada e paga, com o aviso recebido pelo webhook publicado e lançada no razão; linha, lançamentos e cobrança apagados no fim. A emissão da avulsa pela função publicada não foi exercitada, pela taxa zerada.
+
+## O fim da taxa de processamento (15/12/2026)
+
+**A decisão.** O responsável lembrou que, como tomadora do BaaS, a ArkeFit não pode repassar taxa ao cliente, e trouxe o contrato assinado em 27/11/2026. A leitura confirmou:
+
+- **6.1:** a ArkeFit não cobra do cliente final nenhuma remuneração pelo serviço financeiro do Asaas;
+- **6.2 e 6.3:** pode cobrar por serviço não financeiro ou pelo uso da plataforma (a licença e o Método);
+- **6.4:** o split serve a serviço não financeiro ou à remuneração da ArkeFit, e nunca leva o total da cobrança.
+
+**Superado:** a taxa de processamento somada ao repasse (21/09/2026), o mínimo de R$ 1,99 (24/09/2026), a "operação da cobrança" e a mensalidade pela conta da ArkeFit para a academia em transição (13/10/2026).
+
+- **A mensalidade e a avulsa saem só da conta da academia.** Própria ou subconta, as duas são dela: valor inteiro, sem split, e a tarifa do Asaas sai direto dela. Sem a conta conectada, a função recusa (422), e a tela avisa antes. A subconta aberta pela ArkeFit (só em trial) não ligava esse modo; agora liga, pelo mesmo caminho da conta própria.
+- **Por que fechar, e não só zerar.** Com a taxa em zero (desde 01/12), a cobrança pela conta da ArkeFit iria com split do valor total, que o Asaas recusa e o contrato também.
+- **O Método não soma taxa.** O repasse negociado é a parte da ArkeFit, e a tarifa sai dela. Repasse menor que a tarifa seria recusado pelo Asaas.
+- **Quem era afetado:** ninguém. Nenhuma assinatura viva nem cobrança em aberto na conta da ArkeFit. As matrículas da demonstração não têm assinatura no Asaas.
+- **A cobrança que já existe** ainda se cancela e se confere onde nasceu. A mudança de valor de uma mensalidade que tivesse ficado na conta da ArkeFit é recusada.
+- **A migration `20261512010000` é pós-deploy:** tira as duas funções e as três chaves, que a tela e as funções antigas ainda leem.
+
+**A correção de um número:** a multa mínima do nível 2 no contrato assinado é de R$ 5 mil. Os R$ 50 mil citados em 13/10 eram da minuta.
+
+**Conferido:** a migration em transação desfeita contra a produção: `repasse_arke` igual antes e depois nas 7 organizações, fixo de R$ 45 dá 45,00, 30% de R$ 149 dá 44,70, o direto fica com o valor inteiro, 0 funções e 0 chaves da taxa sobrando, nenhuma chave sem faixa, e as 3 chaves intactas no banco depois. `deno check` das 5 funções, `tsc` e lint sem erro. Testes do repasse, da conta da academia e a guarda: 35 de 35. Com a recusa da avulsa retirada de propósito, `contaPropriaPadrao.guarda` reprovou. Sandbox do Asaas, `sandbox:conta-academia`: tudo certo.

@@ -10932,15 +10932,6 @@ export type Database = {
         Args: { _organization_id: string }
         Returns: Json
       }
-      arke_taxa_processamento: { Args: { _valor: number }; Returns: number }
-      arke_taxa_processamento_config: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          fixa: number
-          minima: number
-          percentual: number
-        }[]
-      }
       arke_trial_dias: { Args: Record<PropertyKey, never>; Returns: number }
       asaas_subcontas_baas_ligadas: {
         Args: Record<PropertyKey, never>

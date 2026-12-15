@@ -23,10 +23,9 @@ import { Copy, ExternalLink, Plus, RotateCcw } from "lucide-react";
 import { hojeBrasilia } from "@/lib/dataBrasilia";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { lerReais, reais } from "@/lib/numeros";
-import { taxaProcessamento } from "@/lib/repasse";
-import { useTaxaProcessamento } from "@/hooks/useTaxaProcessamento";
 import { useCobrancaNaContaDaAcademia } from "@/hooks/useContaDasCobrancas";
 import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
+import { SemContaDaAcademia } from "@/components/pagamento/SemContaDaAcademia";
 import {
   ROTULO_SITUACAO,
   TIPOS_COBRANCA,
@@ -57,10 +56,8 @@ const FORM_VAZIO = { tipo: "taxa_matricula" as TipoCobrancaAvulsa, descricao: ""
 
 /**
  * Cobranças avulsas do aluno na ficha: taxa de matrícula, avaliação, personal,
- * diária, produto. Na conta da academia (o padrão desde 13/10/2026), ela
- * recebe o valor inteiro; na academia que ainda cobra pela conta da ArkeFit,
- * o valor menos a taxa de processamento. A prévia mostra isso antes de
- * emitir — sem ela, a equipe descobriria a divisão no extrato.
+ * diária, produto. Sai da conta Asaas da academia, que recebe o valor inteiro;
+ * sem a conta conectada, a tela avisa e não emite.
  *
  * Emitir e cancelar é da gestão e da recepção (o servidor confere de novo);
  * o resto da equipe vê a lista.
@@ -96,14 +93,12 @@ export function CobrancasAvulsas({ alunoId }: { alunoId: string }) {
     },
   });
 
-  const { data: taxa } = useTaxaProcessamento(aberto);
-  // Com a cobrança na conta da academia, não há taxa da ArkeFit na prévia.
-  const { data: naContaDaAcademia = false } = useCobrancaNaContaDaAcademia(organization?.id, aberto);
+  // Sem a conta da academia conectada, não há cobrança: a tela diz antes. Enquanto carrega, não avisa.
+  const { data: naContaDaAcademia } = useCobrancaNaContaDaAcademia(organization?.id, aberto);
 
   const atualizar = () => void queryClient.invalidateQueries({ queryKey: chave });
   const valorNumero = lerReais(form.valor);
   const valorValido = Number.isFinite(valorNumero) && valorNumero > 0;
-  const taxaPrevia = valorValido && taxa ? taxaProcessamento(valorNumero, taxa) : null;
 
   const emitir = useMutation({
     mutationFn: () =>
@@ -289,25 +284,22 @@ export function CobrancasAvulsas({ alunoId }: { alunoId: string }) {
                 />
               </div>
             </div>
-            {naContaDaAcademia
-              ? valorValido && (
-                  <p className="text-xs text-muted-foreground">
-                    O aluno paga {reais(valorNumero)} · a cobrança sai da conta Asaas da academia, que recebe o valor inteiro. A
-                    tarifa do Asaas é cobrada pelo Asaas, direto da academia.
-                  </p>
-                )
-              : taxaPrevia !== null && (
-                  <p className="text-xs text-muted-foreground">
-                    O aluno paga {reais(valorNumero)} · a academia recebe {reais(Math.max(0, valorNumero - taxaPrevia))} (taxa de
-                    processamento de {reais(taxaPrevia)}).
-                  </p>
-                )}
+            {naContaDaAcademia === false ? (
+              <SemContaDaAcademia />
+            ) : (
+              valorValido && (
+                <p className="text-xs text-muted-foreground">
+                  O aluno paga {reais(valorNumero)} · a cobrança sai da conta Asaas da academia, que recebe o valor inteiro. A
+                  tarifa do Asaas é cobrada pelo Asaas, direto da academia.
+                </p>
+              )
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAberto(false)}>
               Voltar
             </Button>
-            <Button onClick={() => emitir.mutate()} disabled={emitir.isPending || !valorValido}>
+            <Button onClick={() => emitir.mutate()} disabled={emitir.isPending || !valorValido || naContaDaAcademia === false}>
               {emitir.isPending ? "Emitindo..." : "Emitir cobrança"}
             </Button>
           </DialogFooter>

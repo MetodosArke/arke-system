@@ -5,7 +5,7 @@ import { dentroDoFreio, MENSAGEM_FREIO, regrasAsaas } from "../_shared/freio.ts"
 import { MENSAGEM_SO_QUEM_COBRA, podeCobrarNaAcademia } from "../_shared/papelCobranca.ts";
 import { servir } from "../_shared/servir.ts";
 import { resumoDoErro } from "../_shared/resumoDoErro.ts";
-import { contaParaNovaCobranca, divisaoDaCobranca } from "../_shared/contaCobranca.ts";
+import { SEM_CONTA_DA_ACADEMIA } from "../_shared/contaCobranca.ts";
 import { contaDaCobranca, lembrarClienteDaAcademia } from "../_shared/contaDaAcademia.ts";
 import { assinaturaAtivaNoAsaas, criarAssinaturaDoPlano, obterOuCriarCustomer } from "./fluxo.ts";
 
@@ -54,14 +54,9 @@ function somenteDigitos(texto: string | null | undefined): string {
 }
 
 // Matricula o aluno num plano próprio da academia e cria a assinatura
-// recorrente no Asaas. Em qual conta (`_shared/contaCobranca.ts`):
-//   * modo desligado (o padrão): na conta da ArkeFit, com o mesmo split do
-//     Método — a academia recebe a mensalidade menos a taxa de processamento
-//     (config global em plataforma_config, editável pelo Super Admin), que
-//     cobre o custo que o Asaas cobra da ArkeFit;
-//   * `organizations.cobranca_conta_academia` ligado: na conta Asaas da
-//     academia, com a chave dela, sem split e sem taxa — a tarifa do Asaas é
-//     cobrada direto dela. A matrícula guarda a conta em `conta_asaas`.
+// recorrente na conta Asaas da própria academia, com a chave dela, sem split e
+// sem taxa da ArkeFit: a tarifa do Asaas é cobrada direto da academia. Sem a
+// conta conectada, recusa (`_shared/contaCobranca.ts`).
 servir("academia-criar-matricula", async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -168,13 +163,16 @@ servir("academia-criar-matricula", async (req: Request) => {
     if ("erro" in ambiente) {
       return jsonResponse({ error: ambiente.erro }, 500);
     }
-    // A conta da cobrança nova: a da ArkeFit, ou a da academia com o modo
-    // ligado (a chave do cofre, conferida contra a carteira de hoje).
+    // A mensalidade é da academia e sai da conta dela: a chave do cofre,
+    // conferida contra a carteira de hoje.
+    if (org.cobranca_conta_academia !== true) {
+      return jsonResponse({ error: SEM_CONTA_DA_ACADEMIA }, 422);
+    }
     const conta = await contaDaCobranca(
       admin,
       ambiente,
       org,
-      contaParaNovaCobranca("plano", org.cobranca_conta_academia as boolean | null),
+      "academia",
       { conferirCarteira: true },
     );
     if ("erro" in conta) {
@@ -184,37 +182,6 @@ servir("academia-criar-matricula", async (req: Request) => {
     const asaasApiKey = conta.chave;
 
     const valorCobrado = payload.valor_cobrado && payload.valor_cobrado > 0 ? payload.valor_cobrado : Number(plano.valor);
-
-    // A partir daqui usa o client de service_role: gestor não tem (nem
-    // deveria ter) acesso de leitura a plataforma_config (RLS só libera
-    // admin_arke) — já validamos acima que ele é gestão ou recepção da
-    // organização do aluno, então seguir com privilégio elevado aqui é seguro.
-
-    // Taxa de processamento (config global, editável pelo Super Admin em
-    // Configurações da Plataforma) — cobre o custo real que o Asaas cobra
-    // da ARKE, retido via split no momento da cobrança. Vem da função do
-    // banco, e não de uma conta própria: era a quarta cópia da regra, e ficou
-    // sem o piso da taxa fixa do boleto/PIX, que em plano abaixo de ~R$ 50
-    // faria o Asaas recusar a assinatura (split maior que o valor líquido).
-    // Na conta da academia não há taxa: a academia fica com o valor inteiro.
-    let taxaArke: number | null = null;
-    if (conta.nome === "arkefit") {
-      const { data: taxa, error: taxaError } = await admin.rpc("arke_taxa_processamento", { _valor: valorCobrado });
-      if (taxaError || taxa === null || taxa === undefined) {
-        console.error("Taxa de processamento indisponível", taxaError?.code);
-        return jsonResponse({ error: "Não foi possível calcular a taxa de processamento." }, 500);
-      }
-      taxaArke = Number(taxa);
-    }
-    const divisao = divisaoDaCobranca(conta.nome, valorCobrado, taxaArke, org.asaas_wallet_id);
-    if ("erro" in divisao) {
-      return jsonResponse({ error: divisao.erro }, 500);
-    }
-    const valorRepasseArke = divisao.repasse;
-    const valorLiquidoAcademia = divisao.liquido;
-    if (valorLiquidoAcademia < 0) {
-      return jsonResponse({ error: "O valor cobrado é menor que a taxa de processamento da plataforma." }, 422);
-    }
 
     const { data: profile } = await asUser
       .from("profiles")
@@ -269,7 +236,7 @@ servir("academia-criar-matricula", async (req: Request) => {
         cpf,
         telefone: somenteDigitos(profile?.phone) || null,
       },
-      { reativar: conta.nome === "academia" },
+      { reativar: true },
     );
     if ("erro" in customer) {
       return jsonResponse({ error: customer.erro }, 502);
@@ -281,9 +248,9 @@ servir("academia-criar-matricula", async (req: Request) => {
     // valor, e adotar esconderia o problema. Recusa e diz onde olhar.
     const referencia = `plano:${aluno.id}`;
     let orfa = await assinaturaAtivaNoAsaas(asaasApiUrl, asaasApiKey, referencia);
-    // Na conta da academia, a órfã também pode estar na conta da ArkeFit (de
-    // antes de ligar o modo): o aluno seria cobrado nas duas.
-    if (!orfa && conta.nome === "academia") {
+    // A órfã também pode estar na conta da ArkeFit (de antes da conta da
+    // academia): o aluno seria cobrado nas duas.
+    if (!orfa) {
       orfa = await assinaturaAtivaNoAsaas(ambiente.api, ambiente.chave, referencia);
     }
     if (orfa) {
@@ -305,10 +272,7 @@ servir("academia-criar-matricula", async (req: Request) => {
     const primeiroVencimento = hojeEmBrasilia();
     const diaVencimento = Number(primeiroVencimento.slice(8, 10));
 
-    // Na conta da ArkeFit, a academia recebe o valor líquido (mensalidade
-    // menos a taxa de processamento) pelo split; o restante fica retido pela
-    // ArkeFit, o mesmo mecanismo da assinatura do Método. Na conta da
-    // academia, sem split: ela recebe o valor inteiro.
+    // Sem split e sem taxa da ArkeFit: a academia recebe o valor inteiro.
     const criada = await criarAssinaturaDoPlano(asaasApiUrl, asaasApiKey, {
       customerId: customer.id,
       valor: valorCobrado,
@@ -316,20 +280,18 @@ servir("academia-criar-matricula", async (req: Request) => {
       primeiroVencimento,
       descricao: `${org.nome} — ${plano.nome}`,
       referencia,
-      split: divisao.split,
+      split: null,
     });
     if (!criada.ok) {
       return jsonResponse({ error: criada.erro }, 502);
     }
     const subscription = criada.assinatura;
-    if (conta.nome === "academia") {
-      await lembrarClienteDaAcademia(admin, {
-        alunoId: aluno.id,
-        organizationId: aluno.organization_id,
-        ambiente: conta.ambiente,
-        customerId: customer.id,
-      });
-    }
+    await lembrarClienteDaAcademia(admin, {
+      alunoId: aluno.id,
+      organizationId: aluno.organization_id,
+      ambiente: conta.ambiente,
+      customerId: customer.id,
+    });
 
     // --- Persistência (service role, client já criado acima) ---
 
@@ -340,12 +302,12 @@ servir("academia-criar-matricula", async (req: Request) => {
         aluno_id: aluno.id,
         plano_id: plano.id,
         valor_cobrado: valorCobrado,
-        valor_repasse_arke: valorRepasseArke,
-        valor_liquido_academia: valorLiquidoAcademia,
+        valor_repasse_arke: 0,
+        valor_liquido_academia: valorCobrado,
         dia_vencimento: diaVencimento,
         // O cliente da conta da academia mora em asaas_clientes_academia;
         // esta coluna é sempre o da conta da ArkeFit.
-        asaas_customer_id: conta.nome === "arkefit" ? customer.id : null,
+        asaas_customer_id: null,
         asaas_subscription_id: subscription.id,
         conta_asaas: conta.nome,
         registrado_por: callerId,

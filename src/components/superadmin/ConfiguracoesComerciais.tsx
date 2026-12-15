@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAtacadoReferencia, type NivelAtacado } from "@/hooks/useAtacadoReferencia";
-import { useTaxaProcessamento } from "@/hooks/useTaxaProcessamento";
 import { conferirAtacado, dividirCobranca } from "@/lib/repasse";
 import { decimal, lerReais, reais } from "@/lib/numeros";
 
@@ -126,7 +125,6 @@ export function AtacadoMetodo() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data: niveis } = useAtacadoReferencia();
-  const { data: taxa } = useTaxaProcessamento();
   const [valores, setValores] = useState<Record<string, { referencia: string; varejo: string }>>({});
 
   useEffect(() => {
@@ -136,12 +134,10 @@ export function AtacadoMetodo() {
     );
   }, [niveis]);
 
-  const taxaAtual = taxa ?? { percentual: 0, fixa: 0 };
-
   const salvar = useMutation({
     mutationFn: async (linhas: { id: NivelAtacado["id"]; referencia: number; varejo: number }[]) => {
       for (const l of linhas) {
-        const problema = conferirAtacado(l.referencia, l.varejo, taxaAtual);
+        const problema = conferirAtacado(l.referencia, l.varejo);
         if (problema) throw new Error(`${ROTULO_NIVEL[l.id] ?? l.id}: ${problema}`);
       }
       for (const l of linhas) {
@@ -186,8 +182,8 @@ export function AtacadoMetodo() {
           const v = valores[n.id] ?? { referencia: "", varejo: "" };
           const referencia = lerReais(v.referencia);
           const varejo = lerReais(v.varejo);
-          const problema = conferirAtacado(referencia, varejo, taxaAtual);
-          const divisao = dividirCobranca(varejo, { tipo: "fixo", valor: referencia }, taxaAtual);
+          const problema = conferirAtacado(referencia, varejo);
+          const divisao = dividirCobranca(varejo, { tipo: "fixo", valor: referencia });
           const rotulo = ROTULO_NIVEL[n.id] ?? n.id;
           return (
             <div key={n.id} className="space-y-1">
@@ -210,9 +206,7 @@ export function AtacadoMetodo() {
               </div>
               <p className={`text-[11px] ${problema ? "text-destructive" : "text-muted-foreground"}`}>
                 {problema ??
-                  `A ${reais(varejo)}: ArkeFit fica com ${reais(divisao.repasseArke)} (${reais(referencia)} + operação da cobrança ${reais(
-                    divisao.taxaEstimada
-                  )}) · academia recebe ${reais(divisao.liquidoAcademia)}`}
+                  `A ${reais(varejo)}: ArkeFit fica com ${reais(divisao.repasseArke)} · academia recebe ${reais(divisao.liquidoAcademia)}`}
               </p>
             </div>
           );

@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { divisaoDaCobranca } from "../../supabase/functions/_shared/contaCobranca";
 import { avisoDaConexao } from "./notaFiscal";
 import { dividirCobranca, previaDoMetodo } from "./repasse";
 
@@ -30,6 +29,15 @@ function arquivos(dir: string): string[] {
     const caminho = join(dir, nome);
     if (statSync(caminho).isDirectory()) return arquivos(caminho);
     return /\.ts$/.test(nome) && !/\.test\.ts$/.test(nome) ? [relative(RAIZ, caminho).replace(/\\/g, "/")] : [];
+  });
+}
+
+/** Os `.ts` e `.tsx` do app, sem os testes. */
+function telas(dir: string): string[] {
+  return readdirSync(dir).flatMap((nome) => {
+    const caminho = join(dir, nome);
+    if (statSync(caminho).isDirectory()) return telas(caminho);
+    return /\.tsx?$/.test(nome) && !/\.test\.tsx?$/.test(nome) ? [relative(RAIZ, caminho).replace(/\\/g, "/")] : [];
   });
 }
 
@@ -99,22 +107,30 @@ describe("conectar a conta própria liga a cobrança na conta da academia", () =
 });
 
 describe("a cobrança da academia sem taxa", () => {
-  it("na conta da academia, a divisão é o valor inteiro, sem split, qualquer que seja a taxa", () => {
-    for (const valor of [5, 49.9, 100, 1234.56]) {
-      for (const taxa of [null, 0, 1.99, 3.48]) {
-        expect(divisaoDaCobranca("academia", valor, taxa, "w-1"), `${valor} ${taxa}`).toEqual({ repasse: 0, liquido: valor, split: null });
-      }
+  it("a mensalidade e a avulsa novas só saem da conta da academia, sem split, e sem a conta conectada recusam", () => {
+    for (const rel of ["supabase/functions/academia-criar-matricula/index.ts", "supabase/functions/asaas-cobranca-avulsa/index.ts"]) {
+      const codigo = ler(rel);
+      const recusa = codigo.indexOf("org.cobranca_conta_academia !== true");
+      const abre = codigo.indexOf('      "academia",\n      { conferirCarteira: true }');
+      expect(recusa, `${rel}: recusa sem a conta`).toBeGreaterThan(0);
+      expect(codigo.slice(recusa, recusa + 130), rel).toContain("SEM_CONTA_DA_ACADEMIA }, 422)");
+      expect(abre, `${rel}: abre a conta da academia depois da recusa`).toBeGreaterThan(recusa);
+      expect(codigo.slice(abre), rel).toMatch(/(split|walletAcademia): null,/);
+      expect(codigo.slice(abre), rel).toMatch(/valor_repasse_arke: 0,/);
     }
   });
 
-  it("a mensalidade e a avulsa só pedem a taxa ao banco na conta da ArkeFit", () => {
-    for (const rel of ["supabase/functions/academia-criar-matricula/index.ts", "supabase/functions/asaas-cobranca-avulsa/index.ts"]) {
-      const codigo = ler(rel);
-      const naArkefit = bloco(codigo, 'if (conta.nome === "arkefit")');
-      expect(naArkefit, rel).toContain('admin.rpc("arke_taxa_processamento"');
-      expect(codigo.split('"arke_taxa_processamento"').length - 1, `${rel}: a taxa só no ramo da conta da ArkeFit`).toBe(1);
-      expect(codigo, rel).toMatch(/divisaoDaCobranca\(conta\.nome, /);
-    }
+  it("não há taxa de processamento: nenhuma função nem tela a calcula (contrato BaaS, cláusula 6.1)", () => {
+    const codigo = [...arquivos(join(RAIZ, "supabase", "functions")), ...telas(join(RAIZ, "src"))].filter((f) => !f.endsWith("integrations/supabase/types.ts"));
+    expect(codigo.length, "o detector acha os arquivos").toBeGreaterThan(300);
+    expect(codigo.filter((f) => /arke_taxa_processamento|taxaProcessamento\(|taxa_processamento_/.test(ler(f)))).toEqual([]);
+  });
+
+  it("a subconta aberta pela ArkeFit também liga a cobrança na conta da academia", () => {
+    const codigo = ler("supabase/functions/asaas-conta-academia/index.ts");
+    const abre = codigo.indexOf("await criarOuAdotarSubconta(");
+    expect(abre).toBeGreaterThan(0);
+    expect(codigo.slice(abre)).toContain("ligarCobrancaNaContaDaAcademia(admin, ambiente, { ...org, asaas_wallet_id: r.walletId }");
   });
 
   it("a prévia da mensalidade e da avulsa na conta da academia não fala de taxa", () => {
@@ -126,10 +142,10 @@ describe("a cobrança da academia sem taxa", () => {
   });
 
   it("a prévia do Método é o preço do serviço da ArkeFit e da entrega presencial, sem taxa", () => {
-    const divisao = dividirCobranca(119, { tipo: "fixo", valor: 45 }, { percentual: 2.99, fixa: 0.49, minima: 1.99 });
+    const divisao = dividirCobranca(119, { tipo: "fixo", valor: 45 });
     const texto = previaDoMetodo(119, divisao).replace(/\s/g, " ");
     expect(texto).toBe(
-      "Aluno paga R$ 119,00 pelo Método ARKE, serviço da ArkeFit · a academia recebe R$ 69,95 pela entrega presencial · a ArkeFit fica com R$ 49,05 pelo acompanhamento e pela operação da cobrança",
+      "Aluno paga R$ 119,00 pelo Método ARKE, serviço da ArkeFit · a academia recebe R$ 74,00 pela entrega presencial · a ArkeFit fica com R$ 45,00 pelo acompanhamento",
     );
     expect(texto).not.toMatch(/taxa/i);
     expect(ler("src/pages/admin/AdminOrganizacao.tsx")).toContain("previaDoMetodo(valorVarejo, divisao)");
