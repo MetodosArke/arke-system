@@ -888,3 +888,12 @@ Uma revisão feita com o Gemini, conferida no código. Como nada foi aplicado, a
 **Conferido:** em transação desfeita contra a produção, com nada sobrando no banco: antes, o estorno caía em 23505; depois, cobrança que vence em novembro, paga e estornada em dezembro, deixa só a receita em novembro e zera no total; mês fechado idêntico antes e depois de um cancelamento e de uma cobrança atrasada; fechar sem as duas etapas leva 42501, e o mês corrente, o já fechado e o com pendência sem confirmar são recusados; a transferência repetida não duplica; cada dono e cada transação somam zero. Carga de exemplo com 0 falhas. Telas no computador e no celular, com os dois CSVs baixados e conferidos.
 
 **A numeração das migrations (15/12/2026):** com o `main` trazido para a branch, os três primeiros arquivos do razão (`20261503…`) ficaram abaixo da última versão aplicada em produção, e as guardas do histórico e do RLS acusaram. Passaram a `20261509020000`, `20261509030000` e `20261509040000`, na mesma ordem e com o mesmo conteúdo. Se o `main` andar antes da publicação, conferir de novo.
+
+### Publicação do Financeiro (15/12/2026)
+
+Prévia aprovada pelo responsável em 15/12/2026. Na revisão da publicação apareceram dois defeitos, corrigidos nas próprias migrations, ainda não aplicadas:
+
+- **O razão impediria apagar uma academia.** `organization_id` tinha chave `on delete restrict`, e `eliminar_organizacao` (o fim do contrato) e o `demo:recriar` falhariam. Agora não há chave: a academia real sai e o razão dela fica, por ser registro contábil sem dado pessoal ("Academia encerrada" e o começo do id nas telas). A fictícia leva o razão junto (`trg_razao_da_ficticia_sai`), o único caso em que um lançamento se apaga.
+- **Cobrança de teste entraria na receita da ArkeFit.** O filtro da fictícia olhava só o dono da conta, e o lado da ArkeFit não tem academia. Agora a academia em `trial` (sandbox) não lança nada, e a fictícia lança só o lado dela, para a demonstração ter extrato.
+
+**Conferido:** em transação desfeita contra a produção: a demonstração, com 1.798 lançamentos, é apagada e não deixa conta; a academia real é apagada e os 4 lançamentos dela ficam; apagar lançamento de academia real é recusado; B2B pago da fictícia e da academia em trial, 0 lançamentos na ArkeFit; o da real, 3 pernas; soma zero e 0 falhas. A prova do estorno e do fechamento passou de novo. As duas regras estão em `razao.test.ts`.

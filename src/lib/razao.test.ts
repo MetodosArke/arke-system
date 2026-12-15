@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { pernas, centavos, type Cobranca } from "./razao";
 
@@ -70,5 +71,20 @@ describe("razão", () => {
     expect(tudo.every((x) => x.dono === "academia")).toBe(true);
     expect(tudo.find((x) => x.tipo === "caixa_fora_provedor")?.centavos).toBe(15000);
     expect(tudo.filter((x) => x.tipo === "a_receber").reduce((s, x) => s + x.centavos, 0)).toBe(0);
+  });
+});
+
+describe("o razão não trava a saída de uma academia", () => {
+  const sql = ["20261509020000_razao_pagamentos", "20261510020000_razao_backoffice"]
+    .map((f) => readFileSync(`supabase/migrations/${f}.sql`, "utf8"))
+    .join("\n");
+
+  it("nenhuma tabela dele tem chave para organizations: eliminar_organizacao falharia", () => {
+    expect(sql).not.toMatch(/references\s+public\.organizations/i);
+  });
+
+  it("a cobrança de teste não entra na receita da ArkeFit", () => {
+    expect(sql).toContain("if v_trial and not v_ficticia then return; end if;");
+    expect(sql).toContain("where not (coalesce(v_ficticia, false) and x.dono = 'arkefit')");
   });
 });

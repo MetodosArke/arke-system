@@ -6,10 +6,14 @@ set lock_timeout = '5s';
 -- Asaas já movimenta (ArkeFit e academias); não custodia nada e não muda nenhuma cobrança.
 -- A regra das pernas é o espelho de src/lib/razao.ts: mudou lá, muda aqui no mesmo PR.
 
+-- organization_id sem chave estrangeira, de propósito: a academia encerrada sai do banco
+-- (eliminar_organizacao) e o razão dela fica, porque é registro contábil e não tem dado pessoal.
+-- Com a chave, a eliminação falharia.
+
 -- ── 1. Tabelas ──────────────────────────────────────────────────────────────
 create table public.razao_contas (
   id uuid primary key default gen_random_uuid(),
-  organization_id uuid references public.organizations(id) on delete restrict,
+  organization_id uuid,
   tipo text not null,
   natureza text not null check (natureza in ('ativo', 'passivo', 'receita', 'despesa', 'patrimonio')),
   recurso text not null check (recurso in ('cliente', 'proprio')),
@@ -54,7 +58,7 @@ comment on table public.razao_falhas is
 
 create table public.razao_conciliacoes (
   id uuid primary key default gen_random_uuid(),
-  organization_id uuid references public.organizations(id) on delete restrict,
+  organization_id uuid,
   dia date not null,
   movimentos_provedor integer not null default 0,
   cobrancas_conferidas integer not null default 0,
@@ -77,6 +81,13 @@ revoke all on public.razao_contas, public.razao_lancamentos, public.razao_falhas
 create or replace function public.razao_imutavel() returns trigger
 language plpgsql set search_path = public as $$
 begin
+  -- Só a academia fictícia (demonstração e testes) leva o razão junto quando é apagada.
+  if tg_op = 'DELETE' then
+    if exists (select 1 from public.razao_contas k join public.organizations o on o.id = k.organization_id
+                where k.id = old.conta_id and o.ficticia) then
+      return old;
+    end if;
+  end if;
   raise exception 'razão é imutável: corrija por estorno' using errcode = 'P0001';
 end $$;
 create trigger trg_razao_imutavel before update or delete on public.razao_lancamentos
@@ -224,6 +235,8 @@ declare
   v_transacao uuid := gen_random_uuid();
   v_competencia date;
   v_liquidado timestamptz;
+  v_ficticia boolean;
+  v_trial boolean;
   p record;
 begin
   if p_tabela not in ('mensalidades', 'cobrancas_avulsas', 'pagamentos', 'cobrancas_b2b') then
@@ -261,6 +274,11 @@ begin
     end if;
     if not found then return; end if;
 
+    -- Em homologação (trial) a cobrança é do sandbox: não é dinheiro, e não entra. Na fictícia,
+    -- só o lado da academia, para a demonstração ter extrato; a receita da ArkeFit nunca a conta.
+    select o.ficticia, o.status = 'trial' into v_ficticia, v_trial from public.organizations o where o.id = c.organization_id;
+    if v_trial and not v_ficticia then return; end if;
+
     v_fora := p_tabela <> 'cobrancas_b2b' and c.asaas_payment_id is null;
     v_confirmada_antes := exists (select 1 from public.razao_lancamentos where origem_tabela = p_tabela and origem_id = p_id and evento = 'confirmada');
 
@@ -297,6 +315,7 @@ begin
     for p in
       select x.dono, x.tipo, sum(x.centavos)::bigint as centavos
         from public.razao_pernas(p_tabela, p_evento, c.valor, c.taxa, c.liquido, c.repasse, c.conta, v_fora, v_confirmada_antes) x
+       where not (coalesce(v_ficticia, false) and x.dono = 'arkefit')
        group by x.dono, x.tipo having sum(x.centavos) <> 0
     loop
       insert into public.razao_lancamentos (transacao_id, conta_id, valor_centavos, competencia, liquidado_em, origem_tabela, origem_id, evento, provedor_ref)

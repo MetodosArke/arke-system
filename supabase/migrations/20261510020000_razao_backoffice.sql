@@ -2,7 +2,6 @@ set lock_timeout = '5s';
 
 -- Motor de pagamentos, degrau 3: backoffice financeiro
 -- (spec docs/superpowers/specs/2026-12-14-backoffice-financeiro-design.md).
--- NÃO APLICADA: branch razao-pagamentos, nada sobe até André e Jean decidirem.
 --
 --   1. contas novas: transferencias, despesas_provedor, ajustes_conciliacao;
 --   2. movimentos do extrato que não são cobrança (transferência, tarifa) lançados;
@@ -82,7 +81,7 @@ revoke execute on function public.razao_lancar_movimento(uuid, text, text, bigin
 -- ── 3. Pendências ───────────────────────────────────────────────────────────
 create table public.razao_pendencias (
   id uuid primary key default gen_random_uuid(),
-  organization_id uuid references public.organizations(id) on delete restrict,
+  organization_id uuid,  -- sem chave estrangeira, como em razao_contas
   conciliacao_id uuid references public.razao_conciliacoes(id) on delete set null,
   tipo text not null check (tipo in ('diferenca', 'sem_origem', 'falha_lancamento', 'disputa')),
   referencia text not null,
@@ -277,7 +276,7 @@ grant execute on function public.razao_pendencia_fechar(uuid, text, text, bigint
 
 -- ── 5. Leitura (segue o RLS de quem pede) ───────────────────────────────────
 create view public.razao_saldos with (security_invoker = true) as
-select k.id as conta_id, k.organization_id, o.nome as organizacao, k.tipo, k.natureza, k.recurso, k.provedor,
+select k.id as conta_id, k.organization_id, case when k.organization_id is not null then coalesce(o.nome, 'Academia encerrada ' || left(k.organization_id::text, 8)) end as organizacao, k.tipo, k.natureza, k.recurso, k.provedor,
        coalesce(sum(l.valor_centavos), 0)::bigint as saldo_centavos
   from public.razao_contas k
   left join public.organizations o on o.id = k.organization_id
@@ -293,7 +292,9 @@ returns table (conta_id uuid, organization_id uuid, organizacao text, tipo text,
                saldo_inicial bigint, debitos bigint, creditos bigint, saldo_final bigint)
 language sql stable security invoker set search_path = public as $$
   with ini as (select date_trunc('month', _mes)::date as d0, (date_trunc('month', _mes) + interval '1 month')::date as d1)
-  select k.id, k.organization_id, o.nome, k.tipo, k.natureza, k.recurso,
+  select k.id, k.organization_id,
+         case when k.organization_id is not null then coalesce(o.nome, 'Academia encerrada ' || left(k.organization_id::text, 8)) end,
+         k.tipo, k.natureza, k.recurso,
          coalesce(sum(l.valor_centavos) filter (where l.competencia < ini.d0), 0)::bigint,
          coalesce(sum(l.valor_centavos) filter (where l.competencia >= ini.d0 and l.competencia < ini.d1 and l.valor_centavos > 0), 0)::bigint,
          coalesce(-sum(l.valor_centavos) filter (where l.competencia >= ini.d0 and l.competencia < ini.d1 and l.valor_centavos < 0), 0)::bigint,
@@ -305,7 +306,7 @@ language sql stable security invoker set search_path = public as $$
    where (select public.acesso_arkefit('financeiro'))
      and not coalesce(o.ficticia, false)
    group by k.id, o.nome, k.organization_id, k.tipo, k.natureza, k.recurso
-   order by o.nome nulls first, k.tipo
+   order by k.organization_id is not null, o.nome nulls last, k.organization_id, k.tipo
 $$;
 revoke execute on function public.razao_balancete(date) from public, anon;
 grant execute on function public.razao_balancete(date) to authenticated;
@@ -368,3 +369,20 @@ begin
 end $$;
 revoke execute on function public.razao_fechar_mes(date, boolean) from public, anon;
 grant execute on function public.razao_fechar_mes(date, boolean) to authenticated;
+
+-- ── 7. Apagar a academia fictícia leva o razão dela ─────────────────────────
+-- Sem isto, a demonstração recriada deixaria contas sem academia no balancete do contador.
+create or replace function public.razao_da_ficticia_sai() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.ficticia then
+    delete from public.razao_pendencias where organization_id = old.id;
+    delete from public.razao_conciliacoes where organization_id = old.id;
+    delete from public.razao_lancamentos where conta_id in (select id from public.razao_contas where organization_id = old.id);
+    delete from public.razao_contas where organization_id = old.id;
+  end if;
+  return old;
+end $$;
+revoke execute on function public.razao_da_ficticia_sai() from public, anon, authenticated;
+create trigger trg_razao_da_ficticia_sai before delete on public.organizations
+  for each row execute function public.razao_da_ficticia_sai();
