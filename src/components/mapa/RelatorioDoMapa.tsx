@@ -109,12 +109,14 @@ export const RODAPE_RELATORIO =
 /**
  * O rodapé de toda página impressa (a data de emissão, a versão do cálculo e
  * a triagem), nas margens da folha (`@page`). Vive no próprio relatório, então
- * só vale enquanto ele está aberto.
+ * só vale enquanto ele está aberto. O topo vazio é de propósito: sem ele, o
+ * navegador escreve ali a data e o título da aba. A capa é a primeira página,
+ * sem margem nem rodapé.
  */
 function estiloDoRodape() {
   const texto = `Mapa ARKE · emitido em ${formatarDataBR(hojeBrasilia())} · cálculo versão ${VERSAO_MAPA} · triagem a partir das respostas, não diagnóstico`;
   const fonte = "font-family: Montserrat, sans-serif; font-size: 7.5pt; color: #5c5a55;";
-  return `@media print { @page { margin: 14mm 14mm 18mm; @bottom-left { content: ${JSON.stringify(texto)}; ${fonte} } @bottom-right { content: counter(page) " de " counter(pages); ${fonte} } } }`;
+  return `@media print { @page { margin: 14mm 14mm 18mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: ${JSON.stringify(texto)}; ${fonte} } @bottom-right { content: counter(page) " de " counter(pages); ${fonte} } } @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } } }`;
 }
 
 const diferencaEscrita = (d: number, unidade: string) => (d === 0 ? "sem diferença" : `${d > 0 ? "+" : "−"}${decimal(Math.abs(d))} ${unidade}`);
@@ -380,7 +382,7 @@ export function RelatorioDoMapa({
           </section>
 
           {(temCorpo || avaliacoes.isLoading || leitura.isLoading) && (
-            <div className="relatorio-pagina space-y-8">
+            <div className="space-y-8">
               {avaliacoes.error && <ErroAoCarregar oQue="as medidas" onTentarDeNovo={() => void avaliacoes.refetch()} />}
               {medidas && <SecaoMedidas medidas={medidas} />}
               {/* A estimativa por foto, separada das medidas da avaliação física, só com o interruptor ligado. */}
@@ -395,7 +397,7 @@ export function RelatorioDoMapa({
             </div>
           )}
 
-          <section className="relatorio-pagina space-y-4">
+          <section className="space-y-4" style={{ breakInside: "avoid" }}>
             <h2 className="text-2xl">Seu plano de evolução</h2>
             <p className="text-sm text-muted-foreground">
               Metas de processo: o que vamos fazer juntos nas conversas do acompanhamento, contadas a partir deste Mapa. Não é promessa de resultado.
@@ -434,25 +436,29 @@ export function RelatorioDoMapa({
             </section>
           )}
 
-          {blocos.length > 0 && (
-            <section className="relatorio-pagina space-y-3">
-              <h2 className="text-2xl">Anexo: as suas respostas</h2>
-              {blocos.map((b) => (
-                <div key={b.bloco} className="space-y-1" style={{ breakInside: "avoid" }}>
-                  <p className="text-xs font-bold uppercase tracking-wide text-primary">{b.bloco}</p>
-                  {b.itens.map((i) => (
-                    <p key={i.n} className="text-xs">
-                      <span className="text-muted-foreground">{i.texto}</span> {i.resposta}
-                    </p>
+          <div className="relatorio-anexo space-y-5" style={{ breakInside: "avoid" }}>
+            {blocos.length > 0 && (
+              <section className="space-y-3">
+                <h2 className="text-2xl">Anexo: as suas respostas</h2>
+                <div className="relatorio-respostas space-y-3">
+                  {blocos.map((b) => (
+                    <div key={b.bloco} className="space-y-1">
+                      <p className="text-xs font-bold uppercase tracking-wide text-primary" style={{ breakAfter: "avoid" }}>{b.bloco}</p>
+                      {b.itens.map((i) => (
+                        <p key={i.n} className="text-xs">
+                          <span className="text-muted-foreground">{i.texto.replace(/ Escolha (até|quant[oa]s) [^.]*\.$/, "")}</span> {i.resposta}
+                        </p>
+                      ))}
+                    </div>
                   ))}
                 </div>
-              ))}
-            </section>
-          )}
+              </section>
+            )}
 
-          <footer className="border-t pt-3">
-            <p className="text-xs text-muted-foreground">{RODAPE_RELATORIO}</p>
-          </footer>
+            <footer className="border-t pt-3">
+              <p className="text-xs text-muted-foreground">{RODAPE_RELATORIO}</p>
+            </footer>
+          </div>
         </article>
         <DialogFooter className="no-print">
           <Button onClick={() => window.print()}>
