@@ -1,4 +1,4 @@
--- Prova do razão: rode DEPOIS da migration 20261503010000, na mesma chamada, numa
+-- Prova do razão: rode DEPOIS da migration 20261509020000, na mesma chamada, numa
 -- transação só. O raise final desfaz tudo e devolve o resultado na mensagem.
 do $$
 declare

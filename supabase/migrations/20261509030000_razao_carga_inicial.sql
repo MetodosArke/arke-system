@@ -1,7 +1,7 @@
 set lock_timeout = '5s';
 
 -- Carga inicial do razão: lança, uma vez só, as cobranças que já existiam antes dos
--- gatilhos de 20261503010000, na ordem em que nasceram. razao_lancar() é idempotente
+-- gatilhos de 20261509020000, na ordem em que nasceram. razao_lancar() é idempotente
 -- (não lança o mesmo evento duas vezes), então rodar de novo não duplica nada.
 do $$
 declare

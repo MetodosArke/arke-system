@@ -36,6 +36,13 @@ export const ROTULO_CONTA: Record<string, string> = {
 export const rotuloConta = (tipo: string) =>
   ROTULO_CONTA[tipo] ?? (tipo.startsWith("receita_") ? `Receita (${tipo.slice(8).replace(/_/g, " ")})` : tipo);
 
+/**
+ * O saldo como a pessoa espera ler. No razão a receita é credora (negativa); fora do
+ * balancete do contador ela aparece positiva, ou "receita negativa" parece prejuízo.
+ */
+export const saldoParaLeitura = (tipo: string, centavos: number) =>
+  tipo.startsWith("receita_") && centavos !== 0 ? -centavos : centavos;
+
 /** Centavos → "1234,56" (sem milhar, que o CSV não quer), exato, sem ponto flutuante. */
 export function centavosNoCsv(c: number): string {
   const sinal = c < 0 ? "-" : "";

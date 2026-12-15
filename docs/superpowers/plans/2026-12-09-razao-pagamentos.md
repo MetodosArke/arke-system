@@ -17,7 +17,7 @@
 - Toda transação (`transacao_id`) soma 0.
 - Conta marca `recurso` (`cliente` | `proprio`), `natureza` e `codigo_cosif` (nulo).
 - Nenhuma mudança em fluxo de cobrança, webhook ou tela de cobrança.
-- Migrations: numeração do repositório a partir de `20261503010000`, começam com `set lock_timeout = '5s'`, revogam EXECUTE do PUBLIC nas funções de gatilho, e vão num pedido só de autorização no fim.
+- Migrations: numeração do repositório a partir de `20261509020000`, começam com `set lock_timeout = '5s'`, revogam EXECUTE do PUBLIC nas funções de gatilho, e vão num pedido só de autorização no fim.
 - `security definer` sem EXECUTE para `authenticated`; leitura de tela é `security invoker`.
 - Telas: `todasAsLinhas`, `<ErroAoCarregar>`, `reais()`, `formatarDataBR`, tokens de cor.
 - Falha do lançamento nunca quebra a cobrança: vai para `razao_falhas`.
@@ -117,7 +117,7 @@ describe("razão", () => {
 
 ```ts
 // Regra das pernas do razão. Espelho exato de razao_lancar() no banco
-// (migration 20261503010000). Mudou aqui, muda lá no mesmo PR.
+// (migration 20261509020000). Mudou aqui, muda lá no mesmo PR.
 export type Evento = "emitida" | "confirmada" | "estornada" | "cancelada" | "taxa_ajuste";
 export type Origem = "mensalidades" | "cobrancas_avulsas" | "pagamentos" | "cobrancas_b2b";
 export type Cobranca = {
@@ -185,7 +185,7 @@ e no início do ramo `conta === "arkefit"`: `if (L + R !== V) throw new Error(\`
 ### Task 2: Tabelas, função de lançamento e gatilhos
 
 **Files:**
-- Create: `supabase/migrations/20261503010000_razao_pagamentos.sql`
+- Create: `supabase/migrations/20261509020000_razao_pagamentos.sql`
 - Modify: `src/lib/rlsSemRegra.guarda.test.ts` (adicionar `razao_falhas`, motivo "só o servidor grava e lê; furo aparece na conciliação")
 - Modify: `src/lib/sequencias.guarda.test.ts` só se usar `bigserial` (usar `uuid` e evitar)
 
@@ -313,14 +313,14 @@ Correção ao gatilho: `taxa_ajuste` só se a confirmada já lançou com taxa 0 
 
 - [ ] **Step 4: Rodar a prova em transação desfeita** — aplicar a migration dentro de `begin; ... rollback;` com o SQL da prova. Esperado: 0 linhas de soma ≠ 0, erro de imutável, duplicata sem efeito, `razao_falhas` vazia.
 - [ ] **Step 5: Plantar defeito** — trocar o sinal da perna `taxas_provedor` na função; rodar a prova; esperado: "não soma zero". Desfazer.
-- [ ] **Step 6: Commit** — `git add supabase/migrations/20261503010000_razao_pagamentos.sql scripts/razao/prova.sql src/lib/rlsSemRegra.guarda.test.ts && git commit -m "Razão: tabelas, lançamento por gatilho, imutável e soma zero"` (não aplicar em produção ainda).
+- [ ] **Step 6: Commit** — `git add supabase/migrations/20261509020000_razao_pagamentos.sql scripts/razao/prova.sql src/lib/rlsSemRegra.guarda.test.ts && git commit -m "Razão: tabelas, lançamento por gatilho, imutável e soma zero"` (não aplicar em produção ainda).
 
 ---
 
 ### Task 3: Carga inicial
 
 **Files:**
-- Create: `supabase/migrations/20261503020000_razao_carga_inicial.sql`
+- Create: `supabase/migrations/20261509030000_razao_carga_inicial.sql`
 
 - [ ] **Step 1: Prova em transação desfeita** — contar cobranças por tabela/status e, depois da carga, `select count(*) from razao_falhas` = 0 e nenhuma transação com soma ≠ 0.
 - [ ] **Step 2: Migration**
@@ -357,7 +357,7 @@ end $$;
 - Create: `supabase/functions/asaas-reconciliar/razao.ts` (comparação pura)
 - Create: `supabase/functions/asaas-reconciliar/razao.test.ts` (Deno test)
 - Modify: `supabase/functions/asaas-reconciliar/index.ts` (chamar após a varredura existente)
-- Modify: migration `20261503010000` — tabela `razao_conciliacoes` e `razao_ajustar(p_conta uuid, p_centavos bigint, p_motivo text)` só para `acesso_arkefit('financeiro')`.
+- Modify: migration `20261509020000` — tabela `razao_conciliacoes` e `razao_ajustar(p_conta uuid, p_centavos bigint, p_motivo text)` só para `acesso_arkefit('financeiro')`.
 
 **Interfaces:**
 - Produces: `compararExtrato(extrato: {paymentId: string|null; tipo: string; centavos: number}[], razao: {origemAsaasId: string; centavos: number}[]): { ok: boolean; diferencas: {paymentId: string|null; motivo: "falta_no_razao"|"falta_no_provedor"|"valor_diverge"|"fora_do_escopo"; provedor: number; razao: number}[] }`
@@ -393,7 +393,7 @@ Deno.test("pago no Asaas e ausente no razão", () => {
 ### Task 5: Leitura — extrato da academia e área Financeiro
 
 **Files:**
-- Modify: migration `20261503010000` — visão `razao_extrato_academia` (`security_invoker = true`) e regras de leitura: gestão lê contas/lançamentos da própria academia (uma regra por tabela/operação, com `sessao_verificada()` como as outras de dinheiro); ArkeFit lê tudo por `(select acesso_arkefit('financeiro'))`.
+- Modify: migration `20261509020000` — visão `razao_extrato_academia` (`security_invoker = true`) e regras de leitura: gestão lê contas/lançamentos da própria academia (uma regra por tabela/operação, com `sessao_verificada()` como as outras de dinheiro); ArkeFit lê tudo por `(select acesso_arkefit('financeiro'))`.
 - Create: `src/components/admin/ExtratoConciliado.tsx`
 - Modify: `src/pages/admin/AdminGestao360.tsx` (abaixo do Balanço)
 - Modify: `src/lib/acessosArkefit.ts` (`from:razao_lancamentos`, `from:razao_conciliacoes`, área `financeiro`)

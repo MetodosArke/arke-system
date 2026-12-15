@@ -6,7 +6,7 @@ import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { reais } from "@/lib/numeros";
 import { formatarDataBR } from "@/lib/dataBrasilia";
 import { todasAsLinhas } from "@/lib/paginar";
-import { rotuloConta } from "@/lib/balancete";
+import { rotuloConta, saldoParaLeitura } from "@/lib/balancete";
 
 /**
  * O extrato conciliado da academia (razão, degraus 1 e 3): o saldo de cada conta
@@ -53,7 +53,7 @@ export function ExtratoConciliado({ organizationId }: { organizationId: string }
             {linhas.map((l) => (
               <tr key={l.tipo} className="border-b last:border-0">
                 <td className="py-1.5">{rotuloConta(l.tipo ?? "")}</td>
-                <td className="py-1.5 text-right">{reais((l.saldo_centavos ?? 0) / 100)}</td>
+                <td className="py-1.5 text-right">{reais(saldoParaLeitura(l.tipo ?? "", l.saldo_centavos ?? 0) / 100)}</td>
               </tr>
             ))}
           </tbody>

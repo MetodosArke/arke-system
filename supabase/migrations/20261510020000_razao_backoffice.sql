@@ -277,6 +277,7 @@ select k.id as conta_id, k.organization_id, o.nome as organizacao, k.tipo, k.nat
   from public.razao_contas k
   left join public.organizations o on o.id = k.organization_id
   left join public.razao_lancamentos l on l.conta_id = k.id
+ where not coalesce(o.ficticia, false)  -- demonstração e testes fora do Financeiro; a academia vê o dela em razao_extrato_academia
  group by k.id, o.nome;
 comment on view public.razao_saldos is 'Saldo de cada conta do razão (backoffice, degrau 3). security_invoker: a gestão vê as dela, o Financeiro vê tudo.';
 grant select on public.razao_saldos to authenticated;
@@ -297,6 +298,7 @@ language sql stable security invoker set search_path = public as $$
     left join public.organizations o on o.id = k.organization_id
     left join public.razao_lancamentos l on l.conta_id = k.id
    where (select public.acesso_arkefit('financeiro'))
+     and not coalesce(o.ficticia, false)
    group by k.id, o.nome, k.organization_id, k.tipo, k.natureza, k.recurso
    order by o.nome nulls first, k.tipo
 $$;

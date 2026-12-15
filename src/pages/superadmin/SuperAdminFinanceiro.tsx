@@ -14,7 +14,7 @@ import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { reais } from "@/lib/numeros";
 import { todasAsLinhas } from "@/lib/paginar";
 import { formatarDataBR, hojeBrasilia, inicioDoMesBrasilia } from "@/lib/dataBrasilia";
-import { centavosDoAjuste, conferirBalancete, linhasDoBalancete, rotuloConta, type LinhaBalancete } from "@/lib/balancete";
+import { centavosDoAjuste, conferirBalancete, linhasDoBalancete, rotuloConta, saldoParaLeitura, type LinhaBalancete } from "@/lib/balancete";
 import { useToast } from "@/hooks/use-toast";
 import { baixarCsv } from "@/lib/exportarPlanilha";
 
@@ -79,7 +79,7 @@ function Saldos() {
                 {g.contas.map((c) => (
                   <tr key={c.conta_id} className="border-b last:border-0">
                     <td className="py-1.5">{rotuloConta(c.tipo ?? "")}</td>
-                    <td className="py-1.5 text-right">{centavosEmReais(c.saldo_centavos)}</td>
+                    <td className="py-1.5 text-right">{centavosEmReais(saldoParaLeitura(c.tipo ?? "", c.saldo_centavos ?? 0))}</td>
                   </tr>
                 ))}
               </tbody>
@@ -277,13 +277,10 @@ function DialogoPendencia({ pendencia, onFechar }: { pendencia: Pendencia; onFec
                 />
               )}
               <Textarea aria-label="Motivo do desfecho" placeholder="Por que fecha assim" value={texto} onChange={(e) => setTexto(e.target.value)} />
-              <Input
-                aria-label="Próxima checagem (opcional)"
-                type="date"
-                min={hojeBrasilia()}
-                value={proxima}
-                onChange={(e) => setProxima(e.target.value)}
-              />
+              <label className="block text-sm">
+                <span className="mb-1 block text-muted-foreground">Próxima checagem (opcional)</span>
+                <Input type="date" min={hojeBrasilia()} value={proxima} onChange={(e) => setProxima(e.target.value)} />
+              </label>
             </fieldset>
           </div>
         )}
@@ -332,7 +329,7 @@ function Fechamento() {
       <div className="flex flex-wrap items-end gap-2">
         <label className="text-sm">
           <span className="mb-1 block font-medium">Competência</span>
-          <Input type="month" value={mes} onChange={(e) => setMes(e.target.value)} className="w-44" />
+          <Input type="month" value={mes} onChange={(e) => setMes(e.target.value)} className="w-52" />
         </label>
         <Button size="sm" onClick={baixar} disabled={linhas.length === 0 || erros.length > 0}>
           <Download className="mr-1.5 h-4 w-4" aria-hidden="true" /> Baixar CSV para o contador
@@ -352,7 +349,7 @@ function Fechamento() {
             </p>
           )}
           <div className="overflow-x-auto">
-            <table className="w-full text-sm tabular-nums">
+            <table className="w-full whitespace-nowrap text-sm tabular-nums [&_td]:pr-4 [&_th]:pr-4">
               <thead>
                 <tr className="border-b text-left text-muted-foreground">
                   <th className="py-1.5">Dono</th>
@@ -377,6 +374,9 @@ function Fechamento() {
               </tbody>
             </table>
           </div>
+          <p className="text-xs text-muted-foreground">
+            Sinal contábil: positivo é saldo devedor (o que se tem ou se gastou); negativo é saldo credor, como a receita.
+          </p>
         </>
       )}
     </div>

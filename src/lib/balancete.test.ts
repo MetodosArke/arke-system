@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { centavosDoAjuste, centavosNoCsv, conferirBalancete, linhasDoBalancete, rotuloConta, type LinhaBalancete } from "./balancete";
+import { centavosDoAjuste, centavosNoCsv, conferirBalancete, linhasDoBalancete, rotuloConta, saldoParaLeitura, type LinhaBalancete } from "./balancete";
 
 const linha = (p: Partial<LinhaBalancete>): LinhaBalancete => ({
   conta_id: "c",
@@ -54,5 +55,18 @@ describe("balancete do mês", () => {
     expect(cab.slice(0, 3)).toEqual(["Competência", "Dono", "Conta"]);
     expect(l1).toEqual(["2026-12", "Academia Centro", "Saldo no Asaas", "ativo", "de cliente", "0,00", "1,00", "0,00", "1,00"]);
     expect(rotuloConta("receita_repasse_metodo")).toBe("Receita (repasse metodo)");
+  });
+
+  it("a receita, credora no razão, é lida positiva fora do balancete; as outras contas não mudam", () => {
+    expect(saldoParaLeitura("receita_mensalidade", -9887070)).toBe(9887070);
+    expect(saldoParaLeitura("receita_b2b", 0)).toBe(0);
+    expect(saldoParaLeitura("saldo_provedor", -80200)).toBe(-80200);
+  });
+
+  it("a academia fictícia fica fora dos saldos e do balancete que vai ao contador", () => {
+    const sql = readFileSync("supabase/migrations/20261510020000_razao_backoffice.sql", "utf8");
+    const saldos = sql.slice(sql.indexOf("create view public.razao_saldos"), sql.indexOf("comment on view public.razao_saldos"));
+    const balancete = sql.slice(sql.indexOf("function public.razao_balancete"), sql.indexOf("revoke execute on function public.razao_balancete"));
+    for (const corpo of [saldos, balancete]) expect(corpo).toMatch(/not coalesce\(o\.ficticia, false\)/);
   });
 });
