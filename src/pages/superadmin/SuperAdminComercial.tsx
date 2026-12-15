@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Kanban, Link2, Plus, Search } from "lucide-react";
+import { Kanban, Link2, Plus, Search, ShoppingCart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { exigirGravacao } from "@/lib/gravacao";
 import { useToast } from "@/hooks/use-toast";
@@ -20,6 +20,7 @@ import { useUltimosContatos } from "@/components/superadmin/comercial/useUltimos
 import { COLUNAS_LEAD, type LeadComercial } from "@/components/superadmin/comercial/tipos";
 import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { Button } from "@/components/ui/button";
+import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
 import { VenderMetodo } from "@/components/superadmin/VenderMetodo";
 import { QrDoLink } from "@/components/superadmin/QrDoLink";
 import { LeituraPosturalDoLead } from "@/components/superadmin/comercial/LeituraPosturalDoLead";
@@ -36,10 +37,10 @@ const SEM_RESPONSAVEL = "sem";
 
 function Numero({ rotulo, valor, detalhe }: { rotulo: string; valor: string | number; detalhe?: string }) {
   return (
-    <div className="rounded-lg border bg-card px-4 py-3">
-      <p className="text-xs text-muted-foreground">{rotulo}</p>
-      <p className="text-2xl font-semibold tabular-nums">{valor}</p>
-      {detalhe && <p className="text-[11px] text-muted-foreground">{detalhe}</p>}
+    <div className="rounded-lg border bg-card px-5 py-4">
+      <p className="text-xs font-medium text-muted-foreground">{rotulo}</p>
+      <p className="vm-numero mt-1 text-[1.625rem] font-bold leading-tight">{valor}</p>
+      {detalhe && <p className="mt-1 text-[11px] text-muted-foreground">{detalhe}</p>}
     </div>
   );
 }
@@ -69,6 +70,7 @@ export default function SuperAdminComercial() {
   const [formulario, setFormulario] = useState<ModoFormulario>(null);
   const [perdendo, setPerdendo] = useState<LeadComercial | null>(null);
   const [vendendo, setVendendo] = useState<LeadComercial | null>(null);
+  const [vendaAvulsa, setVendaAvulsa] = useState(false);
   const [lendoPostura, setLendoPostura] = useState<LeadComercial | null>(null);
 
   const { data: leads = [], isLoading, error, refetch, isFetching } = useQuery({
@@ -250,6 +252,11 @@ export default function SuperAdminComercial() {
           {frente === "pessoa_fisica" && (
             <QrDoLink link={linkDoMapaMetodo(window.location.origin)} titulo="Mapa ARKE · Método online" />
           )}
+          {/* A venda do Método pela Visão Master (11/11/2026), da área Comercial:
+              num botão, para o quadro ficar com a tela (10/12/2026). */}
+          <Button variant="outline" onClick={() => setVendaAvulsa(true)}>
+            <ShoppingCart className="mr-1.5 h-4 w-4" aria-hidden /> Vender o Método
+          </Button>
           <Button onClick={() => setFormulario({ modo: "novo" })}>
             <Plus className="mr-1.5 h-4 w-4" aria-hidden /> Adicionar lead
           </Button>
@@ -285,8 +292,9 @@ export default function SuperAdminComercial() {
         />
       </div>
 
-      {/* A venda do Método pela Visão Master (11/11/2026), da área Comercial. */}
-      <VenderMetodo />
+      {/* O selo do prestador (Resolução Conjunta nº 16/2025): o Pipeline vende o
+          Método, então ele fica à vista mesmo com a venda num botão. */}
+      <PrestadorPagamentos />
 
       {/* Ligar a resposta automática da Letícia é do Sócio (definir_agente_comercial). */}
       {socio && <RespostaAutomatica />}
@@ -299,11 +307,11 @@ export default function SuperAdminComercial() {
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar nome, academia, cidade…"
             aria-label="Buscar no pipeline"
-            className="pl-8"
+            className="h-9 pl-8"
           />
         </div>
         <Select value={responsavel} onValueChange={setResponsavel}>
-          <SelectTrigger className="w-48" aria-label="Filtrar por responsável">
+          <SelectTrigger className="h-9 w-auto min-w-[12rem]" aria-label="Filtrar por responsável">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -317,7 +325,7 @@ export default function SuperAdminComercial() {
           </SelectContent>
         </Select>
         <Select value={faixa} onValueChange={setFaixa}>
-          <SelectTrigger className="w-40" aria-label="Filtrar por temperatura">
+          <SelectTrigger className="h-9 w-auto min-w-[10.5rem]" aria-label="Filtrar por temperatura">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -397,6 +405,15 @@ export default function SuperAdminComercial() {
         onCancelar={() => setPerdendo(null)}
         onConfirmar={(motivo) => perdendo && mover.mutate({ lead: perdendo, etapa: "perdido", motivo })}
       />
+      <Dialog open={vendaAvulsa} onOpenChange={setVendaAvulsa}>
+        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Vender o Método</DialogTitle>
+            <DialogDescription>Para quem já decidiu: preencha os dados, o nível e o valor, e venda.</DialogDescription>
+          </DialogHeader>
+          {vendaAvulsa && <VenderMetodo />}
+        </DialogContent>
+      </Dialog>
       {/* Pessoa física ganha: a venda do Método direto, com nome e telefone preenchidos. */}
       <Dialog open={!!vendendo} onOpenChange={(v) => !v && setVendendo(null)}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">

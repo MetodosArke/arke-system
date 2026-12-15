@@ -162,3 +162,6 @@ verify_jwt = false
 # sócio com as duas etapas.
 [functions.equipe-arkefit-convidar]
 verify_jwt = true
+
+[functions.avisar]
+verify_jwt = false

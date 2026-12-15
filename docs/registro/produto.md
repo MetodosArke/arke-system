@@ -1499,3 +1499,47 @@ O conteúdo foi aprovado pelo Jean sem mudança, pelo PDF "Treino sugerido e há
 - **Regra:** `resumoDoBalanco()` (`src/lib/balanco.ts`, com teste) calcula o patrimônio, a liquidez e a leitura em frases fixas. Sem IA: o texto explica e não opina. O assistente com IA para a DRE ficou de fora até haver pedido real, porque a leitura fixa resolve o caso.
 - **Onde:** um cartão na Gestão 360, depois do DRE, e na implantação, fora das etapas e do "Liberar o app".
 - **Conferido:** em transação desfeita, o gestor gravou e leu 1 balanço, e a recepção leu 0 e teve a gravação recusada. Tipos e 127 testes passaram. A tela não foi provada no navegador.
+
+## Visual "Grafite & Ouro" e a Visão Master sem contas de teste (10/12/2026)
+
+**Visual.** O sistema estava todo dourado: o item ativo do menu era um bloco mostarda, e os ícones dos indicadores também, e com tudo dourado nada se destacava. O dourado agora fica para a marca, o botão principal, o item ativo e o destaque dos gráficos.
+- **Menu lateral grafite** nos três menus (Visão Master, painel da academia e app), com o item ativo marcado por uma barra dourada de 3px (`.vm-item[aria-current="page"]`). O primeiro grafite, quase preto, ficou escuro demais; ele foi clareado para `222 14% 15%`.
+- **Fundo gelo**, cartões com borda quase invisível e sombra difusa (em `@layer components`, para a borda de destaque de cada tela continuar valendo por cima).
+- **Títulos em Plus Jakarta Sans**, a mesma da página de vendas, no lugar da Cormorant Garamond.
+- Na Visão Geral da Visão Master, a simulação de perfil virou um seletor no cabeçalho, os indicadores ganharam número grande com algarismos alinhados, e o MRR virou área dourada sobre barras grafite.
+- Aprovado primeiro só na Visão Geral, pela prévia da Vercel, e depois estendido ao sistema todo.
+
+**Contas de teste fora dos números.** A Academia Teste Will / Jean e a Will Almeida entraram na marca `ficticia`, junto da Ponto Alto e da Homologação. O Funil de Conversão, os sinais do funil e a Adoção da Metodologia passaram a pular as fictícias, como o topo e a fila global já faziam. A Gestão de Tenants recebe a marca e esconde essas contas por padrão, com o interruptor "Exibir contas demo/teste". O simulador de perfil continua mostrando todas.
+- **O MRR de R$ 129,90 era teste.** Vinha de uma matrícula de teste do Jean na Methodos Vitae, ativa desde 03/10, com as 4 mensalidades canceladas e nenhuma paga. A foto diária do MRR guarda só o total, sem dizer de qual academia veio. Como até 10/12 não entrou dinheiro real na plataforma (nenhum pagamento confirmado, nenhuma assinatura ativa, nenhuma cobrança B2B), as fotos até essa data foram zeradas. A matrícula é encerrada pelo produto.
+- **O gráfico começa no primeiro mês com foto do MRR.** Os meses anteriores, em R$ 0, desenhavam uma queda que não aconteceu.
+- **Nomes:** Check-ins R.O.T.A.® (o M.A.P.A. é a anamnese), MRR Alunos (B2C) e Mensalidades atrasadas na Gestão de Tenants, para não confundir com o MRR Global e a inadimplência B2B do topo, e "de X organizações reais" no card de academias.
+
+Conferido: migration `20261504010000` em transação desfeita, com 4 fictícias, 2 organizações reais e soma das fotos do MRR em R$ 0; tipos e lint sem erro.
+- **Pipeline com menos tela aberta.** O formulário "Vender o Método" virou um botão ao lado de "Adicionar lead" e abre numa janela. Os dados de cadastro (nome, e-mail, nascimento e telefone) só aparecem quando o CPF não é achado na organização, ou quando a venda nasce de um lead ganho, que já traz esses dados. O selo do Asaas continua no Pipeline, logo abaixo dos 4 indicadores, com o mesmo texto.
+- **Menu lateral:** o fundo foi clareado para #2B3444; o "Meu cadastro" ficou transparente como a Ajuda e o Sair; e a barra de rolagem ficou fina e escura.
+- **A matrícula de teste do Jean** foi encerrada direto no banco a pedido do André (`cancelada`, com o motivo gravado), porque a tela não tem a opção de encerrar matrícula. Ela não tinha assinatura no Asaas, e as 4 mensalidades já estavam canceladas.
+
+## 10/12/2026 — Acervo por local e o Mapa pergunta onde a pessoa treina
+
+- **Por quê:** o treino sugerido supunha academia. Quem treina em casa, em studio ou em box recebia leg press e pulley. O Jean revisou, numa página de revisão, os exercícios novos de cinco abas (casa só com o corpo, casa com acessórios, studio, box e os 120 da academia) e aprovou tudo sem comentário.
+- **Acervo:** coluna `exercicios_biblioteca.locais` (migration `20261505010000`), com os valores `academia`, `casa_corpo`, `casa_acessorios`, `studio` e `box`. Entraram 161 exercícios novos com os GIFs dos dois modelos (WebP de 480 px em `exercicio-imagens/acervo-global/<id>-m|f.webp`), e oito equipamentos e o grupo "Corpo inteiro". Nove nomes das abas novas já existiam e só ganharam os locais. Os 120 antigos foram classificados por lista: só com o corpo vale em todo lugar, elástico em casa e studio, halter e kettlebell em studio e box, barra livre e barra fixa em box. O exercício próprio da academia nasce sem local e aparece em todos os filtros.
+- **Mapa:** a 41 ("Onde você vai treinar?", várias escolhas) entra na Essencial e a 42 (os acessórios de casa) na Padrão. A 42 só aparece para quem marcou casa com acessórios. A tela segue a ordem da lista, e as duas vêm depois da 13. `perguntas_do_mapa()` acompanha; a Essencial tem 11 perguntas, a Padrão 17 e o Completo 42.
+- **Treino sugerido:** `localDoMapa()` (`fluxo.ts`) troca cada exercício de máquina pelo equivalente do local, depois da troca pela dor. A troca de quem tem dor nunca volta a carregar a região: a remada com elástico, que é a troca da lombar, vira remada no TRX no box e no studio, e não remada com barra. Com mais de um local, vale o mais equipado. Sem a 41 (os Mapas antigos), fica a academia. Na casa só com o corpo, a rosca sai da ficha. Na casa com acessórios sem a 42 (a Essencial), conta o elástico.
+- **Prescrição:** o seletor do acervo ganhou o filtro de local.
+- **Fora:** o local não é editável na tela do acervo. Exercício global novo nasce sem local, e por isso aparece em todos os filtros.
+- **Conferido:** a migration rodou em transação desfeita, com 281 exercícios globais, nenhum sem local e todos os nomes da ficha sugerida presentes no acervo. Os testes do Mapa e do treino sugerido passaram: 142, com 6 novos de local.
+- **Os 15 sem GIF (10/12):** os exercícios antigos que não tinham imagem (elíptico, esteira, bicicleta, mobilidade, puxada e remada com elástico, entre outros) ganharam o GIF da mesma pasta do Drive. São 27 imagens: a abdução na máquina, a panturrilha sentado e o agachamento isométrico na parede só têm o modelo masculino na pasta. A gravação foi um update direto nas URLs, sem migration, como no envio das imagens dos 120. Conferido: nenhum exercício global ficou sem imagem.
+
+## Fluxo do aluno: os achados que sobraram (14/12/2026)
+
+O responsável mandou fazer tudo o que restava da revisão de 30/11/2026. Antes, conferi no código: os achados 1 a 5, 10 e 11 já estavam resolvidos pelas decisões de 01/12 (seções acima), então ficaram cinco.
+
+- **Achado 8, a tela da senha:** dizia "Bem-vindo(a) à ArkeFit" e "Validando seu convite..." até para quem se matriculou sozinho, na página com a marca da academia. Agora é "Bem-vindo(a)!" com o nome da academia embaixo (a ArkeFit só quando não há vínculo) e "Validando o seu link...". *Por quê sem "à {academia}":* o artigo depende do nome ("ao Studio", "à Ponto Alto"), e o nome numa linha própria evita a concordância errada.
+- **Achado 9, o aceite em dois momentos:** ficou como está, como a revisão sugeria; o artigo do primeiro acesso diz que quem se matriculou pelo link já aceitou no formulário.
+- **Achado 12, "academia" no link do Mapa:** "a equipe" no lugar de "a academia" no subtítulo, no recado do menor (também na função `mapa-publico`, que devolve o mesmo texto) e "fale com quem te enviou" no link inativo. Assim serve ao Método direto e ao dia do parceiro.
+- **Achados 6 e 7, a Ronda ganhou duas fases** (migration `20261508010000`):
+  - **Sem plano**, em Vendas e renovação: o aluno sem nenhuma matrícula em plano, no 1º, 3º e 7º dia do cadastro, só na academia que tem plano ativo. *Por quê marcos e não todo dia:* a academia que cobra uma parte por fora teria o mesmo aluno na Ronda para sempre; três lembretes bastam, e a ficha continua mostrando a falta.
+  - **Sem treino**, em Fidelização: o aluno sem treino ativo, no 2º, 5º e 10º dia, para o professor de referência (sem ele, a Ronda geral), fora do aluno do Método (o treino é do mentor). O pausado fica de fora.
+  - Os dois scripts padrão entram na mesma migration. A função de geração é a de `20261473010000` com os dois blocos novos; a regra de quem vê não muda (o professor vê os itens dele e os gerais).
+
+Conferido: a migration numa transação desfeita contra produção. Hoje ninguém cai num marco (0 itens novos, 16 candidatos sem treino e 2 sem plano em qualquer dia). Com a data de cadastro de três alunos recuada dentro da transação: o Free sem treino no 2º dia entrou (1), o do Método sem treino ficou de fora (0), o sem plano no 3º dia entrou com o motivo "Cadastrado há 3 dias, sem plano nem mensalidade", e gerar de novo criou 0 (sem repetição). Os 2 scripts padrão gravados; `authenticated` continua sem EXECUTE na geração.

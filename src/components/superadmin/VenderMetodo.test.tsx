@@ -39,9 +39,9 @@ describe("a venda do Método preenchida pelo lead", () => {
     await waitFor(() => expect(screen.getByRole("combobox", { name: "Para onde vai o aluno" })).toHaveTextContent("ArkeFit — Método online (sem academia)"));
   });
 
-  it("sem lead, nasce em branco", () => {
+  it("sem lead, nasce em branco e sem os dados de cadastro (só aparecem com o CPF não achado)", () => {
     renderizar();
-    expect(screen.getByLabelText("Nome completo")).toHaveValue("");
+    expect(screen.queryByLabelText("Nome completo")).not.toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Para onde vai o aluno" })).toHaveTextContent("Escolha");
   });
 });

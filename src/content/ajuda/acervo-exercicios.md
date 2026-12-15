@@ -5,7 +5,7 @@ O acervo é a lista de exercícios usada na prescrição. Ele fica na aba **Acer
 - **Acervo ARKE**: os exercícios globais, mantidos pela ArkeFit, com grupos musculares, equipamento e séries sugeridas.
 - **Exercícios da academia**: os que a academia cadastra para si, com o nome e a execução do jeito que a equipe ensina. Só a academia vê.
 
-Na prescrição os dois aparecem juntos, com busca por nome (sem precisar de acento) e filtros de grupo muscular e equipamento.
+Na prescrição os dois aparecem juntos, com busca por nome (sem precisar de acento) e filtros de grupo muscular, equipamento e local. Cada exercício do Acervo ARKE diz onde dá para fazer: academia, casa só com o corpo, casa com acessórios, studio ou box. O exercício próprio da academia aparece em todos os locais.
 
 ## Cadastrar um exercício da academia
 

@@ -1,7 +1,9 @@
 /**
  * O conteúdo do Mapa ARKE (especificação de 25/11/2026): as 40 perguntas
- * aprovadas pelo Jean, as opções, a versão em que cada uma entra (E, P ou C),
- * a marca de saúde e os pesos da versão "1".
+ * aprovadas pelo Jean, mais a 41 (onde treina) e a 42 (os acessórios de
+ * casa), de 10/12/2026. A tela segue a ordem da lista, não o número. As
+ * opções, a versão em que cada uma entra (E, P ou C), a marca de saúde e os
+ * pesos da versão "1".
  *
  * As respostas são os índices das opções, na ordem em que a pessoa marcou
  * (a primeira escolha da pergunta 4 dá o caminho); a 32 é texto livre.
@@ -81,6 +83,8 @@ export const PERGUNTAS: readonly Pergunta[] = [
   { n: 11, bloco: B3, versao: "C", saude: true, texto: "O trabalho te deixa com dor ou tensão no fim do dia?", opcoes: ["Nunca", "Às vezes", "Quase sempre"], pesos: [{ tipo: "opcao", pilares: ["dor", "trabalho"], pontos: [0, 2, 4] }] },
   { n: 12, bloco: B3, versao: "E", saude: false, texto: "Quantos dias por semana você consegue treinar de verdade?", opcoes: ["1 a 2", "3", "4", "5 ou mais"], pesos: [{ tipo: "opcao", pilares: ["movimento"], pontos: [2, 1, 0, 0] }] },
   { n: 13, bloco: B3, versao: "P", saude: false, texto: "Quanto tempo cabe em cada treino?", opcoes: ["Até 30 min", "30 a 45 min", "45 a 60 min", "Mais de 60 min"], pesos: [{ tipo: "opcao", pilares: ["movimento"], pontos: [2, 1, 0, 0] }] },
+  { n: 41, bloco: B3, versao: "E", saude: false, multipla: true, texto: "Onde você vai treinar? Escolha quantos quiser.", opcoes: ["Na academia", "Em casa, só com o corpo", "Em casa, com acessórios", "Em studio", "Em box de crossfit"], pesos: [] },
+  { n: 42, bloco: B3, versao: "P", saude: false, multipla: true, texto: "Que acessórios você tem em casa? Escolha quantos quiser.", opcoes: ["Elástico", "Miniband", "Garrafa de água", "Step", "Bola suíça", "Medicine ball", "TRX", "Rolo de liberação"], pesos: [] },
   { n: 14, bloco: B3, versao: "C", saude: false, texto: "Em que horário você costuma conseguir treinar?", opcoes: ["Manhã cedo", "Manhã", "Almoço", "Tarde", "Noite", "Varia"], pesos: [] },
   { n: 15, bloco: B4, versao: "E", saude: false, texto: "Como você acorda na maioria dos dias?", opcoes: ["Descansado(a)", "Ok", "Cansado(a)", "Exausto(a)"], pesos: [{ tipo: "opcao", pilares: ["sono", "energia"], pontos: [0, 1, 3, 4] }] },
   { n: 16, bloco: B4, versao: "P", saude: true, texto: "Você tem dificuldade para dormir, ou sono durante o dia?", opcoes: ["Nunca", "Às vezes", "Com frequência", "Quase todo dia"], pesos: [{ tipo: "opcao", pilares: ["sono"], pontos: [0, 1, 3, 4] }] },
@@ -118,9 +122,9 @@ export const VERSOES_DO_TAMANHO: Record<Tamanho, VersaoPergunta[]> = {
 };
 
 export const ROTULO_TAMANHO: Record<Tamanho, string> = {
-  essencial: "Essencial (10 perguntas)",
-  padrao: "Padrão (15 perguntas)",
-  completo: "Completo (40 perguntas)",
+  essencial: "Essencial (11 perguntas)",
+  padrao: "Padrão (17 perguntas)",
+  completo: "Completo (42 perguntas)",
 };
 
 export function perguntasDoTamanho(t: Tamanho): Pergunta[] {

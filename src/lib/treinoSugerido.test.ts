@@ -93,3 +93,44 @@ describe("banco de fichas por fase e perfil (08/12/2026)", () => {
     expect(sugerirTreino({ "12": [1] })).toEqual(sugerirTreino({ "12": [1] }, { fase: "adaptacao", perfil: null }));
   });
 });
+
+describe("onde treina (pergunta 41, 10/12/2026)", () => {
+  const nomes = (s: ReturnType<typeof sugerirTreino>) => (s.tipo === "treino" ? s.itens.map((i) => i.nome) : []);
+
+  it("sem a pergunta, ou com a academia marcada, a ficha é a da academia", () => {
+    expect(nomes(sugerirTreino({ "12": [0], "13": [0] }))).toEqual(nomes(sugerirTreino({ "12": [0], "13": [0], "41": [1, 0] })));
+  });
+
+  it("em casa só com o corpo, nada de máquina, e a rosca sai", () => {
+    const n = nomes(sugerirTreino({ "12": [2], "13": [3], "41": [1] }));
+    expect(n).toContain("Agachamento no banco (sentar e levantar)");
+    expect(n).toContain("Marcha estacionária");
+    expect(n.some((x) => /máquina|pulley|Leg press|cabo|Rosca|Esteira/.test(x))).toBe(false);
+  });
+
+  it("em casa com elástico, os exercícios de elástico; sem a pergunta 42, conta o elástico", () => {
+    const n = nomes(sugerirTreino({ "12": [2], "13": [3], "41": [2], "42": [0, 1] }));
+    expect(n).toContain("Agachamento com elástico");
+    expect(n).toContain("Abdução em pé com miniband");
+    expect(nomes(sugerirTreino({ "12": [2], "13": [3], "41": [2] }))).toContain("Agachamento com elástico");
+    expect(nomes(sugerirTreino({ "12": [2], "13": [3], "41": [2], "42": [2] }))).toContain("Agachamento no banco (sentar e levantar)");
+  });
+
+  it("vale o local mais equipado: studio e casa dão a ficha de studio", () => {
+    expect(nomes(sugerirTreino({ "12": [0], "13": [0], "41": [1, 3] }))).toContain("Agachamento goblet com halter");
+  });
+
+  it("no box, a dor na lombar não traz a remada com barra de volta", () => {
+    const n = nomes(sugerirTreino({ "12": [2], "13": [3], "41": [4], "23": [1], "24": [2] }));
+    expect(n).not.toContain("Remada curvada com barra");
+    expect(n).toContain("Remada no TRX");
+  });
+
+  it("todo local usa só nomes da lista aprovada", () => {
+    const lista = new Set(nomesDoAcervo());
+    for (const onde of [0, 1, 2, 3, 4]) for (const dias of [0, 2]) for (const regiao of [0, 2, 4, 5]) {
+      const s = sugerirTreino({ "12": [dias], "13": [3], "41": [onde], "23": [1], "24": [regiao] });
+      if (s.tipo === "treino") for (const i of s.itens) expect(lista.has(i.nome), i.nome).toBe(true);
+    }
+  });
+});

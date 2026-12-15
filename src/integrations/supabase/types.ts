@@ -4155,6 +4155,7 @@ export type Database = {
           grupo_muscular: string
           grupos_musculares: string[]
           id: string
+          locais: string[]
           nome: string
           observacoes: string | null
           organization_id: string | null
@@ -4176,6 +4177,7 @@ export type Database = {
           grupo_muscular: string
           grupos_musculares?: string[]
           id?: string
+          locais?: string[]
           nome: string
           observacoes?: string | null
           organization_id?: string | null
@@ -4196,6 +4198,7 @@ export type Database = {
           grupo_muscular?: string
           grupos_musculares?: string[]
           id?: string
+          locais?: string[]
           nome?: string
           observacoes?: string | null
           organization_id?: string | null
@@ -12205,6 +12208,7 @@ export type Database = {
           assinaturas_atrasadas: number
           cnpj_cpf: string
           created_at: string
+          ficticia: boolean
           gestor_email: string
           mrr_organizacao: number
           nome: string
@@ -13352,6 +13356,13 @@ export type Database = {
           _treinos_feitos: number
         }
         Returns: string
+      }
+      respostas_do_meu_mapa_de_lead: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          respondido_em: string
+          respostas: Json
+        }[]
       }
       responder_mapa: {
         Args: {

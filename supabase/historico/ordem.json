@@ -1,9 +1,9 @@
 {
   "explicacao": "Ordem e texto das migrations que construíram o banco de produção. Ver supabase/historico/README.md.",
-  "gerado_em": "2026-12-09",
+  "gerado_em": "2026-12-14",
   "projeto": "lzyxqjibkfblrrjboylp",
   "desde": "reset_schema_public",
-  "ultima_versao": "20261498010000",
+  "ultima_versao": "20261509010000",
   "passos": [
     {
       "versao": "20260917193745",
@@ -2039,6 +2039,36 @@
       "versao": "20261498010000",
       "nome": "treino_sugerido_e_habitos",
       "arquivo": "supabase/migrations/20261498010000_treino_sugerido_e_habitos.sql"
+    },
+    {
+      "versao": "20261504010000",
+      "nome": "visao_master_contas_teste",
+      "arquivo": "supabase/migrations/20261504010000_visao_master_contas_teste.sql"
+    },
+    {
+      "versao": "20261505010000",
+      "nome": "acervo_por_local",
+      "arquivo": "supabase/migrations/20261505010000_acervo_por_local.sql"
+    },
+    {
+      "versao": "20261506010000",
+      "nome": "avisos_do_dia_a_dia",
+      "arquivo": "supabase/migrations/20261506010000_avisos_do_dia_a_dia.sql"
+    },
+    {
+      "versao": "20261507010000",
+      "nome": "parceiro_personal",
+      "arquivo": "supabase/migrations/20261507010000_parceiro_personal.sql"
+    },
+    {
+      "versao": "20261508010000",
+      "nome": "ronda_sem_plano_sem_treino",
+      "arquivo": "supabase/migrations/20261508010000_ronda_sem_plano_sem_treino.sql"
+    },
+    {
+      "versao": "20261509010000",
+      "nome": "mapa_do_lead_preenche_o_do_aluno",
+      "arquivo": "supabase/migrations/20261509010000_mapa_do_lead_preenche_o_do_aluno.sql"
     }
   ],
   "fora_da_ordem": [

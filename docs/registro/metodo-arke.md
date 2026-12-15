@@ -311,3 +311,34 @@ O cadastro do Método direto pelo link "não aparecia em lugar nenhum". O aluno 
 - **A regra** (`20261496010000`): ao entrar no Método sem mentor, o aluno recebe o mentor ativo com menos carga, em alunos equivalentes, pelo peso do nível e com desempate por quem recebeu aluno há mais tempo. A trava `trg_zz_mentor_automatico` roda depois da `trg_proteger_mentor_do_aluno`, pela ordem alfabética. Quando alguém passa a atender como mentor, os alunos sem mentor são distribuídos (`distribuir_alunos_sem_mentor_interno`), e o Sócio também pode distribuir (`distribuir_alunos_sem_mentor`).
 - **De passagem, a Methodos Vitae:** as 4 mensalidades do aluno do Jean foram apagadas no Asaas e marcadas como canceladas pelo webhook, e a assinatura foi cancelada. O aluno segue ativo, sem cobrança.
 - **Conferido:** em transação desfeita, os 6 alunos sem mentor passaram a ter mentor quando alguém virou mentor, e um aluno novo recebeu o mentor na entrada. As 85 guardas passaram.
+
+## Sua evolução no Relatório do Mapa (11/12/2026)
+
+O Jean pediu que o aluno veja, a cada Mapa novo, o que melhorou de um para o outro, e não só peso e medida: o sono, a disposição, com o ganho em destaque. Até aqui o relatório trazia só o último Mapa, e o antes/depois existia só nas medidas da avaliação física e no "(antes: N)" da ficha, que só a equipe vê. A maquete foi aprovada no mesmo dia.
+
+- **A regra** (`src/lib/mapa/evolucao.ts`, `compararMapas`): o Índice antes e agora, o equilíbrio dos pilares com resposta nos dois Mapas, os até 3 que mais subiram, cada um com a primeira pergunta de opção única do pilar cuja resposta mudou, e o que não subiu ou segue como prioridade. Compara só respostas: é percepção, e o texto diz que não é exame nem promessa.
+- **A página** entra logo depois da capa quando há Mapa anterior, no painel (ficha do aluno) e no app. Com um dos dois Mapas no Essencial, sai sem número por pilar, pelo mesmo motivo da Roda.
+- **Ficou de fora** da maquete: as duas Rodas sobrepostas (as barras de antes e agora dizem o mesmo) e o resumo do corpo, que já está na página das medidas.
+- **Conferido:** 4 testes da regra e 3 do relatório; o teste dos ganhos falhou na primeira versão, porque o sono e a energia mudam pela mesma pergunta e a resposta aparecia duas vezes.
+
+## Avisos do dia a dia (11/12/2026)
+
+O André marcou a 1ª consulta com o Jean e não recebeu aviso. Não era defeito: o único aviso de consulta era o D-3 da pré-consulta, que roda às 10h, e a consulta foi marcada às 17h50 para o dia seguinte. A decisão: toda comunicação entre a equipe (mentor ou academia) e o aluno tem aviso.
+
+- **O que já tinha:** o chat (treino, dieta, mentor, academia), o comunicado, a pré-consulta D-3, a cobrança, a retenção e o resumo semanal.
+- **O que entrou** (`20261506010000`): para o aluno, a consulta marcada, remarcada ou cancelada (também por e-mail, com dia e hora), o treino e a dieta publicados, a avaliação física lançada, a aula cancelada e a vaga confirmada ao sair da lista de espera; para o mentor (ou os sócios, sem mentor), a pré-consulta respondida e o check-in da semana.
+- **Como:** cada gatilho põe o acontecimento na fila `avisos_pendentes` (RLS sem regra, só do servidor), e a função `avisar`, chamada pelo cron a cada minuto, reserva antes de enviar (`reservar_avisos_pendentes`, menos um aviso é melhor que dois). Quem fez a ação não recebe o aviso dela. O aviso com mais de 6 horas na fila não sai, e o enviado some da fila em 30 dias.
+- **Tela bloqueada:** o texto (`supabase/functions/avisar/regras.ts`) não traz nome, hora nem saúde; o detalhe da consulta vai no e-mail.
+- **Conferido:** em transação desfeita, avaliação, consulta remarcada, cancelada e marcada entraram uma vez cada, o treino reativado entrou, a reserva levou os 6 e a fila ficou vazia; nenhuma das funções novas executa para `authenticated`. 4 testes das regras.
+
+## O Mapa do lead preenche o Mapa do aluno (14/12/2026)
+
+Pedido do responsável: o aluno não responde duas vezes a mesma coisa. Quem fazia o Mapa pelo link e depois comprava o Método respondia as 40 perguntas do acolhimento do zero, porque desde 01/12 o Mapa do lead não acompanha a matrícula.
+
+- **Como ficou:** quando o app abre o Mapa (a tela do Mapa e o acolhimento do Método, pelo mesmo `useMapaParaResponder`) e a pessoa não tem Mapa próprio recente, ele pergunta ao banco pelo Mapa de lead dela (`respostas_do_meu_mapa_de_lead`, migration `20261509010000`) e começa com aquelas respostas, filtradas às perguntas do tamanho pedido. Ela vê só o que falta e envia como aluna, com o aceite do app (`responder_mapa`).
+- *Por quê preencher e não ligar:* ligar o Mapa do lead ao aluno (a função que saiu em 01/12) passaria dado de saúde para a ficha sem a pessoa, com o aceite de interessado. Preenchendo, nada é copiado por trás: é a própria pessoa que reenvia, como aluna, e o Mapa do lead continua no Funil.
+- **Quem é "a própria pessoa"**, por dois caminhos: o lead comercial que a venda do Método ligou ao aluno (`leads_comerciais.aluno_id`), que cobre o link do Método direto e o dia do parceiro; ou o lead com o mesmo e-mail da conta, só com o e-mail confirmado. *Por quê não o telefone:* o Mapa do link pede nome e telefone, e qualquer um digita o telefone de outra pessoa; quem pusesse no perfil o telefone de alguém leria as respostas de saúde dela. Só Mapas de até 90 dias e ainda sem aluno.
+- *Limite que fica:* o interessado do Funil da academia (link da academia ou balcão) só é achado se deixou o e-mail, e o link não pede e-mail. Se valer a pena, o próximo passo é um campo de e-mail opcional no link do Mapa.
+- Uma falha na consulta não prende ninguém: o Mapa começa vazio, como antes.
+
+Conferido: em transação desfeita contra produção, como `authenticated`: a pessoa com o e-mail do lead recebe 1 Mapa; o mesmo Mapa com 91 dias, 0; outra pessoa, 0; `anon` sem EXECUTE. Pelo vínculo da venda (o Mapa do lead comercial, sem e-mail): com `aluno_id` da pessoa, 1; sem o vínculo, 0.

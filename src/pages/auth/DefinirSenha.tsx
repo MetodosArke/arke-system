@@ -150,7 +150,8 @@ export default function DefinirSenha() {
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl gradient-primary">
             <Dumbbell className="h-8 w-8 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl font-bold">Bem-vindo(a) à ArkeFit</h1>
+          <h1 className="text-2xl font-bold">Bem-vindo(a)!</h1>
+          <p className="mt-1 font-semibold">{organization?.nome ?? "ArkeFit"}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {status === "invalido"
               ? "Não foi possível validar o seu link"
@@ -163,7 +164,7 @@ export default function DefinirSenha() {
             {status === "carregando" && (
               <div role="status" className="flex flex-col items-center gap-3 py-6">
                 <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-hidden="true" />
-                <p className="text-sm text-muted-foreground">Validando seu convite...</p>
+                <p className="text-sm text-muted-foreground">Validando o seu link...</p>
               </div>
             )}
 

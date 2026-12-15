@@ -13,6 +13,6 @@ Se uma mensalidade é estornada, a comissão dela aparece como *Estornada* e nã
 
 ## Nota fiscal
 
-A comissão é receita da sua academia: emita a nota fiscal da indicação (ou o recibo, se a parceira for pessoa física) no seu CNPJ. A ArkeFit não emite nota por você.
+A comissão é receita sua: a academia emite a nota fiscal da indicação no CNPJ dela; o personal (pessoa física) emite o recibo no CPF dele. A ArkeFit não emite nota por você.
 
 Os pagamentos são processados pelo Asaas, o prestador dos serviços de pagamento; o selo e os dados dele estão no fim da tela.

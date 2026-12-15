@@ -30,11 +30,11 @@ export function textoCanonicoMapa(): string {
  * de `public.versao_aceite_mapa_dia()`; o SHA-256 de `textoCanonicoMapaDia()`
  * está em `hash_texto_consentimento`.
  */
-export const VERSAO_ACEITE_MAPA_DIA = "2026-12-01.dia";
+export const VERSAO_ACEITE_MAPA_DIA = "2026-12-14.dia";
 
 export const LINHA_ACEITE_MAPA_DIA =
   LINHA_ACEITE_MAPA +
-  " A {parceira}, onde você está sendo avaliado, verá só o seu nome, a data da avaliação e se você aderiu ao Método ARKE; as respostas e a postura ficam só com a {academia}.";
+  " {parceira}, parceira da {academia} nesta avaliação, verá só o seu nome, a data da avaliação e se você aderiu ao Método ARKE; as respostas e a postura ficam só com a {academia}.";
 
 export function linhaDoAceiteDoDia(academia: string, parceira: string): string {
   return LINHA_ACEITE_MAPA_DIA.split("{academia}")

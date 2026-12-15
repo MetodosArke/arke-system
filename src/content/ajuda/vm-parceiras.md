@@ -1,5 +1,9 @@
 Em [Academias parceiras](/superadmin/parceiras) mora o Módulo Parceiro: a academia de bairro recebe um **dia de avaliações** da ArkeFit, cada avaliado vira lead da pessoa física no [Pipeline](/superadmin/comercial), e o indicado que compra o Método rende à academia uma **comissão recorrente**.
 
+## Personal como parceiro
+
+A parceira também pode ser um **personal** (pessoa física, com CPF): cadastre em **Nova parceira** com o nome dele em **Academia ou personal**. Para receber pelo split, ele conecta a conta própria no Asaas de pessoa física (CPF e data de nascimento) na ficha da organização; sem conta, recebe pelo repasse mensal por PIX, com chave CPF. Para indicar, crie um dia de avaliações para ele (a data é a do início) e mande o link: o link não vence, e quem responder pelo link entra como indicado dele. O personal emite o recibo da comissão, e não a nota.
+
 ## Parceiras (área Comercial)
 
 **Nova parceira** cria a organização parceira (sem mensalidade B2B, sem alunos, sem implantação) e convida o responsável como gestor. Ele entra no mesmo painel das academias e vê só os indicados, os ganhos e os dias de avaliação; o resto do menu aparece com cadeado e leva à vitrine do plano.

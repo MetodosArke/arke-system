@@ -12,7 +12,7 @@ Os números do alto e o quadro seguem a aba aberta, e o lead novo nasce na frent
 
 ## O link do Mapa ARKE (pessoa física)
 
-Na aba **Pessoa física**, o botão **Copiar link do Mapa** copia o endereço público do Mapa ARKE do Método online (`app.arkefit.com.br/#/mapa/arkefit-metodo-online`). Acrescente `?origem=instagram` (ou outro nome) no fim para saber de onde veio cada pessoa. Quem responde (nome, telefone e as 10 perguntas da versão Essencial, com o aceite pelo botão **Começar**) entra aqui como lead novo da frente pessoa física, com o canal **Mapa ARKE** e a origem no detalhe, e entra na próxima Ronda da ArkeFit como lead novo.
+Na aba **Pessoa física**, o botão **Copiar link do Mapa** copia o endereço público do Mapa ARKE do Método online (`app.arkefit.com.br/#/mapa/arkefit-metodo-online`). Acrescente `?origem=instagram` (ou outro nome) no fim para saber de onde veio cada pessoa. Quem responde (nome, telefone e as 11 perguntas da versão Essencial, com o aceite pelo botão **Começar**) entra aqui como lead novo da frente pessoa física, com o canal **Mapa ARKE** e a origem no detalhe, e entra na próxima Ronda da ArkeFit como lead novo.
 
 Ao lado, **Mostrar QR Code** abre o mesmo link em QR, em tela cheia e legível de longe, com o endereço embaixo: quem está na frente lê com o próprio celular e responde ali.
 
@@ -124,7 +124,7 @@ As respostas são anônimas: a pesquisa não pede nome, guarda só a data (sem a
 
 ## Vender o Método ARKE
 
-No cartão **Vender o Método ARKE**, a ArkeFit vende o Método ela mesma, sem esperar a academia. Escolha para onde vai o aluno:
+No botão **Vender o Método**, no alto do Pipeline, a ArkeFit vende o Método ela mesma, sem esperar a academia. Escolha para onde vai o aluno:
 
 - **ArkeFit — Método online (sem academia)**: o aluno não tem vínculo com academia e treina onde quiser. A assinatura sai na conta Asaas da ArkeFit, sem divisão: a ArkeFit fica com o valor inteiro.
 - **Uma academia parceira**: o aluno é dela, e o repasse negociado com a academia vale como sempre. Academia sem repasse negociado aparece desabilitada, porque não cobra o Método.

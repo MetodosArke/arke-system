@@ -67,7 +67,7 @@ function SidebarNav({
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-border p-4">
+      <div className="vm-linha flex items-center justify-between border-b p-4">
         {!collapsed && (
           <h1>
             <MarcaArkeFit className="h-6 w-auto" />
@@ -91,7 +91,7 @@ function SidebarNav({
         {sections.map((section) => (
           <div key={section.label} className="space-y-1">
             {!collapsed && (
-              <p className="px-3 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+              <p className="px-3 pt-1 vm-rotulo text-[10px] font-semibold uppercase tracking-wider">
                 {section.label}
               </p>
             )}
@@ -104,12 +104,10 @@ function SidebarNav({
                 <button
                   key={item.path}
                   onClick={() => handleNav(item.path)}
+                  aria-current={isActive ? "page" : undefined}
                   title={collapsed ? item.label : undefined}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
-                    isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    "vm-item flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all"
                   )}
                 >
                   <span className="relative shrink-0">
@@ -143,16 +141,14 @@ function SidebarNav({
         )}
       </nav>
 
-      <div className="border-t border-border p-2 space-y-1">
+      <div className="vm-linha border-t p-2 space-y-1">
         <button
           onClick={() => handleNav("/admin/ajuda")}
+          aria-current={location.pathname.startsWith("/admin/ajuda") ? "page" : undefined}
           title={collapsed ? "Ajuda" : undefined}
           className={cn(
-            "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-            location.pathname.startsWith("/admin/ajuda")
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground"
-          )}
+            "vm-item flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
+                  )}
         >
           <CircleHelp className="h-5 w-5 shrink-0" />
           {!collapsed && <span>Ajuda</span>}
@@ -175,7 +171,7 @@ export function AdminSidebarDesktop() {
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 hidden md:flex h-full flex-col border-r border-border bg-card transition-all duration-300 no-print",
+        "fixed left-0 top-0 z-40 hidden md:flex h-full flex-col vm-sidebar border-r transition-all duration-300 no-print",
         collapsed ? "w-16" : "w-64"
       )}
     >
@@ -202,7 +198,7 @@ export function AdminSidebarMobile() {
           {naoLidas > 0 && <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-destructive" aria-hidden />}
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="p-0 w-72 flex flex-col">
+      <SheetContent side="left" className="vm-sidebar p-0 w-72 flex flex-col">
         <SidebarNav collapsed={false} onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>

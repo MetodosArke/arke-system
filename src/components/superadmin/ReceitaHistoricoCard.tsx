@@ -6,7 +6,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ComposedChart,
   Bar,
-  Line,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -67,7 +67,7 @@ function VariacaoBadge({ atual, anterior }: { atual: number; anterior: number | 
 export function ReceitaHistoricoCard() {
   const [meses, setMeses] = useState<number>(12);
 
-  const { data: serie = [], isLoading, error } = useQuery({
+  const { data: serieCompleta = [], isLoading, error } = useQuery({
     queryKey: ["superadmin-receita-historica", meses],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_superadmin_receita_historica", { _meses: meses });
@@ -75,6 +75,14 @@ export function ReceitaHistoricoCard() {
       return (data ?? []) as PontoHistorico[];
     },
   });
+
+  // O gráfico começa no primeiro mês com dado (a foto diária do MRR ou receita
+  // recebida): os meses vazios do começo, em R$ 0, desenhavam uma queda que
+  // não aconteceu.
+  const serie = useMemo(() => {
+    const inicio = serieCompleta.findIndex((p) => p.mrr_contratado !== null || Number(p.receita_total) > 0);
+    return inicio === -1 ? serieCompleta.slice(-1) : serieCompleta.slice(inicio);
+  }, [serieCompleta]);
 
   const dadosGrafico = useMemo(
     () =>
@@ -103,7 +111,7 @@ export function ReceitaHistoricoCard() {
           <div>
             <CardTitle className="text-base">Evolução de Receita e MRR</CardTitle>
             <p className="text-xs text-muted-foreground">
-              Barras: receita efetivamente recebida no mês, por origem. Linha: MRR contratado (assinaturas e
+              Barras: receita efetivamente recebida no mês, por origem. Área dourada: MRR contratado (assinaturas e
               matrículas ativas no fechamento do mês).
             </p>
           </div>
@@ -130,42 +138,48 @@ export function ReceitaHistoricoCard() {
         {!error && !isLoading && (
           <>
             {ultimo && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 lg:grid-cols-4 rounded-xl bg-background/60 divide-border/60 lg:divide-x [&>div]:p-4">
                 <div>
-                  <p className="text-xs text-muted-foreground">Receita do mês</p>
-                  <p className="text-lg font-bold">{formatarMoeda(Number(ultimo.receita_total))}</p>
+                  <p className="text-xs font-medium text-muted-foreground">Receita do mês</p>
+                  <p className="vm-numero mt-1 text-2xl font-bold">{formatarMoeda(Number(ultimo.receita_total))}</p>
                   <VariacaoBadge
                     atual={Number(ultimo.receita_total)}
                     anterior={penultimo ? Number(penultimo.receita_total) : null}
                   />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Repasse ARKE líquido no mês</p>
-                  <p className="text-lg font-bold">{formatarMoeda(Number(ultimo.repasse_arke))}</p>
+                  <p className="text-xs font-medium text-muted-foreground">Repasse ARKE líquido no mês</p>
+                  <p className="vm-numero mt-1 text-2xl font-bold">{formatarMoeda(Number(ultimo.repasse_arke))}</p>
                   <VariacaoBadge
                     atual={Number(ultimo.repasse_arke)}
                     anterior={penultimo ? Number(penultimo.repasse_arke) : null}
                   />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">MRR contratado</p>
-                  <p className="text-lg font-bold">
+                  <p className="text-xs font-medium text-muted-foreground">MRR contratado</p>
+                  <p className="vm-numero mt-1 text-2xl font-bold">
                     {ultimo.mrr_contratado === null ? "—" : formatarMoeda(Number(ultimo.mrr_contratado))}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">ARR projetado</p>
-                  <p className="text-lg font-bold">
+                  <p className="text-xs font-medium text-muted-foreground">ARR projetado</p>
+                  <p className="vm-numero mt-1 text-2xl font-bold">
                     {ultimo.arr_contratado === null ? "—" : formatarMoeda(Number(ultimo.arr_contratado))}
                   </p>
                 </div>
               </div>
             )}
 
-            <div className="h-64 w-full">
+            <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={dadosGrafico} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <defs>
+                    <linearGradient id="degrade-mrr" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="2 4" stroke="hsl(var(--border))" vertical={false} />
                   <XAxis dataKey="mes" fontSize={11} tickLine={false} axisLine={false} />
                   <YAxis fontSize={11} tickLine={false} axisLine={false} tickFormatter={formatarMoedaCompacta} />
                   <Tooltip
@@ -178,17 +192,20 @@ export function ReceitaHistoricoCard() {
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: "11px" }} />
-                  <Bar dataKey="Método ARKE" stackId="receita" fill="hsl(var(--primary))" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="Mensalidades" stackId="receita" fill="hsl(var(--primary) / 0.55)" />
-                  <Bar dataKey="Assinatura B2B" stackId="receita" fill="hsl(var(--primary) / 0.3)" radius={[4, 4, 0, 0]} />
-                  <Line
+                  <Area
                     type="monotone"
                     dataKey="MRR contratado"
-                    stroke="hsl(var(--destructive))"
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
+                    fill="url(#degrade-mrr)"
+                    dot={false}
+                    activeDot={{ r: 4, strokeWidth: 0 }}
                     connectNulls
                   />
+                  <Bar dataKey="Método ARKE" stackId="receita" fill="hsl(var(--foreground) / 0.72)" maxBarSize={28} />
+                  <Bar dataKey="Mensalidades" stackId="receita" fill="hsl(var(--foreground) / 0.4)" maxBarSize={28} />
+                  <Bar dataKey="Assinatura B2B" stackId="receita" fill="hsl(var(--foreground) / 0.18)" radius={[6, 6, 0, 0]} maxBarSize={28} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -201,9 +218,8 @@ export function ReceitaHistoricoCard() {
             )}
 
             <p className="text-[11px] text-muted-foreground">
-              O MRR contratado é capturado por um snapshot diário automático e só existe a partir de hoje — meses
-              anteriores aparecem sem a linha porque o sistema não guardava esse retrato antes. A receita recebida,
-              essa sim, é histórica e vem das cobranças reais.
+              O gráfico começa no primeiro mês com dado. Contas de demonstração e de teste ficam
+              fora destes números.
             </p>
           </>
         )}

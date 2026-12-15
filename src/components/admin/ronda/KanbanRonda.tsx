@@ -32,7 +32,7 @@ export function KanbanRonda({
         const daColuna = itens.filter((i) => g.fases.includes(i.fase)).sort((a, b) => ordem(a) - ordem(b));
         const feitos = daColuna.filter((i) => i.feito_em).length;
         return (
-          <section key={g.titulo} aria-label={`${g.titulo}: ${feitos} de ${daColuna.length} feitos`} className="w-[85%] shrink-0 snap-start space-y-2 rounded-lg bg-muted/40 p-2 md:w-auto md:min-w-0">
+          <section key={g.titulo} aria-label={`${g.titulo}: ${feitos} de ${daColuna.length} feitos`} className="w-[85%] shrink-0 snap-start space-y-2 rounded-2xl bg-foreground/[0.035] p-2.5 md:w-auto md:min-w-0">
             <h2 className="flex items-center justify-between px-1 text-sm font-semibold text-foreground">
               {g.titulo}
               <span className="text-xs font-normal tabular-nums text-muted-foreground">

@@ -19,7 +19,7 @@ export type PedidoMapaPublico = {
   conquista: number | null;
 };
 
-export const MENOR_RESPONDE_NA_ACADEMIA = "Responda na academia, com o seu responsável.";
+export const MENOR_RESPONDE_NA_ACADEMIA = "Responda junto com a equipe, com o seu responsável.";
 
 const texto = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 

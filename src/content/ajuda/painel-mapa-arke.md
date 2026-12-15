@@ -2,13 +2,15 @@ O **Mapa ARKE** é o questionário de entrada. Toda pessoa que chega (aluno novo
 
 ## Os três tamanhos
 
-- **Essencial**, com 10 perguntas: o link público e o balcão.
-- **Padrão**, com 15: o aluno pelo app, salvo outra escolha da academia.
-- **Completo**, com 40: o aluno do Método ARKE.
+- **Essencial**, com 11 perguntas: o link público e o balcão.
+- **Padrão**, com 17: o aluno pelo app, salvo outra escolha da academia.
+- **Completo**, com 42: o aluno do Método ARKE.
+
+Todos perguntam **onde a pessoa vai treinar** (academia, em casa só com o corpo, em casa com acessórios, studio ou box). Na Padrão e no Completo, quem marca casa com acessórios diz quais tem. O treino sugerido sai para o local marcado.
 
 Um contém o outro. O aluno que já tem um Mapa recente menor (por exemplo, a Padrão, e depois entrou no Método) vê, no app, só as perguntas que faltam.
 
-O Mapa do interessado (pelo link ou no balcão) fica com o interessado, no Funil e na Ronda: ele serve para a venda e não acompanha a matrícula. Quem se matricula faz o Mapa dele pelo app.
+O Mapa do interessado (pelo link ou no balcão) fica com o interessado, no Funil e na Ronda: ele serve para a venda e não acompanha a matrícula. Quem se matricula faz o Mapa dele pelo app. Se o interessado deixou o mesmo e-mail da conta dele, o app começa com as respostas que ele já deu (até 90 dias), e ele responde só o que falta.
 
 ## O aceite é o botão "Começar"
 
@@ -32,6 +34,8 @@ Os 8 Pilares também aparecem num gráfico de círculo, a **Roda do Equilíbrio*
 
 Abaixo do resultado, o botão **Relatório do Mapa (PDF)** abre o documento que vai para a própria pessoa: para o interessado, é o resultado do Mapa que ele leva para casa, e a porta para o acompanhamento; para o aluno, a entrega do Mapa dele. Toque em **Imprimir ou salvar em PDF** e escolha a impressora ou "Salvar como PDF". O relatório é montado no próprio aparelho, sem passar por outro serviço. O botão aparece só para quem vê o resultado, na ficha do aluno e no Mapa do interessado no Funil.
 
+Quando o aluno já tem dois Mapas, o relatório ganha a página **Sua evolução**, logo depois da capa: o Índice antes e agora, o equilíbrio de cada pilar nos dois Mapas (sem número quando um deles é o Essencial), os até 3 pilares que mais subiram, com a resposta que mudou, e o que ainda pede cuidado. É a comparação das respostas da pessoa, não um exame.
+
 O relatório tem uma ideia por página quando impresso em A4 (de 5 a 7 páginas no Completo, menos no Essencial), e todas as páginas levam no rodapé a data de emissão, a versão do cálculo e o aviso de que é uma triagem:
 - **a capa**, escura com o dourado da marca: "Mapa ARKE", o nome da pessoa e da academia, a data em que o Mapa foi respondido, o **Índice de Equilíbrio** com a linha que o explica (a média dos 8 pilares da rotina, hábitos e não um exame de saúde; os pilares sem resposta não entram; a versão do cálculo), o **objetivo** (o caminho), a **Primeira Conquista** e uma frase que mostra que a equipe entendeu a rotina da pessoa, sem nome de perfil;
 - **a Roda do Equilíbrio**, com a legenda, e **as 3 prioridades**, cada uma com o porquê (o equilíbrio do pilar, de 0 a 100, e por que ele importa) e o primeiro passo seguro;
@@ -41,7 +45,7 @@ O relatório tem uma ideia por página quando impresso em A4 (de 5 a 7 páginas 
 - **o convite para a sessão estratégica**: se a academia vende o Método ARKE, ele cita o Método; se não vende, o acompanhamento com a equipe; no lead comercial, o Método direto da ArkeFit. O aluno que já está no Método não recebe o convite;
 - no fim, como anexo, **as respostas da própria pessoa**, por bloco.
 
-O Mapa curto (Essencial, o do balcão e do link) sai sem a Roda e sem o número de cada pilar: com 10 perguntas, a faixa de cada pilar sai exagerada. Ele tem a capa, as prioridades, a postura, o plano e o convite.
+O Mapa curto (Essencial, o do balcão e do link) sai sem a Roda e sem o número de cada pilar: com 11 perguntas, a faixa de cada pilar sai exagerada. Ele tem a capa, as prioridades, a postura, o plano e o convite.
 
 O relatório **não leva** os perfis de atendimento nem os pontos para conversar: são leitura da equipe, e ficam só na tela. O rodapé final diz que é uma triagem e não um diagnóstico, que não substitui avaliação médica e que não promete resultado.
 

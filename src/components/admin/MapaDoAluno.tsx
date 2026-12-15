@@ -76,6 +76,7 @@ export function MapaDoAluno({
           academia={academia}
           alvoLeitura={{ aluno_id: alunoId }}
           chamada={chamada}
+          anterior={anterior && respostasAnteriores.data ? { respostas: respostasAnteriores.data, respondidoEm: anterior.respondido_em, tamanho: anterior.tamanho } : null}
           indiceAnterior={respostasAnteriores.data ? calcularMapa(respostasAnteriores.data).indice : null}
         />
       )}

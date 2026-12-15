@@ -33,6 +33,10 @@ describe("o questionário do Mapa", () => {
     expect(perguntaVisivel(p24, { "23": [0] })).toBe(false);
     expect(perguntaVisivel(p24, { "23": [2] })).toBe(true);
     expect(perguntaVisivel(p24, {})).toBe(true);
+    const p42 = PERGUNTAS.find((p) => p.n === 42)!;
+    expect(perguntaVisivel(p42, { "41": [0, 1] })).toBe(false);
+    expect(perguntaVisivel(p42, { "41": [2] })).toBe(true);
+    expect(perguntaVisivel(p42, {})).toBe(false);
     expect(semEscondidas([p23, p24], { "23": [0], "24": [1] })).toEqual({ "23": [0] });
     expect(semEscondidas([p23, p24], { "23": [1], "24": [1] })).toEqual({ "23": [1], "24": [1] });
   });

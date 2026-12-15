@@ -58,7 +58,7 @@ function SidebarNav({
 
   return (
     <>
-      <div className="flex items-center justify-between border-b border-border p-4">
+      <div className="vm-linha flex items-center justify-between border-b p-4">
         {/* O app do aluno leva a marca da academia; a ArkeFit fica no rodapé. */}
         {marca ? (
           <h1 className="min-w-0">
@@ -92,12 +92,10 @@ function SidebarNav({
             <button
               key={item.path}
               onClick={() => handleNav(item.path)}
+                  aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
-                isActive
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
+                "vm-item flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all"
+                  )}
             >
               <span className="relative shrink-0">
                 <item.icon className="h-5 w-5" />
@@ -119,7 +117,7 @@ function SidebarNav({
         })}
       </nav>
 
-      <div className="border-t border-border p-2 space-y-1">
+      <div className="vm-linha border-t p-2 space-y-1">
         {/* Só com organização: sem ela, /admin não tem sobre o que operar. */}
         {isAdminArke && organization && (
           <button
@@ -150,7 +148,7 @@ export function AppSidebarDesktop() {
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 hidden md:flex h-full flex-col border-r border-border bg-card transition-all duration-300 no-print",
+        "fixed left-0 top-0 z-40 hidden md:flex h-full flex-col vm-sidebar border-r transition-all duration-300 no-print",
         collapsed ? "w-16" : "w-64"
       )}
     >
@@ -173,7 +171,7 @@ export function AppSidebarMobile() {
           {temNova && <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-destructive" aria-hidden />}
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="p-0 w-72 flex flex-col">
+      <SheetContent side="left" className="vm-sidebar p-0 w-72 flex flex-col">
         <SidebarNav collapsed={false} onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>

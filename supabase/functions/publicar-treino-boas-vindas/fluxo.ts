@@ -126,7 +126,7 @@ function forca(nome: string, divisao: ItemSugerido["divisao"], fase: FaseTreino,
   return { nome, divisao, series: f.series, repeticoes, descanso_seg: descanso, observacoes: f.obs };
 }
 
-function escolher(lista: Exercicio[], quantos: number, dor: Set<Regiao>): string[] {
+function escolher(lista: Exercicio[], quantos: number, dor: Set<Regiao>, emLocal: (nome: string) => string | null): string[] {
   const nomes: string[] = [];
   for (const e of lista) {
     if (nomes.length >= quantos) break;
@@ -134,6 +134,7 @@ function escolher(lista: Exercicio[], quantos: number, dor: Set<Regiao>): string
     if (e.carrega.some((r) => dor.has(r))) {
       nome = e.alternativa && !e.alternativa.carrega.some((r) => dor.has(r)) ? e.alternativa.nome : null;
     }
+    if (nome) nome = emLocal(nome);
     if (nome && !nomes.includes(nome)) nomes.push(nome);
   }
   return nomes;
@@ -143,6 +144,129 @@ function aerobio(dor: Set<Regiao>): string | null {
   if (!ESTEIRA.carrega.some((r) => dor.has(r))) return ESTEIRA.nome;
   if (!ESTEIRA.alternativa!.carrega.some((r) => dor.has(r))) return ESTEIRA.alternativa!.nome;
   return dor.has("joelho") ? null : ELIPTICO;
+}
+
+// ── Onde treina (10/12/2026) ────────────────────────────────────────────────
+// A pergunta 41 do Mapa diz o local; a 42, os acessórios de casa. A ficha é a
+// mesma regra, e cada exercício de máquina troca pelo equivalente do local,
+// tirado do acervo que o Jean aprovou em 10/12. Com mais de um local, vale o
+// mais equipado; sem a pergunta (Mapas antigos), a academia, como antes.
+
+export type LocalTreino = "academia" | "box" | "studio" | "casa_acessorios" | "casa_corpo";
+
+/** A pergunta 41, na ordem das opções. */
+const LOCAL_DA_OPCAO_41: LocalTreino[] = ["academia", "casa_corpo", "casa_acessorios", "studio", "box"];
+const MAIS_EQUIPADO: LocalTreino[] = ["academia", "box", "studio", "casa_acessorios", "casa_corpo"];
+
+/** O que serve em qualquer lugar, só com o corpo: não troca. */
+const SO_COM_O_CORPO = new Set<string>([
+  "Agachamento no banco (sentar e levantar)", "Agachamento isométrico na parede", "Ponte de glúteo",
+  "Abdução de quadril deitado de lado", "Panturrilha em pé com apoio", "Flexão de braço com apoio elevado",
+  "Tríceps no banco (pés apoiados)", "Prancha com os joelhos apoiados", "Dead bug", "Abdominal supra",
+  "Bird dog (quatro apoios)", MOBILIDADE,
+]);
+
+const CASA_CORPO: Record<string, string | null> = {
+  "Leg press 45°": "Agachamento no banco (sentar e levantar)",
+  "Cadeira extensora": "Agachamento isométrico na parede",
+  "Mesa flexora": "Levantamento terra unilateral sem peso",
+  "Abdução de quadril na máquina": "Abdução de quadril deitado de lado",
+  "Panturrilha sentado": "Panturrilha em pé com apoio",
+  "Supino na máquina": "Flexão de braço com apoio elevado",
+  "Desenvolvimento na máquina": "Super-homem W para Y",
+  "Elevação lateral com halteres": "Deslizamento escapular na parede",
+  "Tríceps corda no pulley": "Tríceps no banco (pés apoiados)",
+  "Puxada frontal (pulley)": "Remada invertida entre cadeiras",
+  "Puxada com elástico": "Super-homem W para Y",
+  "Remada na máquina": "Super-homem",
+  // A remada com elástico é a troca de quem tem dor na lombar: não vira exercício de lombar.
+  "Remada com elástico": "Deslizamento escapular na parede",
+  // Sem peso não há rosca: o exercício sai da ficha.
+  "Rosca alternada com halteres": null,
+  "Rosca no cabo": null,
+  "Esteira caminhando": "Marcha estacionária",
+  "Bicicleta ergométrica": "Marcha sentado na cadeira",
+  "Elíptico": "Marcha sentado na cadeira",
+};
+
+/** Com elástico (ou miniband), por cima da casa só com o corpo. */
+const CASA_ELASTICO: Record<string, string | null> = {
+  "Leg press 45°": "Agachamento com elástico",
+  "Mesa flexora": "Stiff com elástico",
+  "Supino na máquina": "Supino em pé com elástico",
+  "Desenvolvimento na máquina": "Desenvolvimento com elástico",
+  "Tríceps corda no pulley": "Tríceps coice com elástico",
+  "Puxada frontal (pulley)": "Puxada com elástico",
+  "Puxada com elástico": "Puxada com elástico",
+  "Remada na máquina": "Remada sentado com elástico",
+  "Remada com elástico": "Remada com elástico",
+  "Rosca alternada com halteres": "Rosca com elástico",
+  "Rosca no cabo": "Rosca com elástico",
+};
+const CASA_MINIBAND: Record<string, string | null> = {
+  "Abdução de quadril na máquina": "Abdução em pé com miniband",
+  "Ponte de glúteo": "Ponte de glúteo com miniband",
+};
+
+const STUDIO: Record<string, string | null> = {
+  "Leg press 45°": "Agachamento goblet com halter",
+  "Cadeira extensora": "Subida no banco com halteres",
+  "Mesa flexora": "Levantamento terra romeno com halteres",
+  "Abdução de quadril na máquina": "Caminhada lateral com miniband",
+  "Panturrilha sentado": "Panturrilha em pé com halteres",
+  "Supino na máquina": "Supino com halteres",
+  "Desenvolvimento na máquina": "Desenvolvimento alternado com halteres",
+  "Tríceps corda no pulley": "Tríceps francês sentado",
+  "Puxada frontal (pulley)": "Remada no TRX",
+  "Puxada com elástico": "Remada no TRX",
+  "Remada na máquina": "Remada curvada com halteres",
+  "Remada com elástico": "Remada no TRX",
+  "Rosca alternada com halteres": "Rosca alternada com halteres",
+  "Rosca no cabo": "Rosca alternada com halteres",
+  "Elevação lateral com halteres": "Elevação lateral com halteres",
+  "Esteira caminhando": "Marcha estacionária",
+  "Bicicleta ergométrica": "Marcha sentado na cadeira",
+  "Elíptico": "Marcha sentado na cadeira",
+};
+
+const BOX: Record<string, string | null> = {
+  ...STUDIO,
+  "Leg press 45°": "Agachamento goblet com kettlebell",
+  "Cadeira extensora": "Subida no caixote",
+  "Mesa flexora": "Levantamento terra com kettlebell",
+  "Abdução de quadril na máquina": "Abdução de quadril deitado de lado",
+  "Panturrilha sentado": "Panturrilha em pé com apoio",
+  "Supino na máquina": "Supino reto com barra",
+  "Desenvolvimento na máquina": "Desenvolvimento com barra",
+  "Tríceps corda no pulley": "Tríceps no banco (pés apoiados)",
+  "Puxada frontal (pulley)": "Remada invertida nas argolas",
+  "Puxada com elástico": "Remada invertida nas argolas",
+  "Remada na máquina": "Remada curvada com barra",
+  "Remada com elástico": "Remada no TRX",
+};
+
+/** O local que vale e as trocas dele, pelas perguntas 41 e 42. */
+export function localDoMapa(r: Respostas): { local: LocalTreino; trocas: Record<string, string | null> } {
+  const marcados = marcadas(r, 41).map((o) => LOCAL_DA_OPCAO_41[o]).filter(Boolean);
+  const local = MAIS_EQUIPADO.find((l) => marcados.includes(l)) ?? "academia";
+  if (local === "academia") return { local, trocas: {} };
+  if (local === "box") return { local, trocas: BOX };
+  if (local === "studio") return { local, trocas: STUDIO };
+  if (local === "casa_corpo") return { local, trocas: CASA_CORPO };
+  // Casa com acessórios: sem a 42 (o Mapa Essencial), conta o elástico, o mais comum.
+  const acessorios = marcadas(r, 42);
+  const elastico = acessorios.length === 0 || acessorios.includes(0);
+  return {
+    local,
+    trocas: { ...CASA_CORPO, ...(elastico ? CASA_ELASTICO : {}), ...(acessorios.includes(1) ? CASA_MINIBAND : {}) },
+  };
+}
+
+/** O nome no local, ou nulo quando o exercício não tem como ser feito lá. */
+function noLocal(nome: string, local: LocalTreino, trocas: Record<string, string | null>): string | null {
+  if (local === "academia") return nome;
+  if (nome in trocas) return trocas[nome];
+  return SO_COM_O_CORPO.has(nome) ? nome : null;
 }
 
 /** Monta a sugestão a partir das respostas do Mapa (os índices das opções). */
@@ -179,11 +303,14 @@ export function sugerirTreino(
     : fase === "evolucao" ? [["A", SUPERIOR], ["B", INFERIOR], ["C", CORPO_B]]
     : [["A", SUPERIOR], ["B", INFERIOR]];
 
-  const cardio = aerobio(dor);
+  const { local, trocas } = localDoMapa(r);
+  const emLocal = (nome: string) => noLocal(nome, local, trocas);
+  const aero = aerobio(dor);
+  const cardio = aero ? emLocal(aero) : null;
   const itens: ItemSugerido[] = [];
   for (const [div, lista] of divisoes) {
     itens.push({ nome: MOBILIDADE, divisao: div, series: 1, repeticoes: "5 min", descanso_seg: 0, observacoes: "Aquecimento: 5 min de cardio leve e mobilidade." });
-    for (const nome of escolher(lista, quantos, dor)) itens.push(forca(nome, div, fase, perfil));
+    for (const nome of escolher(lista, quantos, dor, emLocal)) itens.push(forca(nome, div, fase, perfil));
     if (cardio) itens.push({ nome: cardio, divisao: div, series: 1, repeticoes: "10 a 20 min", descanso_seg: 0, observacoes: "Em ritmo de conversa." });
   }
   if (dias === 3 && fase !== "evolucao") {
@@ -218,6 +345,9 @@ export function nomesDoAcervo(): string[] {
   for (const e of Object.values(E) as Exercicio[]) {
     todos.add(e.nome);
     if (e.alternativa) todos.add(e.alternativa.nome);
+  }
+  for (const t of [CASA_CORPO, CASA_ELASTICO, CASA_MINIBAND, STUDIO, BOX]) {
+    for (const n of Object.values(t)) if (n) todos.add(n);
   }
   return [...todos];
 }

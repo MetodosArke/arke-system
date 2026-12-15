@@ -94,7 +94,10 @@ describe("o Pipeline por nível", () => {
     expect(await screen.findByText("quadro: Academia do WhatsApp, Maria Pessoa, João Personal")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("letícia ligada")).toBeInTheDocument());
     expect(screen.queryByText("painel-da-leticia")).not.toBeInTheDocument();
-    expect(screen.getByText("vender-o-metodo")).toBeInTheDocument();
+    // A venda do Método mora num botão (10/12/2026): o formulário só abre no clique.
+    expect(screen.queryByText("vender-o-metodo")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Vender o Método/ }));
+    expect(await screen.findByText("vender-o-metodo")).toBeInTheDocument();
     expect([...new Set(tabelas.mock.calls.map((c) => c[0]))].sort()).toEqual(["leads_comerciais", "plataforma_config", "plataforma_textos"]);
     // Só as leituras do CRM (os responsáveis e o último contato); nada da Letícia.
     expect([...new Set(rpc.mock.calls.map((c) => c[0]))].sort()).toEqual(["responsaveis_comerciais", "ultimos_contatos_leads"]);

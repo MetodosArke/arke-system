@@ -66,12 +66,12 @@ function StatCard({
   return (
     <Card>
       <CardContent className="p-4 flex items-center gap-3">
-        <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-          <Icon className="h-5 w-5 text-primary" />
+        <div className="vm-icone h-9 w-9 rounded-lg flex items-center justify-center shrink-0">
+          <Icon className="h-4.5 w-4.5" aria-hidden />
         </div>
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground truncate">{label}</p>
-          <p className="text-xl font-bold truncate">{value}</p>
+          <p className="text-xs font-medium text-muted-foreground truncate">{label}</p>
+          <p className="vm-numero text-2xl font-bold truncate">{value}</p>
           {sublabel && <p className="text-[11px] text-muted-foreground truncate">{sublabel}</p>}
         </div>
       </CardContent>
