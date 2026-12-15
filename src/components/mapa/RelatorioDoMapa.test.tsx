@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -104,7 +105,20 @@ describe("o relatório do Mapa para a pessoa", () => {
     const estilo = document.querySelector("article style")?.textContent ?? "";
     expect(estilo).toMatch(/@bottom-left/);
     expect(estilo).toContain(`cálculo versão ${VERSAO_MAPA}`);
+    // A capa sai sem margem, e o navegador não escreve a data e o título da aba no topo (15/12/2026).
+    expect(estilo).toMatch(/@page :first \{ margin: 0;/);
+    expect(estilo).toContain('@top-left { content: ""; }');
+    // No anexo, a pergunta sai sem a instrução de marcar.
+    expect(texto).not.toMatch(/Escolha (até|quant)/);
     expect(estilo).toMatch(/emitido em \d{2}\/\d{2}\/\d{4}.*não diagnóstico/);
+  });
+
+  it("a capa acompanha o papel: 100vh, nunca altura em mm, e o diálogo no fluxo normal", () => {
+    const css = readFileSync("src/index.css", "utf8");
+    const capa = /\.relatorio-mapa \.relatorio-capa \{([^}]*)\}/.exec(css)![1];
+    expect(capa).toMatch(/\n\s*height: 100vh;/);
+    expect(capa).not.toMatch(/height: \d+mm/);
+    expect(css).toMatch(/\[role="dialog"\]:has\(\.relatorio-mapa\) \{\s*position: static !important;/);
   });
 
   it("a partir do 2º Mapa, a página Sua evolução com o antes e agora; sem anterior, não aparece", () => {
