@@ -400,7 +400,12 @@ servir("asaas-conta-academia", async (req: Request) => {
     if (erroOrg) {
       return jsonResponse({ error: "A conta foi aberta no Asaas, mas não foi possível salvar aqui. Tente de novo: ela será recuperada, não duplicada." }, 500);
     }
-    return jsonResponse({ ok: true, wallet_id: r.walletId, origem: "criada", adotada: r.adotada, email: montado.payload.email });
+    // A subconta também é da academia: a mensalidade e a avulsa saem dela, e o
+    // modo liga pelo mesmo caminho da conta própria. Se falhar, a ficha da
+    // organização liga depois.
+    const modo = await ligarCobrancaNaContaDaAcademia(admin, ambiente, { ...org, asaas_wallet_id: r.walletId }, { supabaseUrl, atorId: callerId });
+    if ("erro" in modo) console.error("asaas-conta-academia: a subconta abriu, e a cobrança nela não ligou", modo.status);
+    return jsonResponse({ ok: true, wallet_id: r.walletId, origem: "criada", adotada: r.adotada, email: montado.payload.email, cobranca_ligada: !("erro" in modo) });
   } catch (erro) {
     console.error("asaas-conta-academia: erro inesperado", erro instanceof Error ? erro.name : typeof erro);
     return jsonResponse({ error: "Erro inesperado. Tente de novo." }, 500);

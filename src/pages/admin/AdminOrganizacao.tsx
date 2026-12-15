@@ -27,7 +27,6 @@ import { ContratoMatriculaPainel } from "@/components/admin/ContratoMatriculaPai
 import { ParceriaAutonomo } from "@/components/admin/ParceriaAutonomo";
 import { MarcaAppAluno } from "@/components/admin/MarcaAppAluno";
 import { dividirCobranca, excecaoDoNivel, previaDoMetodo, resolverRepasse, type RepasseConfig } from "@/lib/repasse";
-import { useTaxaProcessamento } from "@/hooks/useTaxaProcessamento";
 import { reais } from "@/lib/numeros";
 import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
 import { extensaoDoTipo, reduzirImagem } from "@/lib/reduzirImagem";
@@ -122,7 +121,6 @@ export default function AdminOrganizacao() {
   });
 
   // A taxa do Asaas entra no repasse ARKE; a prévia do split precisa dela.
-  const { data: taxaConfig } = useTaxaProcessamento();
 
   const { data: precificacao = EMPTY_PRECIFICACAO } = useQuery({
     queryKey: ["precificacao", organization?.id],
@@ -368,13 +366,13 @@ export default function AdminOrganizacao() {
       // O repasse vem do contrato desta academia, não mais de um custo por
       // nível igual para todas. Sem isto o erro só apareceria ao gerar a
       // cobrança do aluno, que a função recusa pelo mesmo motivo.
-      const divisao = dividirCobranca(valorVarejo, repasseDoNivel(nivel), taxaConfig ?? { percentual: 0, fixa: 0 });
+      const divisao = dividirCobranca(valorVarejo, repasseDoNivel(nivel));
       if (divisao.semRepasseNegociado) {
         throw new Error("O repasse do Método ainda não foi definido no contrato desta academia. Fale com o suporte da ArkeFit.");
       }
       if (!divisao.cobreORepasse) {
         throw new Error(
-          `O valor precisa cobrir a parte da ArkeFit, de ${reais(divisao.repasseArke!)} (o repasse do contrato e a operação da cobrança).`
+          `O valor precisa cobrir a parte da ArkeFit, de ${reais(divisao.repasseArke!)} (o repasse do contrato).`
         );
       }
       // Markup sobre o que a academia de fato entrega à ArkeFit.
@@ -698,13 +696,13 @@ export default function AdminOrganizacao() {
           <p className="text-xs text-muted-foreground">
             O Método ARKE é serviço da ArkeFit ao aluno, cobrado na conta Asaas da ArkeFit. A cada pagamento confirmado, o
             Asaas transfere para a conta da academia configurada acima a parte dela, pela entrega presencial; a ArkeFit fica
-            com o restante, pelo acompanhamento (mentor, nutricionista, jornada) e pela operação da cobrança.
+            com o restante, pelo acompanhamento (mentor, nutricionista, jornada).
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
           {NIVEIS.map(({ value, label }) => {
             const valorVarejo = parseMoeda(valores[value] || "0");
-            const divisao = dividirCobranca(valorVarejo, repasseDoNivel(value), taxaConfig ?? { percentual: 0, fixa: 0 });
+            const divisao = dividirCobranca(valorVarejo, repasseDoNivel(value));
             return (
               <div key={value} className="flex items-center justify-between text-sm border-b border-border pb-2 last:border-0 last:pb-0">
                 <span className="font-medium">{label}</span>

@@ -11,7 +11,7 @@
  * branco, e na conta da academia a reativação dos avisos.
  */
 
-import type { Split } from "../_shared/contaCobranca.ts";
+type Split = { walletId: string; fixedValue: number };
 import { chamarAsaas } from "../_shared/pagamentos/asaas.ts";
 
 export { obterOuCriarCustomer } from "../asaas-cobranca-avulsa/fluxo.ts";

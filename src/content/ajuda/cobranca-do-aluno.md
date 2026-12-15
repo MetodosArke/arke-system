@@ -49,7 +49,7 @@ A mensalidade e a avulsa saem da conta Asaas da própria academia, pelo valor in
 - Para isso, a conta própria precisa estar conectada na [Configuração da academia](/admin/onboarding), etapa Recebimentos: a carteira e a **chave de API** da conta. Ao conectar a chave, as cobranças novas passam a sair da conta da academia sozinhas. A mesma chave serve à nota fiscal.
 - O Método ARKE sai da conta da ArkeFit, porque é um serviço da ArkeFit, e o Asaas transfere a parte da academia para a conta dela.
 - O que já existia continua onde nasceu: uma mensalidade criada antes continua sendo cobrada, pausada e cancelada na conta de antes.
-- A academia que já tinha mensalidades pela conta da ArkeFit, com a divisão e a taxa de processamento, continua assim até a passagem para a conta própria, combinada com a equipe da ArkeFit.
+- Sem a conta conectada, a academia não emite mensalidade nem cobrança avulsa: a tela avisa e mostra onde conectar.
 - A receita, o bloqueio e a inadimplência funcionam do mesmo jeito.
 
 ## Mensalidade atrasada

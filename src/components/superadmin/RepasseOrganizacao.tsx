@@ -6,9 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { dividirCobranca, resolverRepasse, type RepasseConfig, type TaxaProcessamento } from "@/lib/repasse";
+import { dividirCobranca, resolverRepasse, type RepasseConfig } from "@/lib/repasse";
 import { reais } from "@/lib/numeros";
-import { useTaxaProcessamento } from "@/hooks/useTaxaProcessamento";
 import { useAtacadoReferencia, type NivelAtacado } from "@/hooks/useAtacadoReferencia";
 
 /** Os níveis pagos do Método. Free não tem cobrança, então não tem repasse. */
@@ -55,7 +54,6 @@ export function RepasseOrganizacao({ organizationId }: { organizationId: string 
     },
   });
 
-  const { data: taxa } = useTaxaProcessamento();
   const { data: referencia } = useAtacadoReferencia();
   const [confirmando, setConfirmando] = useState(false);
 
@@ -70,8 +68,7 @@ export function RepasseOrganizacao({ organizationId }: { organizationId: string 
 
   const previa = dividirCobranca(
     Number(simulado.replace(",", ".")) || 0,
-    { tipo, valor: valido ? numero : null },
-    taxa ?? { percentual: 0, fixa: 0 }
+    { tipo, valor: valido ? numero : null }
   );
 
   // Pelo banco, que confere a área financeiro e deixa a troca na Auditoria.
@@ -189,9 +186,7 @@ export function RepasseOrganizacao({ organizationId }: { organizationId: string 
           ? "Informe o valor para ver a divisão."
           : !previa.cobreORepasse
             ? `Este varejo não cobre o repasse de ${reais(previa.repasseArke!)} — a cobrança seria recusada.`
-            : `ArkeFit fica com ${reais(previa.repasseArke!)} (negociado ${reais((
-                previa.repasseArke! - previa.taxaEstimada
-              ))} + operação da cobrança ${reais(previa.taxaEstimada)}) · academia recebe ${reais(previa.liquidoAcademia!)}`}
+            : `ArkeFit fica com ${reais(previa.repasseArke!)} · academia recebe ${reais(previa.liquidoAcademia!)}`}
       </p>
 
       <Button size="sm" disabled={!valido || salvar.isPending} onClick={() => salvar.mutate({ tipo, valor: numero })}>
@@ -202,7 +197,6 @@ export function RepasseOrganizacao({ organizationId }: { organizationId: string 
         organizationId={organizationId}
         niveis={referencia}
         padrao={{ tipo, valor: valido ? numero : null }}
-        taxa={taxa ?? { percentual: 0, fixa: 0 }}
       />
     </div>
   );
@@ -223,12 +217,10 @@ function ExcecoesPorNivel({
   organizationId,
   niveis,
   padrao,
-  taxa,
 }: {
   organizationId: string;
   niveis: NivelAtacado[] | undefined;
   padrao: RepasseConfig;
-  taxa: TaxaProcessamento;
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -293,7 +285,7 @@ function ExcecoesPorNivel({
         const num = Number(r.valor.replace(",", "."));
         const temValor = r.valor.trim() !== "" && Number.isFinite(num);
         const efetivo = resolverRepasse(padrao, temValor ? { tipo: r.tipo, valor: num } : null);
-        const previa = dividirCobranca(n.varejoSugerido, efetivo, taxa);
+        const previa = dividirCobranca(n.varejoSugerido, efetivo);
         const rotulo = ROTULO_NIVEL[n.id] ?? n.id;
         return (
           <div key={n.id} className="space-y-1">

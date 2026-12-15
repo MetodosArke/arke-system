@@ -40,6 +40,7 @@ import { hojeBrasilia } from "@/lib/dataBrasilia";
 import { emitirCobrancaAvulsa } from "@/lib/cobrancaAvulsa";
 import { CobrancasAvulsas } from "@/components/pagamento/CobrancasAvulsas";
 import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
+import { SemContaDaAcademia } from "@/components/pagamento/SemContaDaAcademia";
 import { useCobrancaNaContaDaAcademia } from "@/hooks/useContaDasCobrancas";
 import { EnderecoAluno } from "@/components/pagamento/EnderecoAluno";
 import { TAREFAS_DE_SAUDE, atendeSaude, cuidaDoDinheiro } from "@/lib/acessoPainel";
@@ -281,8 +282,8 @@ export function FichaDoAluno({ alunoId, onVoltar }: { alunoId: string; onVoltar:
     enabled: !!organization?.id && matriculaAberta,
   });
 
-  // Com a cobrança na conta da academia, a prévia da matrícula diz isso.
-  const { data: cobrancaNaContaDaAcademia = false } = useCobrancaNaContaDaAcademia(organization?.id, matriculaAberta);
+  // Sem a conta da academia conectada, não há cobrança: a tela diz antes.
+  const { data: cobrancaNaContaDaAcademia } = useCobrancaNaContaDaAcademia(organization?.id, matriculaAberta);
 
   const matricular = useMutation({
     mutationFn: async () => {
@@ -925,6 +926,7 @@ export function FichaDoAluno({ alunoId, onVoltar }: { alunoId: string; onVoltar:
                     A matrícula vale a partir de hoje: a primeira mensalidade vence hoje e as seguintes no dia{" "}
                     {Number(hojeBrasilia().slice(8, 10))} de cada mês. A taxa, se houver, sai numa fatura à parte, vencendo hoje.
                   </p>
+                  {cobrancaNaContaDaAcademia === false && <SemContaDaAcademia />}
                   {cobrancaNaContaDaAcademia && (
                     <p className="text-xs text-muted-foreground">
                       A mensalidade sai da conta Asaas da academia, que recebe o valor inteiro. A tarifa do Asaas é cobrada pelo
@@ -937,7 +939,7 @@ export function FichaDoAluno({ alunoId, onVoltar }: { alunoId: string; onVoltar:
                   <Button variant="outline" onClick={() => setMatriculaAberta(false)}>
                     Cancelar
                   </Button>
-                  <Button onClick={() => matricular.mutate()} disabled={matricular.isPending || !planoEscolhido}>
+                  <Button onClick={() => matricular.mutate()} disabled={matricular.isPending || !planoEscolhido || cobrancaNaContaDaAcademia === false}>
                     {matricular.isPending ? "Matriculando..." : "Confirmar matrícula"}
                   </Button>
                 </DialogFooter>

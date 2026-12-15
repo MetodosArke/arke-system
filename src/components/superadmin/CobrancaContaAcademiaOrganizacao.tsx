@@ -21,14 +21,12 @@ type Situacao = {
 /**
  * Cobrança na conta da academia, na ficha da organização (Visão Master).
  *
- * Ligado, a cobrança nova sai da conta Asaas da própria academia, sem split
- * e sem a taxa: o Asaas cobra a tarifa direto dela. O Método segue na conta
- * da ArkeFit. Desde 13/10/2026 é o padrão: liga sozinho quando a gestão
- * conecta a chave da conta própria. Desligado, a mensalidade e a avulsa saem
- * da conta da ArkeFit, com split para a carteira da academia e a taxa de
- * processamento (a academia que ainda tem assinatura de plano lá). Ligar
- * registra o aviso de pagamento (webhook) na conta da academia; aqui, só a
- * ArkeFit, com as duas etapas, liga de novo ou desliga, e fica na auditoria.
+ * Ligado, a mensalidade e a avulsa saem da conta Asaas da própria academia,
+ * sem split e sem taxa: o Asaas cobra a tarifa direto dela. Liga sozinho
+ * quando a gestão conecta a chave da conta. Desligado, a academia não emite
+ * cobrança (15/12/2026). O Método segue na conta da ArkeFit. Ligar registra o
+ * aviso de pagamento (webhook) na conta da academia; aqui, só a ArkeFit, com
+ * as duas etapas, liga de novo ou desliga, e fica na auditoria.
  *
  * A tela diz o que recusa: assinatura de plano viva na conta da ArkeFit (para
  * ligar) ou na conta da academia (para desligar) — não se migra assinatura.
@@ -58,10 +56,10 @@ export function CobrancaContaAcademiaOrganizacao({ organizationId }: { organizat
     onSuccess: (r) => {
       setConfirmando(false);
       toast({
-        title: r?.ligado ? "Cobrança na conta da academia ligada" : "Cobrança voltou para a conta da ArkeFit",
+        title: r?.ligado ? "Cobrança na conta da academia ligada" : "Cobrança da academia desligada",
         description: r?.ligado
           ? `O aviso de pagamento foi ${r.webhook === "atualizado" ? "atualizado" : "registrado"} na conta da academia. Vale para as cobranças novas.`
-          : "As cobranças novas saem da conta da ArkeFit, com split. O aviso de pagamento da conta da academia continua, para estornos antigos.",
+          : "A academia não emite mensalidade nem avulsa até ligar de novo. O aviso de pagamento da conta da academia continua, para estornos antigos.",
       });
       void queryClient.invalidateQueries({ queryKey: ["situacao-cobranca-conta-academia", organizationId] });
     },
@@ -91,7 +89,7 @@ export function CobrancaContaAcademiaOrganizacao({ organizationId }: { organizat
   return (
     <div className="space-y-2 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={s.ligado ? "default" : "outline"}>{s.ligado ? "Na conta da academia" : "Na conta da ArkeFit (split)"}</Badge>
+        <Badge variant={s.ligado ? "default" : "outline"}>{s.ligado ? "Na conta da academia" : "Não conectada"}</Badge>
         {s.webhook_registrado_em && (
           <span className="text-xs text-muted-foreground">Aviso de pagamento registrado em {formatarDataBR(s.webhook_registrado_em)}</span>
         )}
@@ -99,12 +97,12 @@ export function CobrancaContaAcademiaOrganizacao({ organizationId }: { organizat
       <p className="text-xs text-muted-foreground">
         {s.ligado
           ? "Mensalidade e cobrança avulsa novas saem da conta Asaas da academia, sem split e sem taxa da ArkeFit. O Método segue na conta da ArkeFit."
-          : "Mensalidade e cobrança avulsa saem da conta da ArkeFit, com split para a carteira da academia. O padrão é a conta da academia: liga sozinho quando a gestão conecta a chave da conta própria, sem assinatura de plano viva na conta da ArkeFit. Ligar vale só para as cobranças novas."}
+          : "A academia ainda não emite mensalidade nem avulsa. Liga sozinho quando a gestão conecta a conta Asaas da academia (a carteira e a chave)."}
       </p>
       {bloqueio && <p className="text-xs text-warning">{bloqueio}</p>}
       {confirmando ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs">{ligar ? "Ligar e registrar o aviso de pagamento na conta da academia?" : "Voltar as cobranças novas para a conta da ArkeFit?"}</span>
+          <span className="text-xs">{ligar ? "Ligar e registrar o aviso de pagamento na conta da academia?" : "Desligar? A academia deixa de emitir mensalidade e avulsa."}</span>
           <Button size="sm" disabled={mudar.isPending} onClick={() => mudar.mutate(ligar)}>
             {mudar.isPending ? "Gravando..." : "Confirmar"}
           </Button>
@@ -114,7 +112,7 @@ export function CobrancaContaAcademiaOrganizacao({ organizationId }: { organizat
         </div>
       ) : (
         <Button size="sm" variant="outline" disabled={!!bloqueio} onClick={() => setConfirmando(true)}>
-          {ligar ? "Cobrar na conta da academia" : "Voltar para a conta da ArkeFit"}
+          {ligar ? "Cobrar na conta da academia" : "Desligar a cobrança"}
         </Button>
       )}
       <PrestadorPagamentos atendimento={false} />

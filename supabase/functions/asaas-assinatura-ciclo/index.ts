@@ -306,20 +306,25 @@ servir("asaas-assinatura-ciclo", async (req: Request) => {
       return jsonResponse({ error: "A academia ainda não configurou a conta de recebimentos." }, 422);
     }
 
-    // O repasse sai da mesma conta da criação — no Método, o negociado mais a
-    // taxa de processamento; no plano, só a taxa. Recalcular aqui é o ponto:
-    // é o valor que muda quando o preço muda, e é ele que define o split. Na
-    // conta da academia não há repasse nem split: ela recebe o valor inteiro.
+    // A mensalidade da academia não tem divisão: ela recebe o valor inteiro, na
+    // conta dela. A que ficou na conta da ArkeFit não muda de valor.
+    if (tipo === "plano" && conta.nome !== "academia") {
+      return jsonResponse(
+        { error: "Esta mensalidade ainda está na conta da ArkeFit. Cancele a matrícula e faça de novo pela conta da academia, com o valor novo." },
+        409,
+      );
+    }
+
+    // No Método, o repasse sai da mesma conta da criação. Recalcular aqui é o
+    // ponto: é o valor que muda quando o preço muda, e é ele que define o split.
     const { data: repasseCalculado } =
-      conta.nome === "academia"
+      tipo === "plano"
         ? { data: 0 }
-        : tipo === "metodo"
-          ? await admin.rpc("repasse_arke", {
-              _organization_id: org.id,
-              _valor_cobrado: valor,
-              _nivel_atacado: (assinatura as { nivel_atacado?: string }).nivel_atacado,
-            })
-          : await admin.rpc("arke_taxa_processamento", { _valor: valor });
+        : await admin.rpc("repasse_arke", {
+            _organization_id: org.id,
+            _valor_cobrado: valor,
+            _nivel_atacado: (assinatura as { nivel_atacado?: string }).nivel_atacado,
+          });
     if (repasseCalculado === null || repasseCalculado === undefined) {
       return jsonResponse(
         { error: "Esta academia ainda não tem o repasse do Método negociado. Configure em Visão Master → ficha da organização." },

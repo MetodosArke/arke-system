@@ -39,8 +39,9 @@ Na ficha, **Conta das cobranças**: a mensalidade e a avulsa **novas** saem da c
 
 - **É o padrão desde 13/10/2026:** liga sozinho quando a gestão conecta a chave da conta própria (na etapa Recebimentos da configuração, ou em Financeiro → Notas fiscais), conferida contra a carteira. Não há o que fazer na ficha para a academia nova.
 - Ligar registra o aviso de pagamento (webhook) na conta da academia, com um token só dela, e fica na Auditoria (quem conectou a chave, ou quem ligou pela ficha).
-- É recusado enquanto houver assinatura de plano viva na conta da ArkeFit para a academia (a ficha diz quantas): o modo não migra assinatura. Essa academia continua com a divisão e a taxa de processamento na mensalidade até a passagem, feita à mão: a conta própria aberta e conectada, as assinaturas antigas encerradas, e a ficha liga.
-- Na ficha, a ArkeFit, com as duas etapas, liga de novo (registra o aviso outra vez) ou volta para a conta da ArkeFit, que é recusado com assinatura ou avulsa em aberto na conta da academia.
+- A ArkeFit não cobra taxa de processamento: o contrato com o Asaas não deixa cobrar do cliente final pelo serviço de pagamento. No Método, a tarifa do Asaas sai da parte da ArkeFit, e o repasse negociado já precisa contar com ela.
+- Sem a conta conectada, a academia não emite mensalidade nem avulsa. Ligar é recusado se ainda houver assinatura de plano viva na conta da ArkeFit.
+- Na ficha, a ArkeFit, com as duas etapas, liga de novo (registra o aviso outra vez) ou desliga, o que é recusado com assinatura ou avulsa em aberto na conta da academia. Desligada, a academia para de emitir.
 
 ## 3. Mensalidade B2B
 

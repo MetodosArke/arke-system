@@ -11,7 +11,7 @@ import {
 } from "./fluxo.ts";
 import { servir } from "../_shared/servir.ts";
 import { resumoDoErro } from "../_shared/resumoDoErro.ts";
-import { contaDaLinha, contaParaNovaCobranca, divisaoDaCobranca } from "../_shared/contaCobranca.ts";
+import { contaDaLinha, SEM_CONTA_DA_ACADEMIA } from "../_shared/contaCobranca.ts";
 import { contaDaCobranca, lembrarClienteDaAcademia } from "../_shared/contaDaAcademia.ts";
 
 const corsHeaders = {
@@ -27,7 +27,7 @@ const jsonResponse = (body: unknown, status = 200) =>
 // diária, produto. Ver a migration 20261276010000 para o desenho.
 //
 // Três ações:
-//   criar     — valida, grava a linha e emite no Asaas com split para a academia;
+//   criar     — valida, grava a linha e emite na conta Asaas da academia;
 //   cancelar  — remove no Asaas e marca cancelada (a já paga não se cancela);
 //   reemitir  — para a emissão que não se confirmou (rede, tempo): procura a
 //               cobrança pela referência antes de criar, então nunca duplica.
@@ -35,11 +35,9 @@ const jsonResponse = (body: unknown, status = 200) =>
 // Só a gestão e a recepção da academia do aluno emitem e cancelam: é quem
 // lida com dinheiro na academia, a mesma regra da situação do aluno.
 //
-// A conta: com `organizations.cobranca_conta_academia` desligado (o padrão),
-// a cobrança sai da conta da ArkeFit com split para a academia, como sempre.
-// Ligado, a cobrança nova sai da conta Asaas da academia, sem split e sem a
-// taxa de processamento. Cancelar e reemitir vão à conta onde a linha nasceu
-// (`conta_asaas`), qualquer que seja o modo de hoje.
+// A conta: a cobrança nova sai sempre da conta Asaas da academia, sem split e
+// sem taxa da ArkeFit; sem a conta conectada, recusa. Cancelar e reemitir vão à
+// conta onde a linha nasceu (`conta_asaas`).
 
 const PAPEIS_QUE_COBRAM = ["gestor", "recepcao"];
 
@@ -262,37 +260,18 @@ servir("asaas-cobranca-avulsa", async (req: Request) => {
       );
     }
 
-    // A conta da cobrança nova: a da ArkeFit, ou a da academia com o modo
-    // ligado. Aberta antes de gravar a linha, para a chave que falta ou é de
-    // outra conta parar aqui, e não numa linha que depois se desfaz.
+    // A avulsa é da academia e sai da conta dela, pelo valor inteiro. A conta
+    // é aberta antes de gravar a linha, para a chave que falta ou é de outra
+    // conta parar aqui, e não numa linha que depois se desfaz.
+    if (org.cobranca_conta_academia !== true) return jsonResponse({ error: SEM_CONTA_DA_ACADEMIA }, 422);
     const conta = await contaDaCobranca(
       admin,
       ambiente,
       org,
-      contaParaNovaCobranca("avulsa", org.cobranca_conta_academia as boolean | null),
+      "academia",
       { conferirCarteira: true },
     );
     if ("erro" in conta) return jsonResponse({ error: conta.erro }, conta.status);
-
-    // Na conta da ArkeFit, o mesmo split da mensalidade: a academia recebe o
-    // valor menos a taxa de processamento, que fica com a ArkeFit para cobrir
-    // a taxa do Asaas. Na conta da academia, não há taxa nem split.
-    let taxaArke: number | null = null;
-    if (conta.nome === "arkefit") {
-      const { data: taxa, error: taxaError } = await admin.rpc("arke_taxa_processamento", { _valor: pedido.valor });
-      if (taxaError || taxa === null || taxa === undefined) {
-        console.error("Taxa de processamento indisponível", taxaError?.code);
-        return jsonResponse({ error: "Não foi possível calcular a taxa de processamento." }, 500);
-      }
-      taxaArke = Number(taxa);
-    }
-    const divisao = divisaoDaCobranca(conta.nome, pedido.valor, taxaArke, org.asaas_wallet_id as string);
-    if ("erro" in divisao) return jsonResponse({ error: divisao.erro }, 500);
-    const repasse = divisao.repasse;
-    const liquido = divisao.liquido;
-    if (liquido <= 0) {
-      return jsonResponse({ error: `O valor não cobre a taxa de processamento (${repasse.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}).` }, 422);
-    }
 
     // A linha nasce antes do Asaas: é o id dela que vai na referência.
     const { data: criada, error: insertError } = await admin
@@ -304,8 +283,8 @@ servir("asaas-cobranca-avulsa", async (req: Request) => {
         descricao: pedido.descricao,
         valor: pedido.valor,
         vencimento: pedido.vencimento,
-        valor_repasse_arke: repasse,
-        valor_liquido_academia: liquido,
+        valor_repasse_arke: 0,
+        valor_liquido_academia: pedido.valor,
         conta_asaas: conta.nome,
         criada_por: callerId,
       })
@@ -322,8 +301,8 @@ servir("asaas-cobranca-avulsa", async (req: Request) => {
       valor: pedido.valor,
       vencimento: pedido.vencimento,
       descricao: `${org.nome} — ${pedido.descricao}`,
-      walletAcademia: divisao.split ? divisao.split[0].walletId : null,
-      valorLiquidoAcademia: liquido,
+      walletAcademia: null,
+      valorLiquidoAcademia: pedido.valor,
     });
     if (!r.ok) {
       if (r.definitivo) {
@@ -342,7 +321,7 @@ servir("asaas-cobranca-avulsa", async (req: Request) => {
       );
     }
     await registrarEmissao(admin, criada.id, r.cobranca);
-    if (conta.nome === "academia" && r.cobranca.customer) {
+    if (r.cobranca.customer) {
       await lembrarClienteDaAcademia(admin, { alunoId, organizationId, ambiente: conta.ambiente, customerId: r.cobranca.customer });
     }
     return jsonResponse({
@@ -350,8 +329,8 @@ servir("asaas-cobranca-avulsa", async (req: Request) => {
       conta: conta.nome,
       cobranca_id: criada.id,
       invoice_url: r.cobranca.invoiceUrl ?? null,
-      valor_liquido_academia: liquido,
-      valor_repasse_arke: repasse,
+      valor_liquido_academia: pedido.valor,
+      valor_repasse_arke: 0,
     });
   } catch (error) {
     console.error("asaas-cobranca-avulsa error", resumoDoErro(error));
