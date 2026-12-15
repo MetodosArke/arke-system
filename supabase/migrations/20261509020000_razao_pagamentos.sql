@@ -31,11 +31,12 @@ create table public.razao_lancamentos (
   origem_tabela text not null check (origem_tabela in ('mensalidades', 'cobrancas_avulsas', 'pagamentos', 'cobrancas_b2b')),
   origem_id uuid not null,
   evento text not null check (evento in ('emitida', 'confirmada', 'estornada', 'cancelada', 'taxa_ajuste', 'ajuste_conciliacao')),
+  provedor_ref text,
   criado_em timestamptz not null default now(),
   unique (origem_tabela, origem_id, evento, conta_id)
 );
 comment on table public.razao_lancamentos is
-  'Pernas do razão: positivo = débito, negativo = crédito. Imutável (correção por estorno); cada transacao_id soma zero.';
+  'Pernas do razão: positivo = débito, negativo = crédito. Imutável (correção por estorno); cada transacao_id soma zero. provedor_ref = o id da cobrança ou do movimento no provedor, guardado aqui porque a linha de origem pode sair do banco e o razão fica.';
 create index idx_razao_lancamentos_conta on public.razao_lancamentos (conta_id, competencia);
 create index idx_razao_lancamentos_transacao on public.razao_lancamentos (transacao_id);
 create index idx_razao_lancamentos_origem on public.razao_lancamentos (origem_tabela, origem_id);
@@ -196,7 +197,7 @@ begin
       ('arkefit', 'taxas_provedor', t),
       ('arkefit', case when p_origem = 'pagamentos' then 'receita_metodo' else 'repasse_a_receber' end, -r),
       ('academia', 'saldo_provedor', l),
-      ('academia', case when p_origem = 'cobrancas_avulsas' then 'receita_avulsa' else 'receita_mensalidade' end, -l)
+      ('academia', case p_origem when 'cobrancas_avulsas' then 'receita_avulsa' when 'pagamentos' then 'receita_repasse_metodo' else 'receita_mensalidade' end, -l)
     ) p(a, b, c) where c <> 0;
     return;
   end if;
@@ -273,7 +274,16 @@ begin
       end if;
     end if;
 
-    v_competencia := coalesce(c.vencimento, current_date);
+    -- Cada evento entra no mês em que aconteceu: a receita emitida, no vencimento; o dinheiro,
+    -- no dia do pagamento; o estorno e o cancelamento, hoje (o cancelamento de cobrança que ainda
+    -- vai vencer desfaz a receita no mês dela). Antes tudo ia para o mês do vencimento, e o estorno
+    -- de janeiro mudava o dezembro já entregue ao contador.
+    -- ponytail: na carga inicial, o estorno e o cancelamento antigos entram no dia da carga.
+    v_competencia := case p_evento
+      when 'emitida' then coalesce(c.vencimento, current_date)
+      when 'cancelada' then case when v_confirmada_antes then current_date else greatest(c.vencimento, current_date) end
+      when 'estornada' then current_date
+      else coalesce(c.data_pagamento::date, current_date) end;
     v_liquidado := case when p_evento in ('confirmada', 'taxa_ajuste') then coalesce(c.data_pagamento::timestamptz, now()) end;
 
     -- Confere a soma antes de gravar: a trava adiada roda no commit, fora deste bloco,
@@ -282,12 +292,16 @@ begin
       raise exception 'pernas não somam zero' using errcode = 'P0001';
     end if;
 
+    -- Uma linha por conta: o estorno desfaz a emitida e a confirmada juntas, e as duas passam por
+    -- a_receber. Sem somar, a segunda batia no unique e o estorno inteiro ia para razao_falhas.
     for p in
-      select * from public.razao_pernas(p_tabela, p_evento, c.valor, c.taxa, c.liquido, c.repasse, c.conta, v_fora, v_confirmada_antes)
+      select x.dono, x.tipo, sum(x.centavos)::bigint as centavos
+        from public.razao_pernas(p_tabela, p_evento, c.valor, c.taxa, c.liquido, c.repasse, c.conta, v_fora, v_confirmada_antes) x
+       group by x.dono, x.tipo having sum(x.centavos) <> 0
     loop
-      insert into public.razao_lancamentos (transacao_id, conta_id, valor_centavos, competencia, liquidado_em, origem_tabela, origem_id, evento)
+      insert into public.razao_lancamentos (transacao_id, conta_id, valor_centavos, competencia, liquidado_em, origem_tabela, origem_id, evento, provedor_ref)
       values (v_transacao, public.razao_conta(case when p.dono = 'arkefit' then null else c.organization_id end, p.tipo),
-              p.centavos, v_competencia, v_liquidado, p_tabela, p_id, p_evento);
+              p.centavos, v_competencia, v_liquidado, p_tabela, p_id, p_evento, c.asaas_payment_id);
     end loop;
   exception when others then
     -- O razão é espelho: perder o lançamento é melhor que perder o pagamento.

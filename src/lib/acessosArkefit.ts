@@ -312,7 +312,9 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   // a escrita é só pelas RPCs, que conferem acesso_arkefit(financeiro).
   "from:razao_saldos": { area: "financeiro", motivo: TABELA },
   "from:razao_pendencias": { area: "financeiro", motivo: TABELA },
+  "from:razao_fechamentos": { area: "financeiro", motivo: TABELA },
   "rpc:razao_balancete": { area: "financeiro" },
+  "rpc:razao_fechar_mes": { area: "financeiro" },
   "rpc:razao_pendencia_assumir": { area: "financeiro" },
   "rpc:razao_pendencia_fechar": { area: "financeiro" },
   "fn:asaas-taxa-implantacao": { area: "financeiro" },

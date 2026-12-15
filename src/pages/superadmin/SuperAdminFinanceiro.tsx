@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Landmark, Download, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Landmark, Download, AlertTriangle, CheckCircle2, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +14,7 @@ import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { reais } from "@/lib/numeros";
 import { todasAsLinhas } from "@/lib/paginar";
 import { formatarDataBR, hojeBrasilia, inicioDoMesBrasilia } from "@/lib/dataBrasilia";
-import { centavosDoAjuste, conferirBalancete, linhasDoBalancete, rotuloConta, saldoParaLeitura, type LinhaBalancete } from "@/lib/balancete";
+import { centavosDoAjuste, conferirBalancete, linhasDoBalancete, rotuloConta, saldoParaLeitura, separarPorDono, type LinhaBalancete } from "@/lib/balancete";
 import { useToast } from "@/hooks/use-toast";
 import { baixarCsv } from "@/lib/exportarPlanilha";
 
@@ -35,6 +35,9 @@ const ROTULO_DESFECHO: Record<string, string> = {
   explicado: "Explicado",
   resolvido_no_provedor: "Resolvido no Asaas",
 };
+
+/** Para onde vai a contrapartida do ajuste; as mesmas que razao_pendencia_fechar aceita. */
+const CONTAS_DO_AJUSTE = ["taxas_provedor", "despesas_provedor", "transferencias", "ajustes_conciliacao"];
 
 const centavosEmReais = (c: number | null | undefined) => reais((c ?? 0) / 100);
 
@@ -170,6 +173,9 @@ function Pendencias() {
                   {p.organization_id ? "Conta da academia" : "Conta da ArkeFit"} · {p.referencia}
                   {p.acao ? ` · ação: ${p.acao}` : ""}
                 </p>
+                <span className="mt-2 inline-flex rounded-md border px-3 py-1.5 text-sm font-medium text-primary">
+                  {p.fechada_em ? "Ver o desfecho" : "Resolver"}
+                </span>
               </button>
             </li>
           ))}
@@ -188,6 +194,7 @@ function DialogoPendencia({ pendencia, onFechar }: { pendencia: Pendencia; onFec
   const [desfecho, setDesfecho] = useState<string>("explicado");
   const [texto, setTexto] = useState("");
   const [ajuste, setAjuste] = useState("");
+  const [conta, setConta] = useState("ajustes_conciliacao");
   const [proxima, setProxima] = useState("");
   const fechada = !!pendencia.fechada_em;
 
@@ -207,12 +214,13 @@ function DialogoPendencia({ pendencia, onFechar }: { pendencia: Pendencia; onFec
   });
 
   const fechar = useMutation({
-    mutationFn: async (d: { desfecho: string; texto: string; ajuste: number | null; proxima: string }) => {
+    mutationFn: async (d: { desfecho: string; texto: string; ajuste: number | null; conta: string; proxima: string }) => {
       const { error } = await supabase.rpc("razao_pendencia_fechar", {
         _pendencia: pendencia.id,
         _desfecho: d.desfecho,
         _texto: d.texto,
         _ajuste_centavos: d.ajuste ?? undefined,
+        _conta: d.conta,
         _proxima_checagem: d.proxima || undefined,
       });
       if (error) throw error;
@@ -268,13 +276,30 @@ function DialogoPendencia({ pendencia, onFechar }: { pendencia: Pendencia; onFec
                 </SelectContent>
               </Select>
               {desfecho === "ajustado" && (
-                <Input
-                  aria-label="Valor do ajuste no saldo do Asaas (negativo diminui)"
-                  placeholder="Ajuste em R$ (negativo diminui o saldo)"
-                  inputMode="decimal"
-                  value={ajuste}
-                  onChange={(e) => setAjuste(e.target.value)}
-                />
+                <>
+                  <Input
+                    aria-label="Valor do ajuste no saldo do Asaas (negativo diminui)"
+                    placeholder="Ajuste em R$ (negativo diminui o saldo)"
+                    inputMode="decimal"
+                    value={ajuste}
+                    onChange={(e) => setAjuste(e.target.value)}
+                  />
+                  <div className="text-sm">
+                    <span className="mb-1 block text-muted-foreground">Lançar contra a conta</span>
+                    <Select value={conta} onValueChange={setConta}>
+                      <SelectTrigger aria-label="Conta do ajuste">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CONTAS_DO_AJUSTE.map((c) => (
+                          <SelectItem key={c} value={c}>
+                            {c === "ajustes_conciliacao" ? "Sem classificação (ajustes de conciliação)" : rotuloConta(c)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </>
               )}
               <Textarea aria-label="Motivo do desfecho" placeholder="Por que fecha assim" value={texto} onChange={(e) => setTexto(e.target.value)} />
               <label className="block text-sm">
@@ -296,6 +321,7 @@ function DialogoPendencia({ pendencia, onFechar }: { pendencia: Pendencia; onFec
                   desfecho,
                   texto,
                   ajuste: desfecho === "ajustado" ? centavosDoAjuste(ajuste) : null,
+                  conta,
                   proxima,
                 })
               }
@@ -310,6 +336,9 @@ function DialogoPendencia({ pendencia, onFechar }: { pendencia: Pendencia; onFec
 }
 
 function Fechamento() {
+  const { toast } = useToast();
+  const qc = useQueryClient();
+  const [confirmando, setConfirmando] = useState(false);
   const [mes, setMes] = useState(inicioDoMesBrasilia().slice(0, 7));
   const consulta = useQuery({
     queryKey: ["financeiro-razao-balancete", mes],
@@ -319,10 +348,40 @@ function Fechamento() {
       return (data ?? []) as LinhaBalancete[];
     },
   });
+  const situacao = useQuery({
+    queryKey: ["financeiro-razao-fechamentos"],
+    queryFn: async () => {
+      const [ultimo, abertas] = await Promise.all([
+        supabase.from("razao_fechamentos").select("mes, fechado_em, pendencias_abertas").order("mes", { ascending: false }).limit(1),
+        supabase.from("razao_pendencias").select("id", { count: "exact", head: true }).is("fechada_em", null),
+      ]);
+      if (ultimo.error) throw ultimo.error;
+      if (abertas.error) throw abertas.error;
+      return { ultimo: ultimo.data[0] ?? null, abertas: abertas.count ?? 0 };
+    },
+  });
+  const fecharMes = useMutation({
+    mutationFn: async (m: string) => {
+      const { error } = await supabase.rpc("razao_fechar_mes", { _mes: `${m}-01`, _ciente: true });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: "Mês fechado", description: "O que chegar depois entra no mês aberto." });
+      setConfirmando(false);
+      qc.invalidateQueries({ queryKey: ["financeiro-razao-fechamentos"] });
+      qc.invalidateQueries({ queryKey: ["financeiro-razao-balancete"] });
+    },
+    onError: (e: Error) => toast({ title: "Não foi possível fechar o mês", description: e.message, variant: "destructive" }),
+  });
   const linhas = consulta.data ?? [];
   const erros = conferirBalancete(linhas);
+  const { arkefit, academias } = separarPorDono(linhas);
+  const ultimoFechado = situacao.data?.ultimo?.mes.slice(0, 7) ?? "";
+  const fechado = !!ultimoFechado && mes <= ultimoFechado;
+  const terminou = !!mes && mes < hojeBrasilia().slice(0, 7);
+  const abertas = situacao.data?.abertas ?? 0;
 
-  const baixar = () => baixarCsv(`arkefit-balancete-${mes}.csv`, linhasDoBalancete(`${mes}-01`, linhas));
+  const baixar = (nome: string, parte: LinhaBalancete[]) => baixarCsv(`${nome}-${mes}.csv`, linhasDoBalancete(`${mes}-01`, parte));
 
   return (
     <div className="space-y-3">
@@ -331,10 +390,65 @@ function Fechamento() {
           <span className="mb-1 block font-medium">Competência</span>
           <Input type="month" value={mes} onChange={(e) => setMes(e.target.value)} className="w-52" />
         </label>
-        <Button size="sm" onClick={baixar} disabled={linhas.length === 0 || erros.length > 0}>
-          <Download className="mr-1.5 h-4 w-4" aria-hidden="true" /> Baixar CSV para o contador
+        <Button size="sm" onClick={() => baixar("arkefit-balancete", arkefit)} disabled={arkefit.length === 0 || erros.length > 0}>
+          <Download className="mr-1.5 h-4 w-4" aria-hidden="true" /> CSV da ArkeFit (contador)
         </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => baixar("academias-balancete", academias)}
+          disabled={academias.length === 0 || erros.length > 0}
+        >
+          <Download className="mr-1.5 h-4 w-4" aria-hidden="true" /> CSV das academias (conferência)
+        </Button>
+        {situacao.data && terminou && !fechado && (
+          <Button size="sm" variant="outline" disabled={!consulta.isSuccess || erros.length > 0} onClick={() => setConfirmando(true)}>
+            <Lock className="mr-1.5 h-4 w-4" aria-hidden="true" /> Fechar o mês
+          </Button>
+        )}
       </div>
+      {situacao.isError ? (
+        <ErroAoCarregar oQue="a situação do fechamento" onTentarDeNovo={() => situacao.refetch()} tentando={situacao.isFetching} />
+      ) : (
+        situacao.data && (
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            {fechado && <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            {fechado
+              ? "Mês fechado: estes números não mudam mais. O que chegou depois entrou no mês aberto."
+              : terminou
+                ? "Mês aberto: um lançamento atrasado ainda pode mudar estes números."
+                : "Mês em andamento: só dá para fechar depois que ele terminar."}
+          </p>
+        )
+      )}
+      {confirmando && (
+        <Dialog open onOpenChange={(o) => !o && setConfirmando(false)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Fechar {mes.split("-").reverse().join("/")}?</DialogTitle>
+            </DialogHeader>
+            <p className="text-sm">
+              O fechamento não se desfaz e vale também para os meses anteriores. Estorno, taxa ou ajuste que chegar depois entra no
+              mês aberto.
+            </p>
+            {abertas > 0 && (
+              <p role="alert" className="flex items-start gap-1.5 text-sm text-warning">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                {abertas === 1 ? "Há 1 pendência aberta" : `Há ${abertas} pendências abertas`}. O ideal é resolver antes de mandar ao
+                contador.
+              </p>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setConfirmando(false)}>
+                Voltar
+              </Button>
+              <Button disabled={fecharMes.isPending} onClick={() => fecharMes.mutate(mes)}>
+                {abertas > 0 ? "Fechar mesmo assim" : "Fechar o mês"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
       {consulta.isError ? (
         <ErroAoCarregar oQue="o balancete" onTentarDeNovo={() => consulta.refetch()} tentando={consulta.isFetching} />
       ) : consulta.isLoading ? (

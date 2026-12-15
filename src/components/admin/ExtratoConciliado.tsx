@@ -6,6 +6,7 @@ import { ErroAoCarregar } from "@/components/ErroAoCarregar";
 import { reais } from "@/lib/numeros";
 import { formatarDataBR } from "@/lib/dataBrasilia";
 import { todasAsLinhas } from "@/lib/paginar";
+import { PrestadorPagamentos } from "@/components/pagamento/PrestadorPagamentos";
 import { rotuloConta, saldoParaLeitura } from "@/lib/balancete";
 
 /**
@@ -68,6 +69,7 @@ export function ExtratoConciliado({ organizationId }: { organizationId: string }
         ) : (
           <p className="text-xs text-muted-foreground">A primeira conferência com o Asaas sai amanhã cedo.</p>
         )}
+        <PrestadorPagamentos />
       </CardContent>
     </Card>
   );

@@ -872,4 +872,19 @@ Branch `razao-pagamentos`, sem subir: a migration `20261510020000` não foi apli
 - **Defeitos que a prévia mostrou:** a academia fictícia entrava nos saldos e no balancete que vai ao contador (`razao_saldos` e `razao_balancete` agora pulam `organizations.ficticia`; a academia segue vendo o dela em `razao_extrato_academia`); a receita, credora no razão, aparecia negativa para o gestor (`saldoParaLeitura`; o balancete mantém o sinal contábil, com legenda); as colunas do balancete colavam no celular; a próxima checagem não tinha rótulo visível.
 - **Conferido:** 1.798 lançamentos na carga inicial, soma zero, 0 falhas; o balancete devolve 0 linhas para o gestor e para o sócio sem as duas etapas; no exemplo, 1.811 lançamentos, débitos iguais aos créditos nos 4 meses, 4 pendências abertas; computador e celular sem rolagem lateral da página; fechar a pendência a leva para Fechadas (resposta simulada na prévia; a RPC foi provada no banco em 14/12). Sem cobrança real até hoje, o Financeiro de produção nasce vazio.
 
+### Revisão contábil do razão, antes de subir (15/12/2026)
+
+Uma revisão feita com o Gemini, conferida no código. Como nada foi aplicado, as correções entraram nas próprias migrations.
+
+- **O estorno não entrava no razão** (defeito achado na conferência, fora da revisão): ele desfaz a emitida e a confirmada juntas, as duas passam por `a_receber`, e a segunda linha batia no `unique` (23505). O lançamento inteiro ia para `razao_falhas`. `razao_lancar` agora soma por conta antes de gravar. Os testes não pegavam porque conferiam as pernas sem gravar.
+- **O mês de cada evento:** tudo ia para o mês do vencimento, e o estorno de janeiro mudava dezembro. Agora a receita emitida fica no vencimento, o dinheiro no dia do pagamento, e o estorno no dia em que acontece.
+- **Fechamento do mês** (`razao_fechamentos`, `razao_fechar_mes`): não se desfaz e fecha os anteriores. O que chega depois entra no primeiro mês aberto, por um gatilho só, venha de onde vier. Pendência aberta avisa e pede confirmação, não impede.
+- **O repasse do Método** tem conta própria na academia (`receita_repasse_metodo`); entrava como mensalidade.
+- **`provedor_ref`:** o id da cobrança ou do movimento no Asaas fica no lançamento. O da transferência era só um md5, sem volta.
+- **Telas:** um CSV da ArkeFit e outro das academias; "Resolver" nas pendências e a conta do ajuste (taxa, tarifa, transferência ou sem classificação); o prestador no extrato da academia; "Recebido fora da plataforma".
+- **Não entrou, de propósito:** a receita bruta do Método na ArkeFit (a responsabilidade fiscal segue o split); e a conta digital com a marca, a antecipação e a compensação de chargeback, que dependem do parceiro, do contrato e do advogado.
+- **Para o contador:** a receita da ArkeFit entra no pagamento e a da academia na emissão. Ele confirma se o critério serve.
+
+**Conferido:** em transação desfeita contra a produção, com nada sobrando no banco: antes, o estorno caía em 23505; depois, cobrança que vence em novembro, paga e estornada em dezembro, deixa só a receita em novembro e zera no total; mês fechado idêntico antes e depois de um cancelamento e de uma cobrança atrasada; fechar sem as duas etapas leva 42501, e o mês corrente, o já fechado e o com pendência sem confirmar são recusados; a transferência repetida não duplica; cada dono e cada transação somam zero. Carga de exemplo com 0 falhas. Telas no computador e no celular, com os dois CSVs baixados e conferidos.
+
 **A numeração das migrations (15/12/2026):** com o `main` trazido para a branch, os três primeiros arquivos do razão (`20261503…`) ficaram abaixo da última versão aplicada em produção, e as guardas do histórico e do RLS acusaram. Passaram a `20261509020000`, `20261509030000` e `20261509040000`, na mesma ordem e com o mesmo conteúdo. Se o `main` andar antes da publicação, conferir de novo.

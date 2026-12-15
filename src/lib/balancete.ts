@@ -25,12 +25,14 @@ export type LinhaBalancete = {
 export const ROTULO_CONTA: Record<string, string> = {
   a_receber: "A receber",
   saldo_provedor: "Saldo no Asaas",
-  caixa_fora_provedor: "Recebido fora do Asaas",
+  caixa_fora_provedor: "Recebido fora da plataforma",
   repasse_a_receber: "Repasse a receber",
   transferencias: "Transferido para o banco",
   taxas_provedor: "Taxas do Asaas",
   despesas_provedor: "Tarifas do Asaas",
   ajustes_conciliacao: "Ajustes de conciliação",
+  receita_metodo: "Receita do Método ARKE",
+  receita_repasse_metodo: "Repasse do Método ARKE",
 };
 
 export const rotuloConta = (tipo: string) =>
@@ -64,6 +66,15 @@ export function conferirBalancete(linhas: LinhaBalancete[]): string[] {
   }
   return erros;
 }
+
+/**
+ * O livro da ArkeFit e o das academias, separados: receita de academia no CSV do contador da
+ * ArkeFit viraria faturamento dela. Cada dono fecha sozinho, então cada parte também soma zero.
+ */
+export const separarPorDono = (linhas: LinhaBalancete[]) => ({
+  arkefit: linhas.filter((l) => !l.organization_id),
+  academias: linhas.filter((l) => l.organization_id),
+});
 
 /** As linhas do CSV (o baixarCsv cuida do ; das aspas e da fórmula injetada). */
 export function linhasDoBalancete(mes: string, linhas: LinhaBalancete[]): string[][] {

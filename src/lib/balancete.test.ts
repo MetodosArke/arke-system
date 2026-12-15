@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { centavosDoAjuste, centavosNoCsv, conferirBalancete, linhasDoBalancete, rotuloConta, saldoParaLeitura, type LinhaBalancete } from "./balancete";
+import { centavosDoAjuste, centavosNoCsv, conferirBalancete, linhasDoBalancete, rotuloConta, saldoParaLeitura, separarPorDono, type LinhaBalancete } from "./balancete";
 
 const linha = (p: Partial<LinhaBalancete>): LinhaBalancete => ({
   conta_id: "c",
@@ -54,7 +54,28 @@ describe("balancete do mês", () => {
     ]);
     expect(cab.slice(0, 3)).toEqual(["Competência", "Dono", "Conta"]);
     expect(l1).toEqual(["2026-12", "Academia Centro", "Saldo no Asaas", "ativo", "de cliente", "0,00", "1,00", "0,00", "1,00"]);
-    expect(rotuloConta("receita_repasse_metodo")).toBe("Receita (repasse metodo)");
+    expect(rotuloConta("receita_repasse_metodo")).toBe("Repasse do Método ARKE");
+    expect(rotuloConta("receita_avulsa")).toBe("Receita (avulsa)");
+  });
+
+  it("o CSV da ArkeFit não leva conta de academia, e cada parte fecha sozinha", () => {
+    const ls = [
+      linha({ conta_id: "a", debitos: 4900, saldo_final: 4900 }),
+      linha({ conta_id: "b", tipo: "receita_metodo", creditos: 4900, saldo_final: -4900 }),
+      linha({ conta_id: "c", organization_id: "o1", debitos: 8000, saldo_final: 8000 }),
+      linha({ conta_id: "d", organization_id: "o1", tipo: "receita_repasse_metodo", creditos: 8000, saldo_final: -8000 }),
+    ];
+    const { arkefit, academias } = separarPorDono(ls);
+    expect(arkefit.map((l) => l.conta_id)).toEqual(["a", "b"]);
+    expect(academias.map((l) => l.conta_id)).toEqual(["c", "d"]);
+    expect(conferirBalancete(arkefit)).toEqual([]);
+    expect(conferirBalancete(academias)).toEqual([]);
+  });
+
+  it("o estorno soma por conta antes de gravar (o unique recusava a segunda linha de a_receber)", () => {
+    const sql = readFileSync("supabase/migrations/20261509020000_razao_pagamentos.sql", "utf8");
+    const lancar = sql.slice(sql.indexOf("function public.razao_lancar("), sql.indexOf("-- ── 6. Gatilhos"));
+    expect(lancar).toMatch(/group by x\.dono, x\.tipo having sum\(x\.centavos\) <> 0/);
   });
 
   it("a receita, credora no razão, é lida positiva fora do balancete; as outras contas não mudam", () => {

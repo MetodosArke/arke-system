@@ -88,7 +88,7 @@ export function pernas(c: Cobranca, e: Evento): Perna[] {
       { dono: "arkefit", tipo: "taxas_provedor", centavos: T },
       { dono: "arkefit", tipo: c.origem === "pagamentos" ? "receita_metodo" : "repasse_a_receber", centavos: -R },
       { dono: "academia", tipo: "saldo_provedor", centavos: L },
-      { dono: "academia", tipo: receita(c.origem === "pagamentos" ? "mensalidades" : c.origem), centavos: -L },
+      { dono: "academia", tipo: c.origem === "pagamentos" ? "receita_repasse_metodo" : receita(c.origem), centavos: -L },
     ]);
   }
 

@@ -72,10 +72,10 @@ begin
     return;
   end if;
   -- O movimento sai (negativo) do saldo no provedor e entra na contrapartida.
-  insert into public.razao_lancamentos (transacao_id, conta_id, valor_centavos, competencia, liquidado_em, origem_tabela, origem_id, evento)
+  insert into public.razao_lancamentos (transacao_id, conta_id, valor_centavos, competencia, liquidado_em, origem_tabela, origem_id, evento, provedor_ref)
   values
-    (v_transacao, public.razao_conta(p_org, 'saldo_provedor'), p_centavos, p_dia, p_dia::timestamptz, 'extrato', v_origem, v_evento),
-    (v_transacao, public.razao_conta(p_org, v_contra), -p_centavos, p_dia, p_dia::timestamptz, 'extrato', v_origem, v_evento);
+    (v_transacao, public.razao_conta(p_org, 'saldo_provedor'), p_centavos, p_dia, p_dia::timestamptz, 'extrato', v_origem, v_evento, p_movimento),
+    (v_transacao, public.razao_conta(p_org, v_contra), -p_centavos, p_dia, p_dia::timestamptz, 'extrato', v_origem, v_evento, p_movimento);
 end $$;
 revoke execute on function public.razao_lancar_movimento(uuid, text, text, bigint, date) from public, anon, authenticated;
 
@@ -230,10 +230,12 @@ end $$;
 revoke execute on function public.razao_pendencia_assumir(uuid, text, date) from public, anon;
 grant execute on function public.razao_pendencia_assumir(uuid, text, date) to authenticated;
 
--- Ajustar = lançar ajuste_conciliacao (saldo no provedor contra ajustes_conciliacao)
+-- Ajustar = lançar ajuste_conciliacao (saldo no provedor contra a conta escolhida: taxa, tarifa,
+-- transferência ou, sem classificação, ajustes_conciliacao)
 -- e fechar como "ajustado", na mesma transação. Explicado e resolvido no provedor só fecham.
 create or replace function public.razao_pendencia_fechar(
-  _pendencia uuid, _desfecho text, _texto text, _ajuste_centavos bigint default null, _proxima_checagem date default null
+  _pendencia uuid, _desfecho text, _texto text, _ajuste_centavos bigint default null, _proxima_checagem date default null,
+  _conta text default 'ajustes_conciliacao'
 ) returns void language plpgsql security definer set search_path = public as $$
 declare
   p record;
@@ -248,6 +250,9 @@ begin
   if (_desfecho = 'ajustado') <> (coalesce(_ajuste_centavos, 0) <> 0) then
     raise exception 'O desfecho "ajustado" pede o valor do ajuste, e só ele.' using errcode = '22023';
   end if;
+  if _conta is null or _conta not in ('ajustes_conciliacao', 'taxas_provedor', 'despesas_provedor', 'transferencias') then
+    raise exception 'Escolha a conta do ajuste.' using errcode = '22023';
+  end if;
   select * into p from public.razao_pendencias where id = _pendencia and fechada_em is null for update;
   if not found then
     raise exception 'Pendência não encontrada ou já fechada.' using errcode = 'P0002';
@@ -257,7 +262,7 @@ begin
     insert into public.razao_lancamentos (transacao_id, conta_id, valor_centavos, competencia, liquidado_em, origem_tabela, origem_id, evento)
     values
       (v_transacao, public.razao_conta(p.organization_id, 'saldo_provedor'), _ajuste_centavos, current_date, now(), 'razao_pendencias', p.id, 'ajuste_conciliacao'),
-      (v_transacao, public.razao_conta(p.organization_id, 'ajustes_conciliacao'), -_ajuste_centavos, current_date, now(), 'razao_pendencias', p.id, 'ajuste_conciliacao');
+      (v_transacao, public.razao_conta(p.organization_id, _conta), -_ajuste_centavos, current_date, now(), 'razao_pendencias', p.id, 'ajuste_conciliacao');
   end if;
 
   update public.razao_pendencias
@@ -265,10 +270,10 @@ begin
          responsavel = coalesce(responsavel, auth.uid()), proxima_checagem = _proxima_checagem
    where id = _pendencia;
   perform public.registrar_auditoria(auth.uid(), 'razao.pendencia_fechada', 'razao_pendencias', _pendencia, null,
-    jsonb_build_object('desfecho', _desfecho, 'ajuste_centavos', _ajuste_centavos));
+    jsonb_build_object('desfecho', _desfecho, 'ajuste_centavos', _ajuste_centavos, 'conta', case when _desfecho = 'ajustado' then _conta end));
 end $$;
-revoke execute on function public.razao_pendencia_fechar(uuid, text, text, bigint, date) from public, anon;
-grant execute on function public.razao_pendencia_fechar(uuid, text, text, bigint, date) to authenticated;
+revoke execute on function public.razao_pendencia_fechar(uuid, text, text, bigint, date, text) from public, anon;
+grant execute on function public.razao_pendencia_fechar(uuid, text, text, bigint, date, text) to authenticated;
 
 -- ── 5. Leitura (segue o RLS de quem pede) ───────────────────────────────────
 create view public.razao_saldos with (security_invoker = true) as
@@ -304,3 +309,62 @@ language sql stable security invoker set search_path = public as $$
 $$;
 revoke execute on function public.razao_balancete(date) from public, anon;
 grant execute on function public.razao_balancete(date) to authenticated;
+
+-- ── 6. Fechamento do mês ────────────────────────────────────────────────────
+-- Fechar um mês fecha todos os anteriores e não se desfaz. O que chega depois (pagamento
+-- atrasado no extrato, estorno, taxa) entra no primeiro mês aberto: o gatilho leva a
+-- competência para lá, venha o lançamento de onde vier, e o balancete entregue não muda.
+create table public.razao_fechamentos (
+  mes date primary key check (mes = date_trunc('month', mes)::date),
+  fechado_por uuid references auth.users(id) on delete set null,
+  fechado_em timestamptz not null default now(),
+  pendencias_abertas integer not null default 0
+);
+comment on table public.razao_fechamentos is
+  'Meses fechados do razão, do livro inteiro (sem organization_id: exceção declarada, como plataforma_config). Só a área Financeiro lê; grava por razao_fechar_mes.';
+alter table public.razao_fechamentos enable row level security;
+revoke all on public.razao_fechamentos from anon, authenticated;
+grant select on public.razao_fechamentos to authenticated;
+create policy "leitura" on public.razao_fechamentos for select to authenticated
+  using ((select public.acesso_arkefit('financeiro')));
+create policy "duas etapas" on public.razao_fechamentos as restrictive for select to authenticated
+  using ((select public.sessao_cumpre_duas_etapas()));
+
+create or replace function public.razao_competencia_aberta() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.competencia := greatest(new.competencia, (select (max(mes) + interval '1 month')::date from public.razao_fechamentos));
+  return new;
+end $$;
+revoke execute on function public.razao_competencia_aberta() from public, anon, authenticated;
+create trigger trg_razao_competencia_aberta before insert on public.razao_lancamentos
+  for each row execute function public.razao_competencia_aberta();
+
+create or replace function public.razao_fechar_mes(_mes date, _ciente boolean default false)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  v_mes date := date_trunc('month', _mes)::date;
+  v_abertas integer;
+begin
+  if not public.acesso_arkefit('financeiro') then
+    raise exception 'Só a área Financeiro da ArkeFit fecha o mês.' using errcode = '42501';
+  end if;
+  if v_mes is null or v_mes >= date_trunc('month', current_date)::date then
+    raise exception 'Só dá para fechar um mês que já terminou.' using errcode = '22023';
+  end if;
+  -- Segura os lançamentos enquanto fecha: quem estava no meio termina antes, quem chega depois já vê o mês fechado.
+  lock table public.razao_lancamentos in share row exclusive mode;
+  if exists (select 1 from public.razao_fechamentos where mes >= v_mes) then
+    raise exception 'Este mês já está fechado.' using errcode = '22023';
+  end if;
+  select count(*) into v_abertas from public.razao_pendencias
+   where fechada_em is null and criada_em < (v_mes + interval '1 month')::date + 1;
+  if v_abertas > 0 and not coalesce(_ciente, false) then
+    raise exception 'Há % pendência(s) aberta(s) deste mês ou de antes. Resolva ou confirme que quer fechar assim mesmo.', v_abertas using errcode = '22023';
+  end if;
+  insert into public.razao_fechamentos (mes, fechado_por, pendencias_abertas) values (v_mes, auth.uid(), v_abertas);
+  perform public.registrar_auditoria(auth.uid(), 'razao.mes_fechado', 'razao_fechamentos', null, null,
+    jsonb_build_object('mes', v_mes, 'pendencias_abertas', v_abertas));
+end $$;
+revoke execute on function public.razao_fechar_mes(date, boolean) from public, anon;
+grant execute on function public.razao_fechar_mes(date, boolean) to authenticated;

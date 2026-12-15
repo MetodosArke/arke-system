@@ -39,6 +39,17 @@ export type Database = {
   }
   public: {
     Tables: {
+      razao_fechamentos: {
+        Row: {
+          fechado_em: string
+          fechado_por: string | null
+          mes: string
+          pendencias_abertas: number
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       razao_pendencias: {
         Row: {
           acao: string | null
@@ -10467,12 +10478,16 @@ export type Database = {
           tipo: string
         }[]
       }
+      razao_fechar_mes: {
+        Args: { _ciente?: boolean; _mes: string }
+        Returns: undefined
+      }
       razao_pendencia_assumir: {
         Args: { _acao: string; _pendencia: string; _prazo: string }
         Returns: undefined
       }
       razao_pendencia_fechar: {
-        Args: { _ajuste_centavos?: number; _desfecho: string; _pendencia: string; _proxima_checagem?: string; _texto: string }
+        Args: { _ajuste_centavos?: number; _conta?: string; _desfecho: string; _pendencia: string; _proxima_checagem?: string; _texto: string }
         Returns: undefined
       }
       abrir_chamado_da_consulta: {

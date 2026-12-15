@@ -49,7 +49,10 @@ describe("razão", () => {
     const c: Cobranca = { ...base, origem: "pagamentos", conta: "arkefit", valor: 129, taxa: 1.99, liquidoAcademia: 80, repasseArke: 49 };
     const p = pernas(c, "confirmada");
     expect(p).toContainEqual({ dono: "academia", tipo: "saldo_provedor", centavos: 8000 });
+    expect(p).toContainEqual({ dono: "academia", tipo: "receita_repasse_metodo", centavos: -8000 });
     expect(p).toContainEqual({ dono: "arkefit", tipo: "receita_metodo", centavos: -4900 });
+    // Cada dono fecha sozinho: é o que permite separar o CSV da ArkeFit do das academias.
+    expect(soma(p.filter((x) => x.dono === "arkefit"))).toBe(0);
     expect(soma(p)).toBe(0);
   });
   it("B2B só lança na confirmada", () => {

@@ -49,7 +49,7 @@ Só a gestão abre esta tela, porque ela junta respostas de saúde, sempre em n�
 
 Na Gestão 360°, logo abaixo do balanço, aparece o **Extrato conciliado** assim que a academia tem cobranças pelo sistema. Só a gestão vê.
 
-- Mostra o saldo de cada conta da academia no registro da ArkeFit: o que entrou, as taxas do Asaas e o que foi transferido para o banco.
+- Mostra o saldo de cada conta da academia no registro da ArkeFit: o que entrou, as taxas do Asaas e o que foi transferido para o banco. O repasse do **Método ARKE** aparece numa linha própria, separado das mensalidades, e o que você recebeu em dinheiro ou na maquininha aparece como **Recebido fora da plataforma**.
 - Todo dia cedo, a ArkeFit confere esse registro com o extrato da sua conta no Asaas. A linha de baixo diz a data da última conferência e se **bate**.
 - Se aparecer **com diferença**, você não precisa fazer nada: a equipe financeira da ArkeFit recebe a pendência e resolve com o Asaas. Se quiser saber o andamento, fale com o suporte.
 
