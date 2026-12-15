@@ -131,8 +131,7 @@ servir("metodo-assinar", async (req: Request) => {
     await admin.auth.admin.deleteUser(conta.userId).catch((e) => console.error("metodo-assinar: desfazer conta", resumoDoErro(e)));
   };
 
-  const headers = { "Content-Type": "application/json", access_token: ambiente.chave };
-  const customer = await obterOuCriarCustomer(ambiente.api, headers, {
+  const customer = await obterOuCriarCustomer(ambiente.api, ambiente.chave, {
     alunoId: conta.alunoId,
     nome: fullName,
     cpf: somenteDigitos(cpf),
@@ -143,7 +142,7 @@ servir("metodo-assinar", async (req: Request) => {
     return jsonResponse({ error: customer.erro }, 502);
   }
   const primeiroVencimento = hojeBrasilia();
-  const resultado = await criarOuAdotarAssinatura(ambiente.api, headers, {
+  const resultado = await criarOuAdotarAssinatura(ambiente.api, ambiente.chave, {
     customerId: customer.id,
     referencia: `metodo:${conta.alunoId}`,
     valorCobrado: valor,
@@ -185,8 +184,9 @@ servir("metodo-assinar", async (req: Request) => {
 
   // O link da primeira mensalidade (PIX, boleto ou cartão, a pessoa escolhe no Asaas).
   const pagamentos = await chamarAsaas<{ data?: { invoiceUrl?: string }[] }>(
-    `${ambiente.api}/payments?subscription=${encodeURIComponent(assinatura.id)}&limit=1`,
-    { headers },
+    ambiente,
+    "GET",
+    `/payments?subscription=${encodeURIComponent(assinatura.id)}&limit=1`,
   );
   const pagamentoUrl = pagamentos.ok ? pagamentos.corpo?.data?.[0]?.invoiceUrl ?? null : null;
   if (!pagamentoUrl) console.error("metodo-assinar: link da primeira cobrança não veio", pagamentos.status);

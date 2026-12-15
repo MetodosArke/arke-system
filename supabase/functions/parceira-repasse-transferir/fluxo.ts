@@ -8,6 +8,8 @@
  * travado, uma reserva por vez). Aqui mora só a conversa com o gateway.
  */
 
+import { chamarAsaas } from "../_shared/pagamentos/asaas.ts";
+
 export type TipoChavePix = "CPF" | "CNPJ" | "EMAIL" | "PHONE" | "EVP";
 
 export type PedidoTransferencia = {
@@ -32,30 +34,20 @@ export function conferirPedido(p: PedidoTransferencia): string | null {
 
 export async function criarTransferenciaPix(
   api: string,
-  headers: Record<string, string>,
+  chave: string,
   p: PedidoTransferencia,
 ): Promise<{ ok: true; transferencia: TransferenciaAsaas } | { ok: false; erro: string; status: number }> {
   const problema = conferirPedido(p);
   if (problema) return { ok: false, erro: problema, status: 400 };
-  const resp = await fetch(`${api}/transfers`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      value: p.valor,
-      operationType: "PIX",
-      pixAddressKey: p.chave,
-      pixAddressKeyType: p.tipo,
-      description: p.descricao.slice(0, 140),
-      externalReference: p.referencia,
-    }),
-    signal: AbortSignal.timeout(20_000),
-  });
-  let corpo: Record<string, unknown> = {};
-  try {
-    corpo = await resp.json();
-  } catch {
-    // corpo vazio
-  }
+  const resp = await chamarAsaas<Record<string, unknown>>({ api, chave }, "POST", "/transfers", {
+    value: p.valor,
+    operationType: "PIX",
+    pixAddressKey: p.chave,
+    pixAddressKeyType: p.tipo,
+    description: p.descricao.slice(0, 140),
+    externalReference: p.referencia,
+  }, 20_000);
+  const corpo = resp.corpo;
   if (!resp.ok || typeof corpo.id !== "string") {
     const erros = (corpo.errors as { description?: string }[] | undefined)
       ?.map((e) => e.description)

@@ -819,3 +819,88 @@ A API não permite com segurança. Para cobrar de novo, o Asaas pede o cartão i
 - `npm run check` sem erro, com as 59 funções no `deno check`. `npm run ajuda:indice` regerou o índice do assistente, e `assistente-academia` precisa ser publicada.
 - `node scripts/migracao/rotinas.mjs --escrever`: 34 rotinas no roteiro de reconstrução.
 - **Não rodou:** o sandbox do Asaas, porque nenhum cenário cobre isto (a rotina não chama o Asaas) e não havia chave de sandbox nesta sessão; a corrente real e a tela, que dependem da migration e da função publicadas.
+
+## Motor de pagamentos, degrau 2: o adaptador do Asaas (14/12/2026)
+
+Branch `razao-pagamentos`, construída sem subir: nada aplicado, publicado ou mesclado. Plano em `docs/superpowers/plans/2026-12-09-interface-provedor.md`.
+
+- **Por quê:** o Asaas falhou várias vezes em dezembro (sandbox fora do ar, carteiras bloqueadas para split, subconta que não encerra). Para escolher um provedor mais confiável, ou ter dois, a conversa com a API de cobrança precisa morar num lugar só: `supabase/functions/_shared/pagamentos/`.
+- **O que migrou:** reconciliação e cobrança avulsa (Tasks 1 e 2), B2B — assinatura, avulsa e taxa de implantação (3 e 4), cartão na assinatura (6), a tradução do aviso do webhook, `traduzirAviso` (7), e a saída do aluno (8). Cada uma deixou de ter cliente HTTP próprio; os módulos de fluxo foram para `_shared/pagamentos/` (`b2b.ts`, `implantacao.ts`, `cartao.ts`).
+- **Mudança de comportamento, uma só:** a cobrança avulsa B2B procura o cliente da academia como a assinatura (por `org:<id>`, depois CNPJ, sem o removido). Antes adotava o primeiro da busca por CNPJ, mesmo removido.
+- **Defeito que apareceu:** o cliente do adaptador só lia o nome do erro de rede de um `Error`; o `DOMException` do prazo esgotado virava "falha de rede". O teste da saída pegou; corrigido no adaptador, para todos.
+- **A trava:** `provedorUnico.guarda` — o cabeçalho `access_token` do Asaas fora do adaptador reprova, salvo a lista do que falta, que só encolhe: a Task 5 (assinaturas com split) e a 9 (repasse da parceira) esperam o Asaas liberar as carteiras para split no sandbox; nota fiscal, conta e webhook da academia são exceções de cadastro.
+- **A coluna** `organizations.provedor_pagamento` (`20261510010000`, não aplicada) aceita só `asaas`. A função do Super Admin que troca o provedor e o `provedorDa(org)` ficam para quando houver o segundo provedor: hoje não há para onde trocar.
+
+**Conferido:** testes do adaptador com Asaas falso 18, da taxa 13, da saída 38 e a guarda nova 3 (com `access_token` plantado num arquivo novo, reprovou). Sandbox: `b2b-valor`, `implantacao`, `cartao` e `anonimizar` passaram; `conta` parou na criação de subconta (403), que a ArkeFit não usa. `npm run check` sem erro (Task 3) e a suíte inteira com 2.376 testes em 294 arquivos, no fim da Task 10.
+
+## Motor de pagamentos, degrau 3: o backoffice financeiro (14/12/2026)
+
+Branch `razao-pagamentos`, sem subir: a migration `20261510020000` não foi aplicada, e nenhuma função foi publicada. Spec em `docs/superpowers/specs/2026-12-14-backoffice-financeiro-design.md`.
+
+- **Por quê:** o razão já registrava e conciliava, mas ninguém via nem agia. Toda diferença ficava num JSON em `razao_conciliacoes`. O degrau 3 dá à área Financeiro o ciclo completo (princípio 4), e é a base que os degraus 4 e 5 exigem.
+- **Pendências numa tabela própria** (`razao_pendencias`), e não em `tarefas`. A conta da ArkeFit não tem organização, e a recepção não pode ver o que é do Financeiro. Os tipos são diferença, movimento sem origem, falha de lançamento e chargeback. Uma pendência aberta por referência, por índice parcial, e a que volta depois de fechada reabre.
+- **Movimento sem cobrança:** a transferência para o banco e as tarifas (`*_FEE`) viram lançamento (`razao_lancar_movimento`), sem duplicar pelo id do movimento no Asaas. Movimento de tipo desconhecido, ou tarifa sem id, vira pendência "sem origem": não se lança às cegas. Acabou o "fora do escopo".
+- **Chargeback:** o webhook abre a disputa na contestação e fecha na reversão a favor (`traduzirAviso` ganhou `disputa`). Não mexe no razão: o dinheiro anda pelo `estornada`, como antes.
+- **Ajuste:** só pelo `razao_pendencia_fechar` com o desfecho "ajustado". O ajuste lança o saldo no provedor contra `ajustes_conciliacao` e fecha a pendência na mesma transação, com auditoria.
+- **Telas:**
+  - na Visão Master, Financeiro, com as abas Pendências, Saldos e Fechamento do mês (o CSV para o contador sai pelo `baixarCsv`, que já protege contra fórmula injetada);
+  - na Gestão 360, o Extrato conciliado, com o artigo atualizado em `relatorios-gestao.md`.
+- **Defeitos que apareceram no caminho:**
+  - o `lerReais` não aceita sinal, e o ajuste pode ser negativo (`centavosDoAjuste`);
+  - revogar o EXECUTE do PUBLIC tirava o acesso de `authenticated` às RPCs da tela;
+  - a guarda do webhook exigiu o `exigir()` na chamada nova.
+- **Ficou de fora** (ponytail): o aviso por e-mail da pendência nova (o painel basta enquanto é uma pessoa no Financeiro) e os feriados no prazo (só pula fim de semana).
+
+**Conferido:**
+- **Banco** (degraus 1 e 3 juntos, em transação desfeita):
+  - 2 pendências abertas, e repetir abre 0;
+  - a transferência gera 2 pernas que somam 0 e não repete;
+  - a disputa abre uma vez e fecha como "resolvido no provedor";
+  - quem não é do Financeiro leva 42501, e "ajustado" sem valor leva 22023;
+  - o ajuste gera 2 pernas que somam 0, e o balancete inteiro soma 0.
+- **Testes:** conciliação 10, balancete 5 e adaptador do Asaas.
+
+### Degrau 2, Tasks 5 e 9: assinaturas com split e repasse da parceira (15/12/2026)
+
+- **Por quê:** o Asaas destravou o split no sandbox (subconta nova aprovada por `POST /v3/sandbox/myAccount/approve`), e as cinco funções que esperavam por ele passaram a falar com o Asaas só pelo adaptador. Os helpers recebem a chave, não um cabeçalho montado; `provedorUnico.guarda` ficou só com as três exceções de cadastro.
+- **Defeito no caminho:** o adaptador não mandava `User-Agent`, que o ciclo da assinatura mandava; entrou (`arke-system`). O `sandbox:ciclo` falha de forma intermitente com "erro desconhecido" do Asaas no PUT com split, no código antigo também (0, 6 e 0 falhas em três rodadas).
+- **Conferido:** guardas e testes de assinatura, comissão, repasse e adaptador 56/56; `deno check` 67 funções; sandbox `assinatura` 22/22, `conta-academia`, `metodo-direto` e `parceira` verdes (a chave PIX de teste inexistente é recusada, como esperado); split de R$ 20 fixo aceito na subconta aprovada.
+
+### Prévia local do Financeiro (15/12/2026)
+
+- **Por quê local:** a prévia da Vercel usa o banco de produção, e o banco separado por branch exige o plano Pro do Supabase (a organização está no Free). As 5 migrations rodaram em transação desfeita contra a produção, e as telas da branch leram o resultado capturado. Nada foi aplicado.
+- **Defeitos que a prévia mostrou:** a academia fictícia entrava nos saldos e no balancete que vai ao contador (`razao_saldos` e `razao_balancete` agora pulam `organizations.ficticia`; a academia segue vendo o dela em `razao_extrato_academia`); a receita, credora no razão, aparecia negativa para o gestor (`saldoParaLeitura`; o balancete mantém o sinal contábil, com legenda); as colunas do balancete colavam no celular; a próxima checagem não tinha rótulo visível.
+- **Conferido:** 1.798 lançamentos na carga inicial, soma zero, 0 falhas; o balancete devolve 0 linhas para o gestor e para o sócio sem as duas etapas; no exemplo, 1.811 lançamentos, débitos iguais aos créditos nos 4 meses, 4 pendências abertas; computador e celular sem rolagem lateral da página; fechar a pendência a leva para Fechadas (resposta simulada na prévia; a RPC foi provada no banco em 14/12). Sem cobrança real até hoje, o Financeiro de produção nasce vazio.
+
+### Revisão contábil do razão, antes de subir (15/12/2026)
+
+Uma revisão feita com o Gemini, conferida no código. Como nada foi aplicado, as correções entraram nas próprias migrations.
+
+- **O estorno não entrava no razão** (defeito achado na conferência, fora da revisão): ele desfaz a emitida e a confirmada juntas, as duas passam por `a_receber`, e a segunda linha batia no `unique` (23505). O lançamento inteiro ia para `razao_falhas`. `razao_lancar` agora soma por conta antes de gravar. Os testes não pegavam porque conferiam as pernas sem gravar.
+- **O mês de cada evento:** tudo ia para o mês do vencimento, e o estorno de janeiro mudava dezembro. Agora a receita emitida fica no vencimento, o dinheiro no dia do pagamento, e o estorno no dia em que acontece.
+- **Fechamento do mês** (`razao_fechamentos`, `razao_fechar_mes`): não se desfaz e fecha os anteriores. O que chega depois entra no primeiro mês aberto, por um gatilho só, venha de onde vier. Pendência aberta avisa e pede confirmação, não impede.
+- **O repasse do Método** tem conta própria na academia (`receita_repasse_metodo`); entrava como mensalidade.
+- **`provedor_ref`:** o id da cobrança ou do movimento no Asaas fica no lançamento. O da transferência era só um md5, sem volta.
+- **Telas:** um CSV da ArkeFit e outro das academias; "Resolver" nas pendências e a conta do ajuste (taxa, tarifa, transferência ou sem classificação); o prestador no extrato da academia; "Recebido fora da plataforma".
+- **Não entrou, de propósito:** a receita bruta do Método na ArkeFit (a responsabilidade fiscal segue o split); e a conta digital com a marca, a antecipação e a compensação de chargeback, que dependem do parceiro, do contrato e do advogado.
+- **Para o contador:** a receita da ArkeFit entra no pagamento e a da academia na emissão. Ele confirma se o critério serve.
+
+**Conferido:** em transação desfeita contra a produção, com nada sobrando no banco: antes, o estorno caía em 23505; depois, cobrança que vence em novembro, paga e estornada em dezembro, deixa só a receita em novembro e zera no total; mês fechado idêntico antes e depois de um cancelamento e de uma cobrança atrasada; fechar sem as duas etapas leva 42501, e o mês corrente, o já fechado e o com pendência sem confirmar são recusados; a transferência repetida não duplica; cada dono e cada transação somam zero. Carga de exemplo com 0 falhas. Telas no computador e no celular, com os dois CSVs baixados e conferidos.
+
+**A numeração das migrations (15/12/2026):** com o `main` trazido para a branch, os três primeiros arquivos do razão (`20261503…`) ficaram abaixo da última versão aplicada em produção, e as guardas do histórico e do RLS acusaram. Passaram a `20261509020000`, `20261509030000` e `20261509040000`, na mesma ordem e com o mesmo conteúdo. Se o `main` andar antes da publicação, conferir de novo.
+
+### Publicação do Financeiro (15/12/2026)
+
+Prévia aprovada pelo responsável em 15/12/2026. Na revisão da publicação apareceram dois defeitos, corrigidos nas próprias migrations, ainda não aplicadas:
+
+- **O razão impediria apagar uma academia.** `organization_id` tinha chave `on delete restrict`, e `eliminar_organizacao` (o fim do contrato) e o `demo:recriar` falhariam. Agora não há chave: a academia real sai e o razão dela fica, por ser registro contábil sem dado pessoal ("Academia encerrada" e o começo do id nas telas). A fictícia leva o razão junto (`trg_razao_da_ficticia_sai`), o único caso em que um lançamento se apaga.
+- **Cobrança de teste entraria na receita da ArkeFit.** O filtro da fictícia olhava só o dono da conta, e o lado da ArkeFit não tem academia. Agora a academia em `trial` (sandbox) não lança nada, e a fictícia lança só o lado dela, para a demonstração ter extrato.
+
+**Conferido:** em transação desfeita contra a produção: a demonstração, com 1.798 lançamentos, é apagada e não deixa conta; a academia real é apagada e os 4 lançamentos dela ficam; apagar lançamento de academia real é recusado; B2B pago da fictícia e da academia em trial, 0 lançamentos na ArkeFit; o da real, 3 pernas; soma zero e 0 falhas. A prova do estorno e do fechamento passou de novo. As duas regras estão em `razao.test.ts`.
+
+**Publicado em 15/12/2026.** As cinco migrations, mais a `20261511010000`, e as 18 funções que usam os módulos alterados (`_shared/pagamentos/`, `clienteAsaas.ts` e a Central do assistente). O que as seções acima dizem de "não aplicada" e "sem subir" está superado.
+
+- **Defeito que só a corrente real mostrou:** a avulsa nasce sem o id do Asaas, gravado segundos depois, e o razão a tomava por recebida por fora. Ao pagar, a receita da academia entrava duas vezes (R$ 20 + R$ 15) e o "a receber" ficava aberto. A avulsa sempre passa pelo Asaas: por fora, só a mensalidade recebida na academia (`20261511010000`, `razao.test.ts`). Nenhuma cobrança real passou por isso.
+- **Taxa de processamento zerada:** as três chaves (percentual, fixa e mínima) foram a zero em Configurações em 01/12/2026, por um sócio (auditoria). Com zero, a cobrança que sai da conta da ArkeFit com split é recusada pelo Asaas ("o valor total do split excede o valor a receber"). A academia com conta própria não é afetada. Decisão do responsável.
+
+**Conferido em produção:** carga inicial com 1.798 lançamentos, todos da demonstração, soma zero, 0 falhas, nenhuma conta da ArkeFit; nenhuma tabela do razão sem RLS. As 18 funções com o `verify_jwt` do `config.toml`, 401 sem credencial, e 13 delas chamadas com a sessão do gestor de testes até a validação. A conciliação, pelo comando da rotina: 200, situação "ok" contra o Asaas de produção. Cobrança no sandbox criada e paga, com o aviso recebido pelo webhook publicado e lançada no razão; linha, lançamentos e cobrança apagados no fim. A emissão da avulsa pela função publicada não foi exercitada, pela taxa zerada.

@@ -114,7 +114,7 @@ conferir("subconta da academia aberta, com carteira própria", !!walletAcademia)
 console.log("\n=== 2. O aluno: customer com CPF ===");
 const alunoId = `aluno-sandbox-${carimbo}`;
 const cpf = gerarCpf();
-const customer = await obterOuCriarCustomer(API, H, {
+const customer = await obterOuCriarCustomer(API, CHAVE, {
   alunoId,
   nome: "Aluno de Homologação",
   cpf,
@@ -123,7 +123,7 @@ const customer = await obterOuCriarCustomer(API, H, {
 conferir("customer criado com CPF", !("erro" in customer), "erro" in customer ? customer.erro : customer.id);
 if ("erro" in customer) process.exit(1);
 
-const customerDeNovo = await obterOuCriarCustomer(API, H, {
+const customerDeNovo = await obterOuCriarCustomer(API, CHAVE, {
   alunoId, nome: "Aluno de Homologação", cpf, telefone: "11988887777",
 });
 conferir(
@@ -141,7 +141,7 @@ const LIQUIDO_ACADEMIA = Math.round((VALOR - REPASSE_ARKE) * 100) / 100;
 const referencia = `metodo:${alunoId}`;
 const hoje = hojeEmBrasilia();
 
-const criada = await criarOuAdotarAssinatura(API, H, {
+const criada = await criarOuAdotarAssinatura(API, CHAVE, {
   customerId: customer.id,
   referencia,
   valorCobrado: VALOR,
@@ -204,7 +204,7 @@ conferir(
 conferir("fatura disponível para o aluno", !!primeira?.invoiceUrl);
 
 console.log("\n=== 5. Idempotência: a segunda chamada não duplica ===");
-const segunda = await criarOuAdotarAssinatura(API, H, {
+const segunda = await criarOuAdotarAssinatura(API, CHAVE, {
   customerId: customer.id,
   referencia,
   valorCobrado: VALOR,
@@ -236,7 +236,7 @@ conferir(
   `${(listaSemFiltro.corpo?.data ?? []).length} clientes`,
 );
 
-const semCpf = await obterOuCriarCustomer(API, H, {
+const semCpf = await obterOuCriarCustomer(API, CHAVE, {
   alunoId: `aluno-sem-cpf-${carimbo}`,
   nome: "Aluno Sem CPF",
   cpf: "",
@@ -248,7 +248,7 @@ conferir(
   "erro" in semCpf ? semCpf.erro.slice(0, 60) : "devolveu um customer (PERIGO)",
 );
 
-const splitMaior = await criarOuAdotarAssinatura(API, H, {
+const splitMaior = await criarOuAdotarAssinatura(API, CHAVE, {
   customerId: customer.id,
   referencia: `metodo:teste-split-${carimbo}`,
   valorCobrado: 50,

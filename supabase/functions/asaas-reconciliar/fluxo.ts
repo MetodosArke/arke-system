@@ -1,3 +1,4 @@
+import { asaasGet as getAdaptador, listarTodas as listarAdaptador } from "../_shared/pagamentos/asaas.ts";
 /**
  * Conferência Asaas ↔ banco em lote. Sem Deno e sem Supabase, para os testes
  * exercitarem este código e não uma cópia — o mesmo critério dos outros
@@ -151,32 +152,12 @@ export function valorDiverge(asaas: number | undefined | null, banco: number | s
   return Math.abs(asaas - b) > 0.01;
 }
 
-/**
- * Lança em vez de devolver nulo. Uma versão antiga devolvia nulo, e uma chave
- * inválida no Asaas virava "0 divergências, 0 órfãs, sem erro" — a falha
- * silenciosa que a conferência existe para acabar.
- */
-export async function asaasGet<T>(api: string, chave: string, caminho: string): Promise<T> {
-  const resp = await fetch(`${api}${caminho}`, { signal: AbortSignal.timeout(20_000), headers: { access_token: chave } });
-  if (!resp.ok) throw new Error(`Asaas respondeu ${resp.status} em ${caminho.split("?")[0]}`);
-  return (await resp.json()) as T;
-}
-
-/**
- * Todas as páginas de uma listagem do Asaas, de 100 em 100. `maxPaginas` é o
- * freio contra laço sem fim (um `hasMore` que nunca vira falso): passar dele
- * lança, para a varredura registrar que não terminou em vez de fingir que sim.
- */
-export async function listarTodas<T>(api: string, chave: string, caminho: string, maxPaginas = 400): Promise<T[]> {
-  const itens: T[] = [];
-  const sep = caminho.includes("?") ? "&" : "?";
-  for (let pagina = 0; pagina < maxPaginas; pagina++) {
-    const r = await asaasGet<{ data?: T[]; hasMore?: boolean }>(api, chave, `${caminho}${sep}limit=100&offset=${pagina * 100}`);
-    itens.push(...(r.data ?? []));
-    if (!r.hasMore) return itens;
-  }
-  throw new Error(`listagem ${caminho.split("?")[0]} passou de ${maxPaginas} páginas`);
-}
+// O cliente HTTP do Asaas mora no adaptador (`_shared/pagamentos/asaas.ts`, degrau 2
+// do motor de pagamentos). Estas duas ficam com a assinatura de antes para a
+// varredura e os testes não mudarem: lançam em não-2xx e param no maxPaginas.
+export const asaasGet = <T>(api: string, chave: string, caminho: string): Promise<T> => getAdaptador<T>({ api, chave }, caminho);
+export const listarTodas = <T>(api: string, chave: string, caminho: string, maxPaginas = 400): Promise<T[]> =>
+  listarAdaptador<T>({ api, chave }, caminho, maxPaginas);
 
 /**
  * As listagens em lote que a varredura faz. `diasAtras(n)` = a data de

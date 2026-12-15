@@ -9,6 +9,7 @@ import {
   referenciaDaContaDaAcademia,
 } from "./fluxo.ts";
 import { resumoDoErro } from "../_shared/resumoDoErro.ts";
+import { traduzirAviso } from "../_shared/pagamentos/asaas.ts";
 import { hashDoTokenWebhook, iguaisEmTempoConstante } from "../_shared/webhookAcademia.ts";
 
 const jsonResponse = (body: unknown, status = 200) =>
@@ -31,29 +32,7 @@ function timingSafeEqual(a: string, b: string): boolean {
   return resultado === 0;
 }
 
-// Eventos de pagamento do Asaas que efetivamente mudam o status da assinatura/pagamento.
-// https://docs.asaas.com/docs/webhook-events
-const EVENTOS_CONFIRMADOS = new Set(["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"]);
-const EVENTOS_ATRASADOS = new Set(["PAYMENT_OVERDUE"]);
-const EVENTOS_ESTORNADOS = new Set(["PAYMENT_REFUNDED", "PAYMENT_CHARGEBACK_REQUESTED"]);
-// Cobranca **removida**, que nao e estorno de dinheiro: e o que o Asaas manda
-// para cada cobranca pendente quando a assinatura e cancelada. Tratar as duas
-// como estorno confundia "nao ha o que pagar" com "houve devolucao" — e, com a
-// condicao antiga do B2C, fazia cancelar uma assinatura BLOQUEAR o aluno.
-const EVENTOS_REMOVIDOS = new Set(["PAYMENT_DELETED"]);
-
-// Eventos que apenas **emitem** a cobrança, sem mudar o status de quem já
-// pagou ou deixou de pagar. Não entram em EVENTOS_* acima de propósito: nada
-// neles muda a situação da assinatura.
-//
-// Eles eram ignorados por completo, e isso abria o buraco que a rede de
-// segurança B2C precisa fechar. Como a linha em `pagamentos` só nascia no
-// primeiro evento que mudava status, um PAYMENT_OVERDUE perdido deixava a
-// cobrança sem linha nenhuma — e uma verificação de "venceu e ninguém
-// confirmou" não tem o que verificar se a cobrança não existe no banco.
-// Registrando a emissão como `pendente` com o vencimento do Asaas, toda
-// cobrança esperada passa a ter registro, e o vencimento vencido fala por si.
-const EVENTOS_EMITIDOS = new Set(["PAYMENT_CREATED", "PAYMENT_UPDATED"]);
+// O que cada evento do Asaas significa mora no adaptador (`traduzirAviso`).
 
 // Webhook do Asaas: recebe eventos de pagamento, registra em log de auditoria
 // (idempotente por asaas_event_id/asaas_payment_id) e atualiza pagamentos e
@@ -369,11 +348,13 @@ servir("asaas-webhook", async (req: Request) => {
     }
 
     if (asaasPaymentId) {
-      let novoStatus: "confirmado" | "atrasado" | "estornado" | "cancelado" | null = null;
-      if (EVENTOS_CONFIRMADOS.has(tipoEvento)) novoStatus = "confirmado";
-      else if (EVENTOS_ATRASADOS.has(tipoEvento)) novoStatus = "atrasado";
-      else if (EVENTOS_ESTORNADOS.has(tipoEvento)) novoStatus = "estornado";
-      else if (EVENTOS_REMOVIDOS.has(tipoEvento)) novoStatus = "cancelado";
+      const aviso = traduzirAviso(tipoEvento);
+      const novoStatus = aviso.situacao;
+      // Degrau 3: o chargeback abre (ou fecha) a pendência de disputa da área Financeiro.
+      // Não mexe no razão nem no status; se falhar, o Asaas reenvia o aviso e a pendência não se perde.
+      if (aviso.disputa) {
+        await exigir(admin.rpc("razao_disputa", { p_payment_id: asaasPaymentId, p_ganha: aviso.disputa === "ganha" }));
+      }
 
       // Cobrança B2B (ARKE cobrando a própria academia/studio, emitida via
       // asaas-emitir-cobranca-b2b) — id de pagamento nunca colide com o do
@@ -399,7 +380,7 @@ servir("asaas-webhook", async (req: Request) => {
               data_pagamento: novoStatus === "confirmado" ? dataDoPagamento : null,
             })
             .eq("id", cobrancaB2bExistente.id));
-        } else if (EVENTOS_EMITIDOS.has(tipoEvento)) {
+        } else if (aviso.emitida) {
           // Emissão fora de ordem (chegou depois do status): atualiza
           // vencimento e fatura, nunca o status — mesma regra do `soEmissao`
           // do Método ARKE, pelo mesmo motivo.
@@ -408,7 +389,7 @@ servir("asaas-webhook", async (req: Request) => {
             .update({ vencimento: vencimento ?? undefined, invoice_url: invoiceUrl ?? undefined })
             .eq("id", cobrancaB2bExistente.id));
         }
-        await concluir(novoStatus ? "cobranca_b2b_atualizada" : EVENTOS_EMITIDOS.has(tipoEvento) ? "cobranca_b2b_emitida" : "evento_ignorado");
+        await concluir(novoStatus ? "cobranca_b2b_atualizada" : aviso.emitida ? "cobranca_b2b_emitida" : "evento_ignorado");
         return jsonResponse({ ok: true });
       }
 
@@ -425,7 +406,7 @@ servir("asaas-webhook", async (req: Request) => {
           .eq("asaas_subscription_id_b2b", subscriptionB2b)
           .maybeSingle());
         if (orgB2b) {
-          const statusB2b = novoStatus ?? (EVENTOS_EMITIDOS.has(tipoEvento) ? "pendente" : null);
+          const statusB2b = novoStatus ?? (aviso.emitida ? "pendente" : null);
           if (statusB2b) {
             const tipo = String(payment.billingType ?? "UNDEFINED");
             await exigir(admin.from("cobrancas_b2b").upsert(
@@ -488,14 +469,14 @@ servir("asaas-webhook", async (req: Request) => {
           if (novoStatus === "atrasado") {
             await exigir(admin.rpc("abrir_tarefa_avulsa_atrasada", { _cobranca_id: avulsa.id }));
           }
-        } else if (EVENTOS_EMITIDOS.has(tipoEvento)) {
+        } else if (aviso.emitida) {
           // Emissão fora de ordem não mexe no status: mesma regra do `soEmissao`.
           await exigir(admin
             .from("cobrancas_avulsas")
             .update({ ...completar, vencimento: vencimento ?? undefined })
             .eq("id", avulsa.id));
         }
-        await concluir(novoStatus ? "avulsa_atualizada" : EVENTOS_EMITIDOS.has(tipoEvento) ? "avulsa_emitida" : "evento_ignorado");
+        await concluir(novoStatus ? "avulsa_atualizada" : aviso.emitida ? "avulsa_emitida" : "evento_ignorado");
         return jsonResponse({ ok: true });
       }
 
@@ -561,7 +542,7 @@ servir("asaas-webhook", async (req: Request) => {
       // emissão — cada um tem o próprio ciclo; em comum com este, só gravam
       // a taxa do gateway.
       const statusArke: "confirmado" | "atrasado" | "estornado" | "cancelado" | "pendente" | null =
-        novoStatus ?? (EVENTOS_EMITIDOS.has(tipoEvento) ? "pendente" : null);
+        novoStatus ?? (aviso.emitida ? "pendente" : null);
 
       const { data: pagamentoExistente } = await exigir(admin
         .from("pagamentos")

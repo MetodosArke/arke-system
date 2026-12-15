@@ -1,3 +1,4 @@
+import { chamarAsaas, type ConexaoAsaas } from "./asaas.ts";
 // Sequência de chamadas ao Asaas que põe o cartão na assinatura.
 //
 // Fica separada do index.ts, sem Deno nem Supabase, para ser exercitada tal
@@ -21,15 +22,9 @@
 type ErrosAsaas = { errors?: { code?: string; description?: string }[] };
 type RespostaAsaas = { ok: boolean; status: number; corpo: ErrosAsaas & Record<string, unknown> };
 
-async function chamarAsaas(url: string, init: RequestInit): Promise<RespostaAsaas> {
-  const resp = await fetch(url, { ...init, signal: AbortSignal.timeout(20_000) });
-  let corpo: ErrosAsaas & Record<string, unknown> = {};
-  try {
-    corpo = await resp.json();
-  } catch {
-    // sem corpo JSON
-  }
-  return { ok: resp.ok, status: resp.status, corpo };
+/** Pelo cliente do adaptador; o caminho é relativo à API. */
+function chamar(c: ConexaoAsaas, caminho: string, metodo = "GET", corpo?: unknown): Promise<RespostaAsaas> {
+  return chamarAsaas<Record<string, unknown>>(c, metodo, caminho, corpo, 20_000);
 }
 
 /** Só status e códigos — a descrição do Asaas pode ecoar dado do cartão. */
@@ -62,12 +57,12 @@ export async function ligarCartaoNaAssinatura(
   subscriptionId: string,
   dados: DadosCartao
 ): Promise<ResultadoCartao> {
-  const headers = { "Content-Type": "application/json", access_token: chave };
-  const assinaturaUrl = `${api}/subscriptions/${encodeURIComponent(subscriptionId)}`;
+  const c = { api, chave };
+  const assinaturaUrl = `/subscriptions/${encodeURIComponent(subscriptionId)}`;
 
   // 0) Como a assinatura está hoje no Asaas. Decide se a troca de tipo é
   // nossa — e, portanto, se cabe a nós desfazê-la numa recusa.
-  const atual = await chamarAsaas(assinaturaUrl, { headers });
+  const atual = await chamar(c, assinaturaUrl);
   if (!atual.ok) {
     logarFalha("leitura da assinatura", atual.status, atual.corpo);
     return { ok: false, status: 502, erro: "O Asaas não respondeu. Tente de novo em alguns minutos." };
@@ -77,11 +72,7 @@ export async function ligarCartaoNaAssinatura(
 
   // 1) Tipo primeiro.
   if (trocamosOTipo) {
-    const tipo = await chamarAsaas(assinaturaUrl, {
-      method: "PUT",
-      headers,
-      body: JSON.stringify({ billingType: "CREDIT_CARD", updatePendingPayments: true }),
-    });
+    const tipo = await chamar(c, assinaturaUrl, "PUT", { billingType: "CREDIT_CARD", updatePendingPayments: true });
     if (!tipo.ok) {
       // Nada mudou. Visto no sandbox: com cobrança vencendo no próprio dia,
       // o Asaas responde 500 aqui.
@@ -95,11 +86,7 @@ export async function ligarCartaoNaAssinatura(
   }
 
   // 2) Depois, o cartão.
-  const cartao = await chamarAsaas(`${assinaturaUrl}/creditCard`, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify(dados),
-  });
+  const cartao = await chamar(c, `${assinaturaUrl}/creditCard`, "PUT", dados);
   if (cartao.ok) {
     const bandeira = (cartao.corpo?.creditCard as { creditCardBrand?: string } | undefined)?.creditCardBrand;
     return { ok: true, bandeira: bandeira ? String(bandeira).toLowerCase() : null };
@@ -107,11 +94,7 @@ export async function ligarCartaoNaAssinatura(
   logarFalha("cartão da assinatura", cartao.status, cartao.corpo);
 
   if (trocamosOTipo) {
-    const reverte = await chamarAsaas(assinaturaUrl, {
-      method: "PUT",
-      headers,
-      body: JSON.stringify({ billingType: tipoAnterior, updatePendingPayments: true }),
-    });
+    const reverte = await chamar(c, assinaturaUrl, "PUT", { billingType: tipoAnterior, updatePendingPayments: true });
     if (!reverte.ok) {
       // A assinatura ficou exigindo cartão sem ter nenhum. O id vai no log
       // para quem investigar; o aluno recebe a verdade e não um "nada mudou".

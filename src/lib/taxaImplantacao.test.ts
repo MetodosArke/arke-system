@@ -7,7 +7,7 @@ import {
   linhasDasParcelas,
   resumoDaTaxa,
   type ParcelaAsaas,
-} from "../../supabase/functions/asaas-taxa-implantacao/fluxo";
+} from "../../supabase/functions/_shared/pagamentos/implantacao";
 
 const API = "https://api.teste/v3";
 const ORG = "11111111-2222-3333-4444-555555555555";

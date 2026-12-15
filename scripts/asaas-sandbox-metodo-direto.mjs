@@ -39,11 +39,11 @@ function cpfSintetico(semente) {
 }
 
 const carimbo = Date.now();
-const customer = await obterOuCriarCustomer(API, H, { alunoId: `aluno-direto-${carimbo}`, nome: "Aluno Método Direto", cpf: cpfSintetico(carimbo % 1e9), telefone: null });
+const customer = await obterOuCriarCustomer(API, CHAVE, { alunoId: `aluno-direto-${carimbo}`, nome: "Aluno Método Direto", cpf: cpfSintetico(carimbo % 1e9), telefone: null });
 conferir("o cliente é criado", !("erro" in customer), "erro" in customer ? customer.erro : "");
 if ("erro" in customer) process.exit(1);
 
-const direta = await criarOuAdotarAssinatura(API, H, {
+const direta = await criarOuAdotarAssinatura(API, CHAVE, {
   customerId: customer.id,
   referencia: `metodo:teste-direto-${carimbo}`,
   valorCobrado: 180,
@@ -57,7 +57,7 @@ if (!("erro" in direta)) {
   const lida = await chamar("GET", `/subscriptions/${direta.assinatura.id}`);
   conferir("nasce sem split", !(lida.corpo?.split?.length), `split: ${JSON.stringify(lida.corpo?.split ?? null)}`);
   conferir("com o valor inteiro", Number(lida.corpo?.value) === 180, `valor: ${lida.corpo?.value}`);
-  const de_novo = await criarOuAdotarAssinatura(API, H, {
+  const de_novo = await criarOuAdotarAssinatura(API, CHAVE, {
     customerId: customer.id, referencia: `metodo:teste-direto-${carimbo}`, valorCobrado: 180,
     primeiroVencimento: hojeEmBrasilia(), descricao: "x", walletIdAcademia: null, valorLiquidoAcademia: 0,
   });

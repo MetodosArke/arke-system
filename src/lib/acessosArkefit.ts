@@ -200,6 +200,7 @@ export const ROTAS_DA_VISAO_MASTER: Record<string, readonly AreaArkefit[] | "tod
   ia: ["socio"],
   calibracao: ["mentoria"], // a calibração do leitor de postura, para a equipe técnica (o Sócio abre tudo)
   equipamentos: ["operacao"],
+  financeiro: ["financeiro"], // o backoffice do razão (degrau 3): saldos, pendências da conciliação, fechamento do mês
   webhooks: ["operacao", "financeiro"], // as rotinas são da operação; os avisos do Asaas, do financeiro
   auditoria: ["socio"],
   acervo: ["socio"],
@@ -307,6 +308,15 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   "fn:asaas-assinatura-b2b": { area: "financeiro" },
   "from:taxas_implantacao": { area: "financeiro", motivo: TABELA },
   "from:cobrancas_b2b": { area: "financeiro", motivo: TABELA },
+  // O backoffice do razão (degrau 3, 20261510020000): a leitura segue o RLS (só o Financeiro e as duas etapas);
+  // a escrita é só pelas RPCs, que conferem acesso_arkefit(financeiro).
+  "from:razao_saldos": { area: "financeiro", motivo: TABELA },
+  "from:razao_pendencias": { area: "financeiro", motivo: TABELA },
+  "from:razao_fechamentos": { area: "financeiro", motivo: TABELA },
+  "rpc:razao_balancete": { area: "financeiro" },
+  "rpc:razao_fechar_mes": { area: "financeiro" },
+  "rpc:razao_pendencia_assumir": { area: "financeiro" },
+  "rpc:razao_pendencia_fechar": { area: "financeiro" },
   "fn:asaas-taxa-implantacao": { area: "financeiro" },
   "rpc:aplicar_repasse_referencia": { area: "financeiro" },
   "rpc:definir_repasse_organizacao": { area: "financeiro" },

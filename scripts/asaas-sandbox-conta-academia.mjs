@@ -33,7 +33,7 @@ import { gerarTokenWebhook, registrarWebhookNaConta, removerWebhook, urlDoWebhoo
 import { criarAssinaturaDoPlano, obterOuCriarCustomer, assinaturaAtivaNoAsaas } from "../supabase/functions/academia-criar-matricula/fluxo.ts";
 import { emitirCobrancaAvulsa, cobrancaPorReferencia, cancelarCobranca } from "../supabase/functions/asaas-cobranca-avulsa/fluxo.ts";
 import { alterarValorAssinatura, pausarAssinatura, retomarAssinatura, cancelarAssinatura } from "../supabase/functions/asaas-assinatura-ciclo/fluxo.ts";
-import { ligarCartaoNaAssinatura } from "../supabase/functions/asaas-cartao-assinatura/fluxo.ts";
+import { ligarCartaoNaAssinatura } from "../supabase/functions/_shared/pagamentos/cartao.ts";
 import { garantirCliente } from "../supabase/functions/nfse-emitir/fluxo.ts";
 import { listarTodas, origemDaReferencia, origensDaConta } from "../supabase/functions/asaas-reconciliar/fluxo.ts";
 import { documentosDaSubconta, criarOuAdotarSubconta } from "../supabase/functions/asaas-conta-academia/fluxo.ts";
@@ -125,7 +125,7 @@ try {
     limpar.unshift(() => asaas("DELETE", `/subscriptions/${sub}`));
     const lida = await asaas("GET", `/subscriptions/${sub}`);
     conferir("sem split no Asaas", !(lida.corpo.split?.length > 0), JSON.stringify(lida.corpo.split ?? null));
-    const achada = await assinaturaAtivaNoAsaas(API, H, referencia);
+    const achada = await assinaturaAtivaNoAsaas(API, CHAVE, referencia);
     conferir("achada pela referência plano:", achada?.id === sub);
 
     // O sandbox às vezes responde "Ocorreu um erro desconhecido. Por favor,

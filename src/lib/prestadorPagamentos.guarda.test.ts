@@ -50,6 +50,7 @@ const TELAS = [
   "src/components/admin/FichaDoAluno.tsx",
   "src/components/pagamento/CobrancasAvulsas.tsx",
   "src/components/admin/ReciboComprovanteDialog.tsx",
+  "src/components/admin/ExtratoConciliado.tsx",
   "src/components/admin/onboarding/EtapaRecebimentos.tsx",
   "src/components/admin/OrganizacaoBillingGate.tsx",
   // A ArkeFit muda a conta das cobranças da academia.

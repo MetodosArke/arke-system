@@ -12,6 +12,7 @@
  */
 
 import type { Split } from "../_shared/contaCobranca.ts";
+import { chamarAsaas } from "../_shared/pagamentos/asaas.ts";
 
 export { obterOuCriarCustomer } from "../asaas-cobranca-avulsa/fluxo.ts";
 export { assinaturaAtivaNoAsaas } from "../asaas-create-subscription/fluxo.ts";
@@ -51,27 +52,17 @@ export async function criarAssinaturaDoPlano(
     split: Split[] | null;
   },
 ): Promise<{ ok: true; assinatura: AssinaturaDoPlano } | { ok: false; erro: string }> {
-  const resp = await fetch(`${api}/subscriptions`, {
-    signal: AbortSignal.timeout(20_000),
-    method: "POST",
-    headers: { "Content-Type": "application/json", access_token: chave },
-    body: JSON.stringify({
-      customer: dados.customerId,
-      billingType: "UNDEFINED",
-      value: dados.valor,
-      cycle: CICLO_ASAAS[dados.periodicidade] ?? "MONTHLY",
-      nextDueDate: dados.primeiroVencimento,
-      description: dados.descricao,
-      externalReference: dados.referencia,
-      ...(dados.split ? { split: dados.split } : {}),
-    }),
-  });
-  let corpo: (AssinaturaDoPlano & { errors?: { code?: string; description?: string }[] }) | null = null;
-  try {
-    corpo = await resp.json();
-  } catch {
-    // corpo vazio ou não-JSON
-  }
+  const resp = await chamarAsaas<AssinaturaDoPlano>({ api, chave }, "POST", "/subscriptions", {
+    customer: dados.customerId,
+    billingType: "UNDEFINED",
+    value: dados.valor,
+    cycle: CICLO_ASAAS[dados.periodicidade] ?? "MONTHLY",
+    nextDueDate: dados.primeiroVencimento,
+    description: dados.descricao,
+    externalReference: dados.referencia,
+    ...(dados.split ? { split: dados.split } : {}),
+  }, 20_000);
+  const corpo = resp.corpo;
   if (!resp.ok || !corpo?.id) {
     console.error("Asaas: falha ao criar assinatura", resp.status, corpo?.errors?.map((e) => e.code) ?? []);
     return { ok: false, erro: descricaoErro(corpo) ?? "Falha ao criar assinatura no Asaas." };

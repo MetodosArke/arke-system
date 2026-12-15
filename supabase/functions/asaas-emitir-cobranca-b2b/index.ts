@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { verificada } from "../_shared/verificacao.ts";
 import { acessoArkefit } from "../_shared/acessoArkefit.ts";
 import { ambienteAsaas } from "../_shared/asaas.ts";
+import { emitirCobrancaB2b, garantirClienteB2b } from "../_shared/pagamentos/b2b.ts";
 import { hojeBrasilia } from "../_shared/data.ts";
 import { servir } from "../_shared/servir.ts";
 import { resumoDoErro } from "../_shared/resumoDoErro.ts";
@@ -47,42 +48,6 @@ const somenteDigitos = (valor: string) => valor.replace(/\D/g, "");
 
 const hojeISO = hojeBrasilia;
 
-type AsaasErrorBody = { errors?: { code?: string; description?: string }[] };
-type ChamadaAsaas<T> = { ok: true; data: T } | { ok: false; mensagem: string; corpo: unknown };
-
-// Faz a chamada ao Asaas e SEMPRE tenta extrair o corpo JSON (sucesso ou
-// erro) dentro de um try/catch — o Asaas normalmente devolve JSON mesmo em
-// erro (`{ errors: [{ description }] }`), mas uma falha de rede/gateway
-// pode devolver algo que não é JSON válido, e isso não pode derrubar a
-// função com uma exceção não tratada. Quando dá erro HTTP, prefixa "Asaas: "
-// para deixar claro na UI que a recusa veio do gateway, não do ARKE.
-async function chamarAsaas<T>(url: string, options: RequestInit): Promise<ChamadaAsaas<T>> {
-  let resp: Response;
-  try {
-    resp = await fetch(url, { ...options, signal: AbortSignal.timeout(20_000) });
-  } catch (networkError) {
-    console.error("Falha de rede ao chamar o Asaas", resumoDoErro(networkError));
-    return { ok: false, mensagem: "Falha de rede ao comunicar com o Asaas. Tente novamente.", corpo: String(networkError) };
-  }
-
-  let corpo: unknown = null;
-  try {
-    corpo = await resp.json();
-  } catch (parseError) {
-    console.error("Resposta do Asaas não é JSON válido", resumoDoErro(parseError));
-  }
-
-  if (!resp.ok) {
-    const erros = (corpo as AsaasErrorBody | null)?.errors;
-    const descricao =
-      erros && erros.length > 0
-        ? erros.map((e) => e.description).filter(Boolean).join(" ")
-        : `O Asaas recusou a requisição (HTTP ${resp.status}).`;
-    return { ok: false, mensagem: `Asaas: ${descricao}`, corpo };
-  }
-
-  return { ok: true, data: corpo as T };
-}
 
 // Módulo Definitivo de Cobrança B2B: a ARKE cobra a própria academia/studio
 // (mensalidade SaaS, taxa de implantação etc.) — direção oposta do split
@@ -183,111 +148,54 @@ servir("asaas-emitir-cobranca-b2b", async (req: Request) => {
       );
     }
 
-    const asaasHeaders = {
-      "Content-Type": "application/json",
-      access_token: asaasApiKey,
-    };
-
-    // Reaproveita o customer Asaas já criado para essa organização (evita
-    // duplicar o mesmo cliente a cada cobrança) — só busca/cria na primeira vez.
+    // Reaproveita o customer já salvo; senão busca (org:<id>, depois CNPJ) ou cria,
+    // pelo mesmo caminho da assinatura B2B (_shared/pagamentos/b2b.ts).
     let asaasCustomerId = org.asaas_customer_id_b2b;
     if (!asaasCustomerId) {
-      // Antes de criar, busca por CPF/CNPJ — o customer pode já existir no
-      // Asaas (criado manualmente, ou por outro fluxo) sem estar salvo aqui;
-      // evita duplicar o cadastro do mesmo cliente fiscal.
-      const resultadoBusca = await chamarAsaas<{ data?: { id: string }[] }>(
-        `${asaasApiUrl}/customers?cpfCnpj=${cnpjCpfLimpo}`,
-        { method: "GET", headers: asaasHeaders }
-      );
-      if (!resultadoBusca.ok) {
-        console.error("Asaas customer search error", resultadoBusca.corpo);
-        return errorResponse(resultadoBusca.mensagem, resultadoBusca.corpo);
+      // E-mail do gestor ativo mais antigo como contato (a organização não tem e-mail próprio).
+      const { data: gestorMembership } = await adminClient
+        .from("organization_members")
+        .select("user_id")
+        .eq("organization_id", org.id)
+        .eq("role", "gestor")
+        .eq("status", "active")
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      let gestorEmail: string | undefined;
+      if (gestorMembership) {
+        const { data: gestorUser } = await adminClient.auth.admin.getUserById(gestorMembership.user_id);
+        gestorEmail = gestorUser?.user?.email;
       }
-
-      const customerExistente = resultadoBusca.data.data?.[0];
-      if (customerExistente) {
-        asaasCustomerId = customerExistente.id;
-      } else {
-        // E-mail do gestor master como e-mail de contato do customer no
-        // Asaas (a organização não tem um e-mail próprio cadastrado — o
-        // login do gestor ativo mais antigo é a melhor referência de
-        // contato, mesmo padrão já usado em get_superadmin_tenants).
-        const { data: gestorMembership } = await adminClient
-          .from("organization_members")
-          .select("user_id")
-          .eq("organization_id", org.id)
-          .eq("role", "gestor")
-          .eq("status", "active")
-          .order("created_at", { ascending: true })
-          .limit(1)
-          .maybeSingle();
-        let gestorEmail: string | undefined;
-        if (gestorMembership) {
-          const { data: gestorUser } = await adminClient.auth.admin.getUserById(gestorMembership.user_id);
-          gestorEmail = gestorUser?.user?.email;
-        }
-        if (!gestorEmail) {
-          return errorResponse(
-            "Não foi possível localizar o e-mail do gestor dessa organização — cadastre um gestor ativo antes de emitir a primeira cobrança."
-          );
-        }
-
-        const resultadoCustomer = await chamarAsaas<{ id: string }>(`${asaasApiUrl}/customers`, {
-          method: "POST",
-          headers: asaasHeaders,
-          body: JSON.stringify({
-            name: org.nome,
-            cpfCnpj: cnpjCpfLimpo,
-            email: gestorEmail,
-            phone: telefoneLimpo,
-            mobilePhone: telefoneLimpo,
-            externalReference: `org:${org.id}`,
-          }),
-        });
-        if (!resultadoCustomer.ok) {
-          console.error("Asaas customer create error", resultadoCustomer.corpo);
-          return errorResponse(resultadoCustomer.mensagem, resultadoCustomer.corpo);
-        }
-        asaasCustomerId = resultadoCustomer.data.id;
+      if (!gestorEmail) {
+        return errorResponse(
+          "Não foi possível localizar o e-mail do gestor dessa organização — cadastre um gestor ativo antes de emitir a primeira cobrança."
+        );
       }
-
+      const cliente = await garantirClienteB2b(asaasApiUrl, asaasApiKey, {
+        orgId: org.id,
+        nome: org.nome,
+        cpfCnpj: cnpjCpfLimpo,
+        email: gestorEmail,
+        telefone: telefoneLimpo,
+      });
+      if (!cliente.ok) return errorResponse(cliente.erro);
+      asaasCustomerId = cliente.id;
       await adminClient.from("organizations").update({ asaas_customer_id_b2b: asaasCustomerId }).eq("id", org.id);
     }
 
-    const resultadoPayment = await chamarAsaas<{ id: string; invoiceUrl?: string }>(`${asaasApiUrl}/payments`, {
-      method: "POST",
-      headers: asaasHeaders,
-      body: JSON.stringify({
-        customer: asaasCustomerId,
-        billingType: formaPagamento,
-        value: valor,
-        dueDate: hojeISO(),
-        description: descricao,
-        externalReference: `b2b:${org.id}`,
-      }),
+    const emitida = await emitirCobrancaB2b(asaasApiUrl, asaasApiKey, {
+      customer: asaasCustomerId,
+      valor,
+      vencimento: hojeISO(),
+      descricao,
+      forma: formaPagamento,
+      orgId: org.id,
     });
-    if (!resultadoPayment.ok) {
-      console.error("Asaas payment error", resultadoPayment.corpo);
-      return errorResponse(resultadoPayment.mensagem, resultadoPayment.corpo);
-    }
-    const payment = resultadoPayment.data;
-
-    let pixCopiaCola: string | null = null;
-    let pixQrCodeBase64: string | null = null;
-    if (formaPagamento === "PIX") {
-      const resultadoPix = await chamarAsaas<{ payload?: string; encodedImage?: string }>(
-        `${asaasApiUrl}/payments/${payment.id}/pixQrCode`,
-        { method: "GET", headers: asaasHeaders }
-      );
-      if (resultadoPix.ok) {
-        pixCopiaCola = resultadoPix.data.payload ?? null;
-        pixQrCodeBase64 = resultadoPix.data.encodedImage ?? null;
-      } else {
-        // Cobrança já foi criada no Asaas — não falha a operação inteira só
-        // porque o QR Code demorou/falhou; o link de pagamento ainda funciona.
-        console.error("Asaas pixQrCode error", resultadoPix.corpo);
-      }
-    }
+    if (!emitida.ok) return errorResponse(emitida.erro);
+    const payment = { id: emitida.id, invoiceUrl: emitida.invoiceUrl };
+    const pixCopiaCola = emitida.pixCopiaCola;
+    const pixQrCodeBase64 = emitida.pixQrCodeBase64;
 
     const { data: cobranca, error: insertError } = await adminClient
       .from("cobrancas_b2b")

@@ -1,6 +1,6 @@
 import { BotaoMeuCadastro } from "@/components/superadmin/CadastroEquipeArkefit";
 import { useState } from "react";
-import { ChevronLeft, CircleHelp, ClipboardList, Cpu, Dumbbell, Handshake, Headset, Kanban, LayoutDashboard, ListChecks, LifeBuoy, LogOut, Menu, MessageCircle, Radar, Rocket, Ruler, ScrollText, Settings, Shield, Sparkles, Trophy, UserCog, UsersRound, Webhook } from "lucide-react";
+import { ChevronLeft, CircleHelp, ClipboardList, Cpu, Dumbbell, Handshake, Headset, Kanban, Landmark, LayoutDashboard, ListChecks, LifeBuoy, LogOut, Menu, MessageCircle, Radar, Rocket, Ruler, ScrollText, Settings, Shield, Sparkles, Trophy, UserCog, UsersRound, Webhook } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -41,6 +41,7 @@ export const SECOES_SUPERADMIN: { label: string; items: MenuItem[] }[] = [
       { icon: Sparkles, label: "Uso das IAs", path: "/superadmin/ia" },
       { icon: Ruler, label: "Calibração da postura", path: "/superadmin/calibracao" },
       { icon: Cpu, label: "Equipamentos", path: "/superadmin/equipamentos" },
+      { icon: Landmark, label: "Financeiro", path: "/superadmin/financeiro" },
       { icon: Webhook, label: "Webhooks", path: "/superadmin/webhooks" },
       { icon: ScrollText, label: "Auditoria", path: "/superadmin/auditoria" },
     ],

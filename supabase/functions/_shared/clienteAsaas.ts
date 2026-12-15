@@ -35,6 +35,7 @@
  * Sem Deno e sem Supabase, como os `fluxo.ts`: o teste do app exercita este
  * código, e quem chama lê do banco o que entra aqui.
  */
+import { chamarAsaas, FalhaIndefinida } from "./pagamentos/asaas.ts";
 
 import { ambienteAsaas } from "./asaas.ts";
 import { chaveCombinaComAmbiente } from "../nfse-emitir/fluxo.ts";
@@ -100,33 +101,11 @@ export type ContaAsaas = {
   daPessoaToda: boolean;
 };
 
-type Resposta<T> = { ok: boolean; status: number; corpo: T & { errors?: { description?: string }[] } };
+/** Falha de rede ou prazo esgotado: o Asaas pode ter feito o que se pediu. Só o nome do erro vai junto. */
+export { FalhaIndefinida as FalhaDeRede };
 
-/** Falha de rede ou prazo esgotado: o Asaas pode ter feito o que se pediu. */
-export class FalhaDeRede extends Error {}
-
-async function chamar<T>(conta: ContaAsaas, metodo: string, caminho: string, corpo?: unknown): Promise<Resposta<T>> {
-  let resp: Response;
-  try {
-    resp = await fetch(`${conta.api}${caminho}`, {
-      method: metodo,
-      headers: { access_token: conta.chave, ...(corpo === undefined ? {} : { "Content-Type": "application/json" }) },
-      body: corpo === undefined ? undefined : JSON.stringify(corpo),
-      signal: AbortSignal.timeout(PRAZO_MS),
-    });
-  } catch (e) {
-    // Só o nome do erro (TimeoutError, TypeError): nada da pessoa vai junto.
-    const nome = (e as { name?: unknown } | null)?.name;
-    throw new FalhaDeRede(typeof nome === "string" && nome ? nome : "falha de rede");
-  }
-  let json: unknown = {};
-  try {
-    json = await resp.json();
-  } catch {
-    // corpo vazio ou não-JSON: fica {}.
-  }
-  return { ok: resp.ok, status: resp.status, corpo: json as Resposta<T>["corpo"] };
-}
+/** Pelo cliente HTTP do adaptador de pagamentos. */
+const chamar = <T>(conta: ContaAsaas, metodo: string, caminho: string, corpo?: unknown) => chamarAsaas<T>(conta, metodo, caminho, corpo, PRAZO_MS);
 
 function descricaoErro(corpo: { errors?: { description?: string }[] }): string | null {
   return corpo?.errors?.map((e) => e.description).filter(Boolean).join(" ") || null;

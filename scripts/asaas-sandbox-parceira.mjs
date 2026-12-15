@@ -87,7 +87,7 @@ conferir("há carteira para a parceira", carteiras.length > 0);
 if (!carteiras.length) process.exit(1);
 
 console.log("\n=== 2. A assinatura do indicado, com o split percentual ===");
-const customer = await obterOuCriarCustomer(API, H, { alunoId: `aluno-parceira-${sufixo}`, nome: "Indicado Sandbox", cpf: gerarCpf(), telefone: null });
+const customer = await obterOuCriarCustomer(API, CHAVE, { alunoId: `aluno-parceira-${sufixo}`, nome: "Indicado Sandbox", cpf: gerarCpf(), telefone: null });
 conferir("o cliente é criado", !("erro" in customer), "erro" in customer ? customer.erro : "");
 if ("erro" in customer) process.exit(1);
 let ass = { erro: "nenhuma carteira aceitou o split" };
@@ -95,7 +95,7 @@ let regra = null;
 let carteira = null;
 for (const [i, w] of carteiras.entries()) {
   regra = parceiraDaAssinatura({ direto: true, parceiraId: "parceira-sandbox", ativa: true, forma: "split", carteira: w, percentual: PCT });
-  ass = await criarOuAdotarAssinatura(API, H, {
+  ass = await criarOuAdotarAssinatura(API, CHAVE, {
     customerId: customer.id, referencia: `metodo:parceira-${sufixo}-${i}`, valorCobrado: VALOR, primeiroVencimento: hojeEmBrasilia(),
     descricao: "ARKE — Método online — nível integrado", walletIdAcademia: null, valorLiquidoAcademia: 0, splitParceira: regra.split,
   });
@@ -137,7 +137,7 @@ if (!("erro" in ass)) {
 }
 
 console.log("\n=== 4. A transferência PIX do repasse ===");
-const t = await criarTransferenciaPix(API, H, {
+const t = await criarTransferenciaPix(API, CHAVE, {
   valor: 5,
   chave: `sandbox+parceira-${sufixo}@arkefit.com.br`,
   tipo: "EMAIL",

@@ -32,6 +32,7 @@ const SEM_REGRA: Record<string, string> = {
   freio_chamadas: "o freio por chamada; só a service role, depois de a edge function conferir quem chama (20261321)",
   ia_chamadas: "o uso da IA, sem texto; a edge function grava e a Visão Master lê por get_superadmin_uso_ia() (20261333)",
   ia_precos: "a tabela de preços da IA; lida por get_superadmin_uso_ia() (20261333)",
+  razao_falhas: "lançamento do razão que falhou, só com o sqlstate; só o servidor lê e grava, o furo aparece na conciliação (20261509020000)",
   links_ativacao: "o link curto de ativação; só as edge functions gerar-link-ativacao e ativar-cadastro, com a service role (20261009)",
   mapa_leitura_tokens:
     "o hash do token de uso único da autoleitura postural do Mapa público; só a service role, por emitir_token_leitura_do_mapa e gravar_leitura_postural_do_mapa (20261490)",
