@@ -1543,3 +1543,19 @@ O responsável mandou fazer tudo o que restava da revisão de 30/11/2026. Antes,
   - Os dois scripts padrão entram na mesma migration. A função de geração é a de `20261473010000` com os dois blocos novos; a regra de quem vê não muda (o professor vê os itens dele e os gerais).
 
 Conferido: a migration numa transação desfeita contra produção. Hoje ninguém cai num marco (0 itens novos, 16 candidatos sem treino e 2 sem plano em qualquer dia). Com a data de cadastro de três alunos recuada dentro da transação: o Free sem treino no 2º dia entrou (1), o do Método sem treino ficou de fora (0), o sem plano no 3º dia entrou com o motivo "Cadastrado há 3 dias, sem plano nem mensalidade", e gerar de novo criou 0 (sem repetição). Os 2 scripts padrão gravados; `authenticated` continua sem EXECUTE na geração.
+
+## O PDF do Mapa: a capa inteira e menos folha em branco (15/12/2026)
+
+O Jean imprimiu um Mapa e a capa preta saiu cortada, com o resto na página 2, uma borda branca grande em volta, a data e o título da aba no topo e muita folha quase vazia. Só o PDF mudou, e uma coisa na tela: o anexo não repete mais a instrução de marcar.
+
+- **O corte:** a capa tinha altura fixa (255 mm) e, na folha, ainda somava o respiro do diálogo e o do `article`. Passava da página até na A4. Agora ela tem a altura da folha (`100vh`), seja A4 ou Carta.
+- **Sem borda:** a primeira página tem margem zero (`@page :first`), e o fundo da capa vai até a beira do papel. Impressora de mesa ainda deixa a margem física dela; no PDF, não há.
+- **Sem a data e o título do navegador:** as margens de cima são declaradas vazias (`@top-left`, `@top-center`, `@top-right`), e o Chrome deixa de escrever ali. O rodapé do relatório (emissão, versão, triagem e página) segue da página 2 em diante.
+- **Menos branco:** só a evolução e a Roda começam página. A postura, o plano e o convite seguem um ao outro, sem partir bloco no meio. O anexo das respostas sai em duas colunas, em letra menor, sem a instrução "Escolha quantas quiser", e vai inteiro, com o aviso de triagem, para a folha seguinte quando não cabe.
+
+**Defeitos no caminho:**
+- Página com nome (`page: mapa-capa`) não valeu dentro do diálogo, que era absoluto na impressão; por isso o `:first`.
+- Com a capa sem margem e o diálogo absoluto, as páginas de dentro herdavam a largura da capa e cortavam o texto na direita. O diálogo do relatório passou ao fluxo normal (`static`) na impressão.
+- Na A4, o `100vh` arredonda e sobra um fio de meio pixel no pé da capa. A sombra que cobria o fio vazava como um risco na página 2 da Carta, e saiu.
+
+**Conferido:** o componente real no Chromium, com dados montados só no navegador, o cabeçalho do navegador ligado e os gráficos de fundo desligados, em A4 e Carta. Na A4, o relatório do interessado foi de 7 para 4 folhas, o do aluno com evolução e medidas, de 8 para 5, e o curto, de 5 para 3. Testes novos: a margem da capa, o topo vazio, a altura que acompanha o papel e o anexo sem a instrução. Não conferido em Safari nem Firefox.

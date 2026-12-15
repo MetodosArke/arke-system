@@ -299,21 +299,49 @@
     break-after: avoid;
   }
 
-  /* O Relatório do Mapa: uma ideia por página, e as cores (a capa escura,
-     o dourado) saem na impressão. O rodapé de cada página mora num <style>
-     do próprio relatório (@page com margem de rodapé), que só existe aberto. */
+  /* O Relatório do Mapa: a capa toma a folha inteira, sem borda
+     (100vh acompanha o papel escolhido, A4 ou Carta). A altura fixa em mm,
+     somada ao respiro do diálogo e do article, cortava a capa na página 2
+     (15/12/2026). As margens e o rodapé das páginas moram num <style> do
+     próprio relatório (@page), que só existe aberto. O diálogo fica no
+     fluxo normal (static): absoluto, todas as páginas herdavam a largura da
+     capa e cortavam o texto na direita. */
+  [role="dialog"]:has(.relatorio-mapa) {
+    position: static !important;
+    display: block !important;
+    padding: 0 !important;
+  }
   .relatorio-mapa {
+    position: static !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
   .relatorio-mapa .relatorio-pagina {
     break-before: page;
+    margin-top: 0 !important;
   }
   .relatorio-mapa .relatorio-capa {
-    min-height: 255mm;
+    margin-top: 0 !important;
+    break-inside: avoid;
+    box-sizing: border-box;
+    height: 100vh;
+    padding: 22mm 18mm;
+    border-radius: 0 !important;
     display: flex !important;
     flex-direction: column;
     justify-content: space-between;
+  }
+  .relatorio-mapa .relatorio-respostas {
+    columns: 2;
+    column-gap: 8mm;
+  }
+  .relatorio-mapa .relatorio-respostas p {
+    font-size: 7.5pt;
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+  .relatorio-mapa .relatorio-anexo {
+    margin-top: 5mm !important;
   }
 }
 
