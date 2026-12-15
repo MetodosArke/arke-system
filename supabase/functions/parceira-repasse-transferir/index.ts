@@ -87,7 +87,7 @@ servir("parceira-repasse-transferir", async (req: Request) => {
   }
   const resultado = await criarTransferenciaPix(
     ambiente.api,
-    { "Content-Type": "application/json", access_token: ambiente.chave },
+    ambiente.chave,
     {
       valor: Number(r.valor),
       chave: r.chave,

@@ -21,29 +21,16 @@
  *   * split maior que o **líquido** é recusado com 400.
  */
 
+import { chamarAsaas } from "../_shared/pagamentos/asaas.ts";
+
 export type Resultado<T> = ({ ok: true } & T) | { ok: false; erro: string; status: number };
 
 type CobrancaAsaas = { id: string; status: string; dueDate: string; value: number };
 
-const cabecalhos = (chave: string) => ({
-  "Content-Type": "application/json",
-  access_token: chave,
-  "User-Agent": "arke-system",
-});
-
-async function chamar(url: string, chave: string, metodo = "GET", corpo?: unknown) {
-  const resposta = await fetch(url, {
-    signal: AbortSignal.timeout(20_000),
-    method: metodo,
-    headers: cabecalhos(chave),
-    ...(corpo ? { body: JSON.stringify(corpo) } : {}),
-  });
-  const dados = await resposta.json().catch(() => ({}));
-  return { status: resposta.status, ok: resposta.ok, dados } as {
-    status: number;
-    ok: boolean;
-    dados: Record<string, unknown> & { errors?: { description?: string }[] };
-  };
+/** A chamada passa pelo adaptador de pagamentos (degrau 2). */
+async function chamar(api: string, caminho: string, chave: string, metodo = "GET", corpo?: unknown) {
+  const r = await chamarAsaas<Record<string, unknown>>({ api, chave }, metodo, caminho, corpo, 20_000);
+  return { status: r.status, ok: r.ok, dados: r.corpo };
 }
 
 const primeiroErro = (dados: { errors?: { description?: string }[] }, padrao: string) =>
@@ -55,7 +42,7 @@ export async function cobrancasDaAssinatura(
   chave: string,
   subscriptionId: string,
 ): Promise<CobrancaAsaas[] | null> {
-  const r = await chamar(`${api}/subscriptions/${subscriptionId}/payments?limit=100`, chave);
+  const r = await chamar(api, `/subscriptions/${subscriptionId}/payments?limit=100`, chave);
   if (!r.ok) return null;
   return ((r.dados.data as CobrancaAsaas[]) ?? []).map((c) => ({
     id: c.id,
@@ -77,14 +64,14 @@ export async function cancelarAssinatura(
   chave: string,
   subscriptionId: string,
 ): Promise<Resultado<{ jaEstavaCancelada: boolean }>> {
-  const atual = await chamar(`${api}/subscriptions/${subscriptionId}`, chave);
+  const atual = await chamar(api, `/subscriptions/${subscriptionId}`, chave);
   if (atual.status === 404) {
     // Some do gateway: para o ARKE o efeito desejado já está valendo.
     return { ok: true, jaEstavaCancelada: true };
   }
   const jaEstavaCancelada = atual.ok && atual.dados.deleted === true;
 
-  const r = await chamar(`${api}/subscriptions/${subscriptionId}`, chave, "DELETE");
+  const r = await chamar(api, `/subscriptions/${subscriptionId}`, chave, "DELETE");
   if (!r.ok) {
     return { ok: false, erro: primeiroErro(r.dados, "Não foi possível cancelar a assinatura no gateway."), status: 502 };
   }
@@ -107,7 +94,7 @@ export async function pausarAssinatura(
   subscriptionId: string,
   hoje: string,
 ): Promise<Resultado<{ cobrancasRemovidas: string[]; cobrancasVencidasMantidas: string[] }>> {
-  const r = await chamar(`${api}/subscriptions/${subscriptionId}`, chave, "PUT", { status: "INACTIVE" });
+  const r = await chamar(api, `/subscriptions/${subscriptionId}`, chave, "PUT", { status: "INACTIVE" });
   if (!r.ok) {
     return { ok: false, erro: primeiroErro(r.dados, "Não foi possível pausar a assinatura no gateway."), status: 502 };
   }
@@ -130,7 +117,7 @@ export async function pausarAssinatura(
       vencidasMantidas.push(c.id);
       continue;
     }
-    const d = await chamar(`${api}/payments/${c.id}`, chave, "DELETE");
+    const d = await chamar(api, `/payments/${c.id}`, chave, "DELETE");
     if (d.ok) removidas.push(c.id);
   }
   return { ok: true, cobrancasRemovidas: removidas, cobrancasVencidasMantidas: vencidasMantidas };
@@ -142,7 +129,7 @@ export async function retomarAssinatura(
   chave: string,
   subscriptionId: string,
 ): Promise<Resultado<{ retomada: true }>> {
-  const r = await chamar(`${api}/subscriptions/${subscriptionId}`, chave, "PUT", { status: "ACTIVE" });
+  const r = await chamar(api, `/subscriptions/${subscriptionId}`, chave, "PUT", { status: "ACTIVE" });
   if (!r.ok) {
     return { ok: false, erro: primeiroErro(r.dados, "Não foi possível retomar a assinatura no gateway."), status: 502 };
   }
@@ -201,7 +188,7 @@ export async function alterarValorAssinatura(
     .map((c) => c.id);
   const atualizarPendentes = vencidasEmAberto.length === 0;
 
-  const r = await chamar(`${api}/subscriptions/${subscriptionId}`, chave, "PUT", {
+  const r = await chamar(api, `/subscriptions/${subscriptionId}`, chave, "PUT", {
     value: dados.valorCobrado,
     updatePendingPayments: atualizarPendentes,
     ...(dados.walletAcademia === null

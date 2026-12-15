@@ -281,12 +281,7 @@ servir("asaas-create-subscription", async (req: Request) => {
     }
 
     // --- Chamada ao Asaas: cria (ou reaproveita) o customer e a assinatura ---
-    const asaasHeaders = {
-      "Content-Type": "application/json",
-      access_token: asaasApiKey,
-    };
-
-    const customer = await obterOuCriarCustomer(asaasApiUrl, asaasHeaders, {
+    const customer = await obterOuCriarCustomer(asaasApiUrl, asaasApiKey, {
       alunoId: aluno.id,
       nome: profile?.full_name ?? "Aluno ARKE",
       cpf,
@@ -301,7 +296,7 @@ servir("asaas-create-subscription", async (req: Request) => {
     // é ela que vale. O prefixo separa do plano próprio da academia, que usa
     // `plano:` para o mesmo aluno.
     const referencia = `metodo:${aluno.id}`;
-    const resultado = await criarOuAdotarAssinatura(asaasApiUrl, asaasHeaders, {
+    const resultado = await criarOuAdotarAssinatura(asaasApiUrl, asaasApiKey, {
       customerId: customer.id,
       referencia,
       valorCobrado: valor_cobrado,

@@ -48,7 +48,8 @@ describe("o repasse da parceira só sai com o Sócio", () => {
       .map((c) => c.slice(FUNCOES.length + 1).replace(/\\/g, "/"));
     expect(comTransfer).toEqual(["parceira-repasse-transferir/fluxo.ts"]);
     expect(fluxo).toMatch(/externalReference: p\.referencia/);
-    expect(fluxo).toMatch(/signal: AbortSignal\.timeout\(/);
+    // O prazo mora no adaptador (degrau 2): a transferência passa por ele, com 20 s.
+    expect(fluxo).toMatch(/chamarAsaas<[\s\S]*?"POST", "\/transfers"[\s\S]*?20_000\)/);
   });
 
   it("a ordem: o Sócio verificado, a reserva no banco, o PIX, o registro", () => {

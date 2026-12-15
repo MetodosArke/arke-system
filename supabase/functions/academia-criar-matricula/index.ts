@@ -258,8 +258,6 @@ servir("academia-criar-matricula", async (req: Request) => {
     }
 
     // --- Asaas: cria (ou reaproveita) o customer e a assinatura ---
-    const asaasHeaders = { "Content-Type": "application/json", access_token: asaasApiKey };
-
     // Na conta da academia, o cliente achado com os avisos desligados (o da
     // nota fiscal) ou anonimizado volta a receber a fatura.
     const customer = await obterOuCriarCustomer(
@@ -282,11 +280,11 @@ servir("academia-criar-matricula", async (req: Request) => {
     // Diferente do Método, não se adota: pode ser de outro plano ou outro
     // valor, e adotar esconderia o problema. Recusa e diz onde olhar.
     const referencia = `plano:${aluno.id}`;
-    let orfa = await assinaturaAtivaNoAsaas(asaasApiUrl, asaasHeaders, referencia);
+    let orfa = await assinaturaAtivaNoAsaas(asaasApiUrl, asaasApiKey, referencia);
     // Na conta da academia, a órfã também pode estar na conta da ArkeFit (de
     // antes de ligar o modo): o aluno seria cobrado nas duas.
     if (!orfa && conta.nome === "academia") {
-      orfa = await assinaturaAtivaNoAsaas(ambiente.api, { "Content-Type": "application/json", access_token: ambiente.chave }, referencia);
+      orfa = await assinaturaAtivaNoAsaas(ambiente.api, ambiente.chave, referencia);
     }
     if (orfa) {
       console.error("Assinatura de plano órfã no Asaas", orfa.id, "aluno", aluno.id);

@@ -15,12 +15,6 @@ import { describe, expect, it } from "vitest";
 const FUNCOES = join(__dirname, "..", "..", "supabase", "functions");
 
 const AINDA_FALAM_DIRETO: Record<string, string> = {
-  "academia-criar-matricula/fluxo.ts": "Task 5 (assinatura com split): espera o Asaas liberar o split no sandbox",
-  "academia-criar-matricula/index.ts": "Task 5 (assinatura com split)",
-  "asaas-assinatura-ciclo/fluxo.ts": "Task 5 (assinatura com split)",
-  "asaas-create-subscription/index.ts": "Task 5 (assinatura com split)",
-  "metodo-assinar/index.ts": "Task 5 (assinatura com split)",
-  "parceira-repasse-transferir/index.ts": "Task 9 (repasse da parceira, transferência com carteira)",
   "nfse-emitir/fluxo.ts": "exceção de cadastro: nota fiscal, não é cobrança",
   "asaas-conta-academia/fluxo.ts": "exceção de cadastro: conecta a conta e a carteira da academia",
   "_shared/webhookAcademia.ts": "exceção de cadastro: configura o webhook na conta da academia",

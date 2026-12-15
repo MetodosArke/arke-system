@@ -125,7 +125,7 @@ try {
     limpar.unshift(() => asaas("DELETE", `/subscriptions/${sub}`));
     const lida = await asaas("GET", `/subscriptions/${sub}`);
     conferir("sem split no Asaas", !(lida.corpo.split?.length > 0), JSON.stringify(lida.corpo.split ?? null));
-    const achada = await assinaturaAtivaNoAsaas(API, H, referencia);
+    const achada = await assinaturaAtivaNoAsaas(API, CHAVE, referencia);
     conferir("achada pela referência plano:", achada?.id === sub);
 
     // O sandbox às vezes responde "Ocorreu um erro desconhecido. Por favor,

@@ -12,22 +12,12 @@ import { hojeBrasilia } from "../_shared/data.ts";
 // valor mínimo — ficam no index.ts, antes de qualquer chamada daqui. O que
 // mora neste arquivo é só a conversa com o gateway.
 
-export type RespostaAsaas<T> = {
-  ok: boolean;
-  status: number;
-  corpo: T & { errors?: { code?: string; description?: string }[] };
-};
+import { chamarAsaas as chamarAdaptador, type ConexaoAsaas, type RespostaAsaas } from "../_shared/pagamentos/asaas.ts";
+export type { RespostaAsaas };
 
-export async function chamarAsaas<T>(url: string, init: RequestInit): Promise<RespostaAsaas<T>> {
-  const resp = await fetch(url, { ...init, signal: AbortSignal.timeout(20_000) });
-  let corpo: unknown = {};
-  try {
-    corpo = await resp.json();
-  } catch {
-    // corpo vazio ou não-JSON: fica {}.
-  }
-  return { ok: resp.ok, status: resp.status, corpo: corpo as RespostaAsaas<T>["corpo"] };
-}
+/** A chamada passa pelo adaptador de pagamentos (degrau 2), com o prazo de 20 s de sempre. */
+export const chamarAsaas = <T>(c: ConexaoAsaas, metodo: string, caminho: string, corpo?: unknown) =>
+  chamarAdaptador<T>(c, metodo, caminho, corpo, 20_000);
 
 export function descricaoErroAsaas(corpo: { errors?: { description?: string }[] }): string | null {
   return corpo?.errors?.map((e) => e.description).filter(Boolean).join(" ") || null;
@@ -50,7 +40,7 @@ export const hojeEmBrasilia = hojeBrasilia;
  */
 export async function obterOuCriarCustomer(
   api: string,
-  headers: Record<string, string>,
+  chave: string,
   dados: { alunoId: string; nome: string; cpf: string; telefone: string | null },
 ): Promise<{ id: string } | { erro: string }> {
   // Filtro vazio no Asaas não filtra: `GET /customers?cpfCnpj=` devolve a
@@ -66,23 +56,16 @@ export async function obterOuCriarCustomer(
   }
 
   for (const filtro of [`externalReference=${encodeURIComponent(dados.alunoId)}`, `cpfCnpj=${dados.cpf}`]) {
-    const busca = await chamarAsaas<{ data?: { id: string; deleted?: boolean }[] }>(
-      `${api}/customers?${filtro}`,
-      { headers },
-    );
+    const busca = await chamarAsaas<{ data?: { id: string; deleted?: boolean }[] }>({ api, chave }, "GET", `/customers?${filtro}`);
     const existente = busca.ok ? busca.corpo.data?.find((c) => !c.deleted) : undefined;
     if (existente) return { id: existente.id };
   }
 
-  const criado = await chamarAsaas<{ id: string }>(`${api}/customers`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
+  const criado = await chamarAsaas<{ id: string }>({ api, chave }, "POST", "/customers", {
       name: dados.nome,
       cpfCnpj: dados.cpf,
       mobilePhone: dados.telefone ?? undefined,
       externalReference: dados.alunoId,
-    }),
   });
   if (!criado.ok) {
     // Sem o corpo no log: ele carrega nome e CPF do aluno.
@@ -102,12 +85,13 @@ export type AssinaturaAsaas = {
 /** Assinatura ativa com esta referência no Asaas, se houver. */
 export async function assinaturaAtivaNoAsaas(
   api: string,
-  headers: Record<string, string>,
+  chave: string,
   referencia: string,
 ): Promise<AssinaturaAsaas | null> {
   const busca = await chamarAsaas<{ data?: AssinaturaAsaas[] }>(
-    `${api}/subscriptions?externalReference=${encodeURIComponent(referencia)}&status=ACTIVE`,
-    { headers },
+    { api, chave },
+    "GET",
+    `/subscriptions?externalReference=${encodeURIComponent(referencia)}&status=ACTIVE`,
   );
   return busca.ok ? busca.corpo.data?.[0] ?? null : null;
 }
@@ -137,7 +121,7 @@ export function repasseDoSplit(assinatura: AssinaturaAsaas): number | null {
  */
 export async function criarOuAdotarAssinatura(
   api: string,
-  headers: Record<string, string>,
+  chave: string,
   dados: {
     customerId: string;
     referencia: string;
@@ -151,13 +135,10 @@ export async function criarOuAdotarAssinatura(
     splitParceira?: { walletId: string; percentualValue: number } | null;
   },
 ): Promise<{ assinatura: AssinaturaAsaas; adotada: boolean } | { erro: string }> {
-  const jaExistente = await assinaturaAtivaNoAsaas(api, headers, dados.referencia);
+  const jaExistente = await assinaturaAtivaNoAsaas(api, chave, dados.referencia);
   if (jaExistente) return { assinatura: jaExistente, adotada: true };
 
-  const criada = await chamarAsaas<AssinaturaAsaas>(`${api}/subscriptions`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
+  const criada = await chamarAsaas<AssinaturaAsaas>({ api, chave }, "POST", "/subscriptions", {
       customer: dados.customerId,
       billingType: "UNDEFINED",
       value: dados.valorCobrado,
@@ -170,7 +151,6 @@ export async function criarOuAdotarAssinatura(
         : dados.splitParceira
           ? { split: [{ walletId: dados.splitParceira.walletId, percentualValue: dados.splitParceira.percentualValue }] }
           : {}),
-    }),
   });
   if (!criada.ok) {
     console.error("Asaas: falha ao criar assinatura", criada.status, criada.corpo?.errors);

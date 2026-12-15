@@ -859,3 +859,9 @@ Branch `razao-pagamentos`, sem subir: a migration `20261510020000` não foi apli
   - quem não é do Financeiro leva 42501, e "ajustado" sem valor leva 22023;
   - o ajuste gera 2 pernas que somam 0, e o balancete inteiro soma 0.
 - **Testes:** conciliação 10, balancete 5 e adaptador do Asaas.
+
+### Degrau 2, Tasks 5 e 9: assinaturas com split e repasse da parceira (15/12/2026)
+
+- **Por quê:** o Asaas destravou o split no sandbox (subconta nova aprovada por `POST /v3/sandbox/myAccount/approve`), e as cinco funções que esperavam por ele passaram a falar com o Asaas só pelo adaptador. Os helpers recebem a chave, não um cabeçalho montado; `provedorUnico.guarda` ficou só com as três exceções de cadastro.
+- **Defeito no caminho:** o adaptador não mandava `User-Agent`, que o ciclo da assinatura mandava; entrou (`arke-system`). O `sandbox:ciclo` falha de forma intermitente com "erro desconhecido" do Asaas no PUT com split, no código antigo também (0, 6 e 0 falhas em três rodadas).
+- **Conferido:** guardas e testes de assinatura, comissão, repasse e adaptador 56/56; `deno check` 67 funções; sandbox `assinatura` 22/22, `conta-academia`, `metodo-direto` e `parceira` verdes (a chave PIX de teste inexistente é recusada, como esperado); split de R$ 20 fixo aceito na subconta aprovada.

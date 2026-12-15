@@ -26,7 +26,7 @@ export async function chamarAsaas<T>(
   try {
     resp = await fetch(`${c.api}${caminho}`, {
       method: metodo,
-      headers: { "Content-Type": "application/json", access_token: c.chave },
+      headers: { "Content-Type": "application/json", access_token: c.chave, "User-Agent": "arke-system" },
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
       signal: AbortSignal.timeout(prazoMs),
     });
