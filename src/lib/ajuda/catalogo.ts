@@ -489,6 +489,14 @@ export const ARTIGOS: ArtigoAjuda[] = [
     rotas: ["/superadmin"],
   },
   {
+    slug: "vm-financeiro",
+    titulo: "Financeiro da ArkeFit",
+    resumo: "O que pede ação hoje, a receita, as academias, os repasses das parceiras, os saldos e o fechamento do mês.",
+    secao: "Visão Master",
+    publicos: ["arkefit"],
+    rotas: ["/superadmin/financeiro"],
+  },
+  {
     slug: "vm-nova-academia",
     titulo: "Implantar uma academia nova",
     resumo: "Criar a organização, repasse, mensalidade B2B, taxa de implantação e acompanhamento do onboarding.",
@@ -586,7 +594,7 @@ export const ARTIGOS: ArtigoAjuda[] = [
   {
     slug: "vm-parceiras",
     titulo: "Academias parceiras e o dia de avaliações",
-    resumo: "O cadastro da parceira, o dia de avaliações com o link e o QR Code, a comissão, o recebimento por split ou por PIX e a conferência dos repasses do mês.",
+    resumo: "O cadastro da parceira, o dia de avaliações com o link e o QR Code, a comissão, e o recebimento por split ou por PIX.",
     secao: "Visão Master",
     publicos: ["arkefit"],
     rotas: ["/superadmin/parceiras"],

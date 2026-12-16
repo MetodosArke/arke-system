@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CalendarPlus, Copy, Handshake, Plus, Send } from "lucide-react";
+import { Link } from "react-router-dom";
+import { AlertTriangle, CalendarPlus, Copy, Handshake, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,34 +35,10 @@ type Parceira = {
   ganhos_total: number | null;
 };
 
-type Repasse = {
-  id: string;
-  parceira: string;
-  periodo: string;
-  valor: number;
-  saldo_anterior: number;
-  status: string;
-  motivo_segurado: string | null;
-  falha_motivo: string | null;
-  chave_pix: string | null;
-  chave_pix_tipo: string | null;
-  pago_em: string | null;
-  itens: { indicado: string; mensalidade: number; percentual: number; valor: number; data: string; estorno: boolean }[];
-};
-
-const ROTULO_REPASSE: Record<string, string> = {
-  aguardando_aprovacao: "Aguardando a conferência",
-  segurado: "Segurado",
-  transferindo: "Transferindo",
-  pago: "Pago",
-  falhou: "Falhou: confira de novo",
-  saldo_devedor: "Saldo devedor",
-};
-
 /**
  * As academias parceiras do Módulo Parceiro (01/12/2026): o cadastro, os dias
  * de avaliação (com o link e o QR Code) e, para o Sócio, a comissão, o
- * recebimento e os repasses do mês, que só saem com a autorização dele.
+ * recebimento. Os repasses do mês ficam no Financeiro (16/12/2026).
  */
 export default function SuperAdminParceiras() {
   const { pode } = useAcessoArkefit();
@@ -83,13 +60,22 @@ export default function SuperAdminParceiras() {
         </h1>
         <p className="text-sm text-muted-foreground">
           A academia parceira recebe o dia de avaliações da ArkeFit e ganha a comissão do Método de cada indicado que aderir.
+          {socio && (
+            <>
+              {" "}
+              Os repasses do mês ficam no{" "}
+              <Link to="/superadmin/financeiro" className="text-primary underline underline-offset-2">
+                Financeiro
+              </Link>
+              .
+            </>
+          )}
         </p>
       </div>
       <Tabs defaultValue="parceiras">
         <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="parceiras">Parceiras</TabsTrigger>
           <TabsTrigger value="dias">Dias de avaliação</TabsTrigger>
-          {socio && <TabsTrigger value="repasses">Repasses do mês</TabsTrigger>}
         </TabsList>
         <TabsContent value="parceiras" className="space-y-3">
           <AbaParceiras parceiras={parceiras} socio={socio} />
@@ -97,11 +83,6 @@ export default function SuperAdminParceiras() {
         <TabsContent value="dias" className="space-y-3">
           <AbaDias parceiras={parceiras.data ?? []} />
         </TabsContent>
-        {socio && (
-          <TabsContent value="repasses" className="space-y-3">
-            <AbaRepasses />
-          </TabsContent>
-        )}
       </Tabs>
     </div>
   );
@@ -399,166 +380,6 @@ function AbaDias({ parceiras }: { parceiras: Parceira[] }) {
         Quem responde pelo link do dia vira lead da pessoa física no Pipeline, indicado por esta academia. Depois do Mapa, a Leitura
         Postural se faz pela ficha do lead no Pipeline.
       </p>
-    </>
-  );
-}
-
-function AbaRepasses() {
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const [autorizando, setAutorizando] = useState<Repasse | null>(null);
-  const [segurando, setSegurando] = useState<Repasse | null>(null);
-  const [motivo, setMotivo] = useState("");
-  const repasses = useQuery({
-    queryKey: ["vm-repasses-parceira"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("repasses_para_conferencia");
-      if (error) throw error;
-      return (data ?? []) as unknown as Repasse[];
-    },
-  });
-  const recarregar = () => void queryClient.invalidateQueries({ queryKey: ["vm-repasses-parceira"] });
-  const transferir = useMutation({
-    mutationFn: async (r: Repasse) => {
-      const { data, error } = await supabase.functions.invoke<{ ok?: boolean; error?: string }>("parceira-repasse-transferir", {
-        body: { repasse_id: r.id, valor_conferido: Number(r.valor) },
-      });
-      if (error) throw new Error(await mensagemDeErroEdge(error, "A transferência não saiu."));
-      if (data?.error) throw new Error(data.error);
-    },
-    onSuccess: () => {
-      toast({ title: "Transferência enviada ao Asaas", description: "Fica como paga quando o Asaas avisar que caiu." });
-      setAutorizando(null);
-      recarregar();
-    },
-    onError: (e: Error) => {
-      toast({ title: "A transferência não saiu", description: e.message, variant: "destructive" });
-      recarregar();
-    },
-  });
-  const segurar = useMutation({
-    mutationFn: async (v: { repasse: Repasse; motivo: string }) => {
-      const { error } = await supabase.rpc("segurar_repasse_parceira", { _repasse_id: v.repasse.id, _motivo: v.motivo });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast({ title: "Repasse segurado", description: "A parceira vê o motivo em Ganhos." });
-      setSegurando(null);
-      setMotivo("");
-      recarregar();
-    },
-    onError: (e: Error) => toast({ title: "Não foi possível segurar", description: e.message, variant: "destructive" }),
-  });
-
-  return (
-    <>
-      <p className="text-sm text-muted-foreground">
-        Todo mês, no dia do repasse, a rotina soma as comissões de cada parceira por PIX. Nada sai sem você conferir e autorizar aqui.
-      </p>
-      {repasses.isLoading && (
-        <p className="text-sm text-muted-foreground" role="status">
-          Carregando…
-        </p>
-      )}
-      {repasses.error && <ErroAoCarregar oQue="os repasses" onTentarDeNovo={() => void repasses.refetch()} tentando={repasses.isFetching} />}
-      {!repasses.isLoading && !repasses.error && (repasses.data ?? []).length === 0 && <p className="text-sm text-muted-foreground">Nenhum repasse para conferir.</p>}
-      {(repasses.data ?? []).map((r) => {
-        const conferivel = ["aguardando_aprovacao", "segurado", "falhou"].includes(r.status);
-        return (
-          <Card key={r.id}>
-            <CardHeader className="pb-2">
-              <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
-                <span>
-                  {r.parceira} · {formatarDataBR(r.periodo, { month: "long", year: "numeric" })}
-                </span>
-                <span className="tabular-nums">{reais(r.valor)}</span>
-              </CardTitle>
-              <p className="text-xs text-muted-foreground">
-                {ROTULO_REPASSE[r.status] ?? r.status}
-                {r.motivo_segurado ? `: ${r.motivo_segurado}` : ""}
-                {r.falha_motivo ? ` (${r.falha_motivo})` : ""}
-                {r.pago_em ? ` em ${formatarDataBR(r.pago_em)}` : ""}
-                {r.chave_pix ? ` · PIX ${r.chave_pix_tipo}: ${r.chave_pix}` : " · sem chave PIX"}
-              </p>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <div className="divide-y rounded-md border text-xs">
-                {r.itens.map((i, n) => (
-                  <div key={n} className="flex justify-between gap-2 px-3 py-1.5">
-                    <span>
-                      {i.indicado} · {formatarDataBR(i.data)} · {reais(i.mensalidade)} a {decimal(i.percentual, 2)}%{i.estorno ? " · estorno" : ""}
-                    </span>
-                    <span className="tabular-nums">{reais(i.valor)}</span>
-                  </div>
-                ))}
-                {Number(r.saldo_anterior) !== 0 && (
-                  <div className="flex justify-between px-3 py-1.5">
-                    <span>Saldo de meses anteriores</span>
-                    <span className="tabular-nums">{reais(r.saldo_anterior)}</span>
-                  </div>
-                )}
-              </div>
-              {conferivel && (
-                <div className="flex flex-wrap gap-2">
-                  <Button disabled={!r.chave_pix} onClick={() => setAutorizando(r)}>
-                    <Send className="mr-1.5 h-4 w-4" aria-hidden /> Autorizar transferência
-                  </Button>
-                  {r.status !== "segurado" && (
-                    <Button variant="outline" onClick={() => setSegurando(r)}>
-                      Segurar
-                    </Button>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        );
-      })}
-
-      <Dialog open={!!autorizando} onOpenChange={(v) => !v && setAutorizando(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirmar a transferência</DialogTitle>
-            <DialogDescription>Confira de novo: o dinheiro sai da conta da ArkeFit no Asaas.</DialogDescription>
-          </DialogHeader>
-          {autorizando && (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-              <dt className="text-muted-foreground">Valor</dt>
-              <dd className="font-semibold tabular-nums">{reais(autorizando.valor)}</dd>
-              <dt className="text-muted-foreground">Para</dt>
-              <dd>{autorizando.parceira}</dd>
-              <dt className="text-muted-foreground">Chave PIX</dt>
-              <dd className="break-all">
-                {autorizando.chave_pix_tipo}: {autorizando.chave_pix}
-              </dd>
-            </dl>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAutorizando(null)}>
-              Voltar
-            </Button>
-            <Button disabled={transferir.isPending} onClick={() => autorizando && transferir.mutate(autorizando)}>
-              Transferir {autorizando ? reais(autorizando.valor) : ""}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={!!segurando} onOpenChange={(v) => !v && setSegurando(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Segurar o repasse</DialogTitle>
-            <DialogDescription>A parceira vê o motivo em Ganhos.</DialogDescription>
-          </DialogHeader>
-          <Label htmlFor="rep-motivo">Motivo</Label>
-          <Input id="rep-motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-          <DialogFooter>
-            <Button disabled={segurar.isPending || !motivo.trim() || !segurando} onClick={() => segurando && segurar.mutate({ repasse: segurando, motivo })}>
-              Segurar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

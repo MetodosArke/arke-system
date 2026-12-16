@@ -69,12 +69,12 @@ const DENTRO_DE: Record<string, { pai: string[]; motivo: string }> = {
 
 /**
  * Telas internas da ArkeFit (Visão Master), sem cliente do outro lado: o
- * painel de avisos, a visão geral e as parcelas da taxa de implantação (a
+ * painel de avisos, o faturamento B2B avulso e as parcelas da taxa de implantação (a
  * cobrança B2B da própria ArkeFit, que mostra o link da fatura).
  */
 const INTERNAS = new Set([
   "src/pages/superadmin/SuperAdminWebhooks.tsx",
-  "src/pages/superadmin/SuperAdminDashboard.tsx",
+  "src/components/superadmin/FaturamentoB2b.tsx",
   "src/components/superadmin/TaxaImplantacaoOrganizacao.tsx",
 ]);
 

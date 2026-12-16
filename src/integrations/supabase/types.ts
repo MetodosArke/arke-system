@@ -12422,6 +12422,7 @@ export type Database = {
         Args: { _meses?: number }
         Returns: {
           arr_contratado: number
+          liquido_b2b: number
           mes: string
           mrr_contratado: number
           receita_b2b: number
