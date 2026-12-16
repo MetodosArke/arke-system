@@ -12,7 +12,7 @@ Receita da plataforma no mês, repasse ARKE líquido (já sem a taxa do Asaas), 
 
 Cada cartão de número abre o detalhe dele:
 
-- **MRR, ARR e take rate** descem até a **Evolução de Receita e MRR**;
+- **MRR, ARR e take rate** abrem o [Financeiro](ajuda:vm-financeiro);
 - **inadimplência, retenção e academias ativas** descem até a lista de academias, que mostra as cobranças atrasadas de cada uma;
 - **alunos ativos e check-ins** abrem o [Engajamento](ajuda:vm-engajamento);
 - **prescrições** descem até a **Adoção da Metodologia**, para o sócio, e abrem o Engajamento para as outras áreas.
@@ -35,7 +35,7 @@ Cada nível da equipe da ArkeFit vê a lista das academias, a fila de pendência
 
 - **Suporte**: no menu de cada academia, **Ver a ficha** e **Invalidar token do Gateway Local**. Não vê o MRR nem as atrasadas.
 - **Comercial**: o **funil de conversão**, a **Nova Organização** (sempre ativa: o trial é só do sócio) e, em **Editar Informações**, o nome, o tipo, o CNPJ e o telefone. Não vê o MRR nem as atrasadas.
-- **Financeiro**: os **indicadores**, a **receita**, o **MRR** e as **atrasadas** na lista, o **plano** de cada academia e o **Faturamento / Cobranças B2B**. Na ficha, a **Mensalidade B2B**, a **Taxa de implantação**, o **Repasse do Método** e a **Conta das cobranças**.
+- **Financeiro**: os **indicadores**, o **MRR** e as **atrasadas** na lista, o **plano** de cada academia e o **Faturamento / Cobranças B2B**. Na ficha, a **Mensalidade B2B**, a **Taxa de implantação**, o **Repasse do Método** e a **Conta das cobranças**.
 
 A adoção, a simulação, o trial, a situação (suspender e ativar), o encerramento, a atividade recente, converter em profissional autônomo e excluir ficam com o **sócio**. Veja [Equipe ArkeFit](ajuda:vm-equipe-arkefit).
 

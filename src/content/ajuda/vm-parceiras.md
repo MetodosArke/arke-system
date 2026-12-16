@@ -31,6 +31,4 @@ Na venda (o lead ganho), o aluno do Método direto fica ligado à parceira, e a 
 
 ## Repasses do mês (só o Sócio)
 
-Todo dia 10 (ajustável em Configurações, `dia_repasse_parceira`), a rotina soma, por parceira de repasse, as comissões confirmadas antes do mês corrente, menos os estornos de meses já pagos, mais o saldo devedor anterior, e cria o repasse **aguardando a conferência**. A rotina nunca transfere.
-
-Em cada repasse, confira o detalhe (indicado, mensalidade, porcentagem, valor) e a chave PIX. **Autorizar transferência** mostra de novo o valor e o destino; ao confirmar, o servidor reconta o valor, trava o destino, grava quem autorizou e cria a transferência PIX no Asaas, da conta da ArkeFit. Um repasse só tem uma transferência viva: um segundo clique é recusado. Quando o Asaas avisa que caiu, fica **Pago**; se falhar, volta para a conferência. **Segurar** pede o motivo, que a parceira vê.
+A conferência e a autorização dos repasses por PIX ficam no [Financeiro](ajuda:vm-financeiro), em **Repasses das parceiras**.

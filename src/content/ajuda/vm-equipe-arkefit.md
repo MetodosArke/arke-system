@@ -43,7 +43,8 @@ O Comercial nunca vê: dinheiro (indicadores, receita, MRR, mensalidade, repasse
 
 **Financeiro** cuida do dinheiro da plataforma:
 
-- na **Visão Geral**, os **indicadores** (MRR, ARR, inadimplência, retenção), a **receita** mês a mês e, na lista das academias, o **MRR** e as **assinaturas atrasadas** de cada uma;
+- o [Financeiro](ajuda:vm-financeiro) inteiro, menos os repasses das parceiras: o que pede ação, a receita, as academias, os saldos e o fechamento do mês;
+- na **Visão Geral**, os **indicadores** (MRR, ARR, inadimplência, retenção) e, na lista das academias, o **MRR** e as **assinaturas atrasadas** de cada uma;
 - o **plano** de cada academia (o limite de alunos vai junto);
 - na ficha da academia: a **mensalidade B2B** (o valor negociado e a assinatura no Asaas), a **taxa de implantação**, o **repasse do Método** (o da academia e a exceção por nível) e a **conta das cobranças**;
 - o **Faturamento**: emitir uma cobrança B2B avulsa;

@@ -200,7 +200,7 @@ export const ROTAS_DA_VISAO_MASTER: Record<string, readonly AreaArkefit[] | "tod
   ia: ["socio"],
   calibracao: ["mentoria"], // a calibração do leitor de postura, para a equipe técnica (o Sócio abre tudo)
   equipamentos: ["operacao"],
-  financeiro: ["financeiro"], // o backoffice do razão (degrau 3): saldos, pendências da conciliação, fechamento do mês
+  financeiro: ["financeiro"], // o Financeiro único: situação do dia, receita, academias, saldos e fechamento; os repasses das parceiras, só o Sócio
   webhooks: ["operacao", "financeiro"], // as rotinas são da operação; os avisos do Asaas, do financeiro
   auditoria: ["socio"],
   acervo: ["socio"],
@@ -312,6 +312,7 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   // a escrita é só pelas RPCs, que conferem acesso_arkefit(financeiro).
   "from:razao_saldos": { area: "financeiro", motivo: TABELA },
   "from:razao_pendencias": { area: "financeiro", motivo: TABELA },
+  "from:razao_conciliacoes": { area: "financeiro", motivo: TABELA },
   "from:razao_fechamentos": { area: "financeiro", motivo: TABELA },
   "rpc:razao_balancete": { area: "financeiro" },
   "rpc:razao_fechar_mes": { area: "financeiro" },
