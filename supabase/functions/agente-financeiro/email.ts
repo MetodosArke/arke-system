@@ -33,7 +33,7 @@ export type Rodada = { ativo: boolean; novidades: Item[]; lembretes: Item[]; con
 
 const MAXIMO_DE_MUDANCAS = 20;
 
-const reais = (v: unknown) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/ /g, " ");
+const reais = (v: unknown) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/\s/g, " ");
 const dia = (iso: string) => iso.slice(0, 10).split("-").reverse().slice(0, 2).join("/");
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const escapar = (t: string) =>
