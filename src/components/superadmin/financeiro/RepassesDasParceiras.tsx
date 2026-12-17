@@ -13,7 +13,7 @@ import { mensagemDeErroEdge } from "@/lib/erroEdge";
 import { formatarDataBR } from "@/lib/dataBrasilia";
 import { decimal, reais } from "@/lib/numeros";
 import { repasseConferivel, type Repasse } from "@/lib/financeiroArkefit";
-import { useRepassesDasParceiras } from "@/components/superadmin/financeiro/consultas";
+import { CHAVE_FINANCEIRO, useRepassesDasParceiras } from "@/components/superadmin/financeiro/consultas";
 
 const ROTULO_REPASSE: Record<string, string> = {
   aguardando_aprovacao: "Aguardando a conferência",
@@ -31,8 +31,11 @@ export function RepassesDasParceiras() {
   const [autorizando, setAutorizando] = useState<Repasse | null>(null);
   const [segurando, setSegurando] = useState<Repasse | null>(null);
   const [motivo, setMotivo] = useState("");
-  const repasses = useRepassesDasParceiras(true);
-  const recarregar = () => void queryClient.invalidateQueries({ queryKey: ["vm-repasses-parceira"] });
+  const repasses = useRepassesDasParceiras();
+  const recarregar = () => {
+    void queryClient.invalidateQueries({ queryKey: ["vm-repasses-parceira"] });
+    void queryClient.invalidateQueries({ queryKey: [CHAVE_FINANCEIRO, "situacao"] });
+  };
   const transferir = useMutation({
     mutationFn: async (r: Repasse) => {
       const { data, error } = await supabase.functions.invoke<{ ok?: boolean; error?: string }>("parceira-repasse-transferir", {

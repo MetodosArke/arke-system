@@ -90,6 +90,8 @@ const ACOES: Record<string, { label: string; icon: typeof Pencil; destrutiva?: b
   // O dinheiro da academia pelas funções do Financeiro (20261433010000): o
   // valor da mensalidade B2B e o repasse do Método, com o antes e o depois.
   "organizacao.mensalidade_b2b_definida": { label: "Mensalidade B2B alterada", icon: Pencil },
+  // O preço e o limite de cada plano B2B, pelo gatilho da tabela (20261514010000).
+  "preco_plano.alterado": { label: "Preço ou limite do plano alterado", icon: Pencil },
   "repasse_metodo.definido": { label: "Repasse do Método alterado", icon: Pencil },
   "repasse_metodo.excecao_definida": { label: "Exceção de repasse por nível alterada", icon: Pencil },
   "repasse_metodo.referencia_aplicada": { label: "Tabela de referência do repasse aplicada", icon: Pencil },

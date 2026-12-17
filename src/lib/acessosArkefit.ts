@@ -312,7 +312,6 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   // a escrita é só pelas RPCs, que conferem acesso_arkefit(financeiro).
   "from:razao_saldos": { area: "financeiro", motivo: TABELA },
   "from:razao_pendencias": { area: "financeiro", motivo: TABELA },
-  "from:razao_conciliacoes": { area: "financeiro", motivo: TABELA },
   "from:razao_fechamentos": { area: "financeiro", motivo: TABELA },
   "rpc:razao_balancete": { area: "financeiro" },
   "rpc:razao_fechar_mes": { area: "financeiro" },
@@ -444,6 +443,8 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   "rpc:get_implantacao_organizacao": { area: "suporte", motivo: DA_ACADEMIA },
   "rpc:concluir_chamado_implantacao": { area: "suporte" },
   "rpc:definir_agente_implantacao": { area: "socio" },
+  "rpc:definir_agente_financeiro": { area: "socio" },
+  "rpc:situacao_financeira": { area: "financeiro" },
   // Profissionais
   // Engajamento (20261464010000)
   "rpc:get_superadmin_engajamento": { area: "carteira" },

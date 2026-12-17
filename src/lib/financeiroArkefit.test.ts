@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   academiasDoFinanceiro,
-  avisoDoBloqueio,
+  desdeQuando,
   filtrarAcademias,
   receitaDaArkefit,
   separarSaldos,
@@ -35,13 +35,14 @@ const montar = (orgs: OrganizacaoDoFinanceiro[], cobrancas: CobrancaB2bDoFinance
   academiasDoFinanceiro(orgs, { pro: 297 }, cobrancas, HOJE);
 
 describe("academias do Financeiro", () => {
-  it("deixa fora a demonstração, a parceira, a venda direta e a encerrada", () => {
+  it("deixa fora a demonstração, a parceira, a venda direta, a de homologação e a encerrada", () => {
     const lista = montar([
       org({ id: "real" }),
       org({ id: "demo", ficticia: true }),
       org({ id: "parceira", parceira: true }),
       org({ id: "direto", metodo_direto: true }),
       org({ id: "saiu", status: "cancelado" }),
+      org({ id: "homologacao", status: "trial" }),
     ]);
     expect(lista.map((a) => a.id)).toEqual(["real"]);
   });
@@ -86,12 +87,10 @@ describe("academias do Financeiro", () => {
     expect(filtrarAcademias(lista, "pendencia", "").map((a) => a.id)).toEqual(["2"]);
     expect(filtrarAcademias(lista, "conectar", "").map((a) => a.id)).toEqual(["2"]);
   });
+});
 
-  it("o bloqueio começa no 8º dia, como no banco", () => {
-    expect(avisoDoBloqueio(1)).toBe("Bloqueia a equipe em 7 dias.");
-    expect(avisoDoBloqueio(7)).toBe("Hoje é o último dia antes do bloqueio da equipe.");
-    expect(avisoDoBloqueio(8)).toBe("A equipe já está com o painel bloqueado.");
-  });
+it("diz desde quando o item está ali", () => {
+  expect([null, HOJE, "2026-12-15", "2026-12-13"].map((d) => desdeQuando(d, HOJE))).toEqual([null, "novo hoje", "há 1 dia", "há 3 dias"]);
 });
 
 describe("receita e saldos", () => {

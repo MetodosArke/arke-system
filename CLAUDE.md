@@ -56,6 +56,7 @@ O ArkeFit (ARKE) é uma plataforma SaaS para academias, studios e profissionais 
 - **Mentor Centralizado:** a fila do mentor é a mesma `tarefas`, com `dono`. Cobrança e atestado ficam com a academia. A separação mora no RLS.
 - **Agentes:**
   - Letícia (comercial) e Bruno (implantação) rodam em rotina, com interruptor em `plataforma_config`, e assinam como equipe, nunca como pessoa (`assinaturaDeEquipe`). A mensagem do contato vai ao modelo sem a assinatura e sem o nome de quem escreveu (`assinaturaDosAgentes.guarda`).
+  - O agente financeiro confere o dinheiro da ArkeFit todo dia e avisa só os sócios, por e-mail, com interruptor no Financeiro. Só lê, sem IA. O que pede ação é definido uma vez, em `situacao_financeira_itens()`, com o texto de cada item: a tela e o e-mail leem dela.
   - Lucas (o assistente) responde na Central de Ajuda.
   - O Vigia cuida da saúde técnica e não lê dado de aluno.
   - O Sentinela está congelado, salvo correção aprovada.
