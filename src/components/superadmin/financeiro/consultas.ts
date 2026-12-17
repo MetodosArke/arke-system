@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { todasAsLinhas } from "@/lib/paginar";
 import { dataBrasilia, hojeBrasilia } from "@/lib/dataBrasilia";
-import { academiasDoFinanceiro, type Repasse } from "@/lib/financeiroArkefit";
+import { academiasDoFinanceiro, type Repasse, type SituacaoFinanceira } from "@/lib/financeiroArkefit";
 
 /**
  * As consultas que mais de uma parte do Financeiro lê (a situação do dia e a
@@ -12,20 +12,21 @@ import { academiasDoFinanceiro, type Repasse } from "@/lib/financeiroArkefit";
 /** A raiz das chaves: mudou uma cobrança ou um repasse, relê tudo daqui. */
 export const CHAVE_FINANCEIRO = "financeiro-arkefit";
 
-export function usePendencias(fechadas: boolean, ligada = true) {
+/** As pendências da conciliação já fechadas. As abertas vêm em `situacao_financeira()`. */
+export function usePendenciasResolvidas(ligada: boolean) {
   return useQuery({
-    queryKey: ["financeiro-razao-pendencias", fechadas],
+    queryKey: ["financeiro-razao-pendencias"],
     enabled: ligada,
     queryFn: () =>
-      todasAsLinhas((de, ate) => {
-        const q = supabase
+      todasAsLinhas((de, ate) =>
+        supabase
           .from("razao_pendencias")
           .select("id, tipo, referencia, centavos, motivo, prazo, acao, responsavel, desfecho, desfecho_texto, fechada_em, organization_id")
-          .order("prazo", { ascending: !fechadas })
+          .not("fechada_em", "is", null)
+          .order("prazo", { ascending: false })
           .order("id")
-          .range(de, ate);
-        return fechadas ? q.not("fechada_em", "is", null) : q.is("fechada_em", null);
-      }),
+          .range(de, ate),
+      ),
   });
 }
 
@@ -65,11 +66,10 @@ export function useAcademiasDoFinanceiro() {
   });
 }
 
-/** Só o Sócio: para os outros, a consulta nem sai. */
-export function useRepassesDasParceiras(socio: boolean) {
+/** Só o Sócio: a seção nem aparece para os outros, e a RPC recusa. */
+export function useRepassesDasParceiras() {
   return useQuery({
     queryKey: ["vm-repasses-parceira"],
-    enabled: socio,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("repasses_para_conferencia");
       if (error) throw error;
@@ -78,30 +78,14 @@ export function useRepassesDasParceiras(socio: boolean) {
   });
 }
 
-/** Os avisos de pagamento do Asaas que falharam nos últimos 7 dias. */
-export function useAvisosComErro() {
+/** O que pede ação hoje, com a explicação, a última conciliação e o agente: a mesma conta do e-mail. */
+export function useSituacaoFinanceira() {
   return useQuery({
-    queryKey: [CHAVE_FINANCEIRO, "avisos-com-erro"],
+    queryKey: [CHAVE_FINANCEIRO, "situacao"],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_superadmin_webhooks_asaas", { _limite: 200 });
+      const { data, error } = await supabase.rpc("situacao_financeira");
       if (error) throw error;
-      const desde = Date.now() - 7 * 86_400_000;
-      return (data ?? []).filter((e) => e.situacao === "erro" && Date.parse(e.created_at) >= desde).length;
-    },
-  });
-}
-
-export function useUltimaConciliacao() {
-  return useQuery({
-    queryKey: [CHAVE_FINANCEIRO, "conciliacao"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("razao_conciliacoes")
-        .select("executada_em, situacao")
-        .order("executada_em", { ascending: false })
-        .limit(1);
-      if (error) throw error;
-      return data[0] ?? null;
+      return data as unknown as SituacaoFinanceira;
     },
   });
 }

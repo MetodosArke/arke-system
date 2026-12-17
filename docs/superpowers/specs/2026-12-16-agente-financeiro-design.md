@@ -1,6 +1,6 @@
 # Agente financeiro, etapa 1: observa e avisa
 
-Desenho de 16/12/2026, **aguardando a aprovação do responsável**. Nada foi construído.
+Desenho de 16/12/2026, **aprovado e construído no mesmo dia**. O que saiu diferente está em `docs/registro/agentes.md`.
 
 ## Objetivo
 

@@ -39,6 +39,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      agente_financeiro_envios: {
+        Row: {
+          enviado_em: string
+          id: string
+          lembretes: number
+          novidades: number
+          resumo: boolean
+        }
+        Insert: {
+          enviado_em?: string
+          id?: string
+          lembretes?: number
+          novidades?: number
+          resumo?: boolean
+        }
+        Update: {
+          enviado_em?: string
+          id?: string
+          lembretes?: number
+          novidades?: number
+          resumo?: boolean
+        }
+        Relationships: []
+      }
+      agente_financeiro_itens: {
+        Row: {
+          avisado_em: string | null
+          chave: string
+          lembrado_para: string | null
+          visto_desde: string
+        }
+        Insert: {
+          avisado_em?: string | null
+          chave: string
+          lembrado_para?: string | null
+          visto_desde?: string
+        }
+        Update: {
+          avisado_em?: string | null
+          chave?: string
+          lembrado_para?: string | null
+          visto_desde?: string
+        }
+        Relationships: []
+      }
       academia_evasao_anterior: {
         Row: {
           alunos_inicio: number
@@ -11436,6 +11481,10 @@ export type Database = {
         Args: { _agenda_url: string; _ativo: boolean }
         Returns: undefined
       }
+      definir_agente_financeiro: {
+        Args: { _ativo: boolean }
+        Returns: undefined
+      }
       definir_agente_implantacao: {
         Args: { _ativo: boolean }
         Returns: undefined
@@ -13859,6 +13908,7 @@ export type Database = {
         Args: { _organization_id: string }
         Returns: Json
       }
+      situacao_financeira: { Args: never; Returns: Json }
       situacao_gateway: {
         Args: { _estado: string; _heartbeat: string; _reportado: string }
         Returns: string

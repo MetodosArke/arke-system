@@ -939,3 +939,5 @@ Prévia aprovada pelo responsável em 15/12/2026. Na revisão da publicação ap
 - **Os repasses seguem só do Sócio:** para o nível Financeiro, a seção não aparece e a consulta não sai.
 
 **Conferido:** a migration em transação desfeita contra a produção: 6 meses com as colunas antigas iguais antes e depois, cobrança de R$ 297 com tarifa de R$ 1,99 dá 295,01, a da fictícia fica fora, sem as duas etapas leva 42501, `anon` sem execução e nada sobrando no banco. 14 testes novos; com a checagem de erro retirada de propósito, 4 reprovaram. A guarda do prestador acusou o formulário de faturamento no arquivo novo; a isenção de tela interna passou da Visão Geral para ele. As telas da branch, com a rede interceptada e dados de exemplo: computador, celular e tema escuro, sem rolagem lateral nem erro no console; filtro, busca, ficha e Faturamento abertos; o nível Financeiro sem os repasses; aviso do Asaas com erro mostra "Não deu para conferir tudo". A sessão real de um sócio não foi exercitada: pede as duas etapas dele.
+
+**Publicado em 16/12/2026** (PR #505): a migration antes do merge, o assistente na versão 121, e o E2E com 12 de 12 depois do deploy.

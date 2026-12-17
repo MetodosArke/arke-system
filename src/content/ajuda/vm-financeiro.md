@@ -4,14 +4,26 @@ O [Financeiro](/superadmin/financeiro) junta numa página só tudo o que é dinh
 
 No alto, a tela diz **Em dia** ou quantas coisas pedem ação. A lista junta:
 
-- **Inadimplência**: a mensalidade de uma academia que venceu sem confirmação, com o prazo até o painel da equipe dela travar. São 7 dias de tolerância, e o bloqueio começa no 8º. **Ver a academia** abre a ficha;
+- **Inadimplência**: a mensalidade de uma academia que venceu sem confirmação. São 7 dias de tolerância, e o painel da equipe dela bloqueia no 8º. **Ver a academia** abre a ficha;
+- **Cobrança**: a academia tem mensalidade definida, e nenhuma cobrança foi emitida;
 - **Aviso do Asaas**: um aviso de pagamento que falhou nos últimos 7 dias. **Ver os avisos** abre [Webhooks e rotinas](ajuda:vm-webhooks-rotinas);
-- **Conciliação**: o que o sistema e o Asaas não contam igual. **Resolver** abre a pendência, para assumir com ação e prazo ou fechar com o desfecho;
+- **Conciliação**: o que o sistema e o Asaas não contam igual, ou a conferência que não rodou ou deu erro. Na diferença, **Resolver** abre a pendência, para assumir com ação e prazo ou fechar com o desfecho;
 - **Repasse**: o repasse de uma parceira esperando a conferência (só o Sócio).
 
-**Em dia** só aparece quando tudo foi conferido. Se uma consulta falhar, a tela diz que não deu para conferir tudo e oferece tentar de novo.
+Cada item diz desde quando está ali. **O que fazer** abre a explicação: o que pode acontecer e o próximo passo.
+
+**Em dia** só aparece quando tudo foi conferido. Se a conferência falhar, a tela avisa e oferece tentar de novo.
 
 Embaixo ficam a hora da última conciliação com o Asaas, que roda toda madrugada, e **Ver as resolvidas**.
+
+### O agente financeiro
+
+O agente confere essa mesma lista todo dia, às 9h30, e avisa os sócios por e-mail. Só um sócio liga ou desliga, no interruptor ao pé da lista. Desligado, a tela funciona igual, e ninguém recebe e-mail.
+
+- **No dia a dia**, o e-mail só sai quando há algo novo. O mesmo item volta uma única vez: quando o prazo dele vence, ou no último dia antes do bloqueio da academia.
+- **Na segunda**, sai sempre, com o resumo dos 7 dias anteriores: o que entrou, o que vence, o que está em atraso, os repasses, as pendências e o que mudou em preço, repasse e configuração, com quem mudou.
+
+O agente só observa. Ele não cobra, não transfere, não fecha pendência e não fala com academia, parceira nem aluno.
 
 ## Receita da ArkeFit
 
@@ -19,7 +31,7 @@ Só o dinheiro da ArkeFit, já sem a tarifa do Asaas: a **mensalidade das academ
 
 ## Academias
 
-As academias clientes pelo lado do dinheiro: a mensalidade, o pagamento, a nossa parte do Método e a conta no Asaas. Busque pelo nome ou filtre por **Com pendência** e **Falta conectar**. Ficam fora as de demonstração, as parceiras e as encerradas.
+As academias clientes pelo lado do dinheiro: a mensalidade, o pagamento, a nossa parte do Método e a conta no Asaas. Busque pelo nome ou filtre por **Com pendência** e **Falta conectar**. Ficam fora as de demonstração, as de homologação, as parceiras e as encerradas.
 
 **Abrir** leva à ficha da academia, onde se mudam a mensalidade, a taxa de implantação, o repasse do Método e a conta das cobranças. Na ficha, **Faturamento B2B** emite uma cobrança avulsa da ArkeFit para a academia.
 

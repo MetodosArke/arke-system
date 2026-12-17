@@ -175,6 +175,7 @@ describe("cada perfil só é levado a uma área onde entra", () => {
     "send-chat-push": ["app", "superadmin"], // o aluno; e o mentor
     vigia: ["superadmin"],
     "vigia-resumo": ["superadmin"],
+    "agente-financeiro": ["superadmin"],
   };
 
   it("cada edge function leva o destino só à área de quem recebe, e declara a área", () => {

@@ -444,6 +444,8 @@ export const CHAMADAS_DA_VISAO_MASTER: Record<string, Chamada> = {
   "rpc:get_implantacao_organizacao": { area: "suporte", motivo: DA_ACADEMIA },
   "rpc:concluir_chamado_implantacao": { area: "suporte" },
   "rpc:definir_agente_implantacao": { area: "socio" },
+  "rpc:definir_agente_financeiro": { area: "socio" },
+  "rpc:situacao_financeira": { area: "financeiro" },
   // Profissionais
   // Engajamento (20261464010000)
   "rpc:get_superadmin_engajamento": { area: "carteira" },

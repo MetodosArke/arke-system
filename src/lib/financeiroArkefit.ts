@@ -3,9 +3,6 @@
  * banco, para a situação do dia, a lista das academias e a receita.
  */
 
-/** Dias que a academia tem depois do vencimento antes de o painel da equipe travar. */
-export const TOLERANCIA_B2B_DIAS = 7;
-
 export const ROTULO_PENDENCIA: Record<string, string> = {
   diferenca: "Diferença",
   sem_origem: "Movimento sem origem",
@@ -31,6 +28,29 @@ export type Pendencia = {
   desfecho_texto: string | null;
   fechada_em: string | null;
   organization_id: string | null;
+};
+
+/** O que `situacao_financeira()` devolve: a definição única da tela e do e-mail do agente. */
+export type ItemDaSituacao = {
+  chave: string;
+  tipo: "mensalidade" | "aviso_asaas" | "pendencia" | "repasse" | "conciliacao" | "sem_cobranca";
+  titulo: string;
+  categoria: string;
+  grave: boolean;
+  quem: string | null;
+  organization_id: string | null;
+  houve: string;
+  risco: string;
+  passo: string;
+  valor: number | null;
+  desde: string | null;
+  prazo: string | null;
+  pendencia: Pendencia | null;
+};
+export type SituacaoFinanceira = {
+  itens: ItemDaSituacao[];
+  conciliacao: { executada_em: string; situacao: string } | null;
+  agente: { ativo: boolean; conferiu_em: string | null; avisou_em: string | null };
 };
 
 export type Repasse = {
@@ -98,8 +118,9 @@ export const cobrancasVencidas = (cobrancas: readonly CobrancaB2bDoFinanceiro[],
 
 /**
  * As academias que a ArkeFit acompanha: fora as de demonstração, as parceiras
- * (não pagam mensalidade), a venda direta do Método (é a própria ArkeFit) e as
- * encerradas.
+ * (não pagam mensalidade), a venda direta do Método (é a própria ArkeFit), as
+ * de homologação (trial) e as encerradas. A mesma lista de
+ * `situacao_financeira_itens()` no banco.
  */
 export function academiasDoFinanceiro(
   organizacoes: readonly OrganizacaoDoFinanceiro[],
@@ -108,7 +129,7 @@ export function academiasDoFinanceiro(
   hoje: string,
 ): AcademiaNoFinanceiro[] {
   return organizacoes
-    .filter((o) => !o.ficticia && !o.parceira && !o.metodo_direto && o.status !== "cancelado")
+    .filter((o) => !o.ficticia && !o.parceira && !o.metodo_direto && !["cancelado", "trial"].includes(o.status))
     .map((o) => {
       const dela = cobrancas.filter((c) => c.organization_id === o.id);
       const vencidas = cobrancasVencidas(dela, hoje);
@@ -150,12 +171,11 @@ export function filtrarAcademias(lista: readonly AcademiaNoFinanceiro[], filtro:
   );
 }
 
-/** O que o atraso já fez ou vai fazer com o painel da equipe. */
-export function avisoDoBloqueio(dias: number): string {
-  const faltam = TOLERANCIA_B2B_DIAS - dias;
-  if (faltam < 0) return "A equipe já está com o painel bloqueado.";
-  if (faltam === 0) return "Hoje é o último dia antes do bloqueio da equipe.";
-  return `Bloqueia a equipe em ${faltam + 1} dias.`;
+/** "novo hoje", "há 1 dia", "há 3 dias". */
+export function desdeQuando(desde: string | null, hoje: string): string | null {
+  if (!desde) return null;
+  const dias = diasEntre(desde, hoje);
+  return dias <= 0 ? "novo hoje" : dias === 1 ? "há 1 dia" : `há ${dias} dias`;
 }
 
 // ── A receita ─────────────────────────────────────────────────────────────

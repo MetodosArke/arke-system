@@ -1,6 +1,6 @@
 # Agentes
 
-Letícia, Bruno, Lucas, o Pipeline comercial e o Vigia.
+Letícia, Bruno, Lucas, o Pipeline comercial, o Vigia e o agente financeiro.
 
 ## Letícia: o agente comercial (semana 1 do plano dos agentes, 28/09/2026)
 
@@ -272,3 +272,20 @@ A Letícia reconhecia o assunto "catraca" por Control iD, Topdata, Henry e Dimep
 O Sentry acumulava 52 erros 500 do Vigia desde outubro (`EDGE-FUNCTIONS-4`), todos com `vigia_quadro: 57014` (tempo esgotado). Sozinho, o quadro leva cerca de 0,2 s (gateways 34 ms, rotinas 186 ms, capacidade 12 ms). As execuções lentas caem sempre no minuto 5 de cada hora, quando o Vigia, a análise, a Letícia e o `arke-avisar` disparam juntos. Por isso a correção é uma segunda tentativa só para o código 57014, e não reescrever a consulta. Qualquer outro erro continua indo direto ao registro e ao Sentry.
 
 Conferido: as três partes do quadro cronometradas em transação desfeita (234 ms no total), 10 execuções lentas do `arke-vigia` em 3 dias, todas no minuto 5, e `deno check` da função sem erro.
+
+## O agente financeiro, etapa 1: observa e avisa (16/12/2026)
+
+Os sócios ficam sabendo do que pede ação no dinheiro da ArkeFit sem abrir o Financeiro todo dia. Edge function `agente-financeiro`, rotina `arke-agente-financeiro` às 9h30 de Brasília (depois da conciliação e dos repasses), migration `20261514010000_agente_financeiro.sql`. O desenho, aprovado pelo responsável, está em `docs/superpowers/specs/2026-12-16-agente-financeiro-design.md`.
+
+- **Uma definição só.** `situacao_financeira_itens()` diz o que pede ação e traz o texto de cada item: o que houve, o que pode acontecer e o próximo passo. A tela lê por `situacao_financeira()` e o e-mail, pela rodada do agente. Antes a conta era feita na tela, e uma cópia no agente um dia diria outra coisa.
+- **Dois itens novos:** a conciliação que não rodou em 26 horas ou deu erro, e a academia com mensalidade definida e nenhuma cobrança emitida. A academia em trial (homologação) saiu da lista do Financeiro e dos itens: a cobrança dela é do sandbox.
+- **Só fala quando muda.** O item novo sai uma vez. Volta uma única vez, quando o prazo vence ou no último dia antes do bloqueio da academia. O que se resolve sai da memória, e avisa de novo se voltar. Nada é marcado como avisado antes de o Resend aceitar o e-mail, e por isso a falha do envio não perde aviso.
+- **O resumo sai toda segunda**, mesmo zerado, para o silêncio não ser confundido com defeito. Traz os 7 dias completos até a véspera e o que mudou em preço, repasse e configuração, com quem mudou.
+- **Sem IA.** São seis tipos de item, e a causa já vem da regra que o achou.
+- **O repasse no e-mail vai sem o nome:** a parceira pode ser pessoa física. Na tela, só o Sócio vê.
+- **O que ele não faz:** não cobra, não transfere, não escreve no razão, não fecha pendência e não fala com academia, parceira nem aluno.
+- **Duas tabelas em vez de uma:** `agente_financeiro_itens` (o que já foi avisado) e `agente_financeiro_envios` (quando saiu e quanto levou), só do servidor. O desenho previa a área Financeiro lendo a primeira; a tela lê tudo por `situacao_financeira()`, e a regra ficou desnecessária.
+- **O furo da auditoria.** Trocar o preço ou o limite de um plano em `planos_b2b_precos` não deixava rastro. O gatilho `trg_auditar_preco_do_plano` grava `preco_plano.alterado`, com o antes, o depois e quem mudou, por qualquer caminho.
+- **Nasce desligado.** Só um sócio liga, no pé da "Situação de hoje" (`definir_agente_financeiro`, auditado).
+
+**Conferido:** CONFERIDO_AQUI

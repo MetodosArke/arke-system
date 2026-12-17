@@ -10,6 +10,7 @@ import { reais } from "@/lib/numeros";
 import { hojeBrasilia } from "@/lib/dataBrasilia";
 import { centavosDoAjuste, rotuloConta } from "@/lib/balancete";
 import { ROTULO_DESFECHO, ROTULO_PENDENCIA, type Pendencia } from "@/lib/financeiroArkefit";
+import { CHAVE_FINANCEIRO } from "@/components/superadmin/financeiro/consultas";
 import { useToast } from "@/hooks/use-toast";
 
 /** Para onde vai a contrapartida do ajuste; as mesmas que razao_pendencia_fechar aceita. */
@@ -30,7 +31,10 @@ export function DialogoPendencia({ pendencia, onFechar }: { pendencia: Pendencia
   const [proxima, setProxima] = useState("");
   const fechada = !!pendencia.fechada_em;
 
-  const recarregar = () => qc.invalidateQueries({ queryKey: ["financeiro-razao-pendencias"] });
+  const recarregar = () => {
+    void qc.invalidateQueries({ queryKey: ["financeiro-razao-pendencias"] });
+    void qc.invalidateQueries({ queryKey: [CHAVE_FINANCEIRO, "situacao"] });
+  };
 
   const assumir = useMutation({
     mutationFn: async (d: { acao: string; prazo: string }) => {
