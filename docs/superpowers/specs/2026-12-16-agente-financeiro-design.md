@@ -61,7 +61,7 @@ Sem tela nova e sem aba.
 - **Configuração** `agente_financeiro_ativo`, com faixa de 0 a 1, e `definir_agente_financeiro()`, só do Sócio com as duas etapas.
 - **Rotina** `arke-agente-financeiro`, `30 12 * * *` (GMT). Se ela parar, o alerta de rotinas que já existe avisa.
 - **No e-mail:** nome de academia, valor e prazo. Nunca dado de aluno, chave PIX, CPF ou nome da parceira, que pode ser pessoa física.
-- **Preço dos planos:** confirmar que a troca em `planos_b2b_precos` vai à auditoria; se não for, o gatilho entra nesta migration, porque o resumo depende dele.
+- **Preço dos planos:** a troca em `planos_b2b_precos` não vai à auditoria hoje (conferido no banco em 16/12: a tabela não tem gatilho). O gatilho entra nesta migration, porque o resumo depende dele.
 - **Central de Ajuda** (`vm-financeiro`), `docs/registro/agentes.md`, CLAUDE.md (a lista dos agentes) e o acesso das chamadas novas, no mesmo PR.
 
 ## Como provar
