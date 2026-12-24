@@ -20,7 +20,7 @@
     "emular:hikvision": "node scripts/emulador-hikvision.mjs"
   },
   "dependencies": {
-    "axios": "^1.7.9",
+    "axios": "^1.22.0",
     "dotenv": "^16.4.7",
     "fastify": "^5.12.5",
     "nedb-promises": "^6.2.3",
